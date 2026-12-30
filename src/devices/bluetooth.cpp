@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "gymmodeunnamedftms.h"
 #include "deviceregistry.h"
 #include "devices/dyacomodels.h"
 #include "homeform.h"
@@ -18,6 +19,16 @@
 #include "keepawakehelper.h"
 #include <QAndroidJniObject>
 #endif
+
+namespace {
+QString gymModeDeviceAddress(const QBluetoothDeviceInfo &device) {
+#if defined(Q_OS_IOS)
+    return device.deviceUuid().toString();
+#else
+    return device.address().toString();
+#endif
+}
+}
 
 static void updateDiscoveredDevice(QList<QBluetoothDeviceInfo> &devices, const QBluetoothDeviceInfo &device) {
     QMutableListIterator<QBluetoothDeviceInfo> i(devices);
@@ -645,7 +656,7 @@ BLUETOOTH_TYPE bluetooth::recognizedMachine(const QString &name) const {
 
 #ifdef Q_OS_ANDROID
 bool bluetooth::tryConnectBondedCoachS() {
-    if (coachSDirectAttempted || onlyDiscover || gymModeEnabled() ||
+    if (coachSDirectAttempted || onlyDiscover || gymModeEnabled() || gymModeUnnamedFtms ||
         !useDiscovery || device()) {
         return false;
     }
@@ -726,7 +737,7 @@ void bluetooth::startDiscovery() {
 #ifndef Q_OS_IOS
     const QString volavaPort = QSettings().value(QZSettings::volava_usb_serialport,
                                                 QZSettings::default_volava_usb_serialport).toString().trimmed();
-    if (!volavaPort.isEmpty() && !onlyDiscover && !gymModeEnabled() && !device()) {
+    if (!volavaPort.isEmpty() && !onlyDiscover && !gymModeEnabled() && !gymModeUnnamedFtms && !device()) {
         // Do not wait for a BLE advertisement, scan completion or even a Bluetooth adapter.
         // homeform must have connected its signals before we announce the bike.
         if (!homeformLoaded)
@@ -833,7 +844,7 @@ void bluetooth::debug(const QString &text) {
 }
 
 bool bluetooth::tryConnectSelectedDirconDevice() {
-    if (!dirconDiscovery || filterDevice.isEmpty() || !filterDevice.contains(QStringLiteral("(DirCon)"))) {
+    if (gymModeUnnamedFtms || !dirconDiscovery || filterDevice.isEmpty() || !filterDevice.contains(QStringLiteral("(DirCon)"))) {
         return false;
     }
 
@@ -1413,7 +1424,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 
 
 #ifndef Q_OS_IOS
-    if(!volavaUsbBike && trixter_xdream_bike && !this->trixterXDreambike &&
+    if(!gymModeUnnamedFtms && !volavaUsbBike && trixter_xdream_bike && !this->trixterXDreambike &&
             (this->trixterXDreambike = trixterxdreambike::tryCreate(noWriteResistance, noHeartService, false))) {
         emit deviceConnected(this->trixterXDreambike->bluetoothDevice);
         connect(this->trixterXDreambike, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
@@ -1431,7 +1442,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     QString b =
         settings.value(QZSettings::bluetooth_lastdevice_name, QZSettings::default_bluetooth_lastdevice_name).toString();
     qDebug() << "last device name (IC BIKE workaround)" << b;
-    if ((!gymModeEnabled() || !gymModeSessionDevice.isEmpty()) && !schwinnIC4Bike &&
+    if (!gymModeUnnamedFtms && (!gymModeEnabled() || !gymModeSessionDevice.isEmpty()) && !schwinnIC4Bike &&
         !b.compare(settings.value(QZSettings::filter_device, QZSettings::default_filter_device).toString()) &&
         (b.toUpper().startsWith("IC BIKE") || b.toUpper().startsWith("C7-"))) {
 
@@ -1545,10 +1556,33 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             !gymModeSessionDevice.isEmpty() ? gymModeSessionDevice : filterDevice;
         for (const QBluetoothDeviceInfo &b : qAsConst(devices)) {
 
+            if (gymModeUnnamedFtms) {
+                const auto unnamed = parseGymUnnamedFtms(gymModeSessionDevice);
+                // This explicit selection is exclusive, including on later advertisements that acquire a name.
+                if (!unnamed.valid() || gymModeSessionDeviceAddress.isEmpty() ||
+                    unnamed.address.compare(gymModeSessionDeviceAddress, Qt::CaseInsensitive) ||
+                    !unnamed.matches(b.name(), gymModeDeviceAddress(b)) || this->device())
+                    continue;
+                this->stopDiscovery();
+                horizonTreadmill = new horizontreadmill(noWriteResistance, noHeartService, true);
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+                stateFileRead();
+#endif
+                emit deviceConnected(b);
+                connect(horizonTreadmill, &bluetoothdevice::connectedAndDiscovered, this, &bluetooth::connectedAndDiscovered);
+                connect(horizonTreadmill, &horizontreadmill::debug, this, &bluetooth::debug);
+                if (gymUnnamedConnect) gymUnnamedConnect(horizonTreadmill, b); else horizonTreadmill->deviceDiscovered(b);
+                this->signalBluetoothDeviceConnected(horizonTreadmill);
+                return;
+            }
+
             bool filter = true;
             if (!effectiveFilterDevice.isEmpty() && !effectiveFilterDevice.startsWith(QStringLiteral("Disabled"))) {
 
                 filter = (b.name().compare(effectiveFilterDevice, Qt::CaseInsensitive) == 0);
+                if (filter && !gymModeSessionDeviceAddress.isEmpty()) {
+                    filter = (gymModeDeviceAddress(b).compare(gymModeSessionDeviceAddress, Qt::CaseInsensitive) == 0);
+                }
             }
             // only until it is connected: the search goes on afterwards for the accessories
             if (!gymModeSessionDevice.isEmpty() && filter && !this->device())
@@ -5110,22 +5144,98 @@ void bluetooth::gearFailedDown() {
 
 void bluetooth::heartRate(uint8_t heart) { Q_UNUSED(heart) }
 
-void bluetooth::selectGymModeDevice(const QString &deviceName) {
+bool bluetooth::selectGymModeDevice(const QString &deviceName) {
     QString normalizedDeviceName = deviceName.trimmed();
     normalizedDeviceName.remove(QRegularExpression(QStringLiteral(" \\(\\d+%\\)$")));
     debug(QStringLiteral("gym mode: device selected \"%1\", searching %2").arg(normalizedDeviceName).arg(isSearching()));
 
+    bool actualNamedDevice = false;
+    bool exactNamedDevice = false;
+    QString namedDeviceAddress;
+    for (const auto &device : qAsConst(devices)) {
+        if (device.name().trimmed().isEmpty())
+            continue;
+        const QString decorated = QStringLiteral("%1 [%2]").arg(device.name(), gymModeDeviceAddress(device));
+        const bool exactName = !normalizedDeviceName.compare(device.name(), Qt::CaseInsensitive);
+        if (exactName || !normalizedDeviceName.compare(decorated, Qt::CaseInsensitive)) {
+            actualNamedDevice = true;
+            exactNamedDevice = exactName;
+            namedDeviceAddress = gymModeDeviceAddress(device);
+            break;
+        }
+    }
+    const auto unnamed = parseGymUnnamedFtms(normalizedDeviceName);
+    // Identical displayed rows cannot identify which device the user tapped. Fail closed.
+    if (actualNamedDevice && unnamed.valid() &&
+        namedDeviceAddress.compare(unnamed.address, Qt::CaseInsensitive)) {
+        for (const auto &device : qAsConst(devices)) {
+            if (unnamed.matches(device.name(), gymModeDeviceAddress(device))) {
+                gymModeSessionDevice.clear();
+                gymModeSessionDeviceAddress.clear();
+                gymModeUnnamedFtms = true;
+                return false;
+            }
+        }
+    }
+    const bool syntheticFormat = QRegularExpression(
+        QStringLiteral("^Unnamed FTMS (?:Treadmill|Bike|Rower|Elliptical) \\[[^\\[\\]]*\\]$"))
+                                     .match(normalizedDeviceName).hasMatch();
+    if (syntheticFormat && !actualNamedDevice) {
+        if (!gymModeEnabled() || !unnamed.valid()) {
+            gymModeSessionDevice.clear();
+            gymModeSessionDeviceAddress.clear();
+            gymModeUnnamedFtms = true;
+            return false;
+        }
+        bool found = false;
+        const QStringList ftmsAddresses = ftmsAdvertisers();
+        for (const auto &device : qAsConst(devices)) {
+            if (unnamed.matches(device.name(), gymModeDeviceAddress(device)) &&
+                advertisesFtms(device, ftmsAddresses)) {
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            gymModeSessionDevice = normalizedDeviceName;
+            gymModeSessionDeviceAddress = unnamed.address;
+            gymModeUnnamedFtms = true;
+            onlyDiscover = false;
+            forceHeartBeltOffForTimeout = false;
+            discoveryFinishedHandled = false;
+            restartImpl(true);
+            return true;
+        }
+        // A stale row must remain exclusive too: never fall through to name-based detection.
+        gymModeSessionDevice.clear();
+        gymModeSessionDeviceAddress.clear();
+        gymModeUnnamedFtms = true;
+        return false;
+    }
+
+    QString selectedDeviceAddress;
+    QRegularExpressionMatch addressMatch =
+        QRegularExpression(QStringLiteral(" \\[([^\\]]+)\\]$")).match(normalizedDeviceName);
+    if (addressMatch.hasMatch() && !exactNamedDevice) {
+        selectedDeviceAddress = addressMatch.captured(1).trimmed();
+        normalizedDeviceName.remove(addressMatch.capturedStart(0), addressMatch.capturedLength(0));
+        normalizedDeviceName = normalizedDeviceName.trimmed();
+    }
+
     if (normalizedDeviceName.isEmpty() ||
         !normalizedDeviceName.compare(QStringLiteral("Disabled"), Qt::CaseInsensitive) ||
         !normalizedDeviceName.compare(QStringLiteral("Wifi"), Qt::CaseInsensitive)) {
-        return;
+        return false;
     }
 
     gymModeSessionDevice = normalizedDeviceName;
+    gymModeSessionDeviceAddress = selectedDeviceAddress;
+    gymModeUnnamedFtms = false;
     onlyDiscover = false;
     forceHeartBeltOffForTimeout = false;
     discoveryFinishedHandled = false;
-    restart();
+    restartImpl(true);
+    return true;
 }
 
 void bluetooth::connectHeartRateBelt(const QBluetoothDeviceInfo &b) {
@@ -5453,7 +5563,9 @@ void bluetooth::startHeartRateSensorScan(const QString &heartRateBeltName, bool 
     startHeartRateBeltScan(hrmDiscoveryAgent);
 }
 
-void bluetooth::restart() {
+void bluetooth::restart() { restartImpl(false); }
+
+void bluetooth::restartImpl(bool intentionalSelection) {
 #ifdef Q_OS_ANDROID
     coachSDirectInProgress = false;
 #endif
@@ -5480,7 +5592,9 @@ void bluetooth::restart() {
     deviceListScan = false;
     searchBesideFakeDevice = false;
 
-    if (settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
+    // Choosing a machine is not a disconnection; later restart() calls still honor the policy.
+    if (!intentionalSelection &&
+        settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
         exit(EXIT_SUCCESS);
     }
 

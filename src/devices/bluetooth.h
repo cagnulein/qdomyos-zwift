@@ -1,5 +1,6 @@
 #ifndef BLUETOOTH_H
 #define BLUETOOTH_H
+#include <functional>
 
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QFile>
@@ -305,6 +306,7 @@ class bluetooth : public QObject, public SignalHandler {
     }
 
   private:
+    void restartImpl(bool intentionalSelection);
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.
@@ -477,6 +479,11 @@ class bluetooth : public QObject, public SignalHandler {
     elitesquarecontroller* eliteSquareController = nullptr;
     QString filterDevice = QLatin1String("");
     QString gymModeSessionDevice = QLatin1String("");
+    QString gymModeSessionDeviceAddress = QLatin1String("");
+    bool gymModeUnnamedFtms = false;
+    friend class GymUnnamedFtmsIntegrationAccess;
+    // Test seam for the driver's deviceDiscovered call, which would otherwise initiate BLE.
+    std::function<void(bluetoothdevice *, const QBluetoothDeviceInfo &)> gymUnnamedConnect;
 #ifndef Q_OS_IOS
     trixterxdreambike * trixterXDreambike = nullptr;
 #endif
@@ -636,7 +643,7 @@ class bluetooth : public QObject, public SignalHandler {
     // search for one to offer.
     // address: of the sensor shown on the bar, so another one with the same name is not connected; empty – any.
     void reconnectHeartRateBelt(const QString &name = QString(), const QString &address = QString());
-    void selectGymModeDevice(const QString &deviceName);
+    bool selectGymModeDevice(const QString &deviceName);
     void debug(const QString &string);
     void heartRate(uint8_t heart);
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

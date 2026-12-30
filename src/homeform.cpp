@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "devices/gymmodeunnamedftms.h"
 #include "mywhooshlink.h"
 #include "devices/bike.h"
 #include "requiredspeedgoal.h"
@@ -100,6 +101,14 @@ homeform *homeform::m_singleton = 0;
 using namespace std::chrono_literals;
 
 namespace {
+QString gymModeDeviceAddress(const QBluetoothDeviceInfo &device) {
+#if defined(Q_OS_IOS)
+    return device.deviceUuid().toString();
+#else
+    return device.address().toString();
+#endif
+}
+
 // QFile::copy() gives the copy the permissions of the source, and a file in the resources is
 // read-only: on Windows a bundled program copied that way cannot be deleted. Copies made by
 // earlier versions are fixed too, as this runs at every start.
@@ -2840,11 +2849,11 @@ int homeform::bluetoothNextSearchSeconds() {
     return left > 0 ? int((left + 999) / 1000) : 0;
 }
 
-void homeform::selectGymModeDevice(const QString &deviceName) {
+bool homeform::selectGymModeDevice(const QString &deviceName) {
     if (!bluetoothManager)
-        return;
+        return false;
 
-    bluetoothManager->selectGymModeDevice(deviceName);
+    return bluetoothManager->selectGymModeDevice(deviceName);
 }
 
 // A heart rate sensor nearby while none is chosen: offered in a bar over the pages, the strongest first
@@ -13944,6 +13953,9 @@ QStringList homeform::bluetoothDevices() {
     r.append(QStringLiteral("Disabled"));
     r.append(QStringLiteral("Wifi"));
 
+    QSettings settings;
+    const bool gymMode = settings.value(QZSettings::gym_mode, QZSettings::default_gym_mode).toBool();
+    const QStringList ftmsAddresses = gymMode ? bluetooth::ftmsAdvertisers() : QStringList();
     // Include network-discovered DIRCON equipment alongside Bluetooth devices.
     if (bluetoothManager) {
         for (const DirconDeviceInfo &dev : bluetoothManager->dirconDevices())
@@ -13953,7 +13965,9 @@ QStringList homeform::bluetoothDevices() {
     // Collect named devices and sort by RSSI descending (strongest signal first)
     QList<QBluetoothDeviceInfo> sorted;
     for (const QBluetoothDeviceInfo &b : qAsConst(bluetoothManager->devices)) {
-        if (!b.name().trimmed().isEmpty()) {
+        if (!b.name().trimmed().isEmpty() ||
+            !gymUnnamedFtmsOptions(gymMode, b.name(), gymModeDeviceAddress(b),
+                                   bluetooth::advertisesFtms(b, ftmsAddresses)).isEmpty()) {
             sorted.append(b);
         }
     }
@@ -13964,7 +13978,28 @@ QStringList homeform::bluetoothDevices() {
     for (const QBluetoothDeviceInfo &b : qAsConst(sorted)) {
         // Convert RSSI to proximity %: -40 dBm = 100%, -100 dBm = 0%
         int proximity = qBound(0, (int)((b.rssi() + 100) * 100 / 60), 100);
-        r.append(QString("%1 (%2%)").arg(b.name()).arg(proximity));
+        QString deviceName = b.name();
+        if (deviceName.trimmed().isEmpty()) {
+            const auto options = gymUnnamedFtmsOptions(gymMode, deviceName, gymModeDeviceAddress(b),
+                bluetooth::advertisesFtms(b, ftmsAddresses));
+            for (const QString &option : options)
+                r.append(QStringLiteral("%1 (%2%)").arg(option).arg(proximity));
+            continue;
+        }
+        if (gymMode) {
+            bool duplicateName = false;
+            for (const QBluetoothDeviceInfo &other : qAsConst(sorted)) {
+                if (!SAME_BLUETOOTH_DEVICE(b, other) && !deviceName.compare(other.name(), Qt::CaseInsensitive)) {
+                    duplicateName = true;
+                    break;
+                }
+            }
+            const QString deviceAddress = gymModeDeviceAddress(b);
+            if (duplicateName && !deviceAddress.isEmpty()) {
+                deviceName = QStringLiteral("%1 [%2]").arg(deviceName, deviceAddress);
+            }
+        }
+        r.append(QString("%1 (%2%)").arg(deviceName).arg(proximity));
     }
     return r;
 }

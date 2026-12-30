@@ -24,7 +24,8 @@ using namespace std::chrono_literals;
 extern quint8 QZ_EnableDiscoveryCharsAndDescripttors;
 #endif
 
-horizontreadmill::horizontreadmill(bool noWriteResistance, bool noHeartService) {
+horizontreadmill::horizontreadmill(bool noWriteResistance, bool noHeartService, bool explicitFtms)
+    : explicitFtms(explicitFtms) {
 
     testProfileCRC();
 
@@ -139,9 +140,9 @@ void horizontreadmill::btinit() {
         settings.value(QZSettings::horizon_treadmill_profile_user5, QZSettings::default_horizon_treadmill_profile_user5)
             .toString());
     bool horizon_treadmill_omega_z =
-        settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+        (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
     bool horizon_paragon_x =
-        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() || horizon_treadmill_omega_z;
+        (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) || horizon_treadmill_omega_z;
     bool miles_unit =
         settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     static const QBluetoothUuid merachUnlockCharId(
@@ -948,7 +949,7 @@ void horizontreadmill::btinit() {
     if(anplus_treadmill) {
         QSettings settings;
         const bool moovio_lynx_konect_2_0 =
-            settings.value(QZSettings::moovio_lynx_konect_2_0, QZSettings::default_moovio_lynx_konect_2_0).toBool();
+            (!explicitFtms && settings.value(QZSettings::moovio_lynx_konect_2_0, QZSettings::default_moovio_lynx_konect_2_0).toBool());
         if (moovio_lynx_konect_2_0) {
             uint8_t write[] = {FTMS_REQUEST_CONTROL};
             writeCharacteristic(gattFTMSService, gattWriteCharControlPointId, write, sizeof(write), "requestControl", false,
@@ -992,13 +993,13 @@ void horizontreadmill::update() {
 
         QSettings settings;
         bool horizon_treadmill_omega_z =
-            settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+            (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
         bool horizon_treadmill_7_8 =
-            settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool() || horizon_treadmill_omega_z;
+            (!explicitFtms && settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool()) || horizon_treadmill_omega_z;
         bool horizon_paragon_x =
-            settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() || horizon_treadmill_omega_z;
+            (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) || horizon_treadmill_omega_z;
         const bool moovio_lynx_konect_2_0 =
-            settings.value(QZSettings::moovio_lynx_konect_2_0, QZSettings::default_moovio_lynx_konect_2_0).toBool();
+            (!explicitFtms && settings.value(QZSettings::moovio_lynx_konect_2_0, QZSettings::default_moovio_lynx_konect_2_0).toBool());
         bool treadmill_direct_distance =
             settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
         // Paragon X (not Omega Z): the console continues to report the last
@@ -1007,7 +1008,7 @@ void horizontreadmill::update() {
         // move the belt until the user resumes.
         const bool paragonOnly =
             gattCustomService &&
-            settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() &&
+            (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) &&
             !horizon_treadmill_omega_z;
         if (paragonOnly) {
             if (requestStop != -1) {
@@ -1345,9 +1346,9 @@ void horizontreadmill::forceSpeed(double requestSpeed) {
     QSettings settings;
     const double miles_conversion = 0.621371;
     bool horizon_treadmill_omega_z =
-        settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+        (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
     bool horizon_paragon_x =
-        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() || horizon_treadmill_omega_z;
+        (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) || horizon_treadmill_omega_z;
 
     if (gattCustomService) {
         if (!horizon_paragon_x) {
@@ -1441,9 +1442,9 @@ void horizontreadmill::forceIncline(double requestIncline) {
     }
     QSettings settings;
     bool horizon_treadmill_omega_z =
-        settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+        (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
     bool horizon_paragon_x =
-        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() || horizon_treadmill_omega_z;
+        (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) || horizon_treadmill_omega_z;
 
     if(tunturi_t60_treadmill)
         Inclination = treadmillInclinationOverride(requestIncline);
@@ -1784,8 +1785,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     }
 
     const bool paragonOnly =
-        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() &&
-        !settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+        (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) &&
+        !(!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
     ParagonXTelemetry::NotificationResult paragonNotification{};
     bool horizonT20204FrameComplete = false;
     if (uuid == QBluetoothUuid((quint16)0xFFF4)) {
@@ -2145,9 +2146,9 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
 
     } else if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
-        bool horizon_treadmill_7_0_at_24 = settings.value(QZSettings::horizon_treadmill_7_0_at_24, QZSettings::default_horizon_treadmill_7_0_at_24).toBool();
-        bool horizon_treadmill_omega_z = settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
-        bool horizon_treadmill_7_8 = settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool() || horizon_treadmill_omega_z;
+        bool horizon_treadmill_7_0_at_24 = (!explicitFtms && settings.value(QZSettings::horizon_treadmill_7_0_at_24, QZSettings::default_horizon_treadmill_7_0_at_24).toBool());
+        bool horizon_treadmill_omega_z = (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
+        bool horizon_treadmill_7_8 = (!explicitFtms && settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool()) || horizon_treadmill_omega_z;
         bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
         lastPacket = newValue;
 
@@ -2743,6 +2744,9 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
             for (const QLowEnergyCharacteristic &c : qAsConst(characteristics_list)) {
                 qDebug() << QStringLiteral("char uuid") << c.uuid() << QStringLiteral("handle") << c.handle() << c.properties();
 
+                if (explicitFtms && s->serviceUuid() != QBluetoothUuid(quint16(0x1826))) {
+                    continue;
+                }
                 if (c.uuid() == _gattWriteCharControlPointId) {
                     qDebug() << QStringLiteral("FTMS service and Control Point found");
                     gattWriteCharControlPointId = c;
@@ -2769,7 +2773,7 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
                     qDebug() << QStringLiteral("Merach unlock Control Point found");
                     gattWriteCharMerachUnlock = c;
                     gattMerachUnlockService = s;
-                } else if (c.properties() & QLowEnergyCharacteristic::Write &&
+                } else if (!explicitFtms && c.properties() & QLowEnergyCharacteristic::Write &&
                     c.uuid() == _gattWriteCharCustomService &&
                     !BOWFLEX_T9 && !MX_TM && !RENPHO_RQ004 &&
                     !settings
@@ -2960,6 +2964,8 @@ void horizontreadmill::serviceScanDone(void) {
     }
 
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
+            if (!acceptsService(s))
+                continue;
             // If DOMYOS without native service, discover only FTMS (1826)
             if (DOMYOS && !hasNativeDomyosService && s != _FTMSServiceId) {
                 qDebug() << s << "skipping (DOMYOS-TC will use only FTMS)";
@@ -2981,6 +2987,11 @@ void horizontreadmill::serviceScanDone(void) {
                     &horizontreadmill::stateChanged);
             gattCommunicationChannelService.constLast()->discoverDetails();
     }
+}
+
+bool horizontreadmill::acceptsService(const QBluetoothUuid &uuid) const {
+    return !explicitFtms || uuid == QBluetoothUuid(quint16(0x1826)) ||
+           uuid == QBluetoothUuid::RunningSpeedAndCadence;
 }
 
 void horizontreadmill::errorService(QLowEnergyService::ServiceError err) {
@@ -3009,6 +3020,7 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        if (!explicitFtms) {
         vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
         if (vision_treadmill) {
             qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
@@ -3197,6 +3209,11 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
 #endif            
         }
 
+        }
+#ifdef Q_OS_IOS
+        if (explicitFtms)
+            QZ_EnableDiscoveryCharsAndDescripttors = true;
+#endif
         m_control = QLowEnergyController::createCentral(bluetoothDevice, this);
         connect(m_control, &QLowEnergyController::serviceDiscovered, this, &horizontreadmill::serviceDiscovered);
         connect(m_control, &QLowEnergyController::discoveryFinished, this, &horizontreadmill::serviceScanDone);
@@ -3427,11 +3444,11 @@ bool horizontreadmill::autoStartWhenSpeedIsGreaterThenZero() {
     }
     QSettings settings;
     bool horizon_treadmill_omega_z =
-        settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
+        (!explicitFtms && settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool());
     bool horizon_treadmill_7_8 =
-        settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool() || horizon_treadmill_omega_z;
+        (!explicitFtms && settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool()) || horizon_treadmill_omega_z;
     bool horizon_paragon_x =
-        settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool() || horizon_treadmill_omega_z;
+        (!explicitFtms && settings.value(QZSettings::horizon_paragon_x, QZSettings::default_horizon_paragon_x).toBool()) || horizon_treadmill_omega_z;
 
     // the horizon starts with a strange speed, since that i can auto start (maybe the best way to solve this
     // is to understand why it's starting with this strange speed)
