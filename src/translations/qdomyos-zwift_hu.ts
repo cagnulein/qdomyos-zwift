@@ -863,6 +863,48 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Beállítások ehhez: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Összes</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Kerékpár</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Futópad</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Evezőpad</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elliptikus</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Más gépek beállításainak elrejtése</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Más gépek beállításainak megjelenítése</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>

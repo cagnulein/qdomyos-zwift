@@ -863,6 +863,48 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Cài đặt cho: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Xe đạp</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elip</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Ẩn cài đặt của các máy khác</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Hiện cài đặt của các máy khác</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>

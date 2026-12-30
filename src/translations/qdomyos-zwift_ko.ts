@@ -879,6 +879,48 @@ Would you like to enable the required services?</source>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>설정 대상: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>트레드밀</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>다른 기구의 설정 숨기기</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>다른 기구의 설정 표시</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>

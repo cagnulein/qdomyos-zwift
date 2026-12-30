@@ -863,6 +863,48 @@ Would you like to enable the required services?</source>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Настройки за: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Всички</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Вело</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Пътека</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребен</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Елиптичен</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Скриване на настройките за други уреди</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Показване на настройките за други уреди</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>

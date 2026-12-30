@@ -863,6 +863,48 @@ Chcete zapnúť požadované služby?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Nastavenia pre: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Všetko</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicykel</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Pás</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslo</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptický</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Skryť nastavenia pre iné stroje</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Zobraziť nastavenia pre iné stroje</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
