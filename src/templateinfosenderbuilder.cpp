@@ -895,6 +895,9 @@ void TemplateInfoSenderBuilder::onGetWorkoutPreview(TemplateInfoSender *tempSend
         outObj[QStringLiteral("cadence")] = cadence;
         outObj[QStringLiteral("deviceType")] = deviceType;
 
+        // The zones of the power tile, by the FTP of the settings: empty without an FTP
+        outObj[QStringLiteral("powerZones")] = QJsonArray::fromVariantList(hf->chartZones(QStringLiteral("watt")));
+
         // Add miles_unit setting
         QSettings settings;
         outObj[QStringLiteral("miles_unit")] = settings.value(QStringLiteral("miles_unit"), false).toBool();

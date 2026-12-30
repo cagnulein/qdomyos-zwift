@@ -113,7 +113,7 @@
         function metricSeries(workoutData, deviceType) {
             const seconds = workoutData.watts.length;
             const all = {
-                power: { key: 'power', label: tq('workoutEditor.power', 'Power'), unit: tq('unit.w', 'W'), color: '#3b82f6', points: workoutData.watts },
+                power: { key: 'power', label: tq('workoutEditor.power', 'Power'), unit: tq('unit.w', 'W'), color: '#3b82f6', points: workoutData.watts, zones: workoutData.powerZones },
                 speed: { key: 'speed', label: tq('workoutEditor.speed', 'Speed'), unit: miles === 1 ? tq('unit.kmh', 'km/h') : tq('unit.mph', 'mph'), color: '#06b6d4', points: speedPoints(workoutData.speed) },
                 inclination: { key: 'inclination', label: tq('workoutEditor.incline', 'Incline'), unit: '%', color: '#10b981', points: everySecond(workoutData.inclination, seconds), floor: -50 },
                 resistance: { key: 'resistance', label: tq('workoutEditor.resistance', 'Resistance'), unit: '', color: '#8b5cf6', points: workoutData.resistance },
@@ -138,15 +138,19 @@
                     make: function (ctx, config) { return qzChartTheme.create(ctx, config); },
                     restyle: function (chart, config) { qzChartTheme.restyle(chart, config); },
                     // the chips of the modern look as in the workout editor: a selected one filled
-                    // with the accent of the theme; on the dark card a light outline
+                    // with the accent of the theme; on the dark card a light outline. The card and the grey
+                    // of the lowest power zone are those of the theme too
                     colors: function () {
                         var root = document.documentElement.classList;
                         if (!root.contains('modern'))
                             return {};
+                        var css = getComputedStyle(document.documentElement);
                         var tonal = window.qzAccentTonal ? window.qzAccentTonal(0.24) : null;
                         var out = root.contains('light') ? {} : { outline: 'rgba(255,255,255,0.38)', tonal: 'rgba(255,255,255,0.16)' };
                         if (tonal)
                             out.tonal = tonal;
+                        out.surface = css.getPropertyValue('--qz-surface').trim() || '#fff';
+                        out.muted = css.getPropertyValue('--qz-muted').trim() || '#666';
                         return out;
                     },
                     // the view less the padding of the body and of the card: classic 10 + 10 above
@@ -260,6 +264,7 @@
                 resistance: data.resistance,
                 cadence: data.cadence,
                 segments: data.segments,
+                powerZones: data.powerZones,
                 hasOpenEndedSteps: data.hasOpenEndedSteps,
                 deviceType: data.deviceType
             });
@@ -285,6 +290,7 @@
                 resistance: resistance || [],
                 cadence: cadence || [],
                 segments: segments || [],
+                powerZones: data.powerZones || [],
                 hasOpenEndedSteps: hasOpenEndedSteps || false
             };
 
