@@ -24,7 +24,6 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
-#include <QElapsedTimer>
 #include <QObject>
 
 #include <cmath>
@@ -95,6 +94,7 @@ class fitshowtreadmill : public treadmill {
 
   private:
     friend class FitShowTreadmillFeedbackTest;
+    friend class ConnectionLostTestAccess;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
     void cancelPendingStartTarget(const QString &reason);
@@ -124,7 +124,6 @@ class fitshowtreadmill : public treadmill {
     uint32_t pollDeviceTime = 200;
     bool searchStopped = false;
     uint8_t firstInit = 0;
-    double DistanceCalculated = 0;
     QByteArray lastPacket;
     // Time (ms) of the last non-zero cadence from the RSC characteristic. It arrives in its own packet, so the cadence
     // estimated from speed in the FitShow packet must not overwrite it while it is recent.
@@ -180,7 +179,7 @@ class fitshowtreadmill : public treadmill {
         qint64 started = -1;
     };
     PhysicalResumeSpeed m_fsResume;
-    QElapsedTimer m_fsResumeClock;
+    QZElapsedTimer m_fsResumeClock;
     qint64 m_fsPauseAt = -1;
     bool m_fsSawStopping = false;
     bool m_fsHadPause = false;
@@ -212,7 +211,7 @@ class fitshowtreadmill : public treadmill {
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotifyCharacteristic;
 
-    QDateTime lastChangedStepCount = QDateTime::currentDateTime();
+    QDateTime lastChangedStepCount = QZClock::currentDateTime();
 
     bool initDone = false;
     bool initRequest = false;

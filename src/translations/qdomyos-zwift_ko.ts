@@ -26,6 +26,10 @@
         <translation>크기</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>이 크기는 값만 표시합니다. 평균, 최대 또는 그래프를 보려면 더 큰 크기를 선택하세요.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>평균 및 최대 표시</translation>
     </message>
@@ -355,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy년 M월 d일</translation>
     </message>
     <message>
@@ -3193,6 +3198,17 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>이 페이지를 열 수 없습니다</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>이 QZ 버전에는 웹 페이지를 표시하는 구성 요소가 없습니다.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3758,6 +3774,10 @@ This may take a few moments on first startup.</source>
         <translation>Apple Health에 업로드</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>운동 다시 재생</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>운동 삭제</translation>
     </message>
@@ -4069,6 +4089,10 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>기기와의 연결이 끊겼습니다. 다시 연결될 때까지 기기 데이터는 기록되지 않습니다.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>활성화된 지표가 없습니다</translation>
     </message>
@@ -4213,7 +4237,7 @@ This may take a few moments on first startup.</source>
         <translation>선풍기 속도</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -4434,7 +4458,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">없음</translation>
+        <translation>없음</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4545,7 +4569,7 @@ This may take a few moments on first startup.</source>
         <translation>, 최대 심박수 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, 줄 </translation>
     </message>
     <message>
@@ -4689,6 +4713,24 @@ This may take a few moments on first startup.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>%1에 시작한 운동이 중단되었습니다: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>경로: %1 / %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>훈련 프로그램: %1/%2단계.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>훈련 프로그램: %1/%2단계, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>계속하려면 시작을 누르세요.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -4908,6 +4950,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>이 운동의 FIT 파일을 공유할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>먼저 이어서 하던 운동을 끝내세요</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>운동 파일을 읽을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>이 운동을 다시 재생하려면 시뮬레이션 기기 중 &quot;%1&quot;만 켜고 QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>재생 준비 완료: %1. 시작을 누르세요</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>재생 시작: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>재생이 끝났습니다. 운동이 일시 정지되었습니다</translation>
     </message>
     <message>
         <source>meters</source>
@@ -5248,6 +5316,16 @@ QZ를 다시 시작하세요</translation>
     <message>
         <source>Avg %1 / %2 min</source>
         <translation>평균 %1 / %2분</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>케이던스 (회/분)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>목표 케이던스(회/분)</translation>
     </message>
 </context>
 <context>
@@ -6323,7 +6401,7 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>선풍기</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -7620,8 +7698,12 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>Android 및 iOS 전용: QZ가 Zwift 앱에서 경사도를 실시간으로 읽어 트레드밀의 경사도를 조정합니다. Zwift의 구조화된 운동 중에는 작동하지 않습니다</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZ가 Zwift와 같은 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift 트레드밀 자동 경사도 (AI 화면 인식)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZ가 Zwift와 같은 Android 기기 또는 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7982,8 +8064,8 @@ Please enter it below:</source>
         <translation>최대 경사도:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8031,7 +8113,7 @@ Please enter it below:</source>
         <translation>FTMS 트레드밀:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>일반 FTMS 트레드밀을 사용하는데 QZ 메인 화면에 타일이 나타나지 않으면, 여기에서 트레드밀의 Bluetooth 이름을 선택하세요.</translation>
     </message>
     <message>
@@ -8499,6 +8581,14 @@ Please enter it below:</source>
         <translation>Android 16 이상: 트레드밀에서는 상태 표시줄 칩에 “Live Update 지표 (Android)” 대신 이 지표가 표시됩니다. 기본값은 총 거리입니다.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>트레드밀이 멈추면 운동 저장</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>호환되는 FTMS 트레드밀이 콘솔에서 정지(Stop)를 알리면 QZ 운동을 종료하고 저장합니다. 일시 중지로는 운동이 종료되지 않습니다. 기본값: 꺼짐.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava 트레드밀 태그</translation>
     </message>
@@ -8603,7 +8693,7 @@ IMPORTANT NOTES:
         <translation>실제 경사도를 가상 기기로 전송</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>기본적으로 QZ는 트레드밀의 현재 경사도를 가상 Bluetooth/DIRCON 기기로 보냅니다. 이 옵션을 켜면 경사도 배율과 보정값을 적용하지 않은 경사도를 대신 보냅니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
@@ -8639,7 +8729,7 @@ IMPORTANT NOTES:
         <translation>경사도 지연:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>경사도 변경 사이에 지연을 두어 경사도 변화를 늦춥니다. 일부 트레드밀/자전거 모델에는 적용되지 않습니다. 기본값: 0.</translation>
     </message>
     <message>
@@ -9251,7 +9341,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>시뮬레이션 기기(자전거)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
     </message>
     <message>
@@ -9323,7 +9413,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>Android 알림</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Android 전용: 켜면 QZ가 백그라운드에서 실행 중일 때 Android가 QZ를 종료하지 않습니다</translation>
     </message>
     <message>
@@ -10305,7 +10395,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>구형 DKN TC174 로잉 머신 전용입니다. FTMS Bike와 FTMS Rower를 비활성화로 설정하고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
+        <translation>구형 DKN TC174 로잉 머신 전용입니다. ‘FTMS 자전거’ 및 ‘FTMS 로잉 머신’ 설정을 ‘사용 안 함’으로 바꾸고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
     </message>
 </context>
 <context>
@@ -10610,7 +10700,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>트레드밀 내장 선풍기 속도(트레드밀 전용)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -11189,7 +11279,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     </message>
     <message>
         <source>order index:</source>
-        <translation>정렬 순서:</translation>
+        <translation type="vanished">정렬 순서:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11518,7 +11608,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>최대 심박수</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>현재 에너지(줄)</translation>
     </message>
     <message>

@@ -26,6 +26,10 @@
         <translation>Méret</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ez a méret csak az értéket mutatja. ÁTL, MAX vagy diagram megjelenítéséhez válasszon nagyobbat.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>ÁTL és MAX megjelenítése</translation>
     </message>
@@ -355,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>yyyy. MMMM d.</translation>
     </message>
     <message>
@@ -3177,6 +3182,17 @@ Szeretné frissíteni a QZ beállításait?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Ez az oldal nem nyitható meg</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>A QZ ezen változatában nincs webes nézet az oldal megjelenítéséhez.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3742,6 +3758,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Feltöltés az Apple Health szolgáltatásba</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Edzés visszajátszása</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Edzés törlése</translation>
     </message>
@@ -4053,6 +4073,10 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Megszakadt a kapcsolat az eszközzel. Az adatait a kapcsolat helyreálltáig nem rögzíti a QZ.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nincs engedélyezett mérőszám</translation>
     </message>
@@ -4197,7 +4221,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Munka (kJ)</translation>
     </message>
     <message>
@@ -4418,7 +4442,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4529,7 +4553,7 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>, maximális pulzus </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -4673,6 +4697,24 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Az edzés (%1) megszakadt: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Útvonal: %1 / %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Edzésprogram: %1. lépés, összesen %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Edzésprogram: %1. lépés, összesen %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>A folytatáshoz nyomja meg az Indítás gombot.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -4892,6 +4934,32 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Az edzés FIT-fájlját nem sikerült megosztani</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Előbb fejezd be a folytatott edzést</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Az edzés fájlját nem sikerült beolvasni</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Az edzés visszajátszásához a szimulált eszközök közül csak ezt kapcsold be: „%1”, majd indítsd újra a QZ-t</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>A visszajátszás kész: %1. Nyomd meg az Indítás gombot</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>A visszajátszás elindult: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>A visszajátszás véget ért, az edzés szünetel</translation>
     </message>
     <message>
         <source>meters</source>
@@ -5203,11 +5271,11 @@ majd indítsa újra a QZ-t</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigálás balra</translation>
+        <translation>Nav. balra</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigálás jobbra</translation>
+        <translation>Nav. jobbra</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -5232,6 +5300,16 @@ majd indítsa újra a QZ-t</translation>
     <message>
         <source>Avg %1 / %2 min</source>
         <translation>Átlag %1 / %2 perc</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadencia (ugrás/p)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Célkad.(ugrás/p)</translation>
     </message>
 </context>
 <context>
@@ -6299,7 +6377,7 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Összes munka (kJ)</translation>
     </message>
     <message>
@@ -7580,8 +7658,12 @@ Engedélyezi, hogy a QZ módosítsa ezt az értéket?
         <translation>Csak Android és iOS: a QZ valós időben kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. A Zwift strukturált edzéseiben nem működik.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Csak PC-n, ha a QZ ugyanazon az eszközön fut, mint a Zwift. Ez a beállítás bekapcsolja a QZ mesterséges intelligenciáját (AI), amely kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. Erről egy képernyőrögzítési felugró ablak értesíti.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: automatikus emelkedés futópadon (képernyő-olvasás AI-val)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Csak Androidon és PC-n, ha a QZ ugyanazon az eszközön fut, mint a Zwift. Ez a beállítás bekapcsolja a QZ mesterséges intelligenciáját (AI), amely kiolvassa az emelkedést a Zwift alkalmazásból, és ennek megfelelően állítja a futópad emelkedését. Erről egy képernyőrögzítési felugró ablak értesíti.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7934,7 +8016,7 @@ Please enter it below:</source>
         <translation>Max. emelkedés:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
         <translation>Felülbírálja a futópad maximális emelkedését (így szűkíthető az emelkedés tartománya). Alapértelmezett: 100.</translation>
     </message>
     <message>
@@ -7983,7 +8065,7 @@ Please enter it below:</source>
         <translation>FTMS-futópad:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ha általános FTMS-futópadja van, és a csempék nem jelennek meg a QZ főképernyőjén, itt válassza ki a futópad Bluetooth-nevét.</translation>
     </message>
     <message>
@@ -8451,6 +8533,14 @@ Please enter it below:</source>
         <translation>Android 16 és újabb: futópadon az állapotsor chipje ezt a mérőszámot mutatja a „Live Update mérőszám (Android)” helyett. Alapértelmezés: össztáv.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Edzés mentése a futópad leállásakor</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Befejezi és menti a QZ-edzést, amikor egy kompatibilis FTMS-futópad leállítást (Stop) jelez a konzoljáról. A szünet nem fejezi be az edzést. Alapértelmezett: ki.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-címke futópadhoz</translation>
     </message>
@@ -8555,7 +8645,7 @@ FONTOS MEGJEGYZÉSEK:
         <translation>Valós emelkedés küldése a virtuális eszköznek</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Alapértelmezés szerint a QZ a futópad aktuális emelkedését küldi a virtuális Bluetooth/DIRCON eszköznek. Ha bekapcsolja, ehelyett az emelkedés szorzója és eltolása nélküli értéket küldi. Alapértelmezett: ki.</translation>
     </message>
     <message>
@@ -8591,7 +8681,7 @@ FONTOS MEGJEGYZÉSEK:
         <translation>Emelkedés késleltetése:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Lelassítja az emelkedés változását azzal, hogy késleltetést iktat be a változások közé. Nem minden futópad- és kerékpármodellnél érvényes. Alapértelmezett: 0.</translation>
     </message>
     <message>
@@ -9203,7 +9293,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Szimulált eszköz (kerékpár)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Azt szimulálja, hogy a QZ egy kerékpárhoz csatlakozik. Ha be van kapcsolva, a QZ a pulzus alapján számítja a kalóriát. Mikor hasznos ez a beállítás: ○ Ha Peloton-órák adatait szeretné rögzíteni edzőgép nélküli óráknál (pl. erősítő edzésnél vagy jógánál). ○ Ha a csempéket szeretné elrendezni a QZ irányítópultján anélkül, hogy csatlakozna az edzőgéphez. ○ Ha a QZ Apple Watch alkalmazást szeretné használni anélkül, hogy csatlakozna az edzőgéphez.</translation>
     </message>
     <message>
@@ -9275,7 +9365,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Android-értesítés</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Csak Android: kapcsolja be, hogy az Android ne állítsa le a QZ-t, amikor a háttérben fut.</translation>
     </message>
     <message>
@@ -10281,7 +10371,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az FTMS Bike és az FTMS Rower beállítást Letiltva értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+        <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az „FTMS-kerékpár” és az „FTMS-evezőgép” beállítást „Kikapcsolva” értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
     </message>
 </context>
 <context>
@@ -10586,7 +10676,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>A futópad beépített ventilátorának sebessége (csak futópad)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Összes munka (kJ)</translation>
     </message>
     <message>
@@ -11165,7 +11255,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Rendezési index:</translation>
+        <translation type="vanished">Rendezési index:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11494,7 +11584,7 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
         <translation>Max. pulzus</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Aktuális munka</translation>
     </message>
     <message>

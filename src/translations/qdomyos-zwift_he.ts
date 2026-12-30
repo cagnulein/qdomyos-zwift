@@ -26,6 +26,10 @@
         <translation>גודל</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>הצג AVG ו-MAX</translation>
     </message>
@@ -3158,6 +3162,17 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>לא ניתן לפתוח את הדף</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>בגרסה זו של QZ אין תצוגת אינטרנט להצגת הדף.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3701,6 +3716,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>הפעלה חוזרת של האימון</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4016,6 +4035,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>החיבור למכשיר אבד. הנתונים שלו לא נרשמים עד שהחיבור יחזור.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>אין מדדים מופעלים</translation>
     </message>
@@ -4160,7 +4183,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4488,7 +4511,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4597,6 +4620,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>סיימו קודם את האימון שנמשך</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>לא ניתן לקרוא את קובץ האימון</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>כדי להפעיל שוב את האימון, הפעילו רק את &quot;%1&quot; מבין המכשירים המדומים והפעילו מחדש את QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>ההפעלה החוזרת מוכנה: %1. לחצו על Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>ההפעלה החוזרת התחילה: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>ההפעלה החוזרת הסתיימה, האימון מושהה</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4632,6 +4681,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>האימון מתאריך %1 הופסק: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>מסלול: %1 מתוך %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>תוכנית אימון: שלב %1 מתוך %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>תוכנית אימון: שלב %1 מתוך %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>יש ללחוץ על Start כדי להמשיך.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -4803,6 +4870,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>לא זמין</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5183,6 +5254,16 @@ and restart QZ</source>
     <message>
         <source>Avg %1 / %2 min</source>
         <translation>ממוצע %1 / %2 דקות</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>קדנס (קפיצות/דק&apos;)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>קדנס יעד (קפיצות/דק&apos;)</translation>
     </message>
 </context>
 <context>
@@ -6092,7 +6173,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>מאוורר</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>עבודה (kJ)</translation>
     </message>
     <message>
@@ -7319,7 +7400,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7672,7 +7757,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7721,7 +7806,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8189,6 +8274,14 @@ Please enter it below:</source>
         <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>שמירת האימון כשההליכון נעצר</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>מסיים ושומר את האימון ב-QZ כאשר הליכון FTMS תואם מדווח על עצירה (Stop) מהקונסולה שלו. השהיה אינה מסיימת את האימון. ברירת מחדל: כבוי.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8287,7 +8380,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8323,7 +8416,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8921,7 +9014,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Fake Device (אופניים)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8993,7 +9086,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10297,7 +10390,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Order index:</source>
-        <translation type="unfinished"></translation>
+        <translation>אינדקס מיון:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -10440,7 +10533,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation type="unfinished">עבודה (kJ)</translation>
     </message>
     <message>
@@ -11019,7 +11112,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>order index:</source>
-        <translation>אינדקס מיון:</translation>
+        <translation type="vanished">אינדקס מיון:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11348,7 +11441,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

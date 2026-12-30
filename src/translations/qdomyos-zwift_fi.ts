@@ -26,6 +26,10 @@
         <translation>Koko</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Tämä koko näyttää vain arvon. Valitse suurempi, jos haluat KESKIM., MAKS. tai kaavion.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Näytä KESKIM. ja MAKS.</translation>
     </message>
@@ -355,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d. MMMM yyyy</translation>
     </message>
     <message>
@@ -3165,6 +3170,17 @@ Haluatko päivittää QZ:n asetukset?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Sivua ei voi avata</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Tässä QZ-versiossa ei ole verkkonäkymää sivun näyttämiseen.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3716,6 +3732,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Lähetä Apple Health -sovellukseen</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Toista harjoitus uudelleen</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Poista harjoitus</translation>
     </message>
@@ -4031,6 +4051,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Yhteys laitteeseen katkesi. Sen tietoja ei tallenneta ennen kuin yhteys palautuu.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ei käytössä olevia mittareita</translation>
     </message>
@@ -4175,7 +4199,7 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Tuuletin</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -4503,7 +4527,7 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>, maksimisyke </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joulet </translation>
     </message>
     <message>
@@ -4612,6 +4636,32 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Tämän harjoituksen FIT-tiedostoa ei voitu jakaa</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Lopeta ensin jatkettu harjoitus</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Harjoitustiedostoa ei voitu lukea</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Jos haluat toistaa tämän harjoituksen, ota simuloiduista laitteista käyttöön vain ”%1” ja käynnistä QZ uudelleen</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Toisto valmiina: %1. Paina Aloita</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Toisto alkoi: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Toisto päättyi, harjoitus on tauolla</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Teho</translation>
     </message>
@@ -4647,6 +4697,24 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Harjoitus (%1) keskeytyi: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Reitti: %1 / %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Harjoitusohjelma: vaihe %1 / %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Harjoitusohjelma: vaihe %1 / %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Jatka painamalla Aloita.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -4818,6 +4886,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>offset </source>
         <translation>korj. </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>–</translation>
     </message>
     <message>
         <source> /min</source>
@@ -5169,11 +5241,11 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navigoi vasemmalle</translation>
+        <translation>Nav. vasen</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navigoi oikealle</translation>
+        <translation>Nav. oikea</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -5198,6 +5270,16 @@ ja käynnistä QZ uudelleen</translation>
     <message>
         <source>Avg %1 / %2 min</source>
         <translation>Keskiarvo %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadenssi (hyp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Tavoitekadenssi (hyp/min)</translation>
     </message>
 </context>
 <context>
@@ -6171,7 +6253,7 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Tuuletin</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -7400,8 +7482,12 @@ Jos valitset Ei, QZ ottaa käyttöön asetuksen ”Ilman pyörän halkaisijaa k�
         <translation>Vain Android ja iOS: QZ lukee kaltevuuden reaaliajassa Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Ei toimi Zwiftin strukturoiduissa harjoituksissa</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Vain PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee kaltevuuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: juoksumaton automaattinen kaltevuus (tekoäly lukee näyttöä)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Vain Androidilla ja PC:llä, kun QZ on käynnissä samassa laitteessa kuin Zwift. Asetus ottaa käyttöön QZ:n tekoälyn (AI), joka lukee kaltevuuden Zwift-sovelluksesta ja säätää juoksumattosi kaltevuutta. Tästä ilmoitetaan näytön tallennusta koskevalla ponnahdusikkunalla.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7754,8 +7840,8 @@ Syötä se alle:</translation>
         <translation>Maksimikaltevuus:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Käyttää tätä arvoa juoksumaton suurimman kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Käyttää tätä arvoa juoksumaton suurimman kaltevuuden sijaan (kaltevuusliikkeen vähentämiseksi). Oletus: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7803,7 +7889,7 @@ Syötä se alle:</translation>
         <translation>FTMS-juoksumatto:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jos sinulla on tavallinen FTMS-juoksumatto eivätkä ruudut näy QZ:n päänäytöllä, valitse tästä juoksumaton Bluetooth-nimi.</translation>
     </message>
     <message>
@@ -8271,6 +8357,14 @@ Syötä se alle:</translation>
         <translation>Android 16 ja uudemmat: juoksumatolla tilapalkin siru näyttää tämän mittarin asetuksen ”Live Update -mittari (Android)” sijaan. Oletus on kokonaismatka.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Tallenna harjoitus, kun juoksumatto pysähtyy</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Päättää ja tallentaa QZ-harjoituksen, kun yhteensopiva FTMS-juoksumatto ilmoittaa konsolistaan pysäytyksestä (Stop). Tauko ei päätä harjoitusta. Oletus: pois.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Stravan juoksumattotunniste</translation>
     </message>
@@ -8375,7 +8469,7 @@ TÄRKEÄÄ:
         <translation>Todellinen kaltevuus virtuaalilaitteelle</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Oletuksena QZ lähettää virtuaaliseen Bluetooth/DIRCON-laitteeseen juoksumaton nykyisen kaltevuuden. Kun tämä on päällä, lähetetään sen sijaan kaltevuus ilman kaltevuuden kerrointa ja korjausta. Oletus: pois.</translation>
     </message>
     <message>
@@ -8411,7 +8505,7 @@ TÄRKEÄÄ:
         <translation>Kaltevuuden viive:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Hidastaa kaltevuuden muutoksia lisäämällä viiveen muutosten väliin. Ei koske kaikkia juoksumatto- ja pyörämalleja. Oletus: 0.</translation>
     </message>
     <message>
@@ -9023,7 +9117,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Simuloitu laite (kuntopyörä)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuloi, että QZ on yhdistetty pyörään. Kun asetus on käytössä, QZ laskee kalorit sykkeen perusteella. Esimerkkejä käytöstä: ○ Peloton-tunnin tietojen tallennus tunneilta, joihin ei liity laitetta (esim. voimaharjoitus tai jooga). ○ QZ:n päänäkymän ruutujen järjestely ilman laitteen yhdistämistä. ○ QZ:n Apple Watch -sovelluksen käyttö ilman laitteen yhdistämistä.</translation>
     </message>
     <message>
@@ -9095,7 +9189,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Android-ilmoitus</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Vain Android: ota käyttöön, jotta Android ei sulje QZ:aa, kun QZ toimii taustalla</translation>
     </message>
     <message>
@@ -10209,7 +10303,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta FTMS Bike ja FTMS Rower tilaan Pois käytöstä ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
+        <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta ”FTMS-pyörä” ja ”FTMS-soutulaite” tilaan ”Pois käytöstä” ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
     </message>
 </context>
 <context>
@@ -10514,7 +10608,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Juoksumaton sisäänrakennetun tuulettimen nopeus (vain juoksumatto)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Työ (kJ)</translation>
     </message>
     <message>
@@ -11093,7 +11187,7 @@ Oletus: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Järjestysnumero:</translation>
+        <translation type="vanished">Järjestysnumero:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11422,7 +11516,7 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Maksimisyke</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Työ</translation>
     </message>
     <message>

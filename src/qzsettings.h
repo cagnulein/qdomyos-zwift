@@ -2256,6 +2256,8 @@ class QZSettings {
 
     static const QString ftms_rower;
     static const QString default_ftms_rower;
+    static const QString ftms_rower_calibrated_distance;
+    static constexpr bool default_ftms_rower_calibrated_distance = false;
 
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
@@ -3842,9 +3844,9 @@ class QZSettings {
     static constexpr int default_required_speed_3_target_duration_minutes = 60;
 
     /**
-     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:2x2", the names as in
-     * tile_*_enabled. A tile that is not here takes one cell. Read and written by homeform::tileCells() and
-     * tileSizesWith()
+     * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:1x0.5", the names as in
+     * tile_*_enabled. 1x0.5: half a row, the icon and the value. A tile that is not here takes one cell. Read and
+     * written by homeform::tileCells() and tileSizesWith()
      */
     static const QString tile_sizes;
     static const QString default_tile_sizes;

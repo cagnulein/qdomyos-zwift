@@ -374,8 +374,8 @@ ApplicationWindow {
         readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
-        // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
-        // is always dark.
+        // iOS before 13, which have no dark theme) and the app mode of Windows, "dark" and "light"
+        // are fixed. The classic look is always dark.
         readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
@@ -1453,6 +1453,8 @@ ApplicationWindow {
     // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
     // that acts as a keyboard must still stop the workout
     readonly property bool blackScreenShown: blackScreenLayer.opened
+    // Android: the status and navigation bars are lit over the layer, so they go away with it
+    onBlackScreenShownChanged: AndroidStatusBar.setSystemBarsHidden(blackScreenShown)
     // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
     // last column and the first row stayed light), and that edge is cleared with the colour of the
     // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
@@ -2786,9 +2788,12 @@ ApplicationWindow {
             break
         case "charts":
             console.log(CHARTJS)
-            if(CHARTJS)
+            if(CHARTJS) {
+                // A start by a key or a web page stays requested when no page took it: the charts page
+                // (chartJscheckStartFromWeb) would close itself at once
+                rootItem.startRequested = false
                 stackView.push("ChartJsTest.qml")
-            else
+            } else
                 stackView.push("ChartsEndWorkout.qml")
             break
         case "opengpx":

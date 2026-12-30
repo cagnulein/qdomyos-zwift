@@ -217,7 +217,7 @@ void fitshowtreadmill::startTape() {
     if (!resumeV11)
         forceSpeedOrIncline(fsResume ? 0.5 : lastSpeed, lastInclination);
     emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
-    lastStart = QDateTime::currentMSecsSinceEpoch();
+    lastStart = QZClock::currentMSecsSinceEpoch();
     requestStart = -1;
     emit tapeStarted();
 }
@@ -233,7 +233,7 @@ void fitshowtreadmill::queueStopOrPause(bool pauseRequested) {
     // A new Pause or an explicit Stop replaces a pending Pause at once:
     // Stop must not wait for the Pause to time out.
     cancelPendingPause(pauseRequested ? QStringLiteral("pause requested again") : QStringLiteral("stop requested"));
-    lastStop = QDateTime::currentMSecsSinceEpoch();
+    lastStop = QZClock::currentMSecsSinceEpoch();
     if (pauseRequested) {
         emit debug(QStringLiteral("pausing..."));
         m_writeQueue.enqueuePause(merach_t12_connected, supportsFsPauseV11());
@@ -294,7 +294,7 @@ void fitshowtreadmill::stop(bool pause) {
     if (fs_connected) {
         clearFsResume();
         m_fsHadPause = pause;
-        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime now = QZClock::currentDateTime();
         const qint64 age = rawSpeed.lastChanged().msecsTo(now);
         if (pause && requestStop == -1 && requestStart == -1 &&
             rawSpeed.lastChanged().isValid() && age >= 0 && age <= 3000) {
@@ -425,7 +425,7 @@ void fitshowtreadmill::update() {
         for (const std::string &line : tick.log)
             emit debug(QString::fromUtf8(line.c_str()));
         if (tick.fellBackToStop)
-            lastStop = QDateTime::currentMSecsSinceEpoch();
+            lastStop = QZClock::currentMSecsSinceEpoch();
         if (tick.action == FitShowCommandQueue::Action::Write) {
             writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()), QString::fromUtf8(tick.info.c_str()));
         } else if (tick.action == FitShowCommandQueue::Action::PollStatus) {
@@ -501,7 +501,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             parseCadence((uint8_t)value.at(3));
             cadenceAvailable = true;
             if ((uint8_t)value.at(3) > 0)
-                lastRscCadenceMs = QDateTime::currentMSecsSinceEpoch();
+                lastRscCadenceMs = QZClock::currentMSecsSinceEpoch();
             emit debug(QStringLiteral("Current cadence: ") + QString::number(Cadence.value()));
         } else {
             emit debug(QStringLiteral("Current cadence from treadmill ignored due to settings/external source"));
@@ -747,12 +747,12 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                               200.0) /
                              (60000.0 /
                               ((double)lastTimeCharacteristicChanged.msecsTo(
-                                  QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
+                                  QZClock::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
                                                                     // kg * 3.5) / 200 ) / 60
-                    DistanceCalculated +=
+                    Distance +=
                         ((speed / 3600.0) /
-                         (1000.0 / (lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
-                    lastTimeCharacteristicChanged = QDateTime::currentDateTime();
+                         (1000.0 / (lastTimeCharacteristicChanged.msecsTo(QZClock::currentDateTime()))));
+                    lastTimeCharacteristicChanged = QZClock::currentDateTime();
                 }
 
                 if (step_count > 0) {
@@ -764,7 +764,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit debug(QStringLiteral("Current speed: ") + QString::number(speed));
                 emit debug(QStringLiteral("Current heart: ") + QString::number(heart));
                 emit debug(QStringLiteral("Current Distance: ") + QString::number(distance));
-                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(DistanceCalculated));
+                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(Distance.value()));
                 emit debug(QStringLiteral("Current KCal from the Machine: ") + QString::number(kcal));
                 emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
                 emit debug(QStringLiteral("Current step countl: ") + QString::number(step_count));
@@ -812,7 +812,6 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 if (truetimer)
                     elapsed = seconds_elapsed;
-                Distance = DistanceCalculated;
 #ifdef Q_OS_ANDROID
                 if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
                     Heart = (uint8_t)KeepAwakeHelper::heart();
@@ -941,7 +940,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
     // The RSC and the external sensor cadence come in separate packets: a value received in the last 3 seconds
     // is still current.
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    qint64 nowMs = QZClock::currentMSecsSinceEpoch();
     bool rscCadenceRecent = lastRscCadenceMs > 0 && nowMs - lastRscCadenceMs < 3000;
     bool sensorCadenceRecent = lastCadenceSensorMs > 0 && nowMs - lastCadenceSensorMs < 3000;
     if (!cadenceFromAppleWatch() && !cadenceAvailable && !rscCadenceRecent && !sensorCadenceRecent &&
@@ -1350,14 +1349,14 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
 }
 
 bool fitshowtreadmill::autoPauseWhenSpeedIsZero() {
-    if (lastStart == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStart + 10000))
+    if (lastStart == 0 || QZClock::currentMSecsSinceEpoch() > (lastStart + 10000))
         return true;
     else
         return false;
 }
 
 bool fitshowtreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
+    if ((lastStop == 0 || QZClock::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
         return true;
     else
         return false;

@@ -147,7 +147,7 @@ void metric::store(double v, bool applyGainAndOffset, bool includeZeroInStats) {
         v = applySettings(v, applyGainAndOffset);
 
     // UTC: no local-time conversion on every value; callers only use differences (msecsTo/secsTo) and epoch
-    QDateTime now = QDateTime::currentDateTimeUtc();
+    QDateTime now = QZClock::currentDateTimeUtc();
     // std::isfinite, not v != INFINITY: NaN != NaN, so v != INFINITY lets a NaN (sqrt of a negative, 0/0) through
     if (v != m_value && std::isfinite(v)) {
         m_valueChanged = now;
@@ -213,6 +213,7 @@ void metric::clear(bool accumulator) {
     if (accumulator) {
         m_offset = m_value;
     }
+    m_leftOut = 0;
     m_resumed = 0;
     m_interrupted = 0;
     m_awaitsTotal = false;
@@ -389,7 +390,24 @@ double metric::average20s() {
 
 void metric::operator=(double v) { setValue(v); }
 
-void metric::operator+=(double v) { store(m_value + v, true, false); }
+void metric::operator+=(double v) {
+    if (m_held || m_afterHold) {
+        m_afterHold = false;
+        v = 0;
+    }
+    store(m_value + v, true, false);
+}
+
+void metric::addMeasured(double v) {
+    m_afterHold = false;
+    store(m_value + v, true, false);
+}
+
+void metric::hold(bool on) {
+    if (m_held && !on)
+        m_afterHold = true;
+    m_held = on;
+}
 
 double metric::min() { return m_min; }
 

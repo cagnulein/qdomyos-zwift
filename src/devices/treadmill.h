@@ -88,6 +88,11 @@ class treadmill : public bluetoothdevice {
     void groundContactSensor(double groundContact) override;
     void verticalOscillationSensor(double verticalOscillation) override;
 
+  public:
+    // Whether the watts are measured rather than estimated: an external power sensor, or the
+    // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
+    virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
+
   protected:
     QMap<QString, WorkoutMetric> workoutMetrics() override;
     void workoutResumed(const QMap<QString, metric::State> &state) override;
@@ -95,10 +100,6 @@ class treadmill : public bluetoothdevice {
     // Set by a driver when the console reports the calories: the energy model then leaves them
     // as they are
     bool caloriesFromConsole = false;
-
-    // Whether the watts are measured rather than estimated: an external power sensor, or the
-    // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
-    virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
 
   private:
     bool caloriesModelEnabled();

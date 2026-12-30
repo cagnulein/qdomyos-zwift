@@ -75,6 +75,7 @@ Item {
             }
             root.requestedPage = page
             webView.url = page + window.ui.webThemeFragment()
+            webNotice.check()
         }
     }
 
@@ -134,8 +135,13 @@ Item {
     BusyIndicator {
         id: busy
         anchors.centerIn: parent
-        visible: !root.pageLoaded
-        running: !root.pageLoaded
+        visible: !root.pageLoaded && !webNotice.missing
+        running: !root.pageLoaded && !webNotice.missing
+    }
+
+    WebViewNotice {
+        id: webNotice
+        view: webView
     }
 
     Component.onCompleted: portPoller.start()

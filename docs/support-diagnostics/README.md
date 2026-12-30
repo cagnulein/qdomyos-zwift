@@ -15,11 +15,11 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Rower telemetry and protocol intake](rower-telemetry.md)
 - [Test and beta build verification](test-builds.md), including [Peloton console live-metric acquisition before watch pairing](test-builds.md#an-embedded-peloton-bike-starts-qz-but-cannot-initialize-or-read-the-bike)
 - [Profiles and settings storage](profiles.md)
-- [GPX and training program control](training-programs.md), including [Garmin planned-workout download intake](training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear)
+- [GPX and training program control](training-programs.md), including [Garmin planned-workout download intake](training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear) and [Peloton class timing and effort](training-programs.md#peloton-class-transitions-lag-or-effort-differs-from-the-displayed-target)
 - [Treadmill control diagnostics](treadmill-controls.md), including [Pause/Resume speed and console totals](treadmill-controls.md#qz-pause-preserves-local-totals-but-treadmill-resumes-at-minimum-speed-or-resets-its-console)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
-- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work)
+- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work), [Apple Health/Fitness splits](workout-recording.md#apple-health-or-fitness-shows-a-completed-treadmill-workout-but-no-interval-splits), and [missing warm-up laps](workout-recording.md#automatic-program-laps-omit-the-end-of-the-warm-up)
 - [Power and training metrics](power-metrics.md)
 
 

@@ -26,6 +26,10 @@
         <translation>Tamanho</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Este tamanho mostra apenas o valor. Para MÉD, MÁX ou um gráfico, escolha um maior.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Mostrar MÉD e MÁX</translation>
     </message>
@@ -355,6 +359,7 @@
     </message>
     <message>
         <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
         <translation>d &apos;de&apos; MMMM &apos;de&apos; yyyy</translation>
     </message>
     <message>
@@ -3193,6 +3198,17 @@ Deseja atualizar as configurações do QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Não é possível abrir esta página</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Esta versão do QZ não tem um componente para mostrar páginas web.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3766,6 +3782,10 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Enviar ao Apple Saúde</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Reproduzir treino</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Excluir treino</translation>
     </message>
@@ -4069,6 +4089,10 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Conexão com o equipamento perdida. Os respetivos dados não são registados até a conexão ser restabelecida.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nenhuma métrica ativada</translation>
     </message>
@@ -4221,7 +4245,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Velocidade do ventilador</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Trabalho (kJ)</translation>
     </message>
     <message>
@@ -4486,7 +4510,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/D</translation>
+        <translation>N/D</translation>
     </message>
     <message>
         <source>3s avg</source>
@@ -4617,7 +4641,7 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>, frequência cardíaca máxima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joules </translation>
     </message>
     <message>
@@ -4726,6 +4750,32 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Não foi possível compartilhar o arquivo FIT deste treino</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Termine primeiro o treino retomado</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Não foi possível ler o arquivo do treino</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Para reproduzir este treino, ative somente &quot;%1&quot; entre os dispositivos simulados e reinicie o QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reprodução pronta: %1. Pressione Iniciar</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reprodução iniciada: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>A reprodução terminou, o treino está pausado</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Licença aprovada!</translation>
     </message>
@@ -4819,6 +4869,24 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>O treino de %1 foi interrompido: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Percurso: %1 de %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Programa de treino: passo %1 de %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Programa de treino: passo %1 de %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Toque em Iniciar para continuar.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5227,11 +5295,11 @@ e reinicie o QZ</translation>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation>Navegar à esquerda</translation>
+        <translation>Nav. esq.</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation>Navegar à direita</translation>
+        <translation>Nav. dir.</translation>
     </message>
     <message>
         <source>Cadence (spm)</source>
@@ -5256,6 +5324,16 @@ e reinicie o QZ</translation>
     <message>
         <source>Avg %1 / %2 min</source>
         <translation>Média %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadência (salt./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. alvo (salt./min)</translation>
     </message>
 </context>
 <context>
@@ -5981,7 +6059,7 @@ Permitir que o QZ altere esse valor?
     </message>
     <message>
         <source>FitPro remote control rejected. Use the treadmill console.</source>
-        <translation>Controlo remoto FitPro rejeitado. Utilize a consola da passadeira.</translation>
+        <translation>Controle remoto FitPro rejeitado. Use o console da esteira.</translation>
     </message>
 </context>
 <context>
@@ -7857,8 +7935,12 @@ Permitir que o QZ altere esse valor?
         <translation>Apenas para Android e iOS: QZ lerá a inclinação em tempo real do aplicativo Zwift e ajustará a inclinação no seu esteira. Não funciona em treino</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Apenas para PC onde o QZ está rodando no mesmo dispositivo Zwift. Este ajuste ativa a IA (Inteligência Artificial) no QZ, que lerá a inclinação do Zwift do aplicativo Zwift e ajustará a inclinação na sua esteira. Um pop-up sobre gravação de tela aparecerá para notificar isso.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift Esteira Inclinação Automática (leitura de tela por IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Apenas para Android e PC onde o QZ está rodando no mesmo dispositivo que o Zwift. Este ajuste ativa a IA (Inteligência Artificial) no QZ, que lerá a inclinação do Zwift do aplicativo Zwift e ajustará a inclinação na sua esteira. Um pop-up sobre gravação de tela aparecerá para notificar isso.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8311,8 +8393,8 @@ Insira-o abaixo:</translation>
         <translation>Inclinação Máx.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Define o valor máximo de inclinação da sua esteira (para reduzir o movimento de inclinação). Padrão é -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Define o valor máximo de inclinação da sua esteira (para reduzir o movimento de inclinação). Padrão é 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8360,8 +8442,8 @@ Insira-o abaixo:</translation>
         <translation>Esteira FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Se você tiver uma bicicleta FTMS genérica e os blocos não aparecerem na tela principal do QZ, selecione aqui o nome Bluetooth da sua bicicleta.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Se você tiver uma esteira FTMS genérica e os blocos não aparecerem na tela principal do QZ, selecione aqui o nome Bluetooth da sua esteira.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
@@ -8972,7 +9054,7 @@ OBSERVAÇÕES IMPORTANTES:
         <translation>Enviar inclinação real para a conexão virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Por padrão, o QZ envia à conexão virtual Bluetooth/DIRCON a inclinação atual da esteira. Ao ativar esta opção, envia o valor sem aplicar os ajustes de inclinação. Padrão: falso.</translation>
     </message>
     <message>
@@ -9020,7 +9102,7 @@ OBSERVAÇÕES IMPORTANTES:
         <translation>Atraso de Inclinação:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Isso desacelera as mudanças de inclinação, acrescentando um intervalo entre elas. Esse ajuste não se aplica a todos os modelos de esteira e bicicleta. O padrão é 0.</translation>
     </message>
     <message>
@@ -9360,7 +9442,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Ventilador</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joules</translation>
     </message>
     <message>
@@ -9434,6 +9516,14 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
         <translation>Android 16 e posterior: numa passadeira, o chip da barra de estado mostra esta métrica em vez de «Métrica do Live Update (Android)». Predefinição: odômetro.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvar o treino quando a esteira parar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Encerra e salva o treino do QZ quando uma esteira FTMS compatível informa uma parada (Stop) pelo console. A pausa não encerra o treino. Padrão: desativado.</translation>
     </message>
     <message>
         <source>Manual</source>
@@ -9832,7 +9922,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo simulado (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula a conexão do QZ a uma bicicleta. Quando ativado, o QZ calcula kcal com base na frequência cardíaca. Use, por exemplo, para: ○ Registrar dados de aulas Peloton sem equipamento conectado, como aulas de força ou ioga. ○ Organizar os blocos no painel do QZ sem conectar o equipamento. ○ Usar o aplicativo QZ para Apple Watch sem conectar o equipamento.</translation>
     </message>
     <message>
@@ -9904,7 +9994,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Notificação do Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Apenas Android: ative isso para forçar o Android a não encerrar o QZ quando ele estiver em segundo plano</translation>
     </message>
     <message>
@@ -10093,7 +10183,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use Console Gears</source>
-        <translation>Usar mudanças da consola</translation>
+        <translation>Usar marchas do console</translation>
     </message>
     <message>
         <source>Treadmill Calories from Walking/Running Model</source>
@@ -10101,7 +10191,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Treadmills whose console does not report calories. Calories come from belt speed, incline and your weight, height, age and sex, using a walking model below your walk-to-run speed (set by your height) and a running model above it. Turn off to use the power-based value instead. A console that reports calories, an external power sensor (Stryd etc.), and Calculate Calories from Heart Rate when it is on, still take priority.</source>
-        <translation>Para esteiras cuja consola não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de uma consola, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
+        <translation>Para esteiras cujo console não envia calorias. As calorias são calculadas a partir da velocidade da esteira, da inclinação e do seu peso, altura, idade e sexo: um modelo de caminhada abaixo da sua velocidade de transição da caminhada para a corrida (definida pela sua altura) e um modelo de corrida acima dela. Desative para usar em vez disso o valor baseado na potência. As calorias de um console, um sensor de potência externo (Stryd, etc.) e Calcular Calorias a partir da Frequência Cardíaca (quando ativo) continuam a ter prioridade.</translation>
     </message>
     <message>
         <source>Trixter X-Dream Bike Options (Windows/Linux only)</source>
@@ -10181,7 +10271,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Virtual Gearing Profile</source>
-        <translation>Perfil de mudanças virtuais</translation>
+        <translation>Perfil de marchas virtuais</translation>
     </message>
     <message>
         <source>Mixed Terrain (1×24)</source>
@@ -10201,7 +10291,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the same sequential gearing profile as in Rouvy.</source>
-        <translation>Seleciona o mesmo perfil de mudanças sequenciais que no Rouvy.</translation>
+        <translation>Seleciona o mesmo perfil de marchas sequenciais que no Rouvy.</translation>
     </message>
     <message>
         <source>Use Zwift Right Controller Only</source>
@@ -10229,7 +10319,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.</source>
-        <translation>Use os botões Di2 nas manetes de travão para mudar de relação no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir uma mudança) e o outro a D-FLY Ch2 (descer uma mudança). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
+        <translation>Use os botões Di2 nas manetes de travão para mudar as marchas no QZ. No E-TUBE Project, atribua um botão a D-FLY Ch1 (subir marcha) e o outro a D-FLY Ch2 (descer marcha). Depois, feche o E-TUBE para que o desviador possa estabelecer ligação.</translation>
     </message>
     <message>
         <source>Swap Ch1 / Ch2</source>
@@ -10237,7 +10327,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Ch1 becomes gear down and Ch2 gear up.</source>
-        <translation>Ch1 passa a descer uma mudança e Ch2 a subir uma mudança.</translation>
+        <translation>Ch1 passa a descer marcha e Ch2 a subir marcha.</translation>
     </message>
     <message>
         <source>ProForm/NordicTrack Generic (Experimental)</source>
@@ -10281,7 +10371,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
-        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas definições das mudanças. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
+        <translation>Seleciona o sensor de velocidade Bluetooth CSC montado na roda. A circunferência da roda é obtida nas configurações de marchas. A potência em watts é uma estimativa que deve ser validada no rolo de treino.</translation>
     </message>
     <message>
         <source>External Power Meter ERG Bias Compensation</source>
@@ -10309,19 +10399,19 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Gears Max:</source>
-        <translation>Mudança máxima:</translation>
+        <translation>Marcha máxima:</translation>
     </message>
     <message>
         <source>Maximum gear value allowed. Default is 999.</source>
-        <translation>Valor máximo permitido para as mudanças. O valor predefinido é 999.</translation>
+        <translation>Valor máximo de marcha permitido. O padrão é 999.</translation>
     </message>
     <message>
         <source>Gears Min:</source>
-        <translation>Mudança mínima:</translation>
+        <translation>Marcha mínima:</translation>
     </message>
     <message>
         <source>Minimum gear value allowed. Default is -999.</source>
-        <translation>Valor mínimo permitido para as mudanças. O valor predefinido é -999.</translation>
+        <translation>Valor mínimo de marcha permitido. O padrão é -999.</translation>
     </message>
     <message>
         <source>DKN H2O AR (TC174, experimental)</source>
@@ -10329,7 +10419,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
-        <translation>Apenas para o antigo aparelho de remo DKN TC174. Defina FTMS Bike e FTMS Rower como Desativado e reinicie o QZ. Suporte de diagnóstico apenas de leitura.</translation>
+        <translation>Apenas para o antigo remo DKN TC174. Defina “Bike FTMS” e “Remo FTMS” como “Desativado” e reinicie o QZ. Suporte de diagnóstico somente leitura.</translation>
     </message>
 </context>
 <context>
@@ -10654,7 +10744,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>Velocidade do ventilador embutido na esteira (apenas esteira)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Joules</translation>
     </message>
     <message>
@@ -11229,7 +11319,7 @@ Padrão: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>order index:</source>
-        <translation>Índice de ordenação:</translation>
+        <translation type="vanished">Índice de ordenação:</translation>
     </message>
     <message>
         <source>Steering Big Buttons</source>
@@ -11558,7 +11648,7 @@ Padrão: A = -0.96, B = 1.33</translation>
         <translation>FC Máx</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Joules atuais</translation>
     </message>
     <message>

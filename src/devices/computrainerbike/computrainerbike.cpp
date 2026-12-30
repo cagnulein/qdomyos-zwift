@@ -212,6 +212,7 @@ void computrainerbike::innerWriteResistance() {
         emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
         forceResistance(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
                                                        // i'm using the gears in the inclination
+        Inclination = requestInclination; // the bike is not sending back the inclination
         requestInclination = -100;
     }
 }
@@ -236,7 +237,7 @@ void computrainerbike::update() {
 
         int Buttons, Status;
         bool calibration;
-        double Power, HeartRate, cadence, speed, RRC, Load, Gradient;
+        double Power, HeartRate, cadence, speed, RRC;
         uint8_t ss[24];
         // get latest telemetry
         myComputrainer->getTelemetry(Power, HeartRate, cadence, speed, RRC, calibration, Buttons, ss, Status);
@@ -258,8 +259,8 @@ void computrainerbike::update() {
         m_watt = Power;
         emit debug(QStringLiteral("Current Watt: ") + QString::number(watts()));
 
-        Inclination = Gradient;
-        emit debug(QStringLiteral("Current Inclination: ") + QString::number(Gradient));
+        // not in the telemetry: it's set by the app, by the training program and by innerWriteResistance()
+        emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
 
         if (watts())
             KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
