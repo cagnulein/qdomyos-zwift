@@ -12,6 +12,11 @@
 #include <QRegularExpression>
 #include <QStringList>
 
+bool DeviceRegistry::requiresRestrictedFtmsBikeStartup(const QString &advertisedName, bool manuallyEnabled) {
+    // The SF-B1805 SMART was verified with the existing Hammer Racer support enabled.
+    return manuallyEnabled || advertisedName.startsWith(QStringLiteral("SF-B1805"), Qt::CaseInsensitive);
+}
+
 bool DeviceRegistry::isKingsmithFtmsTreadmill(const QString &advertisedName) {
     static const QStringList prefixes = {
         QStringLiteral("KS-NACH-X18F3"),
@@ -663,6 +668,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
          }},
         {QStringLiteral("ftmsbike"), BIKE, [](const Context &c) {
              return ((c.name.startsWith("FS-") && c.hammerRacerS && !c.fitshow_rower) ||
+                     requiresRestrictedFtmsBikeStartup(c.name) ||
                      c.upperName.startsWith("HS-5000L") ||
                      (c.upperName.startsWith(QStringLiteral("ICONSOLE+")) && c.toorx_ftms) ||
                      (c.upperName.startsWith("DI") && c.name.length() == 2) || (c.upperName.startsWith("AS6-")) ||

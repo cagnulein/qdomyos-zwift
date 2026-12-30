@@ -2924,6 +2924,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 kettlerRacerSBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kettlerRacerSBike);
             } else if (((b.name().startsWith("FS-") && hammerRacerS && !fitshow_rower) ||
+                        DeviceRegistry::requiresRestrictedFtmsBikeStartup(b.name()) ||
                         b.name().toUpper().startsWith("HS-5000L") ||
                         (b.name().toUpper().startsWith(QStringLiteral("ICONSOLE+")) && toorx_ftms ) ||
                         (b.name().toUpper().startsWith("DI") && b.name().length() == 2) || // Elite smart trainer #1682
