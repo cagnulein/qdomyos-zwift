@@ -33,6 +33,9 @@ Item {
         anchors.top: loadButton.bottom
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
+        // Off the screen while a QML popup is open over it (main.qml, popupsOverNativeViews).
+        // Moved, not hidden: a hidden native view loses its surface (see ChartJsTest.qml)
+        anchors.horizontalCenterOffset: -window.nativeViewOffset
         width: parent.width
 
         url: "https://whatsonzwift.com/workouts"

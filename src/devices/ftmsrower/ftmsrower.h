@@ -39,6 +39,15 @@ class ftmsrower : public rower {
   public:
     ftmsrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    void clearStats() override;
+    void setPaused(bool p) override;
+    bool usesCalibratedDistance() const;
+
+  protected:
+    void updateCalibratedDistance(const QDateTime &now);
+    void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
+    enum class PM5StrokeSource { None, Concept2, Ftms };
+    void updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source);
 
   private:
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
@@ -46,7 +55,6 @@ class ftmsrower : public rower {
     void startDiscover();
     uint16_t watts() override;
     void forceResistance(resistance_t requestResistance);
-    void parseConcept2Data(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);
 
     QTimer *refresh;
 
@@ -57,6 +65,9 @@ class ftmsrower : public rower {
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
     QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QDateTime calibratedDistanceTimestamp;
+    double calibratedDistancePreviousSpeed = 0.0;
+    void resetCalibratedDistanceClock();
     uint8_t firstStateChanged = 0;
     volatile int notificationSubscribed = 0;
 
@@ -74,6 +85,8 @@ class ftmsrower : public rower {
     bool ICONSOLE_PLUS = false;
     bool FITSHOW = false;
     bool DOMYOS = false;
+    bool TC_ROWER = false;
+    bool WDK_PACE_POWER = false;
 
     bool WATER_ROWER = false;
     bool DFIT_L_R = false;
@@ -86,6 +99,8 @@ class ftmsrower : public rower {
     double lastStrokesCount = 0;
     
     // PM5 specific variables
+    uint16_t pm5LastRawStrokeCount = 0;
+    PM5StrokeSource pm5StrokeSource = PM5StrokeSource::None;
     uint8_t pm5RowState = 0;
     bool pm5RowStateReceived = false;
 

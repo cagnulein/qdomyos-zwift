@@ -1,5 +1,6 @@
 #include "zwiftworkout.h"
 #include <QDebug>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QXmlStreamReader>
@@ -11,6 +12,31 @@ QList<trainrow> zwiftworkout::load(const QString &filename, QString *description
     QFile input(filename);
     input.open(QIODevice::ReadOnly);
     return load(input.readAll(), description, tags);
+}
+
+bool zwiftworkout::isZwiftWorkoutFile(const QString &filename, const QString &extension) {
+    const QString ext = extension.isEmpty() ? QFileInfo(filename).suffix().toUpper() : extension.toUpper();
+    if (ext == QStringLiteral("ZWO"))
+        return true;
+
+    if (ext != QStringLiteral("XML"))
+        return false;
+
+    QFile input(filename);
+    if (!input.open(QIODevice::ReadOnly))
+        return false;
+
+    QXmlStreamReader stream(&input);
+    while (!stream.atEnd()) {
+        stream.readNext();
+        if (stream.isStartElement()) {
+            const QString rootName = stream.name().toString();
+            return rootName.compare(QStringLiteral("workout_file"), Qt::CaseInsensitive) == 0 ||
+                   rootName.compare(QStringLiteral("Workout"), Qt::CaseInsensitive) == 0;
+        }
+    }
+
+    return false;
 }
 
 bool zwiftworkout::durationAsDistance(QString sportType, QString durationType) {
@@ -54,6 +80,73 @@ double zwiftworkout::speedFromPace(int Pace) {
     return speed;
 }
 
+double zwiftworkout::normalizeIncline(double incline) {
+    if (incline == -100)
+        return incline;
+
+    // Zwift workout files may store incline either as a fraction (0.02 = 2%)
+    // or as a percent value (2.0 = 2%). QZ trainrows use percent values.
+    if (qAbs(incline) <= 0.40)
+        return incline * 100.0;
+
+    return incline;
+}
+
+static bool xmlAttributeDouble(const QXmlStreamAttributes &atts, const QString &name, double *value) {
+    for (const QXmlStreamAttribute &attribute : atts) {
+        if (attribute.name().compare(name, Qt::CaseInsensitive) == 0) {
+            bool ok = false;
+            const double parsed = attribute.value().toDouble(&ok);
+            if (ok && value != nullptr)
+                *value = parsed;
+            return ok;
+        }
+    }
+    return false;
+}
+
+static bool xmlAttributeUInt(const QXmlStreamAttributes &atts, const QString &name, uint32_t *value) {
+    double parsed = 0.0;
+    if (!xmlAttributeDouble(atts, name, &parsed))
+        return false;
+    if (value != nullptr)
+        *value = static_cast<uint32_t>(parsed);
+    return true;
+}
+
+static trainrow rowFromDirectRunningStep(uint32_t duration, double speedKph, double incline, int cadence) {
+    trainrow row;
+    row.duration = QTime(0, 0, 0, 0).addSecs(duration);
+    row.forcespeed = 1;
+    row.speed = speedKph;
+    if (incline != -100)
+        row.inclination = zwiftworkout::normalizeIncline(incline);
+    if (cadence != -1)
+        row.cadence = cadence;
+    return row;
+}
+
+// The timeoffset of a text event counts from the start of its segment, but a ramp or an interval set is loaded
+// as many rows and the training program counts from the start of the row: put each event on the row it falls in.
+static void applyTextEvents(QList<trainrow> &list, int segmentStart, const QList<trainrow::TextEvent> &events) {
+    if (segmentStart < 0 || segmentStart >= list.length())
+        return;
+
+    for (trainrow::TextEvent evt : events) {
+        int row = segmentStart;
+        while (row < list.length() - 1) {
+            const uint32_t rowSeconds = QTime(0, 0, 0, 0).secsTo(list.at(row).duration);
+            // a row by distance has no duration
+            if (rowSeconds == 0 || evt.timeoffset < rowSeconds)
+                break;
+            evt.timeoffset -= rowSeconds;
+            row++;
+        }
+        list[row].textEvents.append(evt);
+        qDebug() << "Applied text event to trainrow at index" << row << "timeoffset=" << evt.timeoffset;
+    }
+}
+
 void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType, const QString &durationType,
                               QList<trainrow> &list, const char *tag, ...) {
     va_list args;
@@ -69,6 +162,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
         double Incline = -100;
         int Pace = -1;
         int Cadence = -1;
+        int CadenceResting = -1;
         repeat = va_arg(args, uint32_t);
         if (repeat <= 0)
             repeat = 1;
@@ -79,6 +173,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
         Pace = va_arg(args, int);
         Cadence = va_arg(args, int);
         Incline = va_arg(args, double);
+        CadenceResting = va_arg(args, int);
         for (uint32_t i = 0; i < repeat; i++) {
             trainrow row;
             if (!durationAsDistance(sportType, durationType))
@@ -90,10 +185,11 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
                 double speed = speedFromPace(Pace);
                 row.speed = ((60.0 / speed) * 60.0) * OnPower;
                 if(Incline != -100)
-                    row.inclination = Incline * 100;
+                    row.inclination = normalizeIncline(Incline);
             } else {
                 row.power = OnPower * settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
             }
+            row.cadence = Cadence;
             list.append(row);
             if (!durationAsDistance(sportType, durationType))
                 row.duration = QTime(OffDuration / 3600, (OffDuration % 3600) / 60, OffDuration % 60, 0);
@@ -104,12 +200,11 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
                 double speed = speedFromPace(Pace);
                 row.speed = ((60.0 / speed) * 60.0) * OffPower;
                 if(Incline != -100)
-                    row.inclination = Incline * 100;
+                    row.inclination = normalizeIncline(Incline);
             } else {
                 row.power = OffPower * settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
             }
-            if(Cadence != -1)
-                row.cadence = Cadence;
+            row.cadence = CadenceResting;
             qDebug() << "TrainRow" << row.toString();
             list.append(row);
         }
@@ -165,7 +260,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
 
                 // Set inclination if provided
                 if (Incline != -100) {
-                    row.inclination = Incline * 100;
+                    row.inclination = normalizeIncline(Incline);
                 }
 
                 qDebug() << "TrainRow" << row.toString();
@@ -204,7 +299,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
                     }
                 }
                 if(Incline != -100)
-                    row.inclination = Incline * 100;
+                    row.inclination = normalizeIncline(Incline);
                 qDebug() << "TrainRow" << row.toString();
                 list.append(row);
             }
@@ -255,7 +350,7 @@ void zwiftworkout::convertTag(double thresholdSecPerKm, const QString &sportType
             row.distance = Duration / 1000.0;
 
         if(Incline != -100) {
-            row.inclination = Incline * 100;
+            row.inclination = normalizeIncline(Incline);
         }
 
         if(Cadence != -1)
@@ -310,6 +405,7 @@ QList<trainrow> zwiftworkout::loadJSON(const QString &input, QString *descriptio
                     double OffPower = 1;
                     int Pace = -1;
                     int Cadence = -1;
+                    int CadenceResting = -1;
                     repeat = element[QStringLiteral("Repeat")].toInt();
                     if (!repeat)
                         repeat = 1;
@@ -323,8 +419,11 @@ QList<trainrow> zwiftworkout::loadJSON(const QString &input, QString *descriptio
                     if (element.contains(QStringLiteral("Cadence"))) {
                         Cadence = element[QStringLiteral("Cadence")].toInt();
                     }
+                    if (element.contains(QStringLiteral("CadenceResting"))) {
+                        CadenceResting = element[QStringLiteral("CadenceResting")].toInt();
+                    }
                     convertTag(0.0, sportType, durationType, list, type.toUtf8().constData(), repeat, OnDuration,
-                               OffDuration, OnPower, OffPower, Pace, Cadence);
+                               OffDuration, OnPower, OffPower, Pace, Cadence, -100.0, CadenceResting);
                 } else if (type == QStringLiteral("FreeRide")) {
                     uint32_t Duration = 1;
                     // double FlatRoad = 1;
@@ -382,6 +481,14 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
     QSettings settings;
     QList<trainrow> list;
     QXmlStreamReader stream(input);
+    // An explicit workout incline anywhere in the file takes precedence.
+    QXmlStreamReader inclineScan(input);
+    bool hasExplicitIncline = false;
+    while (!inclineScan.atEnd()) {
+        inclineScan.readNext();
+        if (inclineScan.isStartElement() && inclineScan.attributes().hasAttribute(QStringLiteral("Incline")))
+            hasExplicitIncline = true;
+    }
     double thresholdSecPerKm = 0;
     double localFtpOverride = -1.0;
     QString sportType = QStringLiteral("");
@@ -394,6 +501,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
     // Storage for text events to associate with current workout segment
     QList<trainrow::TextEvent> pendingTextEvents;
     int currentSegmentStartIndex = -1;
+    bool currentSegmentIsSteadyState = false;
 
     while (!stream.atEnd()) {
         stream.readNext();
@@ -415,10 +523,30 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 tags->append("#" + atts.value(QStringLiteral("name")).toString() + " ");
             }
         } else if (name.toLower().contains(QStringLiteral("textevent"))) {
+            // The Intervals.icu step description may contain (inc:1.5).
+            // It is a percentage, not the fractional ZWO Incline attribute.
+            if (stream.isStartElement() && !hasExplicitIncline && currentSegmentIsSteadyState &&
+                sportType.contains(QStringLiteral("run"), Qt::CaseInsensitive) &&
+                currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.size() &&
+                atts.hasAttribute(QStringLiteral("message")) &&
+                (!atts.hasAttribute(QStringLiteral("timeoffset")) ||
+                 atts.value(QStringLiteral("timeoffset")) == QStringLiteral("0"))) {
+                const QString message = atts.value(QStringLiteral("message")).toString();
+                const int start = message.indexOf(QStringLiteral("(inc:"), 0, Qt::CaseInsensitive);
+                const int end = start < 0 ? -1 : message.indexOf(QLatin1Char(')'), start + 5);
+                if (start >= 0 && end > start + 5 &&
+                    message.indexOf(QStringLiteral("(inc:"), end + 1, Qt::CaseInsensitive) < 0) {
+                    bool ok = false;
+                    const double incline = message.mid(start + 5, end - start - 5).trimmed().toDouble(&ok);
+                    if (ok && qIsFinite(incline))
+                        list[currentSegmentStartIndex].inclination = incline;
+                }
+            }
             // Parse text event
             if (atts.hasAttribute(QStringLiteral("timeoffset")) && atts.hasAttribute(QStringLiteral("message"))) {
                 trainrow::TextEvent evt;
-                evt.timeoffset = atts.value(QStringLiteral("timeoffset")).toUInt();
+                // Zwift also writes fractions of a second, e.g. "60.000004"
+                evt.timeoffset = qRound(qMax(0.0, atts.value(QStringLiteral("timeoffset")).toDouble()));
                 evt.message = atts.value(QStringLiteral("message")).toString();
                 pendingTextEvents.append(evt);
                 qDebug() << "Found textevent: timeoffset=" << evt.timeoffset << " message=" << evt.message;
@@ -433,16 +561,32 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 localFtpOverride = val;
         } else if (!atts.isEmpty()) {
             // Apply pending text events to previous segment before starting new one
-            if (currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.length() && !pendingTextEvents.isEmpty()) {
-                list[currentSegmentStartIndex].textEvents = pendingTextEvents;
-                qDebug() << "Applied" << pendingTextEvents.length() << "text events to trainrow at index" << currentSegmentStartIndex;
-            }
+            applyTextEvents(list, currentSegmentStartIndex, pendingTextEvents);
 
             // Mark start of new segment and clear pending text events
             currentSegmentStartIndex = list.length();
+            currentSegmentIsSteadyState = name.compare(QStringLiteral("SteadyState"), Qt::CaseInsensitive) == 0;
             pendingTextEvents.clear();
 
-            if (name.contains(QStringLiteral("IntervalsT"))) {
+            if (name.compare(QStringLiteral("Step"), Qt::CaseInsensitive) == 0) {
+                uint32_t Duration = 1;
+                double Speed = 0.0;
+                double Incline = -100;
+                int Cadence = -1;
+
+                xmlAttributeUInt(atts, QStringLiteral("Duration"), &Duration);
+                xmlAttributeDouble(atts, QStringLiteral("Speed"), &Speed);
+                xmlAttributeDouble(atts, QStringLiteral("Incline"), &Incline);
+                double cadenceValue = -1.0;
+                if (xmlAttributeDouble(atts, QStringLiteral("Cadence"), &cadenceValue))
+                    Cadence = static_cast<int>(cadenceValue);
+
+                if (Speed > 0.0) {
+                    trainrow row = rowFromDirectRunningStep(Duration, Speed, Incline, Cadence);
+                    qDebug() << "TrainRow" << row.toString();
+                    list.append(row);
+                }
+            } else if (name.contains(QStringLiteral("IntervalsT"))) {
                 uint32_t repeat = 1;
                 uint32_t OnDuration = 1;
                 uint32_t OffDuration = 1;
@@ -450,6 +594,7 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 double OffPower = 1;
                 int Pace = -1;
                 int Cadence = -1;
+                int CadenceResting = -1;
                 double Incline = -100;
 
                 if (atts.hasAttribute(QStringLiteral("Repeat"))) {
@@ -473,12 +618,15 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 if (atts.hasAttribute(QStringLiteral("Cadence"))) {
                     Cadence = atts.value(QStringLiteral("Cadence")).toUInt();
                 }
+                if (atts.hasAttribute(QStringLiteral("CadenceResting"))) {
+                    CadenceResting = atts.value(QStringLiteral("CadenceResting")).toUInt();
+                }
                 if (atts.hasAttribute(QStringLiteral("Incline"))) {
                     Incline = atts.value(QStringLiteral("Incline")).toDouble();
                 }
 
                 convertTag(thresholdSecPerKm, sportType, durationType, list, name.toUtf8().constData(), repeat,
-                           OnDuration, OffDuration, OnPower, OffPower, Pace, Cadence, Incline);
+                           OnDuration, OffDuration, OnPower, OffPower, Pace, Cadence, Incline, CadenceResting);
             } else if (name.contains(QStringLiteral("FreeRide"))) {
                 uint32_t Duration = 1;
                 // double FlatRoad = 1;
@@ -525,13 +673,16 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
             } else if (name.contains(QStringLiteral("SteadyState"))) {
                 uint32_t Duration = 1;
                 double Power = 1;
+                double Speed = 0.0;
                 int Pace = -1;
                 double Incline = -100;
                 int Cadence = -1;
+                bool hasSpeed = false;
 
                 if (atts.hasAttribute(QStringLiteral("Duration"))) {
                     Duration = atts.value(QStringLiteral("Duration")).toDouble();
                 }
+                hasSpeed = xmlAttributeDouble(atts, QStringLiteral("Speed"), &Speed);
                 if (atts.hasAttribute(QStringLiteral("pace"))) {
                     Pace = atts.value(QStringLiteral("pace")).toUInt();
                 }
@@ -547,17 +698,20 @@ QList<trainrow> zwiftworkout::load(const QByteArray &input, QString *description
                 if (atts.hasAttribute(QStringLiteral("Cadence"))) {
                     Cadence = atts.value(QStringLiteral("Cadence")).toUInt();
                 }
-                convertTag(thresholdSecPerKm, sportType, durationType, list, name.toUtf8().constData(), Duration, Power,
-                           Pace, Incline, Cadence);
+                if (hasSpeed && (sportType.isEmpty() || sportType.toLower().contains(QStringLiteral("run")))) {
+                    trainrow row = rowFromDirectRunningStep(Duration, Speed * 3.6, Incline, Cadence);
+                    qDebug() << "TrainRow" << row.toString();
+                    list.append(row);
+                } else {
+                    convertTag(thresholdSecPerKm, sportType, durationType, list, name.toUtf8().constData(), Duration, Power,
+                               Pace, Incline, Cadence);
+                }
             }
         }
     }
 
     // Apply any remaining text events to the last segment
-    if (currentSegmentStartIndex >= 0 && currentSegmentStartIndex < list.length() && !pendingTextEvents.isEmpty()) {
-        list[currentSegmentStartIndex].textEvents = pendingTextEvents;
-        qDebug() << "Applied" << pendingTextEvents.length() << "text events to final trainrow at index" << currentSegmentStartIndex;
-    }
+    applyTextEvents(list, currentSegmentStartIndex, pendingTextEvents);
 
     // Apply ftpOverride: scale power values relative to the FTP used during convertTag()
     if (localFtpOverride > 0) {

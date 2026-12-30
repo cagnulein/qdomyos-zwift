@@ -28,6 +28,7 @@ public:
     void setHost(const QString& host);
     void setPort(quint16 port);
     bool isConnected() const;
+    QString host() const { return m_host; }
     void setDevice(bluetoothdevice* device);
     void subscribeToControlTopics();
     void publishDiscoveryConfig();
@@ -49,6 +50,8 @@ private:
     void publishOnlineStatus();
     void setupMQTTClient();
     void publishToTopic(const QString& topic, const QVariant& value);
+    void publishMomentaryButtonPress(const QString& topic);
+    void publishDefaultZwiftControllerStates();
     void connectToHost();
     QString getUserNickname() const;
     QString getBaseTopic() const;

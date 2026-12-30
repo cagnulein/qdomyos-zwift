@@ -212,6 +212,7 @@ void computrainerbike::innerWriteResistance() {
         emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
         forceResistance(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
                                                        // i'm using the gears in the inclination
+        Inclination = requestInclination; // the bike is not sending back the inclination
         requestInclination = -100;
     }
 }
@@ -229,10 +230,14 @@ void computrainerbike::update() {
             settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
         bool disable_hr_frommachinery =
             settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+        bool externalCadenceSensorEnabled =
+            !settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
+                .toString()
+                .startsWith(QStringLiteral("Disabled"));
 
         int Buttons, Status;
         bool calibration;
-        double Power, HeartRate, cadence, speed, RRC, Load, Gradient;
+        double Power, HeartRate, cadence, speed, RRC;
         uint8_t ss[24];
         // get latest telemetry
         myComputrainer->getTelemetry(Power, HeartRate, cadence, speed, RRC, calibration, Buttons, ss, Status);
@@ -242,27 +247,26 @@ void computrainerbike::update() {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime())));
         emit debug("Current Distance: " + QString::number(Distance.value()));
-        Cadence = cadence;
-        emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
-        if (Cadence.value() > 0) {
-            CrankRevs++;
-            LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
+        if (!externalCadenceSensorEnabled) {
+            Cadence = cadence;
+            if (Cadence.value() > 0) {
+                CrankRevs++;
+                LastCrankEventTime += (uint16_t)(1024.0 / (((double)(Cadence.value())) / 60.0));
+            }
         }
+        emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
 
         m_watt = Power;
         emit debug(QStringLiteral("Current Watt: ") + QString::number(watts()));
 
-        Inclination = Gradient;
-        emit debug(QStringLiteral("Current Inclination: ") + QString::number(Gradient));
+        // not in the telemetry: it's set by the app, by the training program and by innerWriteResistance()
+        emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
 
         if (watts())
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 /
                       ((double)lastRefreshCharacteristicChanged.msecsTo(
-                          QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                            //* 3.5) / 200 ) / 60
+                          QDateTime::currentDateTime()))));
         /*
                                                                   Resistance = resistance;
                                                                   m_pelotonResistance = (100 / 32) * Resistance.value();
