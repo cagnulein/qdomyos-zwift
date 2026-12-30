@@ -681,6 +681,10 @@ bool ftmsbike::isMerachS29C(const QString &deviceName) {
     return deviceName.startsWith(QStringLiteral("MRK-S29C-"), Qt::CaseInsensitive);
 }
 
+bool ftmsbike::usesResistanceLevelOnlyControl(const QString &deviceName) {
+    return isMerachS29C(deviceName);
+}
+
 bool ftmsbike::uses16BitResistanceForDevice(const QString &deviceName) {
     // Apply the Matrix R30 XR FTMS control and 16-bit resistance workaround
     // to all MX-RB devices, regardless of their Bluetooth name suffix.
@@ -1277,7 +1281,7 @@ void ftmsbike::update() {
         // A new Matrix XR connection must not turn the initial gear change
         // (-1 -> 0) into an unsolicited resistance command before 2AD9 is ready.
         if (!bodytoneSlope && (requestResistance != -1 ||
-            (gearChanged && replayGearChange && (!FS_IB50 || !fsIb50PhysicalGearChangePending) &&
+            (!usesResistanceLevelOnlyControl(bluetoothDevice.name()) && gearChanged && replayGearChange && (!FS_IB50 || !fsIb50PhysicalGearChangePending) &&
              !uses16BitResistanceForDevice(bluetoothDevice.name())))) {
             bool deferResistanceRequest = false;
             if (requestResistance > 100) {
@@ -1291,7 +1295,8 @@ void ftmsbike::update() {
             // bike::changeResistance() already includes gearsModifier() when
             // the custom resistance/watt table is enabled.
             // Do not apply it a second time in this FTMS path.
-            if (R200_nativeGearObserved || cscbike::useCustomResistancePowerTable())
+            if (usesResistanceLevelOnlyControl(bluetoothDevice.name()) || R200_nativeGearObserved ||
+                cscbike::useCustomResistancePowerTable())
                 gearMultiplier = 0;
             else if (REEBOK || TUNTURI_E50_168)
                 gearMultiplier = 1;
@@ -2871,6 +2876,12 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
 // Keep the pre-existing standalone choice separate from virtual FTMS replay.
 ftmsbike::StandaloneInclinationAction ftmsbike::standaloneInclinationForUpdate(
     bool ftmsConnected, bool bodytoneSlope, bool replayAllowed, double &grade) {
+    if (usesResistanceLevelOnlyControl(bluetoothDevice.name())) {
+        // GPX and virtual FTMS already translate grade to resistance. Never
+        // replay a stale grade as a physical simulation command.
+        requestInclination = -100;
+        return StandaloneInclinationAction::None;
+    }
     if (ftmsConnected || bodytoneSlope)
         return StandaloneInclinationAction::None;
     if (requestInclination != -100) {

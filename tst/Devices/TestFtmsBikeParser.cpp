@@ -612,6 +612,11 @@ class FtmsBikeSimulationReplayTestAccess {
 
     static void tick(ftmsbike &bike) { bike.update(); }
     static void stopTimer(ftmsbike &bike) { bike.refresh->stop(); }
+    static void resistanceLevelOnlyReady(ftmsbike &bike) {
+        bike.resistance_lvl_mode = true;
+        bike.initDone = true;
+    }
+    static void requestStop(ftmsbike &bike) { bike.requestStop = 1; }
     static virtualbike *attachVirtualBike(ftmsbike &bike, bool dircon) {
         auto *manager = dircon ? new DirconManager(&bike, 0, 1.0) : nullptr;
         auto *v = new virtualbike(&bike, false, false, 0, 1.0, false, manager);
@@ -1141,4 +1146,42 @@ TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
     EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C")));
     EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
     EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
+}
+
+// Anonymized control events from the recorded session. Exercise the same
+// update entry point as GPX and the on-screen gear button.
+TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyRecordedGpxStopAndGearReplay) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S29C-TEST"), 0);
+    device.hardwareReady = true;
+    Access::resistanceLevelOnlyReady(device);
+    for (int target = 1; target <= 5; ++target) {
+        device.changeResistance(target);
+        Access::tick(device);
+        ASSERT_EQ(1, device.writes.size());
+        EXPECT_EQ(ftmsbike::ftmsResistanceTargetPacket(target, 1, 32), device.writes.takeFirst());
+    }
+    // 15:36:51: GPX's existing translation supplies 12, followed by grade.
+    device.changeResistance(12);
+    device.changeInclination(6.86673, 6.86673);
+    Access::tick(device);
+    expectWrite("047800");
+    Access::requestStop(device);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    // After reconnection the recorded free-ride request is level 5.
+    device.changeResistance(5);
+    Access::tick(device);
+    expectWrite("043200");
+    device.setGears(1);
+    Access::tick(device);
+    expectWrite("043c00");
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST(FtmsBikeParserTest, ResistanceLevelOnlyFeatureIsExplicitlyScoped) {
+    EXPECT_TRUE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("mrk-s29c-1234")));
+    EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("MRK-S28-1234")));
+    EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("SUITO")));
 }
