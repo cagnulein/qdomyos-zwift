@@ -413,7 +413,24 @@ double bike::gearsModifier(double requestedGear) {
     return gear;
 }
 
+void bike::shiftGearFromApp(int direction) {
+    shiftGear(direction, true);
+}
+
+void bike::shiftGear(int direction, bool fromApp) {
+    QSettings settings;
+    const bool ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+    const bool custom = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+    const double step = (ratio || custom) ? 1 :
+        settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble();
+    setGearsFromSource((custom ? m_gears : gears()) + direction * step, fromApp);
+}
+
 void bike::setGears(double gears) {
+    setGearsFromSource(gears, false);
+}
+
+void bike::setGearsFromSource(double gears, bool fromApp) {
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
     bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
@@ -429,11 +446,10 @@ void bike::setGears(double gears) {
 
     virtualbike *virtualBike = VirtualBike();
     const qint64 lastFtmsFrame = virtualBike ? virtualBike->whenLastFTMSFrameReceived() : 0;
-    const bool externalControllerActive =
-        lastFtmsFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastFtmsFrame + 2000;
     const bool ergModeActive =
         settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-    if (!externalControllerActive && ergModeActive && RequestedPower.value() > 0 && homeform::singleton()) {
+    if (shouldTranslateGearToPower(fromApp, lastFtmsFrame, QDateTime::currentMSecsSinceEpoch(),
+                                   ergModeActive, RequestedPower.value()) && homeform::singleton()) {
         if (gears > m_gears) {
             qDebug() << "Standalone ERG: translating gear up to target power jog";
             homeform::singleton()->keyboardPlus(QStringLiteral("target_power"));

@@ -661,6 +661,9 @@ class FtmsBikeSimulationReplayTestAccess {
             v.writeP2AD9->changePower(static_cast<quint8>(raw.at(1)) |
                                       (static_cast<quint8>(raw.at(2)) << 8));
     }
+    static void ageDirconLoad(virtualbike &v, qint64 ageMs) {
+        v.lastDirconFTMSFrameReceived = QDateTime::currentMSecsSinceEpoch() - ageMs;
+    }
     static void disconnectBleOrIos(virtualbike &v) { v.appClientDisconnected(); }
     static void disconnectDircon(virtualbike &v) { v.dirconManager->clientDisconnected(); }
 };
@@ -1013,6 +1016,28 @@ TEST_F(FtmsSimulationGearReplayTest, DirconProtobufLocalAndRemoteGearsUseConnect
     EXPECT_FALSE(v->ftmsDeviceConnected());
     EXPECT_DOUBLE_EQ(-100, device.pendingInclination());
     EXPECT_TRUE(Access::pendingReplay(device, true).isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, ExternalRelativeGearsDuringSparseErgHandover) {
+    auto *v = setupTransport(true);
+    settings.qsettings.setValue(QZSettings::gears_gain, 1.1);
+    settings.qsettings.setValue(QZSettings::gears_offset, -0.3);
+    device.setGears(-0.3);
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("041861")));
+    expectWrite("056100");
+    ASSERT_TRUE(settings.qsettings.value(QZSettings::zwift_erg).toBool());
+    // Simulated time since last load corresponds to the first lost shift.
+    Access::ageDirconLoad(*v, 2415);
+    const char *ratios[] = {"042a0410a89101", "042a0410b09f01", "042a0410b8ad01",
+                            "042a0410c0bb01", "042a0410f3cb01", "042a0410a8dc01"};
+    for (int i = 0; i < 6; ++i) {
+        ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex(ratios[i])));
+        EXPECT_NEAR(device.gears(), -0.3 + (i + 1) * 1.1, 1e-9);
+        EXPECT_DOUBLE_EQ(97, device.lastRequestedPower().value());
+    }
+    ASSERT_EQ(CP_OK, Access::receiveDircon(*v, QByteArray::fromHex("042a0410f3cb01")));
+    EXPECT_NEAR(device.gears(), -0.3 + 5 * 1.1, 1e-9);
+    EXPECT_DOUBLE_EQ(97, device.lastRequestedPower().value());
 }
 
 TEST_F(FtmsSimulationGearReplayTest, IosBridgeCapturedSimulationAndGearCallbacks) {
