@@ -6,6 +6,7 @@
 
 #include "Tools/testsettings.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
+#include "devices/nordictrackifitadbtreadmill/nordictrackifitadbtreadmill.h"
 #include "devices/proformtreadmill/proformtreadmill.h"
 #include "devices/ypootreadmill/ypootreadmill.h"
 #include "qzsettings.h"
@@ -177,3 +178,47 @@ TEST_F(HorizonRscCadenceTest, WithoutASelectedSensorRscIsUsedAsBefore) {
     Access::feedRsc(device, 70);
     EXPECT_DOUBLE_EQ(device.currentCadence().value(), 70);
 }
+
+#ifndef Q_OS_ANDROID
+// Exercise the exact FitPro distance update with a synthetic console sample,
+// including a brief positive belt speed report after Pause. No hardware commands.
+class FitProWorkoutAverageTestAccess {
+  public:
+    static void enableLocalReader(nordictrackifitadbtreadmill &device) { device.grpcInitialized = true; }
+    static void addSample(nordictrackifitadbtreadmill &device, double km, double seconds) {
+        if (!device.isPaused())
+            device.elapsed += seconds;
+        device.recordWorkoutDistanceIncrement(km);
+    }
+};
+
+TEST(FitProWorkoutAverageTest, PauseDoesNotChangeDisplayAveragesOrExportedDistancePolicy) {
+    TestSettings settings(QStringLiteral("QZTests"), QStringLiteral("FitProWorkoutAverage"));
+    settings.qsettings.clear();
+    settings.activate();
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::nordictrack_ifit_adb_remote, false);
+    settings.qsettings.setValue(QZSettings::miles_unit, false);
+    nordictrackifitadbtreadmill device(true, true);
+    FitProWorkoutAverageTestAccess::enableLocalReader(device);
+    device.clearStats();
+    device.setPaused(false);
+    FitProWorkoutAverageTestAccess::addSample(device, 1.0, 300.0);
+    EXPECT_NEAR(12.0, device.displayAverageSpeedKmh(), 1e-9);
+    EXPECT_EQ(QTime(0, 5), device.displayAveragePace());
+    device.setPaused(true);
+    FitProWorkoutAverageTestAccess::addSample(device, 0.007, 2.0);
+    FitProWorkoutAverageTestAccess::addSample(device, 0.0, 10.0);
+    EXPECT_NEAR(1.007, device.odometer(), 1e-9);
+    EXPECT_NEAR(12.0, device.displayAverageSpeedKmh(), 1e-9);
+    EXPECT_EQ(QTime(0, 5), device.displayAveragePace());
+    device.setPaused(false);
+    FitProWorkoutAverageTestAccess::addSample(device, 0.75, 300.0);
+    EXPECT_NEAR(1.757, device.odometer(), 1e-9);
+    EXPECT_NEAR(10.5, device.displayAverageSpeedKmh(), 1e-9);
+    EXPECT_EQ(QTime(0, 5, 43), device.displayAveragePace());
+    device.clearStats();
+    EXPECT_DOUBLE_EQ(0.0, device.displayAverageSpeedKmh());
+    EXPECT_EQ(QTime(0, 0), device.displayAveragePace());
+}
+#endif

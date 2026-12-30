@@ -867,8 +867,8 @@ void nordictrackifitadbtreadmill::update() {
         }
 
         if (!firstDataReceived) {
-            Distance += ((Speed.value() / (double)3600.0) /
-                        ((double)1000.0 / (double)(lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
+            recordWorkoutDistanceIncrement((Speed.value() / (double)3600.0) /
+                                           ((double)1000.0 / (double)(lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
         }
         lastTimeDataReceived = QDateTime::currentDateTime();
         firstDataReceived = false;
@@ -997,12 +997,34 @@ void nordictrackifitadbtreadmill::changeInclinationRequested(double grade, doubl
     changeInclination(grade, percentage);
 }
 
+void nordictrackifitadbtreadmill::recordWorkoutDistanceIncrement(double incrementKm) {
+    // Preserve the existing odometer and exported data, even when a last positive
+    // speed arrives during Pause. The workout timer stops, so those metres must
+    // not contribute to the displayed averages.
+    Distance += incrementKm;
+    const double excluded = workoutDistanceExcludedDuringPause(incrementKm, isPaused());
+    if (excluded > 0.0)
+        displayPausedDistance += excluded;
+}
+
+void nordictrackifitadbtreadmill::clearStats() {
+    treadmill::clearStats();
+    displayPausedDistance.clear(true);
+}
+
+QMap<QString, bluetoothdevice::WorkoutMetric> nordictrackifitadbtreadmill::workoutMetrics() {
+    auto metrics = treadmill::workoutMetrics();
+    if (grpcInitialized)
+        metrics.insert(QStringLiteral("displayPausedDistance"), {&displayPausedDistance, metric::RESUME_COUNTER});
+    return metrics;
+}
+
 double nordictrackifitadbtreadmill::displayAverageSpeedKmh() {
     // The local FitPro reader assigns Speed only when the console value changes.
     // A sample average would weight each change equally instead of its duration.
     // Keep the legacy OCR/remote path unchanged and use the workout totals for
     // this local reader's display only; FIT/Strava and instantaneous speed stay as before.
-    return grpcInitialized ? workoutAverageSpeedFromTotals(odometer(), elapsed.value())
+    return grpcInitialized ? workoutAverageSpeedFromTotals(odometer(), elapsed.value(), displayPausedDistance.value())
                            : treadmill::displayAverageSpeedKmh();
 }
 

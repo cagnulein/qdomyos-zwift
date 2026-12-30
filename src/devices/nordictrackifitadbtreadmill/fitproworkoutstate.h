@@ -18,11 +18,15 @@ inline FitProInitialWorkoutState fitproInitialWorkoutState(int previousState, in
 
 // Use the already calibrated workout distance and active workout timer. No
 // sampling-frequency bias, new setting or additional distance accumulation.
-inline double workoutAverageSpeedFromTotals(double distanceKm, double elapsedSeconds) {
-    if (!std::isfinite(distanceKm) || !std::isfinite(elapsedSeconds) ||
-        distanceKm <= 0.0 || elapsedSeconds <= 0.0)
+inline double workoutDistanceExcludedDuringPause(double incrementKm, bool paused) {
+    return paused && std::isfinite(incrementKm) && incrementKm > 0.0 ? incrementKm : 0.0;
+}
+
+inline double workoutAverageSpeedFromTotals(double distanceKm, double elapsedSeconds, double excludedDistanceKm = 0.0) {
+    if (!std::isfinite(distanceKm) || !std::isfinite(elapsedSeconds) || !std::isfinite(excludedDistanceKm) ||
+        excludedDistanceKm < 0.0 || distanceKm <= excludedDistanceKm || elapsedSeconds <= 0.0)
         return 0.0;
-    const double average = distanceKm / elapsedSeconds * 3600.0;
+    const double average = (distanceKm - excludedDistanceKm) / elapsedSeconds * 3600.0;
     return std::isfinite(average) ? average : 0.0;
 }
 

@@ -39,10 +39,23 @@ TEST(FitProWorkoutStateTest, AverageSpeedIncludesConstantSpeedWithoutRepeatedSam
 }
 
 TEST(FitProWorkoutStateTest, WorkoutTimerExcludesPauseAndResetClearsAverage) {
-    // The same distance and workout timer during a manual pause retain the average.
-    EXPECT_DOUBLE_EQ(12.0, workoutAverageSpeedFromTotals(1.0, 300.0));
-    EXPECT_DOUBLE_EQ(12.0, workoutAverageSpeedFromTotals(1.0, 300.0));
-    EXPECT_NEAR(10.5, workoutAverageSpeedFromTotals(1.75, 600.0), 1e-9);
+    double total = 1.0, excluded = 0.0, elapsed = 300.0;
+    EXPECT_DOUBLE_EQ(12.0, workoutAverageSpeedFromTotals(total, elapsed, excluded));
+    // The belt reports a positive speed beyond Pause, then zero. The exported
+    // total still follows the existing driver; only the displayed average excludes it.
+    for (double increment : {0.005, 0.002, 0.0}) {
+        total += increment;
+        excluded += workoutDistanceExcludedDuringPause(increment, true);
+        EXPECT_NEAR(12.0, workoutAverageSpeedFromTotals(total, elapsed, excluded), 1e-9);
+        EXPECT_EQ(300, workoutAveragePaceSeconds(workoutAverageSpeedFromTotals(total, elapsed, excluded), false));
+    }
+    EXPECT_NEAR(1.007, total, 1e-9);
+    // On resume only the new moving distance is included and the timer advances.
+    const double resumedDistance = 0.75;
+    total += resumedDistance;
+    excluded += workoutDistanceExcludedDuringPause(resumedDistance, false);
+    elapsed += 300.0;
+    EXPECT_NEAR(10.5, workoutAverageSpeedFromTotals(total, elapsed, excluded), 1e-9);
     EXPECT_DOUBLE_EQ(0.0, workoutAverageSpeedFromTotals(0.0, 0.0));
     EXPECT_EQ(0, workoutAveragePaceSeconds(0.0, false));
 }

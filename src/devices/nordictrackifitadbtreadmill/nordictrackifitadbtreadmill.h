@@ -77,6 +77,7 @@ class nordictrackifitadbtreadmill : public treadmill {
     bool connected() override;
     double displayAverageSpeedKmh() override;
     QTime displayAveragePace() override;
+    void clearStats() override;
     bool canStartStop() override;
     double minStepSpeed() override { return 0.1; }
     bool changeFanSpeed(uint8_t speed) override;
@@ -84,7 +85,14 @@ class nordictrackifitadbtreadmill : public treadmill {
     void setIphoneRunningCadence(int strides);
 #endif
 
+  protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
+
   private:
+    friend class FitProWorkoutAverageTestAccess;
+    void recordWorkoutDistanceIncrement(double incrementKm);
+    metric displayPausedDistance;
+
     struct DisplayValue {
         QString value;
         QString label;
