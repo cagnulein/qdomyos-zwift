@@ -910,6 +910,7 @@ macos/lockscreen.h \
 ios/M3iIOS-Interface.h \
 material.h \
 devices/mcfbike/mcfbike.h \
+qzclock.h \
 metric.h \
 devices/nautiluselliptical/nautiluselliptical.h \
 devices/nautilustreadmill/nautilustreadmill.h \

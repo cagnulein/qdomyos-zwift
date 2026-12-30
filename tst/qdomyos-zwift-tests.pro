@@ -5,7 +5,7 @@ include(gtest_dependency.pri)
 
 TEMPLATE = app
 
-RESOURCES += Devices/ypoom5distance.qrc
+RESOURCES += Devices/ypoom5distance.qrc Devices/logreplay.qrc
 
 CONFIG += console c++17
 CONFIG -= app_bundle
@@ -121,6 +121,7 @@ SOURCES += \
         Devices/TestComputrainerInclination.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
+        Devices/TestLogReplay.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \
