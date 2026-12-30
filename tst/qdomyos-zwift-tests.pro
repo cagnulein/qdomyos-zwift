@@ -97,6 +97,7 @@ SOURCES += \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
+        Devices/TestToorxSrx500Gatt.cpp \
         Devices/TestKeepBikeParser.cpp \
         Devices/TestFitshowRowerParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \

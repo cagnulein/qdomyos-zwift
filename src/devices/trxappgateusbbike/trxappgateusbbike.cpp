@@ -907,6 +907,17 @@ void trxappgateusbbike::btinit(bool startTape) {
     initDone = true;
 }
 
+trxappgateusbbike::Srx500Gatt trxappgateusbbike::selectSrx500Gatt(const QList<QBluetoothUuid> &services) {
+    const QBluetoothUuid fff0(QStringLiteral("0000fff0-0000-1000-8000-00805f9b34fb"));
+    const QBluetoothUuid issc(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+    if (!services.contains(fff0) && services.contains(issc)) {
+        return {issc, QBluetoothUuid(QStringLiteral("49535343-8841-43f4-a8d4-ecbe34729bb3")),
+                QBluetoothUuid(QStringLiteral("49535343-1e4d-4bd9-ba61-23c647249616"))};
+    }
+    return {fff0, QBluetoothUuid(QStringLiteral("0000fff2-0000-1000-8000-00805f9b34fb")),
+            QBluetoothUuid(QStringLiteral("0000fff1-0000-1000-8000-00805f9b34fb"))};
+}
+
 void trxappgateusbbike::stateChanged(QLowEnergyService::ServiceState state) {
 
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
@@ -933,6 +944,12 @@ void trxappgateusbbike::stateChanged(QLowEnergyService::ServiceState state) {
             uuidNotify2 = QStringLiteral("49535343-4c8a-39b3-2f49-511cff073b7e");
         }
 
+        if (bike_type == TYPE::TOORX_SRX_500) {
+            const auto gatt = selectSrx500Gatt(m_control->services());
+            uuidWrite = gatt.write.toString();
+            uuidNotify1 = gatt.notify.toString();
+        }
+
         QBluetoothUuid _gattWriteCharacteristicId(uuidWrite);
         QBluetoothUuid _gattNotify1CharacteristicId(uuidNotify1);
         QBluetoothUuid _gattNotify2CharacteristicId(uuidNotify2);
@@ -941,6 +958,12 @@ void trxappgateusbbike::stateChanged(QLowEnergyService::ServiceState state) {
         gattNotify1Characteristic = gattCommunicationChannelService->characteristic(_gattNotify1CharacteristicId);
         if (bike_type == TYPE::IRUNNING || bike_type == TYPE::CHANGYOW) {
             gattNotify2Characteristic = gattCommunicationChannelService->characteristic(_gattNotify2CharacteristicId);
+        }
+
+        if (bike_type == TYPE::TOORX_SRX_500 &&
+            (!gattWriteCharacteristic.isValid() || !gattNotify1Characteristic.isValid())) {
+            emit debug(QStringLiteral("SRX 500 missing write or notify characteristic"));
+            return;
         }
 
         Q_ASSERT(gattWriteCharacteristic.isValid());
@@ -1149,6 +1172,11 @@ void trxappgateusbbike::serviceScanDone(void) {
             bike_type = HOP_SPORT_HS_090H_2;
             uuid = uuid2;
         }
+    }
+
+    if (bike_type == TYPE::TOORX_SRX_500) {
+        uuid = selectSrx500Gatt(m_control->services()).service.toString();
+        emit debug(QStringLiteral("SRX 500 selected service ") + uuid);
     }
 
     QBluetoothUuid _gattCommunicationChannelServiceId(uuid);

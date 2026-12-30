@@ -37,6 +37,12 @@ class trxappgateusbbike : public bike {
   public:
     trxappgateusbbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                       double bikeResistanceGain);
+    struct Srx500Gatt {
+        QBluetoothUuid service;
+        QBluetoothUuid write;
+        QBluetoothUuid notify;
+    };
+    static Srx500Gatt selectSrx500Gatt(const QList<QBluetoothUuid> &services);
     bool connected() override;
     resistance_t maxResistance() override { return 32; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
