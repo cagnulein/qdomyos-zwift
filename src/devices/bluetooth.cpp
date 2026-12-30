@@ -5640,6 +5640,7 @@ void bluetooth::restart() {
     // the sensors go with the machine: the 5 minutes of heartRateSensorScan() start again when it is back
     heartRateSensorScanTimer.stop();
     heartRateSensorScanStartedMs = 0;
+    heartRateSensorScanDone = false;
     stopHeartRateBeltDiscovery();
     devices.clear();
     strongestRssi.clear();

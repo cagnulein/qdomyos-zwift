@@ -10319,7 +10319,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     </message>
     <message>
         <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
-        <translation>如果 QZ 啟動時找不到感測器，請點按首頁上的「踏頻」或「步數」磚重新搜尋。若要自動搜尋，請在「心率選項」中開啟「啟動時搜尋心率感測器」。</translation>
+        <translation>如果 QZ 啟動時找不到感測器，請點按首頁上的「踏頻 / 步頻」或「步數」磚重新搜尋。若要自動搜尋，請在「心率選項」中開啟「啟動時搜尋心率感測器」。</translation>
     </message>
 </context>
 <context>

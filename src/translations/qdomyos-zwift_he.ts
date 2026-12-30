@@ -10244,7 +10244,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
-        <translation>אם QZ לא מוצא את החיישן בהתחלה, הקש על האריח &quot;קדנס&quot; או &quot;Step Count&quot; בדף הבית כדי לחפש שוב. לחיפוש אוטומטי, הפעל את &quot;חפש חיישן דופק בתחילת האימון&quot; תחת &quot;Heart Rate Options&quot;.</translation>
+        <translation>אם QZ לא מוצא את החיישן בהתחלה, הקש על האריח &quot;Cadence / קדנס&quot; או &quot;Step Count&quot; בדף הבית כדי לחפש שוב. לחיפוש אוטומטי, הפעל את &quot;חפש חיישן דופק בתחילת האימון&quot; תחת &quot;Heart Rate Options&quot;.</translation>
     </message>
 </context>
 <context>

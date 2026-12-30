@@ -10244,7 +10244,7 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
-        <translation>यदि शुरू होने पर QZ को सेंसर नहीं मिलता, तो फिर से खोजने के लिए होम पेज पर &quot;कैडेंस&quot; या &quot;Step Count&quot; टाइल पर टैप करें। अपने आप खोजने के लिए &quot;Heart Rate Options&quot; में &quot;शुरू होने पर हृदय गति सेंसर खोजें&quot; चालू करें।</translation>
+        <translation>यदि शुरू होने पर QZ को सेंसर नहीं मिलता, तो फिर से खोजने के लिए होम पेज पर &quot;Cadence / कैडेंस&quot; या &quot;Step Count&quot; टाइल पर टैप करें। अपने आप खोजने के लिए &quot;Heart Rate Options&quot; में &quot;शुरू होने पर हृदय गति सेंसर खोजें&quot; चालू करें।</translation>
     </message>
 </context>
 <context>
