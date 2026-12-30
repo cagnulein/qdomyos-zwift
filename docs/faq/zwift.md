@@ -342,3 +342,20 @@ The buttons control QZ's virtual gears, not the physical derailleur configuratio
 If QZ already receives automatic incline from Zwift without OCR, leave **Zwift Treadmill Climb Portal** off. An iPhone/iPad setup owner explicitly confirmed that enabling it stopped incline response in Zwift's Climb Portal and disabling it restored control. Restart QZ after changing the setting.
 
 For grade scaling, use **Zwift Inclination Gain** in **Advanced Settings** instead: 1 leaves the received grade unchanged, while 0.5 halves it. The same owner reported matching the displayed Climb Portal grade at gain 1 but using gain 0.5 on normal courses; these are setup-specific values, not universal targets. Check the [incline gain and offset guidance](treadmill-troubleshooting.md#zwift-incline-through-qz-feels-about-twice-as-steep-as-expected-what-should-i-change) and verify small changes safely. Separate [QZ profiles](profiles.md) can retain different gain settings if needed.
+
+## QZ finds my trainer but not Zwift Click V2. Can the timing of the Bluetooth scan matter?
+
+When QZ owns the controller rather than Zwift, enable **Zwift Click** under **Accessories > Zwift Device Options** and leave **Get Gears from Zwift** disabled. If the trainer connects but the Click is missing:
+
+1. Fully close QZ, Zwift, MyWhoosh and any Bluetooth scanner or other fitness app that could hold the controller.
+2. Keep one Click V2 close to the phone and wake it by pressing a button immediately before launching QZ. Leave the second controller asleep while testing one at a time.
+3. Open QZ immediately and continue pressing the Click buttons during the first **10–15 seconds** of device discovery.
+4. After the trainer connects, check whether QZ recognizes the Click and whether its local gear tile changes with button presses.
+
+A Wahoo KICKR CORE 2 owner on Android beta **2.22.0-internal.25** confirmed that this timing restored Click recognition and gear changes. The trainer's missing metrics had already been resolved separately by [removing the old Android pairing](bike-troubleshooting.md#my-wahoo-kickr-is-detected-but-will-not-connect-or-provide-metrics-could-an-old-bluetooth-pairing-be-involved). Long-session stability and external-app control were not yet established. If QZ cannot see the Click at all, an independent Bluetooth scan can help distinguish discovery from connection problems; disconnect the scanner before retrying QZ.
+
+## Can I keep the Gymstick Racer's physical resistance buttons working in Zwift without automatic hill resistance?
+
+Yes. On Zwift's Paired Devices screen, keep the **Gymstick Racer SB-RCR** paired as Power Source and Cadence, but disconnect it from the **Resistance / Controllable** role. A Gymstick owner confirmed this was sufficient to prevent Zwift overriding manual resistance changes, without using QZ.
+
+If you also want QZ to bridge the bike, QZ's FTMS driver recognizes the `FS-SB-RCR` model and preserves its native resistance levels (see [PR #5331](https://github.com/cagnulein/qdomyos-zwift/pull/5331), merged into master). Connect the physical bike to QZ, disable **Auto Resistance** in QZ, then pair QZ's virtual bike as Power Source and Cadence in Zwift, leaving Resistance disconnected. This is code-verified configuration guidance; the owner confirmed the direct Zwift workaround, not a separate QZ bridge test. Neither setup follows Zwift hill or ERG resistance targets automatically.

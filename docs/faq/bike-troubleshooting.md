@@ -7,6 +7,8 @@ If QZ discovers an iConsole-compatible bike (for example, a Stream UB VIII adver
 
 In a confirmed Stream UB VIII support case, enabling **iConsole bike** restored cadence and other metrics. If the heart-rate tile remains at zero, try setting QZ's **Heart Rate Belt Name** selection to **Disabled** when you want to use heart rate provided through the bike. The same rider confirmed that this restored both the handlebar heart-rate readings and readings from a compatible chest belt connected through the bike; resistance control also worked. If you instead want QZ to connect directly to a separate Bluetooth chest strap, select that strap explicitly.
 
+A **FlowFitness UB5i** owner whose iPhone showed treadmill tiles and zero bike metrics for an `iConsole+` device reported working MyWhoosh power and cadence after trying the bicycle profiles. Search QZ settings for **Toorx/iConsole Bike**, enable it with **Toorx FTMS Bike** off, and restart. If live bike metrics are still absent, try **Toorx FTMS Bike** instead (disable the first option before restarting). Current QZ discovery distinguishes these two protocol paths. The owner did not identify which of the two profiles succeeded, so do not treat either as a guaranteed UB5i profile. Physical resistance control was not verified.
+
 ## QZ detects my bike, but the bike metrics stay at zero. What should I try?
 
 If QZ recognizes the bike but cadence, power, speed, or other bike data are not updating while other sources such as heart rate still work:
@@ -334,3 +336,28 @@ Yes, in a confirmed setup with two iPhones and a wired connection to the Yesoul 
 4. While pedalling, verify that the display continues mirroring and that QZ receives changing metrics.
 
 The owner confirmed that disconnecting the Yesoul app while leaving the cable connected restored simultaneous screen casting and QZ connectivity, with live speed and cadence in QZ. This does not bypass Yesoul's screen activation or membership requirements, establish support for wireless casting, or confirm that every metric matches the Yesoul app.
+
+## QZ shows cadence and resistance, but watts, speed and distance are all zero. Could a power calibration setting be responsible?
+
+Check **Settings > Advanced Settings > Watt Gain**. If it is set to **0**, QZ's power multiplier suppresses the reported watts. When **Speed calculates on Power** is enabled, speed and distance may remain at zero too because the speed calculation has no usable power input.
+
+Unless you have a measured calibration that requires different values, restore **Watt Gain = 1.00** and **Watt Offset = 0**, save and restart QZ. Reconnect the bike and check the metrics while pedalling before pairing a training app.
+
+A **Merach S26S** owner confirmed this restored the missing metrics. This verifies recovery of the readings, not their absolute accuracy. Do not reset a valid power calibration on other equipment merely because its speed differs from the training app's virtual speed.
+
+## Why does the current Watts tile show zero with NPE CABLE and Speed Calculates on Power enabled?
+
+In older builds the NPE CABLE driver could clear valid power while the virtual speed was still zero, before a separate cadence notification arrived. If **Speed calculates on Power** is enabled and current watts stay at zero despite nonzero average or maximum watts, update to a QZ build containing [PR #6137](https://github.com/cagnulein/qdomyos-zwift/pull/6137), which is merged into master.
+
+An NPE CABLE user confirmed the updated build worked after testing this configuration. The fix is specific to the CABLE driver in power-based speed mode; it is not a general zero-watts fix for unrelated Bluetooth power meters.
+
+## My MYX bike transmits cadence but very low power. Can I recalibrate its Bluetooth power sensor without the original subscription app?
+
+For the MYX bike with a compatible Bluetooth Cycling Power sensor advertising with the `BKSNSR` prefix, standard offset compensation may restore usable power when the sensor sends very low watts even during pedalling.
+
+1. Close QZ, MyWhoosh and other apps using the sensor. Wake the sensor, then get off the bike and leave the left crank pointing straight up, without any load or movement.
+2. Connect to the sensor using **nRF Connect for Mobile**. In the Cycling Power service, enable indications for the **Cycling Power Control Point** characteristic (`0x2A66`).
+3. Write only **`0C`** in hexadecimal using Write with Response (standard offset compensation). Keep the crank still for about 30 seconds. A response beginning with `20 0C 01` or `10 0C 01` indicates success. If the enhanced compensation command `10` has returned `10 10 02`, that indicates the enhanced operation is unsupported, not that standard compensation necessarily fails.
+4. After a successful response, disconnect and close nRF Connect (leave Bluetooth enabled), reopen QZ and check power and cadence while pedalling. Only then connect MyWhoosh to QZ's virtual bike.
+
+A MYX owner confirmed that the standard calibration restored variable power in QZ on iOS and that the bike then worked with MyWhoosh. Resistance on that bike remained manually controlled by the knob. This is a sensor-specific confirmed procedure, consistent with the [MYX bridge's calibration implementation](https://github.com/bnevets27/MYX-Power-Cadence-Bridge/blob/main/src/main.cpp); do not write arbitrary commands to other sensors or repeat a successful calibration. Restoring usable readings does not establish accurate absolute power.

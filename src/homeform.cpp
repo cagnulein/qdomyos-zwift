@@ -8,6 +8,7 @@
 #include "devices/fakebike/fakebike.h"
 #include "devices/fakerower/fakerower.h"
 #include "devices/fitshowrower/fitshowrower.h"
+#include "devices/ftmsrower/ftmsrower.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -12486,7 +12487,9 @@ void homeform::update() {
             if (!bluetoothManager->device()->recordsCadence())
                 cadence = 0;
 
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
+            const auto *ftmsRower = qobject_cast<ftmsrower *>(bluetoothManager->device());
+            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device()) ||
+                (ftmsRower && ftmsRower->usesCalibratedDistance())) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(recordedSpeed > 0 && !isinf(recordedSpeed))
