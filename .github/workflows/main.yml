@@ -3677,7 +3677,10 @@ jobs:
         
       - name: Download artifacts
         uses: actions/download-artifact@v4
-                  
+
+      - name: Verify Raspberry Pi 64-bit release asset
+        run: test -s raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
+
       - name: Update nightly release
         uses: andelf/nightly-release@main
         env:
@@ -3752,7 +3755,7 @@ jobs:
             peloton-bike-plus-android-trial/android-debug-peloton-bike-plus.apk
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
-            raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+            raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
 
   publish-sportstech-f75-apk:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))
