@@ -373,6 +373,46 @@ TEST(FtmsBikeParserTest, PhysicalResistanceGradientRampIsBoundedInBothDirections
     EXPECT_EQ(10, ftmsbike::limitedResistanceTarget(10, 32, 0));
 }
 
+TEST(FtmsBikeParserTest, Bi9200PhysicalTargetDoesNotRestartStaleRamp) {
+    // Recorded on build 1716, December 28: target 17 at 12:37:14,
+    // native 21->20 at +3195 ms, then 14 at +4193 ms.
+    const ftmsbike::PhysicalResistanceGearLimits limits{1, 32, 5, 3000};
+    resistance_t delta = 0;
+    ASSERT_TRUE(ftmsbike::physicalResistanceGearDelta(21, 20, -1, limits, &delta));
+    EXPECT_EQ(-1, delta);
+    resistance_t target = 20;
+    resistance_t desired = ftmsbike::reanchorResistanceTarget(20, 17, 17);
+    ASSERT_EQ(20, desired);
+    EXPECT_FALSE(ftmsbike::physicalResistanceGearDelta(20, 14, -1, limits, &delta));
+    const resistance_t observed = 14;
+    ASSERT_TRUE(ftmsbike::shouldReanchorNativeResistanceTarget(true, desired, target, observed, 4193));
+    desired = target = observed;
+    // Repeated same-grade requests must not send 16, 18 or 20.
+    desired = ftmsbike::relativeResistanceTarget(desired, 5, 5);
+    const resistance_t next = ftmsbike::limitedResistanceTarget(observed, desired, 2);
+    EXPECT_EQ(14, next);
+    EXPECT_FALSE(ftmsbike::shouldWriteResistanceTarget(next, target, observed));
+
+    // A genuinely new grade or UI shift still applies to the new anchor.
+    const resistance_t newGrade = ftmsbike::relativeResistanceTarget(desired, 5, 7);
+    EXPECT_EQ(16, newGrade);
+    EXPECT_TRUE(ftmsbike::shouldWriteResistanceTarget(newGrade, target, observed));
+    EXPECT_EQ(13, ftmsbike::relativeResistanceTarget(desired, 5, 4));
+    EXPECT_TRUE(ftmsbike::shouldWriteResistanceTarget(desired + 1, target, observed));
+}
+
+TEST(FtmsBikeParserTest, NativeResistanceReanchorPreservesPendingSoftwareTargetsAndEchoWindow) {
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 14, 3999));
+    EXPECT_TRUE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 14, 4000));
+    // A real, unfinished slope or manual ramp is not a stale native target.
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 24, 20, 14, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(false, 20, 20, 14, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 20, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 0, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, 20, 20, 33, 4193));
+    EXPECT_FALSE(ftmsbike::shouldReanchorNativeResistanceTarget(true, -1, -1, 14, 4193));
+}
+
 TEST(DaumBikeControlTest, AllowsZeroPowerFallbackWithConnectedVirtualFtmsBike) {
     EXPECT_TRUE(daumbike::shouldWriteResistanceToDaum(true, true, 0));
 }

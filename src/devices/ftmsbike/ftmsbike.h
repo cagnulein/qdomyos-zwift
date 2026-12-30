@@ -117,6 +117,9 @@ class ftmsbike : public bike {
                                                   resistance_t newGradeBase);
     static resistance_t reanchorResistanceTarget(resistance_t observedLevel, resistance_t previousDesired,
                                                  resistance_t lastCommandedLevel);
+    static bool shouldReanchorNativeResistanceTarget(bool targetFromPhysicalShift, resistance_t desiredLevel,
+                                                     resistance_t previousTarget, resistance_t observedLevel,
+                                                     qint64 millisecondsSinceWrite);
     static resistance_t limitedResistanceTarget(resistance_t anchorLevel, resistance_t desiredLevel,
                                                  resistance_t maxStep);
     static bool isExpectedResistanceCommandEcho(resistance_t nativeLevel, resistance_t levelBeforeCommand,
@@ -292,6 +295,7 @@ class ftmsbike : public bike {
     resistance_t desiredPhysicalResistance = -1;
     bool lastPhysicalGearAutomaticBaseValid = false;
     bool physicalGearChangePending = false;
+    bool resistanceTargetFromPhysicalShift = false; // Last target came from telemetry, not a queued motor command.
 
     inclinationResistanceTable _inclinationResistanceTable;
 
