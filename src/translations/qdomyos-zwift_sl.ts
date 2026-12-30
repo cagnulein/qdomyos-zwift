@@ -26,6 +26,10 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Ta velikost prikazuje samo vrednost. Za povp., najv. ali grafikon izberite večjo.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Prikaži povp. in najv.</translation>
     </message>
@@ -3179,6 +3183,17 @@ Ali želite posodobiti nastavitve QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Te strani ni mogoče odpreti</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Ta različica QZ nima komponente za prikaz spletnih strani.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3726,6 +3741,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Prenesi v Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Predvajaj vadbo</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Izbriši vadbo</translation>
     </message>
@@ -4045,6 +4064,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Povezava z napravo je prekinjena. Dokler se ne vrne, se njeni podatki ne beležijo.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ni vklopljenih meritev</translation>
     </message>
@@ -4189,7 +4212,7 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -4639,7 +4662,7 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>, največji srčni utrip </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, džuli </translation>
     </message>
     <message>
@@ -4748,6 +4771,32 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Datoteke FIT te vadbe ni bilo mogoče deliti</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Najprej končajte nadaljevano vadbo</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Datoteke vadbe ni bilo mogoče prebrati</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Za predvajanje te vadbe med simuliranimi napravami vklopite samo »%1« in znova zaženite QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Predvajanje je pripravljeno: %1. Pritisnite Začni</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Predvajanje se je začelo: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Predvajanje je končano, vadba je zaustavljena</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Licenca potrjena!</translation>
     </message>
@@ -4791,6 +4840,24 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Vadba z dne %1 je bila prekinjena: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Pot: %1 od %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program vadbe: korak %1 od %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program vadbe: korak %1 od %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Za nadaljevanje pritisnite »Začni«.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6391,7 +6458,7 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -7732,8 +7799,12 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Samo za Android in iOS: QZ bo v realnem času bral naklon iz aplikacije Zwift in prilagajal naklon vaše tekalne steze. Pri vadbah ne deluje</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Samo za osebni računalnik, kadar QZ teče na isti napravi kot Zwift. Ta nastavitev v QZ vklopi UI (umetno inteligenco), ki bere naklon iz aplikacije Zwift in prilagaja naklon vaše tekalne steze. O tem vas bo obvestilo pojavno okno o snemanju zaslona.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Samodejni naklon steze za Zwift (umetna inteligenca bere zaslon)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Samo za Android in osebni računalnik, kadar QZ teče na isti napravi kot Zwift. Ta nastavitev v QZ vklopi UI (umetno inteligenco), ki bere naklon iz aplikacije Zwift in prilagaja naklon vaše tekalne steze. O tem vas bo obvestilo pojavno okno o snemanju zaslona.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8182,8 +8253,8 @@ Vnesite jo spodaj:</translation>
         <translation>Najv. naklon:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Nadomesti največji naklon vaše tekalne steze (da omejite gibanje naklona). Privzeto: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Nadomesti največji naklon vaše tekalne steze (da omejite gibanje naklona). Privzeto: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8231,7 +8302,7 @@ Vnesite jo spodaj:</translation>
         <translation>Tekalna steza FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Če imate splošno tekalno stezo FTMS in se ploščice ne prikažejo na glavnem zaslonu QZ, tukaj izberite ime Bluetooth svoje steze.</translation>
     </message>
     <message>
@@ -9024,7 +9095,7 @@ POMEMBNE OPOMBE:
         <translation>Pošlji dejanski naklon v navidezni most</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ privzeto v navidezni most Bluetooth/DIRCON pošilja trenutni naklon tekalne steze. Če to vklopite, bo namesto tega pošiljal naklon brez upoštevanja faktorja in odmika naklona. Privzeto: izklopljeno.</translation>
     </message>
     <message>
@@ -9072,7 +9143,7 @@ POMEMBNE OPOMBE:
         <translation>Zakasnitev naklona:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Upočasni spreminjanje naklona, tako da doda zakasnitev med posameznimi spremembami. Ne velja za vse modele tekalnih stez in sobnih koles. Privzeto: 0.</translation>
     </message>
     <message>
@@ -9772,8 +9843,8 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Simulirana naprava (sobno kolo)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simulira povezavo QZ s sobnim kolesom. Ko je to vklopljeno, QZ izračunava kcal na podlagi vašega srčnega utripa. Primeri uporabe te nastavitve: ○ Za zajem podatkov vadb Peloton, pri katerih ni povezane opreme (npr. vadba za moč ali joga).. ○ Za razporejanje ploščic na nadzorni plošči QZ brez povezave z opremo. ○ Za uporabo aplikacije QZ za Apple Watch brez povezave z opremo.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Simulira povezavo QZ s sobnim kolesom. Ko je to vklopljeno, QZ izračunava kcal na podlagi vašega srčnega utripa. Primeri uporabe te nastavitve: ○ Za zajem podatkov vadb Peloton, pri katerih ni povezane opreme (npr. vadba za moč ali joga). ○ Za razporejanje ploščic na nadzorni plošči QZ brez povezave z opremo. ○ Za uporabo aplikacije QZ za Apple Watch brez povezave z opremo.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9844,7 +9915,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Obvestilo Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Samo za Android: vklopite, da Android ne zapre QZ, ko teče v ozadju</translation>
     </message>
     <message>
@@ -10554,7 +10625,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Hitrost vgrajenega ventilatorja tekalne steze (samo tekalna steza)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Delo (kJ)</translation>
     </message>
     <message>
@@ -11454,7 +11525,7 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Največji utrip</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Trenutno delo</translation>
     </message>
     <message>

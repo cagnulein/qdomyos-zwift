@@ -33,6 +33,7 @@
 // node again.
 // Example: Start=First-time_setup Increase_Resistance=Resistance:_1 tap:Settings=Tiles_Options
 //          see:Speed,_Order_index:_0 none:0 told:General_Options,_Collapsed=General_Options,_Expanded
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.UiAutomation;
 import android.graphics.Rect;
 import android.os.HandlerThread;
@@ -78,6 +79,11 @@ public class AccessibilityTest {
             UiAutomation.class.getMethod("connect").invoke(automation);
         }
         try {
+            // Without interactive windows getRootInActiveWindow() may stay null on Android 9 for the
+            // whole wait: AccessibilityStressTest.java tells why
+            AccessibilityServiceInfo info = automation.getServiceInfo();
+            info.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+            automation.setServiceInfo(info);
             run(args);
         } finally {
             UiAutomation.class.getMethod("disconnect").invoke(automation);

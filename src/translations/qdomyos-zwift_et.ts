@@ -26,6 +26,10 @@
         <translation>Suurus</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>See suurus näitab ainult väärtust. KESKM., MAKS. või graafiku jaoks vali suurem.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Näita KESKM. ja MAKS.</translation>
     </message>
@@ -3179,6 +3183,17 @@ Kas soovite QZ sätteid värskendada?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Seda lehte ei saa avada</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Selles QZ versioonis puudub komponent veebilehtede kuvamiseks.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3726,6 +3741,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Laadi üles Apple Healthi</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Esita treening uuesti</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Kustuta treening</translation>
     </message>
@@ -4045,6 +4064,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Ühendus seadmega katkes. Selle andmeid ei salvestata enne, kui ühendus taastub.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ühtegi näitajat pole sisse lülitatud</translation>
     </message>
@@ -4189,8 +4212,8 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Ventil. kiirus</translation>
     </message>
     <message>
-        <source>KJouls</source>
-        <translation>KJouls</translation>
+        <source>KJoules</source>
+        <translation>Töö (kJ)</translation>
     </message>
     <message>
         <source>Elapsed</source>
@@ -4639,7 +4662,7 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>, suurim pulss </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, töö </translation>
     </message>
     <message>
@@ -4748,6 +4771,32 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Selle treeningu FIT-faili ei õnnestunud jagada</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Lõpeta kõigepealt jätkatud treening</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Treeningu faili ei õnnestunud lugeda</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Selle treeningu taasesitamiseks lülita simuleeritud seadmetest sisse ainult „%1“ ja taaskäivita QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Taasesitus on valmis: %1. Vajuta Alusta</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Taasesitus algas: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Taasesitus lõppes, treening on pausil</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Litsents on kinnitatud!</translation>
     </message>
@@ -4791,6 +4840,24 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Treening (%1) katkes: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Marsruut: %1/%2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Treeningprogramm: samm %1/%2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Treeningprogramm: samm %1/%2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Jätkamiseks vajutage „Alusta“.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6391,7 +6458,7 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Ventilaator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>
@@ -7732,8 +7799,12 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Ainult Androidile ja iOS-ile: QZ loeb Zwifti rakendusest reaalajas kallet ja muudab teie jooksulindi kallet. Zwifti treeningute ajal see ei tööta</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Ainult arvutile, kui QZ töötab samas seadmes kui Zwift. See säte lülitab sisse QZ tehisintellekti (AI), mis loeb Zwifti rakendusest Zwifti kallet ja muudab teie jooksulindi kallet. Sellest teavitab ekraani salvestamise hüpikaken.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwifti jooksulindi automaatne kalle (AI loeb ekraani)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Ainult Androidile ja arvutile, kui QZ töötab samas seadmes kui Zwift. See säte lülitab sisse QZ tehisintellekti (AI), mis loeb Zwifti rakendusest Zwifti kallet ja muudab teie jooksulindi kallet. Sellest teavitab ekraani salvestamise hüpikaken.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8182,8 +8253,8 @@ Sisestage see allpool:</translation>
         <translation>Maks. kalle:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Alistab teie jooksulindi suurima kaldeväärtuse (kalde liikumise vähendamiseks). Vaikimisi: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Alistab teie jooksulindi suurima kaldeväärtuse (kalde liikumise vähendamiseks). Vaikimisi: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8231,7 +8302,7 @@ Sisestage see allpool:</translation>
         <translation>FTMS-jooksulint:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Kui teil on üldine FTMS-jooksulint ja paane QZ põhiekraanil ei kuvata, valige siin oma jooksulindi Bluetoothi nimi.</translation>
     </message>
     <message>
@@ -9024,7 +9095,7 @@ TÄHTIS:
         <translation>Saada virtuaalsillale tegelik kalle</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Vaikimisi saadab QZ virtuaalsele Bluetooth/DIRCON-sillale jooksulindi praeguse kalde. Selle sisselülitamisel saadetakse hoopis kalle ilma kalde tegurit ja nihet arvestamata. Vaikimisi: väljas.</translation>
     </message>
     <message>
@@ -9072,7 +9143,7 @@ TÄHTIS:
         <translation>Kalde viivitus:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Aeglustab kalde muutmist, lisades muudatuste vahele viivituse. See ei kehti kõigile jooksulindi- ja velotrenažöörimudelitele. Vaikimisi: 0.</translation>
     </message>
     <message>
@@ -9772,7 +9843,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Simuleeritud seade (velotrenažöör)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuleerib, et QZ on ühendatud velotrenažööriga. Kui see on sisse lülitatud, arvutab QZ pulsi järgi kalorid. Näited, millal seda sätet kasutada: ○ Pelotoni treeningu andmete salvestamiseks treeningutel, millega ei ole seadet ühendatud (nt jõu- või joogatreening). ○ Paanide paigutamiseks QZ põhikuval ilma seadet ühendamata. ○ QZ Apple Watchi rakenduse kasutamiseks ilma seadet ühendamata.</translation>
     </message>
     <message>
@@ -9844,7 +9915,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Androidi teavitus</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Ainult Android: lülitage sisse, et Android ei sulgeks QZ-d, kui see taustal töötab</translation>
     </message>
     <message>
@@ -10554,7 +10625,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Jooksulindi sisseehitatud ventilaatori kiirus (ainult jooksulint)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>
@@ -11454,7 +11525,7 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Maks. pulss</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Töö (kJ)</translation>
     </message>
     <message>

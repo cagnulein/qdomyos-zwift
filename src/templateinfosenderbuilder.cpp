@@ -2136,8 +2136,25 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
                             (dep = ((elliptical *)device)->currentInclination()).value());
             obj.setProperty(QStringLiteral("inclination_avg"), dep.average());
         }
+        // as in the recorded workout: nothing from the last values of a lost connection. The tiles keep them, so the live
+        // charts, which draw this message, are told
+        const auto notRecorded = [&obj](const QString &name, bool yes) {
+            if (yes)
+                obj.setProperty(name, true);
+            else
+                obj.deleteProperty(name);
+        };
+        notRecorded(QStringLiteral("speed_not_recorded"), !device->recordsSpeed());
+        notRecorded(QStringLiteral("watts_not_recorded"), !device->recordsPower());
         if (!device->isPaused()) {
-            sessionArray.append(QJsonObject::fromVariantMap(obj.toVariant().toMap()));
+            QJsonObject point = QJsonObject::fromVariantMap(obj.toVariant().toMap());
+            if (!device->recordsSpeed())
+                point[QStringLiteral("speed")] = 0;
+            if (!device->recordsCadence())
+                point[QStringLiteral("cadence")] = 0;
+            if (!device->recordsPower())
+                point[QStringLiteral("watts")] = 0;
+            sessionArray.append(point);
         }
     }
 }

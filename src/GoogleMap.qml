@@ -53,6 +53,7 @@ ColumnLayout {
         pageShown = !window.ui.modern
         webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/" +
                       loadedPage + "/maps.htm" + window.ui.webThemeFragment()
+        webNotice.check()
     }
     // Another maps type: stored at once (setValue writes through, the property of the copy would
     // be written only later), and the other page loaded. The property too: on a fresh install the
@@ -105,8 +106,16 @@ ColumnLayout {
     BusyIndicator {
         parent: column1.parent
         anchors.centerIn: parent
-        running: !column1.pageShown && column1.visible
+        running: !column1.pageShown && !webNotice.missing && column1.visible
         visible: running
+    }
+
+    // On the item that holds the page, as the busy indicator
+    WebViewNotice {
+        id: webNotice
+        parent: column1.parent
+        page: column1
+        view: webView
     }
 
     // a new app language: the page asks for its texts again

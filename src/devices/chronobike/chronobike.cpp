@@ -125,6 +125,12 @@ void chronobike::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+double chronobike::cadenceFromPacket(const QByteArray &packet) {
+    if (packet.length() < 10)
+        return 0.0;
+    return ((uint16_t)((uint8_t)packet.at(8)) + ((uint16_t)((uint8_t)packet.at(9)) << 8)) / 10.0;
+}
+
 void chronobike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -147,7 +153,7 @@ void chronobike::characteristicChanged(const QLowEnergyCharacteristic &character
     if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled"))) {
-        Cadence = ((uint8_t)newValue.at(8)) / 2;
+        Cadence = cadenceFromPacket(newValue);
     }
     if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = ((double)((uint16_t)((uint8_t)newValue.at(6)) + ((uint16_t)((uint8_t)newValue.at(7)) << 8))) / 100.0;

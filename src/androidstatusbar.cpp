@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 #include <QFont>
 #include <QMutex>
+#include <QSettings>
 
 #ifdef Q_OS_ANDROID
 #include <QtAndroid>
@@ -132,6 +133,12 @@ bool AndroidStatusBar::systemDarkMode() const
     return (uiMode & 0x30) == 0x20;
 #elif defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     return lockscreen::systemDarkMode();
+#elif defined(Q_OS_WIN)
+    // Qt 5.15 has no public call for it (QStyleHints::colorScheme() came with 6.5) and reads the same value inside
+    const QSettings personalize(
+        QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+        QSettings::NativeFormat);
+    return darkFromAppsUseLightTheme(personalize.value(QStringLiteral("AppsUseLightTheme")));
 #else
     return true;
 #endif
@@ -170,6 +177,25 @@ void AndroidStatusBar::setSystemBarsHidden(bool hidden) const
     }
 #else
     Q_UNUSED(hidden)
+#endif
+}
+
+void AndroidStatusBar::setBackGestureExclusion(int x, int y, int width, int height) const
+{
+#ifdef Q_OS_ANDROID
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "setBackGestureExclusion",
+                                              "(IIII)V", static_cast<jint>(x), static_cast<jint>(y),
+                                              static_cast<jint>(x + width), static_cast<jint>(y + height));
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+    }
+#else
+    Q_UNUSED(x)
+    Q_UNUSED(y)
+    Q_UNUSED(width)
+    Q_UNUSED(height)
 #endif
 }
 

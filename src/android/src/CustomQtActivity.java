@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -436,8 +437,25 @@ public class CustomQtActivity extends QtActivity {
         private int focusedNameId = NO_FOCUS;
         private String focusedName = null;
 
+        // For an object that is gone (its page or popup closed between two reads) Qt gives an empty node
+        // without a source (still in Qt 6.8.3), and so it does for any object while its thread is busy for
+        // over 2 s (runOnQtThread() in main.cpp). Before Android 8 the default ids of a node are the ones
+        // Android's cache is asked for the root of the active window with (ACTIVE_WINDOW_ID and
+        // ROOT_NODE_ID), so that empty node was given as the root, with no children, until a window
+        // changed. With a source it is kept under its own id. Not null instead: Android 6 and 7 crash on it
+        // when the assistant is asked (View.populateVirtualStructure()). Only such a node has no description
+        // at all: populateNode() sets one, even if empty, on every other
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
+            AccessibilityNodeInfo node = nodeOfQt(virtualViewId);
+            if (node != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.O && virtualViewId != View.NO_ID
+                    && node.getContentDescription() == null) {
+                node.setSource(host, virtualViewId);
+            }
+            return node;
+        }
+
+        private AccessibilityNodeInfo nodeOfQt(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
             // a page main.cpp named a scroll view (populateNode()) stays one, even with no child listed:
             // it does not list its scroll bar
@@ -1626,6 +1644,28 @@ public class CustomQtActivity extends QtActivity {
                         setLightBar(window, false, savedLightNavigation);
                 }
                 activity.applyWindowBackground();
+            }
+        });
+    }
+
+    // Android 10+ (API 29): Back, the swipe from a side edge of the screen, does not start in this part of the page, in px
+    // from its top left corner. Empty: it starts everywhere
+    public static void setBackGestureExclusion(final int left, final int top, final int right, final int bottom) {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                // the layout of Qt: its corner is that of the page, the window may begin higher (API 29-30)
+                ViewGroup content = (ViewGroup) activity.findViewById(android.R.id.content);
+                View page = content == null ? null : content.getChildAt(0);
+                if (page == null)
+                    return;
+                List<Rect> rects = new ArrayList<>();
+                if (right > left && bottom > top)
+                    rects.add(new Rect(left, top, right, bottom));
+                page.setSystemGestureExclusionRects(rects);
             }
         });
     }

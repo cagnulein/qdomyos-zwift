@@ -170,13 +170,13 @@ function lastTimeRepeats(config) {
 // off screen is not drawn: drawing is most of the cost of a refresh, and only one or two of the
 // charts are on screen
 function makeChart(ctx, config) {
-    // by the longer side of the screen, not by the chart: the page turned to landscape keeps
-    // the same points
     // the text of the chart for VoiceOver and TalkBack (qzcharttheme.js) counts the raw values
     config.data.datasets.forEach(function (d) {
         d.qzValues = pickingRow(d.data);
     });
-    thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight) / 2)));
+    // by the longer side of the screen, not by the chart: the page turned to landscape keeps
+    // the same points. The width of the page counts too: a minimized window has no size
+    thinLines(config.data.datasets, Math.max(100, Math.round(Math.max(window.innerWidth, window.innerHeight, document.documentElement.offsetWidth) / 2)));
     var old = Chart.getChart(ctx.canvas);
     delete pendingLive[ctx.canvas.id];
     if (old && liveRefresh && old.data.datasets.length === config.data.datasets.length) {
@@ -191,7 +191,20 @@ function makeChart(ctx, config) {
         old.destroy();
     if (liveRefresh)
         config.options.animation = false;
-    return qzChartTheme.create(ctx, config);
+    // Chart.js calls onComplete inside the constructor too when the chart is resized there: in the window
+    // of a PC the first chart brings the scroll bar, and the page gets narrower. The callbacks save the
+    // picture of the chart, which is not made yet then: the error stopped the page after one chart. That
+    // call is skipped, the one at the end of the animation comes anyway
+    var animation = config.options.animation;
+    var onComplete = animation && animation.onComplete;
+    var chart = null;
+    if (onComplete)
+        animation.onComplete = function (context) {
+            if (chart)
+                onComplete.call(this, context);
+        };
+    chart = qzChartTheme.create(ctx, config);
+    return chart;
 }
 
 // draws the skipped charts that came on screen, or all of them when the polling stops
@@ -2050,6 +2063,17 @@ function dochart_init() {
 
 
 $(window).on('load', function () {
+    // Without a size (the window of a PC is minimized) the pictures for the mail would be empty: the
+    // page takes a width of its own until the window is back
+    if (!window.innerWidth) {
+        document.documentElement.style.width = '900px';
+        window.addEventListener('resize', function sized() {
+            if (!window.innerWidth)
+                return;
+            window.removeEventListener('resize', sized);
+            document.documentElement.style.width = '';
+        });
+    }
     dochart_init(); return;
 
     // DEBUG

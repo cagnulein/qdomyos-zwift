@@ -11,6 +11,8 @@ Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **S
 
 **Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
 
+A Van Rysel D500 owner on the Android beta reported that both the right Click's + and B buttons initially shifted up. After explicitly setting **Right Shift Up (RS1) = Gear Up**, **Right Shift Down (RS2) = Gear Down**, keeping right-only mode on and **Swap** off, the owner confirmed correct shifting. The first press after several idle minutes could still be missed. This confirms the mapping workaround, not a fix for idle reconnection or MyWhoosh's own displayed gear number.
+
 When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
 
 

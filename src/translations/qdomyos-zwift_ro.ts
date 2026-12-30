@@ -26,6 +26,10 @@
         <translation>Dimensiune</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Această dimensiune arată doar valoarea. Pentru MED., MAX. sau un grafic, alegeți una mai mare.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Afișează MED. și MAX.</translation>
     </message>
@@ -3497,6 +3501,17 @@ Actualizezi setările QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Această pagină nu poate fi deschisă</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Această versiune QZ nu are o componentă pentru afișarea paginilor web.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4136,6 +4151,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Încarcă în Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Redă antrenamentul</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Șterge antrenamentul</translation>
     </message>
@@ -4451,6 +4470,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Conexiunea cu echipamentul s-a pierdut. Datele lui nu se înregistrează până când conexiunea este restabilită.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Niciun indicator activat</translation>
     </message>
@@ -4595,7 +4618,7 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Viteză ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -4939,7 +4962,7 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>, puls maxim </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, lucru mecanic </translation>
     </message>
     <message>
@@ -5048,6 +5071,32 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Nu s-a putut partaja fișierul FIT al acestui antrenament</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Încheie mai întâi antrenamentul reluat</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Fișierul antrenamentului nu a putut fi citit</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pentru a reda acest antrenament, activează doar „%1” dintre dispozitivele simulate și repornește QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Redarea este pregătită: %1. Apasă Pornește</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Redarea a început: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Redarea s-a încheiat, antrenamentul este în pauză</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Putere</translation>
     </message>
@@ -5083,6 +5132,24 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Antrenamentul din %1 a fost întrerupt: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Traseu: %1 din %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program de antrenament: pasul %1 din %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program de antrenament: pasul %1 din %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Apasă Pornește pentru a continua.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6677,7 +6744,7 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -8626,8 +8693,12 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Doar pentru Android și iOS: QZ citește în timp real înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Nu funcționează în antrenamentele structurate Zwift</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Doar pentru PC, când QZ rulează pe același dispozitiv ca Zwift. Această setare activează IA (inteligența artificială) din QZ, care citește înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Pentru aceasta va apărea o fereastră despre înregistrarea ecranului.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Înclinare automată Zwift pe bandă (citirea ecranului cu IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Doar pentru Android și PC, când QZ rulează pe același dispozitiv ca Zwift. Această setare activează IA (inteligența artificială) din QZ, care citește înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Pentru aceasta va apărea o fereastră despre înregistrarea ecranului.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -9000,8 +9071,8 @@ Introdu-l mai jos:</translation>
         <translation>Înclinare maximă:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Înlocuiește valoarea maximă de înclinare a benzii de alergare (pentru a limita mișcarea de înclinare). Implicit: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Înlocuiește valoarea maximă de înclinare a benzii de alergare (pentru a limita mișcarea de înclinare). Implicit: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -9049,7 +9120,7 @@ Introdu-l mai jos:</translation>
         <translation>Bandă de alergare FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Dacă ai o bandă de alergare FTMS generică și panourile nu apar pe ecranul principal QZ, alege aici numele Bluetooth al benzii.</translation>
     </message>
     <message>
@@ -10053,7 +10124,7 @@ NOTE IMPORTANTE:
         <translation>Trimite înclinarea reală la dispozitivul virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Implicit, QZ trimite la dispozitivul virtual Bluetooth/DIRCON înclinarea curentă a benzii de alergare. Dacă activezi opțiunea, trimite în schimb înclinarea fără factorul și decalajul de înclinare. Implicit: dezactivat.</translation>
     </message>
     <message>
@@ -10105,7 +10176,7 @@ NOTE IMPORTANTE:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Încetinește modificările de înclinare, adăugând o întârziere între ele. Nu se aplică tuturor modelelor de benzi de alergare și biciclete. Implicit: 0.</translation>
     </message>
     <message>
@@ -10897,7 +10968,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Dispozitiv simulat (bicicletă)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulează conectarea QZ la o bicicletă. Când este activat, QZ calculează caloriile (kcal) pe baza pulsului. Exemple de folosire: ○ Pentru a înregistra datele cursurilor Peloton fără echipament conectat (de exemplu, un antrenament de forță sau de yoga). ○ Pentru a aranja panourile pe ecranul principal QZ fără a conecta echipamentul. ○ Pentru a folosi aplicația QZ pentru Apple Watch fără a conecta echipamentul.</translation>
     </message>
     <message>
@@ -10969,7 +11040,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Notificare Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Doar Android: activează pentru ca Android să nu închidă QZ când rulează în fundal</translation>
     </message>
     <message>
@@ -12388,7 +12459,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Viteza ventilatorului integrat al benzii de alergare (doar benzi de alergare)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -13308,7 +13379,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Puls maxim</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Lucru mecanic</translation>
     </message>
     <message>

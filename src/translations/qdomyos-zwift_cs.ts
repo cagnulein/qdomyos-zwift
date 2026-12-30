@@ -26,6 +26,10 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Tato velikost zobrazuje jen hodnotu. Pro prům., max. nebo graf zvolte větší.</translation>
+    </message>
+    <message>
         <source>Show AVG and MAX</source>
         <translation>Zobrazit prům. a max.</translation>
     </message>
@@ -3552,6 +3556,17 @@ Aktualizovat nastavení QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Tuto stránku nelze otevřít</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Toto sestavení QZ neobsahuje komponentu pro zobrazení webových stránek.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -4205,6 +4220,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Nahrát do Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Přehrát trénink</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Odstranit trénink</translation>
     </message>
@@ -4516,6 +4535,10 @@ Při prvním spuštění to může chvíli trvat.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Spojení se zařízením bylo přerušeno. Dokud se neobnoví, jeho data se nezaznamenávají.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Žádné zapnuté metriky</translation>
     </message>
@@ -4660,7 +4683,7 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Práce (kJ)</translation>
     </message>
     <message>
@@ -5008,7 +5031,7 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>, maximální tep </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, jouly </translation>
     </message>
     <message>
@@ -5152,6 +5175,24 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Trénink z %1 byl přerušen: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Trasa: %1 z %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Tréninkový program: krok %1 z %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Tréninkový program: krok %1 z %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Pokračujte stisknutím tlačítka „Start“.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -5375,6 +5416,32 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Soubor FIT tohoto tréninku se nepodařilo sdílet</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Nejprve dokončete obnovený trénink</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Soubor tréninku nelze přečíst</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pro přehrání tohoto tréninku zapněte ze simulovaných zařízení jen „%1“ a restartujte QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Přehrávání je připraveno: %1. Stiskněte Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Přehrávání začalo: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Přehrávání skončilo, trénink je pozastaven</translation>
     </message>
     <message>
         <source>meters</source>
@@ -6852,7 +6919,7 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Ventilátor</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Práce (kJ)</translation>
     </message>
     <message>
@@ -8869,8 +8936,12 @@ Povolit QZ tuto hodnotu měnit?
         <translation>Pouze pro Android a iOS: QZ bude v reálném čase číst sklon z aplikace Zwift a upravovat sklon vašeho běžeckého pásu. Nefunguje ve strukturovaných trénincích Zwiftu</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Pouze pro PC, pokud QZ běží na stejném zařízení jako Zwift. Zapne v QZ AI (umělou inteligenci), která čte sklon z aplikace Zwift a upravuje sklon vašeho běžeckého pásu. Upozorní vás na to vyskakovací okno o nahrávání obrazovky.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatický sklon pásu podle Zwiftu (AI čtení obrazovky)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Pouze pro Android a PC, pokud QZ běží na stejném zařízení jako Zwift. Zapne v QZ AI (umělou inteligenci), která čte sklon z aplikace Zwift a upravuje sklon vašeho běžeckého pásu. Upozorní vás na to vyskakovací okno o nahrávání obrazovky.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -9251,8 +9322,8 @@ Zadejte ho níže:</translation>
         <translation>Max. sklon:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Nahradí maximální hodnotu sklonu vašeho běžeckého pásu (aby se omezil rozsah pohybu sklonu). Výchozí: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Nahradí maximální hodnotu sklonu vašeho běžeckého pásu (aby se omezil rozsah pohybu sklonu). Výchozí: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -9300,7 +9371,7 @@ Zadejte ho níže:</translation>
         <translation>Běžecký pás FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Pokud máte běžný běžecký pás FTMS a na hlavní obrazovce QZ se nezobrazují dlaždice, vyberte zde název Bluetooth svého pásu.</translation>
     </message>
     <message>
@@ -10304,7 +10375,7 @@ DŮLEŽITÉ:
         <translation>Posílat skutečný sklon virtuálnímu zařízení</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Ve výchozím stavu QZ posílá virtuálnímu zařízení Bluetooth/DIRCON aktuální sklon běžeckého pásu. Po zapnutí bude místo něj posílat sklon bez násobitele a korekce sklonu. Výchozí: vypnuto.</translation>
     </message>
     <message>
@@ -10356,7 +10427,7 @@ DŮLEŽITÉ:
         <translation>Uložit: Zpoždění sklonu</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Zpomalí změny sklonu přidáním prodlevy mezi jednotlivými změnami. Neplatí pro všechny modely běžeckých pásů a kol. Výchozí: 0.</translation>
     </message>
     <message>
@@ -11148,7 +11219,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Simulované zařízení (kolo)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simuluje připojení QZ ke kolu. Po zapnutí QZ počítá kcal podle tepu. Kdy se to hodí: ○ K záznamu dat lekce Peloton, která nevyžaduje připojený trenažér (například posilování nebo jóga). ○ K rozmístění dlaždic na panelu QZ bez připojení trenažéru. ○ K používání aplikace QZ pro Apple Watch bez připojení trenažéru.</translation>
     </message>
     <message>
@@ -11220,7 +11291,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Oznámení Androidu</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Jen Android: zapněte, aby Android neukončoval QZ, když běží na pozadí</translation>
     </message>
     <message>
@@ -12507,7 +12578,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Rychlost vestavěného ventilátoru běžeckého pásu (pouze běžecký pás)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Práce (kJ)</translation>
     </message>
     <message>
@@ -13427,7 +13498,7 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Max. tep</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Práce</translation>
     </message>
     <message>

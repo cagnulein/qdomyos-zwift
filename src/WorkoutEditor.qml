@@ -112,6 +112,7 @@ Item {
             console.log("[WorkoutEditor VO] loading " + page)
             root.requestedPage = page
             webView.url = page + window.ui.webThemeFragment()
+            webNotice.check()
         }
     }
 
@@ -202,12 +203,17 @@ Item {
     BusyIndicator {
         id: busy
         anchors.centerIn: parent
-        visible: !root.pageLoaded
-        running: !root.pageLoaded
+        visible: !root.pageLoaded && !webNotice.missing
+        running: !root.pageLoaded && !webNotice.missing
         Accessible.role: Accessible.Indicator
         Accessible.name: qsTr("Loading workout editor")
         Accessible.description: qsTr("The workout editor is loading")
-        Accessible.focusable: !root.pageLoaded
+        Accessible.focusable: !root.pageLoaded && !webNotice.missing
+    }
+
+    WebViewNotice {
+        id: webNotice
+        view: webView
     }
 
     Component.onCompleted: {

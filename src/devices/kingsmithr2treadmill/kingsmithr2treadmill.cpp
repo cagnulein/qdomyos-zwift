@@ -349,7 +349,7 @@ void kingsmithr2treadmill::characteristicChanged(const QLowEnergyCharacteristic 
         if (receivedNativeSteps) {
             const auto sample = nativeSteps.update(props.value("RunningSteps"),
                                                    QDateTime::currentMSecsSinceEpoch(), !paused, speed > 0);
-            StepCount += sample.delta;
+            StepCount.addMeasured(sample.delta);
             nativeCadence = sample.cadence;
             emit debug(QStringLiteral("Current StepCount: ") + QString::number(StepCount.value()));
         }

@@ -1059,10 +1059,12 @@ jobs:
           # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
           qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
           make qmake_all
+          # Install each ABI right after its build: the next one rewrites qdomyos-zwift_qmltyperegistrations.cpp,
+          # so a make or make install for all the ABIs at the end would link the first three again.
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             make -j4 -C src -f Makefile.qdomyos-zwift "$abi-all"
+            make -C src -f Makefile.qdomyos-zwift INSTALL_ROOT=${{ github.workspace }}/output/android/ "$abi-install"
           done
-          make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
           cat src/android-qdomyos-zwift-deployment-settings.json
           python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
 
@@ -1705,7 +1707,7 @@ jobs:
         with:
           version: '5.15.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts'
+          modules: 'qtnetworkauth qtcharts qtwebengine'
           target: "desktop"
           arch: win64_msvc2019_64
           dir: "${{github.workspace}}/qt/"
@@ -1883,6 +1885,21 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
 
+      # The web pages (charts, workout editor, map) run in Qt WebEngine. QZ builds and starts without it, and
+      # they stay empty: without the module windeployqt only warns that a library of the plugin is missing
+      - name: Check that Qt WebEngine is in the package
+        shell: pwsh
+        run: |
+          $files = @(
+            "Qt5WebView.dll", "webview/qtwebview_webengine.dll", "Qt5WebEngineCore.dll", "Qt5WebEngine.dll",
+            "QtWebEngineProcess.exe", "QtWebView/qmldir", "QtWebEngine/qmldir",
+            "resources/icudtl.dat", "resources/qtwebengine_resources.pak",
+            "resources/qtwebengine_resources_100p.pak", "resources/qtwebengine_resources_200p.pak",
+            "translations/qtwebengine_locales/en-US.pak"
+          )
+          $missing = @($files | Where-Object { -not (Test-Path (Join-Path src/release/output $_)) })
+          if ($missing.Count -gt 0) { throw "Missing in the package: $($missing -join ', ')" }
+
       - name: Zip artifact for deployment
         run: Compress-Archive src/release/output windows-msvc2019-binary.zip
         if: matrix.config.python
@@ -1935,7 +1952,7 @@ jobs:
         with:
           version: '5.15.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts'
+          modules: 'qtnetworkauth qtcharts qtwebengine'
           target: "desktop"
           arch: win64_msvc2019_64
           dir: "${{github.workspace}}/qt/"
@@ -2085,6 +2102,21 @@ jobs:
       - name: patching qt for bluetooth
         run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
 
+      # The web pages (charts, workout editor, map) run in Qt WebEngine. QZ builds and starts without it, and
+      # they stay empty: without the module windeployqt only warns that a library of the plugin is missing
+      - name: Check that Qt WebEngine is in the package
+        shell: pwsh
+        run: |
+          $files = @(
+            "Qt5WebView.dll", "webview/qtwebview_webengine.dll", "Qt5WebEngineCore.dll", "Qt5WebEngine.dll",
+            "QtWebEngineProcess.exe", "QtWebView/qmldir", "QtWebEngine/qmldir",
+            "resources/icudtl.dat", "resources/qtwebengine_resources.pak",
+            "resources/qtwebengine_resources_100p.pak", "resources/qtwebengine_resources_200p.pak",
+            "translations/qtwebengine_locales/en-US.pak"
+          )
+          $missing = @($files | Where-Object { -not (Test-Path (Join-Path src/release/output $_)) })
+          if ($missing.Count -gt 0) { throw "Missing in the package: $($missing -join ', ')" }
+
       - name: Zip artifact for deployment
         run: Compress-Archive src/release/output windows-msvc2019-ai-server-binary.zip
 
@@ -2121,6 +2153,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         run: |
           docker run --rm --platform linux/arm/v6 \
             -v ${{ github.workspace }}:/workspace -w /workspace \
@@ -2135,7 +2168,7 @@ jobs:
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
               cat qdomyos-zwift.pro &&
-              qmake &&
+              qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
               make -j\$(nproc)
             "
 
@@ -2181,6 +2214,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi 64-bit
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         # Bullseye is EOL; pin APT to a snapshot containing the ARM64 toolchain.
         uses: docker://arm64v8/debian:bullseye-20241016
         with:
@@ -2198,7 +2232,7 @@ jobs:
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
             cat qdomyos-zwift.pro &&
-            qmake &&
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
             make -j$(nproc)
             "
 
