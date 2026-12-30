@@ -34,113 +34,114 @@ domyosbike::domyosbike(bool noWriteResistance, bool noHeartService, bool testRes
     writeTimeoutTimer = new QTimer(this);
     writeTimeoutTimer->setSingleShot(true);
     connect(writeTimeoutTimer, &QTimer::timeout, this, [this]() {
-        qDebug() << QStringLiteral("writeCharacteristic timeout - processing next in queue");
-        isWriting = false;
-        currentWriteWaitingForResponse = false;
-        processWriteQueue();
+        if (!isWriting)
+            return;
+        if (!writeGate.timeoutMayAdvance()) {
+            qDebug() << QStringLiteral("writeCharacteristic transport stalled; holding queue");
+            return;
+        }
+        qDebug() << QStringLiteral("writeCharacteristic response timeout");
+        finishWrite(false);
     });
 
     connect(this, &domyosbike::packetReceived, this, [this]() {
-        if (currentWriteWaitingForResponse && isWriting) {
-            writeTimeoutTimer->stop();
-            isWriting = false;
-            currentWriteWaitingForResponse = false;
-            processWriteQueue();
-        }
+        if (isWriting && writeGate.response())
+            finishWrite(true);
     });
 }
 
 domyosbike::~domyosbike() { qDebug() << QStringLiteral("~domyosbike()"); }
 
 void domyosbike::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                     bool wait_for_response) {
-    WriteRequest request;
-    request.data = QByteArray((const char *)data, data_len);
-    request.info = info;
-    request.disable_log = disable_log;
-    request.wait_for_response = wait_for_response;
-
-    writeQueue.enqueue(request);
+                                     bool wait_for_response, DomyosWriteKind kind) {
+    if (initializing)
+        return; // Normal traffic must not interleave with the startup sequence.
+    WriteRequest request{QByteArray(reinterpret_cast<const char *>(data), data_len), info, disable_log,
+                         wait_for_response, kind};
+    enqueueDomyosWrite(writeQueue, request);
     processWriteQueue();
 }
 
-void domyosbike::processWriteQueue() {
-    if (isWriting || writeQueue.isEmpty()) {
-        return;
-    }
-
-    if (!gattCommunicationChannelService ||
-        gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
-        m_control->state() == QLowEnergyController::UnconnectedState) {
-        qDebug() << QStringLiteral("writeCharacteristic error because the connection is closed");
-        writeQueue.clear();
-        isWriting = false;
-        return;
-    }
-
-    if (!gattWriteCharacteristic.isValid()) {
-        qDebug() << QStringLiteral("gattWriteCharacteristic is invalid");
-        writeQueue.clear();
-        isWriting = false;
-        return;
-    }
-
-    WriteRequest request = writeQueue.dequeue();
-    isWriting = true;
-    currentWriteWaitingForResponse = request.wait_for_response;
-
-    if (writeBuffer) {
-        delete writeBuffer;
-    }
-    writeBuffer = new QByteArray(request.data);
-
-    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
-
-    if (!request.disable_log) {
-        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') +
-                        QStringLiteral(" // ") + request.info;
-    }
-
-    writeTimeoutTimer->start(300);
+void domyosbike::resetWriteQueue() {
+    writeTimeoutTimer->stop();
+    writeQueue.clear();
+    initGroups.clear();
+    initProgress.reset();
+    initializing = starting = false;
+    isWriting = false;
+    writeGate.reset();
 }
 
-void domyosbike::writeCharacteristicBlocking(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                             bool wait_for_response) {
-    QEventLoop loop;
-    QTimer timeout;
-
-    if (wait_for_response) {
-        connect(this, &domyosbike::packetReceived, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    } else {
-        connect(gattCommunicationChannelService, &QLowEnergyService::characteristicWritten, &loop, &QEventLoop::quit);
-        timeout.singleShot(300ms, &loop, &QEventLoop::quit);
-    }
-
-    if (!gattCommunicationChannelService ||
-        gattCommunicationChannelService->state() != QLowEnergyService::ServiceState::ServiceDiscovered ||
-        m_control->state() == QLowEnergyController::UnconnectedState) {
-        qDebug() << QStringLiteral("writeCharacteristicBlocking error because the connection is closed");
+void domyosbike::processWriteQueue() {
+    if (isWriting || (!initializing && writeQueue.isEmpty()))
+        return;
+    if (!m_control || !gattCommunicationChannelService ||
+        gattCommunicationChannelService->state() != QLowEnergyService::ServiceDiscovered ||
+        m_control->state() == QLowEnergyController::UnconnectedState ||
+        !gattWriteCharacteristic.isValid()) {
+        qDebug() << QStringLiteral("writeCharacteristic error because the connection is closed");
+        resetWriteQueue();
         return;
     }
 
-    if (writeBuffer) {
+    if (initializing) {
+        if (requestStop != -1) {
+            initProgress.cancel();
+            requestStart = requestStop = -1;
+        }
+        if (initProgress.shouldAbort()) {
+            resetWriteQueue();
+            return;
+        }
+        sendWrite(initGroups.at(initProgress.group()).at(initProgress.fragment()));
+        return;
+    }
+    WriteRequest request = writeQueue.dequeue();
+    splitDomyosDisplayWrite(writeQueue, request);
+    sendWrite(request);
+}
+
+void domyosbike::sendWrite(WriteRequest request) {
+    isWriting = true;
+    writeGate.begin(request.wait_for_response);
+    if (writeBuffer)
         delete writeBuffer;
+    writeBuffer = new QByteArray(request.data);
+    // Start the timer before submitting: a synchronous acknowledgement may finish this write.
+    writeTimeoutTimer->start(300);
+    if (!request.disable_log)
+        qDebug() << QStringLiteral(" >> ") + request.data.toHex(' ') + QStringLiteral(" // ") + request.info;
+    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, request.data);
+}
+
+void domyosbike::finishWrite(bool responseReceived) {
+    writeTimeoutTimer->stop();
+    isWriting = false;
+    writeGate.reset();
+    if (initializing) {
+        if (requestStop != -1) {
+            initProgress.cancel();
+            requestStart = requestStop = -1;
+        }
+        // A two-fragment group stays together. On response timeout, retry the same group,
+        // not an unrelated init command, just as the old blocking sequence did.
+        initProgress.finishFragment(responseReceived, initGroups.at(initProgress.group()).size());
+        if (initProgress.shouldAbort()) {
+            resetWriteQueue();
+            return;
+        }
+        if (initProgress.done(initGroups.size())) {
+            const bool notifyStart = starting;
+            initGroups.clear();
+            initializing = starting = false;
+            initDone = true;
+            if (notifyStart) {
+                requestStart = -1;
+                emit bikeStarted();
+            }
+        }
     }
-    writeBuffer = new QByteArray((const char *)data, data_len);
-
-    gattCommunicationChannelService->writeCharacteristic(gattWriteCharacteristic, *writeBuffer);
-
-    if (!disable_log) {
-        qDebug() << QStringLiteral(" >> ") + writeBuffer->toHex(' ') +
-                        QStringLiteral(" // ") + info;
-    }
-
-    loop.exec();
-
-    if (timeout.isActive() == false) {
-        qDebug() << QStringLiteral(" exit for timeout");
-    }
+    QTimer::singleShot(0, this, [this]() { processWriteQueue(); });
 }
 
 void domyosbike::updateDisplay(uint16_t elapsed) {
@@ -171,8 +172,8 @@ void domyosbike::updateDisplay(uint16_t elapsed) {
             display2[26] += display2[i]; // the last byte is a sort of a checksum
         }
 
-        writeCharacteristic(display2, 20, QStringLiteral("updateDisplay2"), false, false);
-        writeCharacteristic(&display2[20], sizeof(display2) - 20, QStringLiteral("updateDisplay2"), false, true);
+        writeCharacteristic(display2, sizeof(display2), QStringLiteral("updateDisplay2"), false, true,
+                            DomyosWriteKind::DistanceDisplay);
     }
 
     uint8_t display[] = {0xf0, 0xcb, 0x03, 0x00, 0x00, 0xff, 0x01, 0x00, 0x00, 0x02, 0x01, 0x00, 0x00, 0x00,
@@ -217,9 +218,8 @@ void domyosbike::updateDisplay(uint16_t elapsed) {
         display[26] += display[i]; // the last byte is a sort of a checksum
     }
 
-    writeCharacteristic(display, 20, QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed), false, false);
-    writeCharacteristic(&display[20], sizeof(display) - 20,
-                        QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed), false, true);
+    writeCharacteristic(display, sizeof(display), QStringLiteral("updateDisplay elapsed=") + QString::number(elapsed),
+                        false, true, DomyosWriteKind::Display);
 }
 
 void domyosbike::forceResistance(resistance_t requestResistance) {
@@ -232,9 +232,8 @@ void domyosbike::forceResistance(resistance_t requestResistance) {
         write[22] += write[i]; // the last byte is a sort of a checksum
     }
 
-    writeCharacteristic(write, 20, QStringLiteral("forceResistance ") + QString::number(requestResistance));
-    writeCharacteristic(&write[20], sizeof(write) - 20,
-                        QStringLiteral("forceResistance ") + QString::number(requestResistance));
+    writeCharacteristic(write, sizeof(write), QStringLiteral("forceResistance ") + QString::number(requestResistance),
+                        false, false, DomyosWriteKind::SplitCommand);
 }
 
 void domyosbike::update() {
@@ -248,7 +247,17 @@ void domyosbike::update() {
         return;
     }
 
+    if (initializing) {
+        if (requestStop != -1) {
+            initProgress.cancel();
+            requestStart = requestStop = -1;
+        }
+        return;
+    }
+
     if (initRequest) {
+        if (isWriting || !writeQueue.isEmpty())
+            return;
         initRequest = false;
         // if(bike_type == CHANG_YOW)
         btinit_changyow(false);
@@ -296,18 +305,20 @@ void domyosbike::update() {
         // ********************************************************************************************************
 
         // updating the treadmill console every second
-        if (sec1Update++ == (1000 / refresh->interval())) {
+        if (requestStart == -1 && sec1Update++ == (1000 / refresh->interval())) {
             sec1Update = 0;
             if (incompletePackets == false) {
                 updateDisplay(elapsed.value());
             }
         } else {
-            if (incompletePackets == false) {
+            if (requestStart == -1 && requestResistance == -1 && !incompletePackets && !isWriting && writeQueue.isEmpty()) {
                 writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), true, true);
             }
         }
 
         if (incompletePackets == false) {
+            if (requestStop != -1)
+                requestStart = -1;
             if (testResistance) {
                 if ((((int)elapsed.value()) % 5) == 0) {
                     uint8_t new_res = currentResistance().value() + 1;
@@ -331,16 +342,16 @@ void domyosbike::update() {
                 }
                 requestResistance = -1;
             }
-            if (requestStart != -1) {
+            if (requestStart != -1 && !isWriting && writeQueue.isEmpty()) {
                 qDebug() << QStringLiteral("starting...");
+                requestStart = -1;
 
                 // if(bike_type == CHANG_YOW)
                 btinit_changyow(true);
                 // else
                 //    btinit_telink(true);
 
-                requestStart = -1;
-                emit bikeStarted();
+                // bikeStarted is emitted only after the complete init sequence succeeds.
             }
             if (requestStop != -1) {
                 qDebug() << QStringLiteral("stopping...");
@@ -358,7 +369,8 @@ void domyosbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 void domyosbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    if (sender() != gattCommunicationChannelService || characteristic != gattNotifyCharacteristic)
+        return;
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
@@ -375,7 +387,6 @@ void domyosbike::characteristicChanged(const QLowEnergyCharacteristic &character
     // so this simply condition will match all the cases, excluding the 20byte packet of the T900.
     if (newValue.length() != 20) {
         qDebug() << QStringLiteral("packetReceived!");
-        initPacketRecv = true;
         emit packetReceived();
     }
 
@@ -569,101 +580,36 @@ void domyosbike::btinit_changyow(bool startTape) {
                                  0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x14, 0x01, 0xff, 0xff};
     uint8_t initDataStart13[] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xbd};
 
-init_reset:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initData1, sizeof(initData1), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "init 1 not received, retrying...";
-        goto init_reset;
-    }
+    if (initializing || isWriting || !writeQueue.isEmpty())
+        return;
 
-init_data2:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initData2, sizeof(initData2), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "init 2 not received, retrying...";
-        goto init_data2;
-    }
-
-init_start:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart, sizeof(initDataStart), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart not received, retrying...";
-        goto init_start;
-    }
-
-init_start2:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart2, sizeof(initDataStart2), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart2 not received, retrying...";
-        goto init_start2;
-    }
-
-init_start3:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart3, sizeof(initDataStart3), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart3 not received, retrying...";
-        goto init_start3;
-    }
-
-init_start4:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart4, sizeof(initDataStart4), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart4 not received, retrying...";
-        goto init_start4;
-    }
-
-init_start5:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart5, sizeof(initDataStart5), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart5 not received, retrying...";
-        goto init_start5;
-    }
-
-init_start6_7:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart6, sizeof(initDataStart6), QStringLiteral("init"), false, false);
-    writeCharacteristicBlocking(initDataStart7, sizeof(initDataStart7), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart6/7 not received, retrying...";
-        goto init_start6_7;
-    }
-
-init_start8_9:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart8, sizeof(initDataStart8), QStringLiteral("init"), false, false);
-    writeCharacteristicBlocking(initDataStart9, sizeof(initDataStart9), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart8/9 not received, retrying...";
-        goto init_start8_9;
-    }
-
-init_start10_11:
-    initPacketRecv = false;
-    writeCharacteristicBlocking(initDataStart10, sizeof(initDataStart10), QStringLiteral("init"), false, false);
-    writeCharacteristicBlocking(initDataStart11, sizeof(initDataStart11), QStringLiteral("init"), false, true);
-    if (!initPacketRecv) {
-        qDebug() << "initDataStart10/11 not received, retrying...";
-        goto init_start10_11;
-    }
-
-    if (startTape) {
-init_start12_13:
-        initPacketRecv = false;
-        writeCharacteristicBlocking(initDataStart12, sizeof(initDataStart12), QStringLiteral("init"), false, false);
-        writeCharacteristicBlocking(initDataStart13, sizeof(initDataStart13), QStringLiteral("init"), false, true);
-        if (!initPacketRecv) {
-            qDebug() << "initDataStart12/13 not received, retrying...";
-            goto init_start12_13;
-        }
-    }
-
-    initDone = true;
+    // Keep the original command bytes, response requirements, and grouped retries.
+    // Every fragment now uses the same transport-completion gate as normal traffic.
+    auto command = [](const uint8_t *data, int size, bool wait) {
+        return WriteRequest{QByteArray(reinterpret_cast<const char *>(data), size), QStringLiteral("init"),
+                            false, wait, DomyosWriteKind::Command};
+    };
+    initGroups.clear();
+    initGroups.append(QList<WriteRequest>{command(initData1, sizeof(initData1), true)});
+    initGroups.append(QList<WriteRequest>{command(initData2, sizeof(initData2), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart, sizeof(initDataStart), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart2, sizeof(initDataStart2), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart3, sizeof(initDataStart3), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart4, sizeof(initDataStart4), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart5, sizeof(initDataStart5), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart6, sizeof(initDataStart6), false),
+                       command(initDataStart7, sizeof(initDataStart7), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart8, sizeof(initDataStart8), false),
+                       command(initDataStart9, sizeof(initDataStart9), true)});
+    initGroups.append(QList<WriteRequest>{command(initDataStart10, sizeof(initDataStart10), false),
+                       command(initDataStart11, sizeof(initDataStart11), true)});
+    if (startTape)
+        initGroups.append(QList<WriteRequest>{command(initDataStart12, sizeof(initDataStart12), false),
+                           command(initDataStart13, sizeof(initDataStart13), true)});
+    initProgress.reset();
+    starting = startTape;
+    initializing = true;
+    processWriteQueue();
 }
 
 void domyosbike::btinit_telink(bool startTape) {
@@ -687,6 +633,8 @@ void domyosbike::btinit_telink(bool startTape) {
 }
 
 void domyosbike::stateChanged(QLowEnergyService::ServiceState state) {
+    if (sender() != gattCommunicationChannelService)
+        return;
     QBluetoothUuid _gattWriteCharacteristicId(QStringLiteral("49535343-8841-43f4-a8d4-ecbe34729bb3"));
     QBluetoothUuid _gattNotifyCharacteristicId(QStringLiteral("49535343-1e4d-4bd9-ba61-23c647249616"));
 
@@ -723,6 +671,8 @@ void domyosbike::stateChanged(QLowEnergyService::ServiceState state) {
 void domyosbike::searchingStop() { searchStopped = true; }
 
 void domyosbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
+    if (sender() != gattCommunicationChannelService)
+        return;
     qDebug() << QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' ');
 
     initRequest = true;
@@ -730,14 +680,15 @@ void domyosbike::descriptorWritten(const QLowEnergyDescriptor &descriptor, const
 }
 
 void domyosbike::characteristicWritten(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    Q_UNUSED(characteristic);
     qDebug() << QStringLiteral("characteristicWritten ") + newValue.toHex(' ');
-
-    if (!currentWriteWaitingForResponse) {
-        writeTimeoutTimer->stop();
-        isWriting = false;
-        processWriteQueue();
-    }
+    if (sender() != gattCommunicationChannelService || !isWriting || !writeGate.isTransportPending() ||
+        !writeBuffer || characteristic != gattWriteCharacteristic || newValue != *writeBuffer)
+        return;
+    writeTimeoutTimer->stop();
+    if (writeGate.acknowledged())
+        finishWrite(true);
+    else
+        writeTimeoutTimer->start(300);
 }
 
 void domyosbike::serviceScanDone(void) {
@@ -935,9 +886,11 @@ void domyosbike::controllerStateChanged(QLowEnergyController::ControllerState st
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        writeTimeoutTimer->stop();
-        writeQueue.clear();
-        isWriting = false;
+        initRequest = false;
+        requestStart = requestStop = requestResistance = -1;
+        resetWriteQueue();
+        lastPacket.clear();
+        incompletePackets = false;
         gattCommunicationChannelService = nullptr;
         connectBackLater();
     }
