@@ -1761,6 +1761,15 @@ public:
     QString stravaPelotonActivityName;
     QString stravaPelotonInstructorName;
     QString stravaWorkoutName = "";
+    QString stoppedTrainingProgramTitle;
+    QString stoppedActivityName;
+    QString stoppedInstructorName;
+    bool activityNameFromJsonProgram = false;
+    bool stoppedActivityNameFromJsonProgram = false;
+    bool lastFitActivityNameFromJsonProgram = false;
+    QString lastFitTrainingProgramTitle;
+    QString lastFitActivityName;
+    QString lastFitInstructorName;
     QUrl movieFileName;
     FIT_SPORT stravaPelotonWorkoutType = FIT_SPORT_INVALID;
     QString activityDescription;
@@ -1813,7 +1822,8 @@ public:
     QNetworkReply *replyStrava;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
-    bool strava_upload_file(const QByteArray &data, const QString &remotename);
+    bool strava_upload_file(const QByteArray &data, const QString &remotename, const QString &programTitle = QString(),
+                            bool useSavedActivityName = false);
     QString stravaAuthUrl;
     bool stravaAuthWebVisible;
 

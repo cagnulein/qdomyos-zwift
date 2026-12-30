@@ -3227,6 +3227,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property bool strava_program_title: false
 
         }
 
@@ -17649,6 +17650,13 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.strava_suffix = stravaSuffixTextField.text; toast.show(qsTr("Setting saved!")); }
                         }
+                    }
+
+                    IndicatorOnlySwitch {
+                        text: qsTr("Include training program in Strava title")
+                        checked: settings.strava_program_title
+                        Layout.fillWidth: true
+                        onClicked: settings.strava_program_title = checked
                     }
 
                     Label {

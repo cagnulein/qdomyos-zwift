@@ -34,6 +34,7 @@ class WorkoutSnapshot {
     QList<SessionLine> session;
     trainprogram::State program; // empty when there was none
     QString routeFile;           // the GPX file of the program, for the route on the map
+    bool activityNameFromJsonProgram = false;
 
     bool isEmpty() const { return session.isEmpty(); }
 

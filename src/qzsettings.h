@@ -1037,6 +1037,8 @@ class QZSettings {
 
     static const QString strava_suffix;
     static const QString default_strava_suffix;
+    static const QString strava_program_title;
+    static constexpr bool default_strava_program_title = false;
 
     static const QString intervalsicu_upload_enabled;
     static constexpr bool default_intervalsicu_upload_enabled = true;

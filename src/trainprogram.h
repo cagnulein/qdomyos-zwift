@@ -181,6 +181,7 @@ class trainprogram : public QObject {
     bool fitWorkoutMatchesDevice() const;
     QString description = "";
     QString tags = "";
+    QString title;
     bool enabled = true;
     bool videoAvailable = false;
     void setVideoAvailable(bool v) {videoAvailable = v;}
@@ -196,6 +197,7 @@ class trainprogram : public QObject {
         bool isFitWorkout = false;
         QString description;
         QString tags;
+        QString title;
         qint32 ticks = 0;
         qint32 offset = 0;
         quint16 currentStep = 0;

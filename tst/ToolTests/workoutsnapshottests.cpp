@@ -246,6 +246,8 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     a.program.isFitWorkout = true;
     a.program.description = QStringLiteral("Intervals");
     a.program.tags = QStringLiteral("run");
+    a.program.title = QStringLiteral("Intervals – hill");
+    a.activityNameFromJsonProgram = true;
     a.program.ticks = 754;
     a.program.offset = -3;
     a.program.currentStep = 1;
@@ -265,6 +267,8 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     EXPECT_TRUE(b.program.isFitWorkout);
     EXPECT_EQ(a.program.description, b.program.description);
     EXPECT_EQ(a.program.tags, b.program.tags);
+    EXPECT_EQ(a.program.title, b.program.title);
+    EXPECT_EQ(a.activityNameFromJsonProgram, b.activityNameFromJsonProgram);
     EXPECT_EQ(754, b.program.ticks);
     EXPECT_EQ(-3, b.program.offset);
     EXPECT_EQ(1, b.program.currentStep);

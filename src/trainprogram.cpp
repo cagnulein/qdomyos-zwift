@@ -1786,6 +1786,7 @@ trainprogram::State trainprogram::state() {
     s.isFitWorkout = isFitWorkout;
     s.description = description;
     s.tags = tags;
+    s.title = title;
     s.ticks = ticks;
     s.offset = offset;
     s.currentStep = currentStep;
@@ -1811,6 +1812,7 @@ void trainprogram::resume(const State &state) {
     isFitWorkout = state.isFitWorkout;
     description = state.description;
     tags = state.tags;
+    title = state.title;
     ticks = state.ticks;
     offset = state.offset;
     currentStep = state.currentStep;
