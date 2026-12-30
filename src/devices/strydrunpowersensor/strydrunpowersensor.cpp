@@ -261,7 +261,8 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             powerReceived = true;
             double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
             double vwatts = ((9.8 * weight) * (currentInclination().value() / 100.0));
-            m_watt = (((uint16_t)((uint8_t)newValue.at(3)) << 8) | (uint16_t)((uint8_t)newValue.at(2))) + vwatts;
+            m_watt = qMax(
+                0.0, (((uint16_t)((uint8_t)newValue.at(3)) << 8) | (uint16_t)((uint8_t)newValue.at(2))) + vwatts);
         }
 
         emit powerChanged(m_watt.value());

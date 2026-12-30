@@ -134,6 +134,8 @@ class fitshowtreadmill : public treadmill {
     int COUNTDOWN_VALUE = 0;
     int MAX_SPEED = 300;
     int MIN_INCLINE = 0;
+    bool inclineRangeKnown = false;
+    bool inclineIgnored = false; // the last one was outside the range: the real inclination is not known
     int MIN_SPEED = 0;
     int UNIT = -100;
     int SPORT_ID;

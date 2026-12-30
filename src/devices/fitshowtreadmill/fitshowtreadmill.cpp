@@ -145,7 +145,7 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
         }
 
         uint8_t writeIncline[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_TARGET_OR_RUN, (uint8_t)(requestSpeed + 0.5),
-                                  (uint8_t)(requestIncline * (noblepro_connected ? 2.0 : 1.0))};
+                                  (uint8_t)(int)(requestIncline * (noblepro_connected ? 2.0 : 1.0))};
         const QString info = QStringLiteral("forceSpeedOrIncline speed=") + QString::number(requestSpeed) +
                              QStringLiteral(" incline=") + QString::number(requestIncline);
         if (sendOnce)
@@ -397,7 +397,7 @@ void fitshowtreadmill::update() {
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
             requestInclination = qRound(treadmillInclinationOverrideReverse(requestInclination) * a) / a;
-            if (requestInclination != inc) {
+            if (requestInclination != inc || inclineIgnored) {
                 emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
                 inc = requestInclination;
                 double speed = rawSpeed.value();
@@ -543,7 +543,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 MAX_SPEED = full_array[3];
                 MIN_SPEED = full_array[4];
                 MAX_INCLINE = full_array[5];
-                MIN_INCLINE = full_array[6];
+                MIN_INCLINE = (int8_t)full_array[6];
+                inclineRangeKnown = true;
                 IS_HRC = (bool)full_array[7];
                 COUNTDOWN_VALUE = full_array[8];
             }
@@ -554,7 +555,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit debug(QStringLiteral("Incline not supported"));
             } else {
                 MAX_INCLINE = full_array[3];
-                MIN_INCLINE = full_array[4];
+                MIN_INCLINE = (int8_t)full_array[4];
+                inclineRangeKnown = true;
                 IS_PAUSE = full_len > 7 && (full_array[5] & 0x2) != 0x0;
                 emit debug(QStringLiteral("FitShow v1.1 Pause advertised: ") + QString::number(IS_PAUSE));
                 emit debug(QStringLiteral("Incline between ") + QString::number(MIN_INCLINE) + QStringLiteral(" and ") +
@@ -802,6 +804,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 if (noblepro_connected)
                     incline /= 2;
+                // the Trinfit T15 Pro (-5..40) sends 82 until the first command after the start: keep the last value
+                inclineIgnored = inclineRangeKnown && (incline < qMin(0, MIN_INCLINE) || incline > MAX_INCLINE);
+                if (inclineIgnored)
+                    incline = rawInclination.value();
 
                 rawInclination = incline;
                 Inclination = treadmillInclinationOverride(incline);
@@ -882,6 +888,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit inclinationChanged(0.0, 0.0);
             }
         }
+        // The belt stands: the idle and countdown packets have no speed, the paused ones keep the last speed. Without a
+        // time the next packet adds no distance and no calories, it only starts to count again. In STOP the belt slows
+        // down and still counts.
+        const bool beltMoves = full_len >= 16 && (par == FITSHOW_STATUS_RUNNING || par == FITSHOW_STATUS_STOP ||
+                                                  par == FITSHOW_STATUS_END);
+        if (!beltMoves)
+            lastTimeCharacteristicChanged = QDateTime();
     } else if (cmd == FITSHOW_SYS_DATA) {
         if (par == FITSHOW_DATA_INFO) {
             if (len > 13) {
