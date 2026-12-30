@@ -2357,7 +2357,7 @@ void proformtreadmill::update() {
 //              Request start does not seem to get initiated automatically.
 //              Instead, trigger it when the treadmill is stopped and a new speed is set via the application.
 //              Note: Setting a speed directly on the treadmill will not work until the initiate commands are sent.
-                if (Distance.value() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
+                if (Distance.valueWithoutResumed() == 0 && currentSpeed().value() == 0 && requestSpeed > 0) {
                     requestStart = 1;
                     emit debug(QStringLiteral("Request start = ") + QString::number(requestSpeed) + QStringLiteral("kph"));
                 }
@@ -4567,7 +4567,10 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     if (m_watts > 3000 && !proform_treadmill_se && !nordictrack_s20i_treadmill && !nordictrack_tseries5_treadmill && !proform_treadmill_sport_3_0 && !proform_carbon_tlx_treadmill && !proform_carbon_tlx_v84_314_treadmill && !proform_carbon_tl_PFTL59723_6 && !freemotion_t10_9b_hci && !nordictrack_elite_800) {
         m_watts = 0;
     } else {
-        if (!proform_cadence_lt) {
+        // The 105 CST poll does not request incline: bytes 12-13 are a
+        // distance counter. Keep the existing incline until a verified field
+        // is available instead of reporting distance as a grade.
+        if (!proform_cadence_lt && !proform_treadmill_105_cst) {
             Inclination =
                 (double)(((int16_t)((int8_t)newValue.at(13)) << 8) + (int16_t)((uint8_t)newValue.at(12))) / 100.0;
         }
@@ -4611,7 +4614,11 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             }
         }
 
-        if(!cadenceFromAppleWatch() && Speed.value() > 0) {
+        // An external cadence sensor wins over the cadence estimated from speed: a value received in the last 3
+        // seconds is still current.
+        bool sensorCadenceRecent =
+            lastCadenceSensorMs > 0 && QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < 3000;
+        if(!cadenceFromAppleWatch() && !sensorCadenceRecent && Speed.value() > 0) {
             bool hasPowerSensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                                     .toString()
                                     .startsWith(QStringLiteral("Disabled"));
@@ -4631,7 +4638,8 @@ void proformtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         // debug("Current Distance: " + QString::number(distance));
         emit debug(QStringLiteral("Current Watt: ") + QString::number(watts(weight)));
 
-        if (m_control->error() != QLowEnergyController::NoError) {
+        // m_control is null only when notifications are fed without a controller (regression tests)
+        if (m_control && m_control->error() != QLowEnergyController::NoError) {
             qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
         }
     }

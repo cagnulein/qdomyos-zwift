@@ -20,6 +20,7 @@ std::string tickOnce(Queue &q, bool *fellBackToStop = nullptr) {
         *fellBackToStop = t.fellBackToStop;
     switch (t.action) {
     case Queue::Action::Write:
+        q.noteDispatched(t.payload.data(), t.payload.size());
         return "W " + Queue::hex(t.payload);
     case Queue::Action::PollStatus:
         EXPECT_EQ(std::vector<uint8_t>({0x51}), t.payload);
@@ -51,6 +52,61 @@ const uint8_t kStart[] = {0x53, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
 const uint8_t kStop[] = {0x53, 0x03};
 
 } // namespace
+
+// Synthetic transport-boundary replay: tick alone does not dispatch a write.
+TEST(FitShowCommandQueue, SyntheticV11EchoRequiresMatchingDispatch) {
+    for (uint8_t command : {uint8_t(0x09), uint8_t(0x0a)}) {
+        Queue q;
+        if (command == 0x0a) q.enqueuePause(false, true);
+        else { const uint8_t payload[] = {0x53, 0x09}; q.enqueue(payload, sizeof(payload), "resume"); }
+        receive(q, {0x53, command});
+        EXPECT_FALSE(q.isEmpty());
+        const auto next = q.tick();
+        ASSERT_EQ(Queue::Action::Write, next.action);
+        receive(q, {0x53, command});
+        EXPECT_FALSE(q.isEmpty());
+        const uint8_t unrelated[] = {0x53, 0x03};
+        q.noteDispatched(unrelated, sizeof(unrelated));
+        receive(q, {0x53, command});
+        EXPECT_FALSE(q.isEmpty());
+        q.noteDispatched(next.payload.data(), next.payload.size());
+        receive(q, {0x53, command});
+        EXPECT_TRUE(q.isEmpty());
+    }
+}
+
+TEST(FitShowCommandQueue, V11PauseRetriesThenFallsBackToStop) {
+    Queue q;
+    q.enqueuePause(false, true);
+    EXPECT_EQ(std::vector<std::string>({"W 53 0a", "-", "W 53 0a", "-", "W 53 0a", "-", "W 53 03"}), ticks(q, 7));
+}
+
+TEST(FitShowCommandQueue, V11StatusIsLeftForDriverCapabilityAndRequestPolicy) {
+    Queue q;
+    q.enqueuePause(false, true);
+    receive(q, {0x51, 0x0a});
+    EXPECT_TRUE(q.pausePending());
+}
+
+TEST(FitShowCommandQueue, V11ResumeRemovalResetsHeadRetryAndPreservesFifo) {
+    Queue q;
+    const uint8_t resume[] = {0x53, 0x09};
+    q.enqueue(resume, sizeof(resume), "resume");
+    q.enqueue(kSpeed, sizeof(kSpeed), "speed");
+    EXPECT_EQ("W 53 09", tickOnce(q));
+    q.removeControl(0x09);
+    EXPECT_EQ("W 53 02 32 00", tickOnce(q));
+}
+
+TEST(FitShowCommandQueue, V11FallbackStopCanBeSuperseded) {
+    Queue q;
+    q.enqueuePause(false, true);
+    ticks(q, 6);
+    EXPECT_EQ("W 53 03", tickOnce(q));
+    EXPECT_TRUE(q.cancelPause());
+    q.enqueue(kStart, sizeof(kStart), "start");
+    EXPECT_EQ("W 53 01 00 00 00 00 00 00 00 00", tickOnce(q));
+}
 
 TEST(FitShowCommandQueue, EmptyQueuePollsStatus) {
     Queue q;

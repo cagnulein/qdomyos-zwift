@@ -9,6 +9,32 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 phút</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>hiện tại</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Kích thước</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Kích thước này chỉ hiển thị giá trị. Để xem TB, MAX hoặc biểu đồ, hãy chọn kích thước lớn hơn.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Hiển thị TB và MAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ tìm thấy %1 nhưng không nhận ra thiết bị này. Đây là gì?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Lựa chọn của bạn sẽ mở cài đặt cần bật. QZ không tự thay đổi gì.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 đã kết nối nhưng không gửi dữ liệu. Nếu bạn đang tập, đây là gì?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 hiện đã hoạt động với QZ. Gửi nhật ký gỡ lỗi để QZ tự kết nối thiết bị này cho mọi người?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Bạn sẽ thấy email trước khi gửi.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Gửi nhật ký</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Trợ giúp</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 báo rằng đây là xe đạp hoặc máy elip, không phải máy chạy bộ. Đó là loại nào?</translation>
@@ -94,6 +156,264 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Xin chân thành cảm ơn&lt;br&gt;tất cả nhà phát triển&lt;br&gt;(xếp theo bảng chữ cái):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Máy tập</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Cảm biến</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Thiết bị ảo</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth đang tắt</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Đang tìm thiết bị...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Đã dừng tìm</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Không có máy tập</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Không có cảm biến</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Kết nối trực tiếp Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Đã đăng nhập</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Chưa đăng nhập</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Không có kết nối</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Xe đạp</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Máy elip</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Máy leo cầu thang</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Dây nhảy</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Đã kết nối</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Chưa kết nối</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Mô phỏng</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Không rõ trạng thái kết nối, giá trị cuối %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Không rõ trạng thái kết nối</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Nhịp tim</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Guồng chân</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Công suất</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Quạt</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Đang chờ máy tập</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Khởi động khi máy tập được kết nối</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Không chạy</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Chỉ qua Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Ứng dụng đã kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Không có ứng dụng kết nối qua Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Gửi trong dữ liệu của máy tập và qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Gửi trong dữ liệu của máy tập; dịch vụ riêng không được quảng bá</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Chỉ gửi trong dữ liệu của máy tập</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Chỉ gửi qua dịch vụ riêng</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Chỉ gửi qua dịch vụ riêng, dịch vụ này không được quảng bá</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Không gửi</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Đồng hồ có thể dùng QZ làm cảm biến bước chân</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Đồng hồ có thể dùng QZ làm máy đo công suất</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Đồng hồ không dùng được: hãy bật %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Thiết bị ảo này không dùng</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Số kết nối ứng dụng: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Ứng dụng đã kết nối</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Không có ứng dụng kết nối</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM, yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Dùng lần cuối: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Xóa khỏi danh sách</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Xóa &quot;%1&quot; khỏi danh sách? Thiết bị sẽ xuất hiện lại khi kết nối lại.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Xóa %1 khỏi danh sách</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>được nhận dạng là xe đạp</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>được nhận dạng là máy chạy bộ</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>được nhận dạng là máy elip</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>được nhận dạng là máy chèo thuyền</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>được nhận dạng là máy leo cầu thang</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>được nhận dạng là dây nhảy</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Tất cả thiết bị Bluetooth khác được tìm thấy</translation>
     </message>
 </context>
 <context>
@@ -156,6 +476,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Đã tìm thấy các cảm biến nhịp tim: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Dùng từ máy tập</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -379,6 +703,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
         <translation>QZ hiện không thay đổi lực cản. Áp dụng: các mức từ ô Lực cản, Lực cản mục tiêu và ô thiết lập sẵn sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ hiện không thay đổi tốc độ và độ dốc. Áp dụng: các ô tốc độ và độ dốc, kể cả ô thiết lập sẵn, sẽ có hiệu lực trong khi lực cản tự động vẫn tắt. Lệnh từ các ứng dụng (ví dụ Zwift) vẫn bị bỏ qua.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Áp dụng</translation>
     </message>
@@ -393,6 +721,22 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ có diện mạo mới cho màn hình chính, menu bên, cài đặt và trình hướng dẫn. Bạn có thể chuyển lại bất cứ lúc nào trong Cài đặt &gt; Tùy chọn giao diện chung.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Buổi tập chưa hoàn thành</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Lưu vào lịch sử</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Tiếp tục buổi tập này?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -425,6 +769,38 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Xóa ô: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Tùy chọn ô: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mục tiêu tốc độ cần thiết</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Trung bình mục tiêu (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Tốc độ trung bình mục tiêu</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Tổng thời gian (phút)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Tổng thời gian tính bằng phút</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Chỉ để tham khảo. Không thay đổi tốc độ máy chạy.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Sửa mục tiêu tốc độ</translation>
     </message>
 </context>
 <context>
@@ -1533,6 +1909,13 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Cổng %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>rộng %1, cao %2</translation>
     </message>
 </context>
 <context>
@@ -2772,12 +3155,93 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Vuốt sang trái hoặc phải để đổi biểu đồ</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Tự động chuyển biểu đồ</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Dừng tự động chuyển biểu đồ</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Tổng độ cao tích lũy</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Không thể mở trang này</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Bản QZ này không có thành phần web để hiển thị trang.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Chụp màn hình trang này. Sau đó đóng hẳn QZ, mở lại và chờ máy tập của bạn kết nối.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Giữ QZ trên màn hình.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Kết nối QZ và %1 với cùng một mạng.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Chạy %1 trên thiết bị khác.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Trong %1, bật %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Chọn %1 hai lần: làm %2 và làm %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Trong %1, chọn %2 làm nguồn tốc độ chạy.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Trong %1, chọn %2 làm %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ hoặc tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Tên của thiết bị này</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 trên Android hiển thị tên khác: QZ hoặc tên của thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Trong %1, thêm thiết bị tập và chọn hãng %2, không chọn hãng của máy tập.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Chọn thiết bị này.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Trong %1, chọn thiết bị này, không chọn máy tập, làm %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Trong %1, chọn thiết bị này làm máy chèo thuyền.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Chào mừng đến với QZ</translation>
@@ -2949,6 +3413,14 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Tại đây sẽ hiển thị cấu hình riêng cho tính năng đã chọn.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Kết nối %1 với QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Trong %1, hãy tìm</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3258,6 +3730,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Upload to Apple Health</source>
         <translation>Tải lên Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Phát lại buổi tập</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3575,6 +4051,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Mất kết nối với thiết bị. Dữ liệu của thiết bị không được ghi cho đến khi có kết nối trở lại.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Không có chỉ số nào được bật</translation>
     </message>
@@ -3593,6 +4073,26 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Smaller window</source>
         <translation>Cửa sổ nhỏ hơn</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Thu nhỏ cửa sổ thành bong bóng</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Cửa sổ tập luyện QZ, đã thu nhỏ</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Câu hỏi của Peloton đang chờ trả lời</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Chuyển sang phía bên kia</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Đóng cửa sổ</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3699,7 +4199,7 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Tốc độ quạt</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Tổng công (kJ)</translation>
     </message>
     <message>
@@ -4027,7 +4527,7 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>, nhịp tim tối đa </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, jun </translation>
     </message>
     <message>
@@ -4136,6 +4636,32 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Không chia sẻ được tệp FIT của buổi tập này</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Hãy kết thúc buổi tập đang tiếp tục trước</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Không đọc được tệp buổi tập</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Để phát lại buổi tập này, chỉ bật &quot;%1&quot; trong số các thiết bị giả lập rồi khởi động lại QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Sẵn sàng phát lại: %1. Nhấn Bắt đầu</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Đã bắt đầu phát lại: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Đã phát lại xong, buổi tập đang tạm dừng</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Công suất</translation>
     </message>
@@ -4162,6 +4688,37 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Without workout data: %1.</source>
         <translation>Không có dữ liệu buổi tập: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Buổi tập chưa hoàn thành đã được lưu vào lịch sử.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Buổi tập ngày %1 đã bị gián đoạn: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Lộ trình: %1 / %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Chương trình tập luyện: bước %1 / %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Chương trình tập luyện: bước %1 / %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Nhấn Bắt đầu để tiếp tục.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Buổi tập sẽ tiếp tục khi thiết bị được kết nối.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
@@ -4246,6 +4803,16 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Android cho phép 5 lần tìm Bluetooth trong 30 s, lần tiếp theo bắt đầu sau %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (cảm biến nhịp tim): không có dữ liệu nhịp tim. Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Không tìm thấy %1 (cảm biến nhịp tim). Máy tập đang gửi nhịp tim %2 bpm. Dùng nhịp tim này thay thế? Bạn có thể chọn lại cảm biến trong &quot;Tùy chọn nhịp tim&quot;.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>tạm dừng</translation>
@@ -4319,6 +4886,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>offset </source>
         <translation>độ bù </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
     </message>
     <message>
         <source> /min</source>
@@ -4630,6 +5201,12 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>QZ đang chạy</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Cho phép &quot;Thiết bị ở gần&quot;
+rồi khởi động lại QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth đang tắt</translation>
     </message>
@@ -4650,6 +5227,60 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>MÀN HÌNH ĐEN</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Mức nhịp độ</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Lái sang trái</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Lái sang phải</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Hướng trái</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Hướng phải</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Guồng chân (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Nhịp chèo mục tiêu</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Tốc độ cần thiết (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Tốc độ cần thiết %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Hết thời gian</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>TB %1 / %2 phút</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Nhịp nhảy (lần/ph)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Nhịp mục tiêu (lần/ph)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4664,6 +5295,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Đã tải chương trình. Chạm Bắt đầu để tập!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Đã bắt đầu lộ trình</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4826,6 +5461,10 @@ Không: QZ giữ thiết bị là máy chạy bộ và sẽ không hỏi lại (
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Bạn đã kết nối với Intervals.icu. Bạn có muốn đăng xuất không?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Để xem bản đồ, hãy kết nối thiết bị của bạn và mở một lộ trình GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5126,8 +5765,8 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation type="vanished">Khóa các ô</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Mở khóa các ô</translation>
+        <source>Edit tiles</source>
+        <translation>Chỉnh sửa các ô</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5775,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Enable auto resistance</source>
         <translation>Bật lực cản tự động</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Tùy chọn khác</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5198,6 +5841,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Máy chèo thuyền</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Cấu hình hiện tại</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Thử giao diện mới</translation>
     </message>
@@ -5208,6 +5855,14 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Black screen</source>
         <translation>Màn hình đen</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Bản dựng %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Bản dựng %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -5325,6 +5980,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Không giao tiếp được qua giao thức FitPro chung. Hãy sử dụng nút STOP vật lý trên máy chạy bộ.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Điều khiển từ xa FitPro bị từ chối. Hãy dùng bảng điều khiển của máy chạy bộ.</translation>
     </message>
 </context>
 <context>
@@ -5458,6 +6117,34 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Tiếng Catalan</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Tiếng Estonia</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Tiếng Latvia</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Tiếng Litva</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Tiếng Croatia</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Tiếng Slovenia</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Tiếng Slovak</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Tiếng Bulgaria</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Tìm kiếm cài đặt</translation>
     </message>
@@ -5566,7 +6253,7 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Quạt</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Tổng công (kJ)</translation>
     </message>
     <message>
@@ -6795,8 +7482,12 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
         <translation>Chỉ dành cho Android và iOS: QZ đọc độ dốc theo thời gian thực từ ứng dụng Zwift và điều chỉnh độ dốc máy chạy bộ của bạn. Không hoạt động trong bài tập của Zwift</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Chỉ dành cho PC khi QZ chạy trên cùng thiết bị với Zwift. Cài đặt này bật AI (trí tuệ nhân tạo) trong QZ: AI đọc độ dốc từ ứng dụng Zwift và điều chỉnh độ dốc máy chạy bộ của bạn. Một cửa sổ bật lên về việc ghi màn hình sẽ xuất hiện để thông báo điều này.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Độ dốc tự động theo Zwift cho máy chạy bộ (AI đọc màn hình)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Chỉ dành cho Android và PC khi QZ chạy trên cùng thiết bị với Zwift. Cài đặt này bật AI (trí tuệ nhân tạo) trong QZ: AI đọc độ dốc từ ứng dụng Zwift và điều chỉnh độ dốc máy chạy bộ của bạn. Một cửa sổ bật lên về việc ghi màn hình sẽ xuất hiện để thông báo điều này.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7149,8 +7840,8 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Độ dốc tối đa:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Thay giá trị độ dốc tối đa của máy chạy bộ (để giảm biên độ thay đổi độ dốc). Mặc định: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Thay giá trị độ dốc tối đa của máy chạy bộ (để giảm biên độ thay đổi độ dốc). Mặc định: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7198,7 +7889,7 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Máy chạy bộ FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Nếu bạn có máy chạy bộ FTMS thông thường và các ô không hiện trên màn hình chính của QZ, hãy chọn ở đây tên Bluetooth của máy chạy bộ.</translation>
     </message>
     <message>
@@ -7478,8 +8169,8 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Máy chèo thuyền FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Dùng để QZ luôn kết nối với máy chèo thuyền FTMS của bạn. Nếu không chắc, hãy để “Tắt” và gửi email cho bộ phận hỗ trợ QZ. Mặc định: “Tắt”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Chọn máy chèo thuyền của bạn tại đây nếu QZ không kết nối hoặc không hiển thị dữ liệu, trong khi máy hoạt động như máy chèo thuyền FTMS ở ứng dụng khác (ví dụ Kinomap). Nếu QZ đã hiển thị dữ liệu, hãy để Tắt. Mặc định là Tắt.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7666,6 +8357,14 @@ Vui lòng nhập mã bên dưới:</translation>
         <translation>Android 16 trở lên: trên máy chạy bộ, chip trên thanh trạng thái hiển thị chỉ số này thay cho Chỉ số Live Update (Android). Mặc định là tổng quãng đường.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Lưu buổi tập khi máy chạy bộ dừng</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Kết thúc và lưu buổi tập QZ khi máy chạy bộ FTMS tương thích báo dừng (Stop) từ bảng điều khiển. Tạm dừng không kết thúc buổi tập. Mặc định: tắt.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Thẻ máy chạy bộ Strava</translation>
     </message>
@@ -7770,7 +8469,7 @@ LƯU Ý QUAN TRỌNG:
         <translation>Gửi độ dốc thực đến thiết bị ảo</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Mặc định, QZ gửi đến thiết bị ảo Bluetooth/DIRCON độ dốc hiện tại của máy chạy bộ. Khi bật, QZ sẽ gửi độ dốc chưa tính hệ số và độ bù độ dốc. Mặc định: tắt.</translation>
     </message>
     <message>
@@ -7806,7 +8505,7 @@ LƯU Ý QUAN TRỌNG:
         <translation>Độ trễ độ dốc:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Làm chậm thay đổi độ dốc bằng cách thêm độ trễ giữa các lần thay đổi. Không áp dụng cho mọi mẫu máy chạy bộ/xe đạp. Mặc định: 0.</translation>
     </message>
     <message>
@@ -8258,6 +8957,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Khi bật, máy chèo thuyền ảo sẽ dùng giao thức Concept2 PM5 thay cho FTMS, để tương thích với các ứng dụng như MyWhoosh chỉ hỗ trợ máy chèo thuyền PM5. Mặc định: tắt.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Không hoạt động khi “%1” đang bật.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Luôn dùng máy chạy bộ ảo</translation>
     </message>
@@ -8407,14 +9110,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Thiết bị giả lập</translation>
+        <translation type="vanished">Thiết bị giả lập</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
         <translation>Thiết bị giả lập (xe đạp)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Giả lập QZ đang kết nối với xe đạp. Khi bật, QZ sẽ tính calo theo nhịp tim. Ví dụ khi nên dùng: ○ Ghi dữ liệu lớp Peloton cho các lớp không dùng thiết bị kết nối (ví dụ: bài tập sức mạnh hoặc yoga). ○ Sắp xếp các ô trên màn hình chính QZ mà không cần kết nối thiết bị tập. ○ Dùng ứng dụng QZ trên Apple Watch mà không cần kết nối thiết bị tập.</translation>
     </message>
     <message>
@@ -8470,6 +9173,10 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Để chèo, hãy bật ô Công suất mục tiêu trong Tùy chọn các ô rồi nhấn + trên ô Công suất mục tiêu (W) ở màn hình chính.</translation>
     </message>
     <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Các ứng dụng khác nhận dạng QZ là xe đạp khi “%1” đang tắt.</translation>
+    </message>
+    <message>
         <source>iOS Heart Caching</source>
         <translation>Lưu đệm nhịp tim trên iOS</translation>
     </message>
@@ -8482,7 +9189,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Thông báo Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Chỉ Android: bật để Android không tắt QZ khi QZ đang chạy nền</translation>
     </message>
     <message>
@@ -9439,6 +10146,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Trên trang Biểu đồ, biểu đồ trực tiếp của màn hình chính và biểu đồ trong email buổi tập, vẽ các đường công suất, guồng chân và tốc độ dưới dạng trung bình trượt trong khoảng thời gian đã chọn thay cho giá trị thô từng giây. Trên biểu đồ trực tiếp, đó là trung bình của những giây cuối tính đến mỗi điểm. Tự động: 3 giây khi tập; sau khi Dừng, 3 giây cộng thêm 2 cho mỗi 30 phút tập đầy đủ, tối đa 15. Giá trị trung bình, tối đa, vùng, phân bố công suất và tệp FIT vẫn dùng giá trị thô. Mặc định là Tắt.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Tự động chuyển biểu đồ (giây):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Thời gian mỗi biểu đồ hiển thị toàn màn hình trước khi sang biểu đồ tiếp theo, từ 1 đến 60 giây. Để bắt đầu, hãy mở một biểu đồ toàn màn hình rồi chạm vào nút phát ở góc trên bên phải. Mặc định là 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Cấu hình số ảo</translation>
     </message>
@@ -9541,6 +10256,54 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
         <translation>Chọn cảm biến tốc độ Bluetooth CSC gắn trên bánh xe. Chu vi bánh xe được lấy từ cài đặt số truyền. Công suất tính bằng watt là giá trị ước tính và cần được kiểm chứng trên bộ tập.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Bù sai lệch ERG của đồng hồ đo công suất ngoài</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Đối với xe đạp có ERG tích hợp và đồng hồ đo công suất ngoài, bù chênh lệch giữa số đo của thiết bị tập và đồng hồ đo công suất. Bộ lọc watt tăng và giảm giới hạn mức hiệu chỉnh theo từng hướng. Mặc định tắt (cơ chế bù trước đây).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Tùy chọn xe đạp Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ở mức lực cản tối thiểu:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ở mức lực cản tối đa:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Số cao nhất:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Giá trị số cao nhất được phép. Mặc định là 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Số thấp nhất:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Giá trị số thấp nhất được phép. Mặc định là -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, thử nghiệm)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt “Xe đạp FTMS” và “Máy chèo thuyền FTMS” thành “Tắt” rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
     </message>
 </context>
 <context>
@@ -9701,8 +10464,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Tốc độ</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>số thứ tự:</translation>
+        <source>Order index:</source>
+        <translation>Số thứ tự:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -9845,7 +10608,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Tốc độ quạt tích hợp của máy chạy bộ (chỉ máy chạy bộ)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Tổng công (kJ)</translation>
     </message>
     <message>
@@ -10095,16 +10858,16 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Lực cản thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>giá trị:</translation>
+        <source>Value:</source>
+        <translation>Giá trị:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>nhãn:</translation>
+        <source>Label:</source>
+        <translation>Nhãn:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>màu:</translation>
+        <source>Color:</source>
+        <translation>Màu:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10171,8 +10934,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Vùng công suất thiết lập sẵn 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>giá trị vùng:</translation>
+        <source>Zone value:</source>
+        <translation>Giá trị vùng:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10365,6 +11128,94 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
         <translation>Ô dạng nút phủ một lớp đen lên QZ trong buổi tập, dành cho màn hình OLED. Nhấn giữ ở bất kỳ đâu trong 1.5 giây để gỡ bỏ; lớp này cũng biến mất khi nhấn Dừng và khi chương trình tập luyện kết thúc.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Tốc độ thiết lập sẵn 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Tốc độ thiết lập sẵn 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Tốc độ thiết lập sẵn 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Tốc độ thiết lập sẵn 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Tốc độ thiết lập sẵn 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Nhịp độ (xe đạp)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Nhịp độ hiện tại trên mỗi dặm hoặc km theo tốc độ xe đạp, dòng thứ hai là nhịp độ trung bình và cao nhất (xe đạp)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Kiểu biểu đồ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Số phút hiển thị (mọi biểu đồ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Giá trị và đường cong</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Biểu đồ toàn ô</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Mức nhịp độ chèo thuyền Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Điều chỉnh mức nhịp độ chèo thuyền Peloton trong khi tập luyện.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Chỉ số thứ tự:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Nút lái lớn</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Hiển thị các nút lái trái và phải trên bảng thông tin cho ứng dụng đã kết nối. Khởi động lại QZ để bật dịch vụ lái Bluetooth ảo cho Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Nút điều hướng lớn</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Hiển thị các nút điều hướng trái và phải cho ứng dụng OpenBikeControl như MyWhoosh. Các nút này chọn hướng của tuyến đường thay vì lái xe đạp.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Tốc độ cần thiết (trung bình mục tiêu)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Tốc độ cần thiết %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Chỉ dành cho máy chạy bộ. Hiển thị tốc độ cần thiết để đạt mức trung bình mục tiêu trong thời gian đã chọn. Nhấn ô để thay đổi mục tiêu; ô không điều khiển máy chạy.</translation>
     </message>
 </context>
 <context>
@@ -10665,7 +11516,7 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Nhịp tim tối đa</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Tổng công</translation>
     </message>
     <message>

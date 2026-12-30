@@ -48,6 +48,7 @@ class DeviceRegistry {
         // Settings, with the names of deviceDiscovered()'s locals.
         QString ftmsAccessoryName;
         QString cscName;
+        QString speedSensorName;
         QString powerSensorName;
         QString ftms_rower;
         QString ftms_bike;
@@ -62,6 +63,7 @@ class DeviceRegistry {
         bool fitshow_rower = false;
         bool bh_spada_2 = false;
         bool csc_as_bike = false;
+        bool speed_sensor_as_bike = false;
         bool csc_as_treadmill = false;
         bool power_as_bike = false;
         bool power_as_treadmill = false;
@@ -97,6 +99,9 @@ class DeviceRegistry {
     static const Entry *match(const QBluetoothDeviceInfo &device);
 
     // Rules the chain and the entries share.
+
+    /** @brief A KingSmith FTMS treadmill or walking pad, by its advertised name (from the KS Fit app model list). */
+    static bool isKingsmithFtmsTreadmill(const QString &advertisedName);
 
     /** @brief A Kettler RUN treadmill's advertised name: RUN 7, or RUN and two digits, with an optional space. */
     static bool isKettlerRunBleName(const QString &advertisedName);

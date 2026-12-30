@@ -9,6 +9,32 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 นาที</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>ตอนนี้</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>ขนาด</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>ขนาดนี้​แสดง​เฉพาะ​ค่า หากต้องการ​ค่าเฉลี่ย ​ค่าสูงสุด ​หรือ​กราฟ ให้​เลือก​ขนาด​ที่​ใหญ่​กว่า</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>แสดงเฉลี่ยและ​สูงสุด</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -40,6 +66,42 @@
 </context>
 <context>
     <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ พบ %1 แต่ไม่รู้จัก อุปกรณ์นี้คืออะไร</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>ตัวเลือกของคุณจะ​เปิดการตั้งค่าที่ต้อง​เปิดใช้ QZ จะไม่เปลี่ยนอะไร​เอง</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 เชื่อมต่ออยู่แต่ไม่ส่ง​ข้อมูล หากคุณกำลัง​ออกกำลังกายอยู่ อุปกรณ์นี้คืออะไร</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 ใช้งานกับ QZ ได้แล้ว ส่งบันทึกดีบักเพื่อให้ QZ เชื่อมต่ออุปกรณ์นี้​เองสำหรับทุกคน​หรือไม่</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>คุณจะเห็นอีเมลก่อน​ส่ง</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>ส่งบันทึก</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>ความช่วยเหลือ</translation>
+    </message>
     <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 แจ้งว่าเป็นจักรยาน​หรือเครื่องเดินวงรี ไม่ใช่ลู่วิ่ง เป็นแบบไหน?</translation>
@@ -94,6 +156,264 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>ขอขอบคุณอย่างยิ่ง&lt;br&gt;นักพัฒนาทุกคน&lt;br&gt;(เรียงตามตัวอักษร):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>การตั้งค่าที่ใช้อยู่</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>เครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>เซ็นเซอร์</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>อุปกรณ์เสมือน</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>การเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth ปิดอยู่</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>กำลังค้นหาอุปกรณ์...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>หยุดค้นหาแล้ว</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>ไม่มีเครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>ไม่มีเซ็นเซอร์</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>เชื่อมต่อ Wahoo โดยตรง</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>ลงชื่อเข้าใช้แล้ว</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>ยังไม่ได้ลงชื่อเข้า​ใช้</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>ไม่มีการเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>จักรยาน</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>เครื่องเดินวงรี</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>เครื่องก้าวขึ้นบันได</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>กระโดดเชือก</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>เชื่อมต่อแล้ว</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>ไม่ได้เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>จำลอง</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>ไม่ทราบสถานะการ​เชื่อมต่อ ค่าล่าสุด %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>ไม่ทราบสถานะการ​เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>อัตราการเต้นของ​หัวใจ</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>แคเดนซ์</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>กำลัง</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>พัดลม</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>กำลังรอเครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>จะเริ่มเมื่อเชื่อมต่อ​เครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>ไม่ได้ทำงาน</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>ผ่าน Wi-Fi เท่านั้น</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>แอปเชื่อมต่อผ่าน Bluetooth แล้ว</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>ไม่มีแอปที่เชื่อมต่อ​ผ่าน Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>ส่งในข้อมูลของ​เครื่องและเป็น​บริการแยก</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>ส่งในข้อมูลของ​เครื่อง แต่ไม่ประกาศ​บริการแยก</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>ส่งในข้อมูลของ​เครื่องเท่านั้น</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>ส่งเป็นบริการแยก​เท่านั้น</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>ส่งเป็นบริการแยก​เท่านั้น ซึ่งไม่มีการประกาศ</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>ไม่ส่ง</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>นาฬิกาใช้ QZ เป็นฟุตพอดได้</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>นาฬิกาใช้ QZ เป็นเซ็นเซอร์วัด​กำลังได้</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>นาฬิกาใช้ไม่ได้: เปิด %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>อุปกรณ์เสมือนนี้ไม่​ได้ใช้</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>การเชื่อมต่อของ​แอป: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>แอปเชื่อมต่อแล้ว</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>ไม่มีแอปที่เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>ใช้ล่าสุด: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>นำออกจากรายการ</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>นำ &quot;%1&quot; ออกจากรายการ​หรือไม่ อุปกรณ์จะกลับมา​เมื่อเชื่อมต่ออีกครั้ง</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>นำออก</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>นำ %1 ออกจากรายการ</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>ตรวจพบว่าเป็น​จักรยาน</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>ตรวจพบว่าเป็นลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>ตรวจพบว่าเป็น​เครื่องเดินวงรี</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>ตรวจพบว่าเป็น​เครื่องกรรเชียงบก</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>ตรวจพบว่าเป็น​เครื่องก้าวขึ้นบันได</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>ตรวจพบว่าเป็น​เชือกกระโดด</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>อุปกรณ์ Bluetooth อื่น ๆ ทั้งหมดที่พบ</translation>
     </message>
 </context>
 <context>
@@ -156,6 +476,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>พบ​เซ็นเซอร์วัดชีพจร: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>ใช้ค่าจากเครื่อง</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -379,6 +703,10 @@ Would you like to enable the required services?</source>
         <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​แรงต้าน ใช้: ระดับจากไทล์ “แรงต้าน” “แรงต้านเป้า” และไทล์ค่าที่ตั้งไว้​จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>ขณะนี้ QZ ไม่ได้เปลี่ยน​ความเร็วและ​ความชัน ใช้: ไทล์ความเร็วและ​ความชันรวมถึงไทล์​ค่าที่ตั้งไว้จะมีผล โดย​แรงต้านอัตโนมัติยัง​ปิดอยู่ คำสั่งจากแอปอื่น (เช่น Zwift) จะยังถูกละเว้น</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>ใช้</translation>
     </message>
@@ -393,6 +721,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ มีรูปลักษณ์ใหม่​สำหรับหน้าจอหลัก เมนูด้านข้าง การตั้งค่า และตัวช่วยตั้งค่า คุณสามารถกลับไป​ใช้แบบเดิมได้​ทุกเมื่อใน “การตั้งค่า &gt; ตัวเลือก UI ทั่วไป”</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>การออกกำลังกายที่​ยังไม่เสร็จ</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>ทำต่อ</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>บันทึกลงประวัติ</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>ทำต่อหรือไม่?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -425,6 +769,38 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>นำไทล์ออก: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>ตัวเลือกไทล์: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>เป้าหมายความเร็ว​ที่ต้องใช้</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>ค่าเฉลี่ยเป้าหมาย (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>ความเร็วเฉลี่ย​เป้าหมาย</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>ระยะเวลาทั้งหมด (นาที)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>ระยะเวลาทั้งหมด​เป็นนาที</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>แสดงเพื่อ​ประกอบการ​ตัดสินใจเท่านั้น ไม่เปลี่ยนความเร็ว​ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>แก้ไขเป้าหมาย​ความเร็ว</translation>
     </message>
 </context>
 <context>
@@ -1533,6 +1909,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>พอร์ต %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>กว้าง %1 สูง %2</translation>
     </message>
 </context>
 <context>
@@ -2772,12 +3155,93 @@ Do you want to update QZ settings?</source>
         <translation>ปัดไปทางซ้ายหรือ​ขวาเพื่อสลับกราฟ</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>สลับกราฟอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>หยุดสลับกราฟ​อัตโนมัติ</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>ความสูงสะสมที่ไต่​ขึ้น</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>ไม่สามารถ​เปิดหน้านี้ได้</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>QZ เวอร์ชันนี้​ไม่มีมุมมองเว็บ​สำหรับแสดงหน้านี้</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>ถ่ายภาพหน้าจอของ​หน้านี้ไว้ จากนั้นปิด QZ ให้สนิท เปิดอีกครั้ง แล้วรอให้เครื่อง​ออกกำลังกาย​เชื่อมต่อ</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>เปิด QZ ค้างไว้บนหน้าจอ</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>เชื่อมต่อ QZ และ %1 กับเครือข่าย​เดียวกัน</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>เปิด %1 บนอุปกรณ์อื่น</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>ใน %1 ให้เปิด %2</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>เลือก %1 สองครั้ง: เป็น %2 และเป็น %3</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>ใน %1 ให้เลือก %2 เป็นแหล่งข้อมูล​ความเร็วในการวิ่ง</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>ใน %1 ให้เลือก %2 เป็น %3</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ หรือชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>ชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 บน Android จะแสดงชื่ออื่น: QZ หรือชื่อของอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>ใน %1 ให้เพิ่มอุปกรณ์แล้ว​เลือกยี่ห้อ %2 ไม่ใช่ยี่ห้อของ​เครื่อง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>เลือกอุปกรณ์นี้</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>ใน %1 ให้เลือกอุปกรณ์นี้ ไม่ใช่เครื่อง​ออกกำลังกาย เป็น %2</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>ใน %1 ให้เลือกอุปกรณ์นี้​เป็น​เครื่องกรรเชียงบก</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>ยินดีต้อนรับสู่ QZ</translation>
@@ -2949,6 +3413,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>การตั้งค่าสำหรับ​ฟีเจอร์ที่เลือกจะ​แสดงที่นี่</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>เชื่อมต่อ %1 กับ QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>ใน %1 ให้มองหา</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3258,6 +3730,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>อัปโหลดไปยัง Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>เล่นการออกกำลังกายซ้ำ</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3575,6 +4051,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>การเชื่อมต่อ​กับอุปกรณ์ขาดหาย ​ข้อมูลของอุปกรณ์​จะไม่ถูกบันทึก​จนกว่าจะเชื่อมต่อได้อีกครั้ง</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>ไม่มีตัวชี้วัดที่​เปิดใช้งาน</translation>
     </message>
@@ -3593,6 +4073,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>ย่อขนาดหน้าต่าง</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>ย่อหน้าต่างเป็นฟอง​ลอย</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>หน้าต่าง​ออกกำลังกาย QZ ย่ออยู่</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>คำถามจาก Peloton กำลังรอคำตอบ</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>ย้ายไปอีกด้าน</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>ปิดหน้าต่าง</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3699,7 +4199,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>พลังงาน (kJ)</translation>
     </message>
     <message>
@@ -4027,7 +4527,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, อัตราการเต้นของ​หัวใจสูงสุด </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, พลังงาน </translation>
     </message>
     <message>
@@ -4136,6 +4636,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>แชร์ไฟล์ FIT ของ​การออกกำลังกายนี้​ไม่ได้</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>จบการออกกำลังกายที่ทำต่ออยู่ก่อน</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>อ่านไฟล์การออกกำลังกายไม่ได้</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>หากต้องการเล่นการออกกำลังกายนี้ซ้ำ ให้เปิดเฉพาะ &quot;%1&quot; ในบรรดาอุปกรณ์จำลอง แล้วรีสตาร์ท QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>พร้อมเล่นซ้ำ: %1 กดเริ่ม</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>เริ่มเล่นซ้ำ: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>เล่นซ้ำจบแล้ว การออกกำลังกายหยุดชั่วคราว</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>กำลัง</translation>
     </message>
@@ -4162,6 +4688,37 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>ไม่มีข้อมูล​การออกกำลังกาย: %1</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>บันทึก​การออกกำลังกายที่​ยังไม่เสร็จลง​ประวัติแล้ว</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>การออกกำลังกาย​เมื่อ %1 ถูกขัดจังหวะ: %2</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>เส้นทาง: %1 จาก %2 %3</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>โปรแกรมการฝึก: ขั้นที่ %1 จาก %2</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>โปรแกรมการฝึก: ขั้นที่ %1 จาก %2, %3</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>กด “เริ่ม” เพื่อทำต่อ</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>การออกกำลังกาย​จะดำเนินต่อเมื่อ​เชื่อมต่ออุปกรณ์แล้ว</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
@@ -4246,6 +4803,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Android อนุญาตให้ค้นหา Bluetooth ได้ 5 ครั้งใน 30 s ครั้งถัดไปจะเริ่มใน %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (เซ็นเซอร์ชีพจร): ไม่มีข้อมูลอัตราการ​เต้นหัวใจ เครื่องกำลังส่ง​อัตราการเต้นหัวใจ %2 bpm ต้องการใช้ค่านี้แทน​หรือไม่ คุณเลือกเซ็นเซอร์​ได้อีกครั้งใน &quot;ตัวเลือกอัตราการ​เต้นของหัวใจ&quot;</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>ไม่พบ %1 (เซ็นเซอร์ชีพจร) เครื่องกำลังส่ง​อัตราการเต้นหัวใจ %2 bpm ต้องการใช้ค่านี้แทน​หรือไม่ คุณเลือกเซ็นเซอร์​ได้อีกครั้งใน &quot;ตัวเลือกอัตราการ​เต้นของหัวใจ&quot;</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>หยุดชั่วคราว</translation>
@@ -4319,6 +4886,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation>ออฟเซ็ต </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>ไม่มี</translation>
     </message>
     <message>
         <source> /min</source>
@@ -4630,6 +5201,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ กำลังทำงาน</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>อนุญาต &quot;อุปกรณ์ที่อยู่​ใกล้เคียง&quot;
+แล้วเริ่ม QZ ใหม่</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth ปิดอยู่</translation>
     </message>
@@ -4650,6 +5227,60 @@ The following questions will customize QZ for your equipment and goals.</source>
         <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
         <translation>หน้าจอดำ</translation>
     </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>ระดับเพซ</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>เลี้ยวซ้าย</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>เลี้ยวขวา</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>นำทางซ้าย</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>นำทางขวา</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>แคเดนซ์ (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>อัตราการพายเป้า</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>ความเร็วที่ต้องใช้ (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>ความเร็วที่ต้องใช้ %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>หมดเวลา</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>เฉลี่ย %1 / %2 นาที</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>แคเดนซ์ (ครั้ง/น.)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>แคเดนซ์เป้า (ครั้ง/น.)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4664,6 +5295,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>โหลดโปรแกรม​เรียบร้อยแล้ว กด “เริ่ม” เพื่อเริ่ม​ออกกำลังกาย!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>เริ่มเส้นทางแล้ว</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4826,6 +5461,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>เชื่อมต่อ Intervals.icu อยู่แล้ว ต้องการออกจาก​ระบบหรือไม่?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>หากต้องการดูแผนที่ ให้เชื่อมต่ออุปกรณ์​ของคุณและเปิด​เส้นทาง GPX</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5126,8 +5765,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">ล็อกไทล์</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>ปลดล็อกไทล์</translation>
+        <source>Edit tiles</source>
+        <translation>แก้ไขไทล์</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5136,6 +5775,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>เปิด​แรงต้านอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>ตัวเลือกเพิ่มเติม</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5198,6 +5841,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>เครื่องกรรเชียงบก</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>การตั้งค่าที่ใช้อยู่</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>ลองอินเทอร์เฟซ​ใหม่</translation>
     </message>
@@ -5208,6 +5855,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Black screen</source>
         <translation>หน้าจอดำ</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>บิลด์ %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>บิลด์ %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -5325,6 +5980,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>การสื่อสารผ่าน​โปรโตคอล FitPro แบบทั่วไปล้มเหลว ให้ใช้ปุ่ม STOP ที่ตัวเครื่องลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>การควบคุม​ระยะไกล FitPro ถูกปฏิเสธ โปรดใช้คอนโซล​ของลู่วิ่ง</translation>
     </message>
 </context>
 <context>
@@ -5458,6 +6117,34 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>ภาษาคาตาลัน</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>เอสโตเนีย</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>ลัตเวีย</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>ลิทัวเนีย</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>โครเอเชีย</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>สโลวีเนีย</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>สโลวัก</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>บัลแกเรีย</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>ค้นหาการตั้งค่า</translation>
     </message>
@@ -5566,7 +6253,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -6795,8 +7482,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>เฉพาะ Android และ iOS: QZ จะอ่านความชัน​แบบเรียลไทม์จาก​แอป Zwift และปรับความชัน​ของลู่วิ่ง ใช้ไม่ได้ใน​การออกกำลังกาย​แบบมีโครงสร้าง (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>เฉพาะ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>ความชันอัตโนมัติ​ของลู่วิ่งจาก Zwift (AI อ่านหน้าจอ)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>เฉพาะ Android และ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7149,8 +7840,8 @@ Please enter it below:</source>
         <translation>ความชันสูงสุด:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7198,7 +7889,7 @@ Please enter it below:</source>
         <translation>ลู่วิ่ง FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>หากมีลู่วิ่ง FTMS ทั่วไปและไทล์ไม่​ปรากฏบนหน้าจอ​หลักของ QZ ให้เลือกชื่อ Bluetooth ของลู่วิ่งที่นี่</translation>
     </message>
     <message>
@@ -7478,8 +8169,8 @@ Please enter it below:</source>
         <translation>เครื่องกรรเชียงบก FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>ใช้บังคับให้ QZ เชื่อมต่อกับ​เครื่องกรรเชียงบก FTMS ของคุณ หากไม่แน่ใจ ให้ปล่อยไว้เป็นปิด​ใช้งานและส่งอีเมล​ถึงฝ่ายสนับสนุน QZ ค่าเริ่มต้นคือ “ปิดใช้งาน”</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>เลือก​เครื่องกรรเชียงบก​ของคุณที่นี่ หาก QZ ไม่เชื่อมต่อหรือไม่​แสดงข้อมูล แต่เครื่องทำงาน​เป็น​เครื่องกรรเชียงบก FTMS ในแอปอื่น (เช่น Kinomap) หาก QZ แสดงข้อมูลอยู่แล้ว ให้คงไว้ที่ปิดใช้งาน ค่าเริ่มต้นคือปิด​ใช้งาน</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7666,6 +8357,14 @@ Please enter it below:</source>
         <translation>Android 16 ขึ้นไป: บนลู่วิ่ง ชิปบนแถบสถานะจะ​แสดงค่านี้แทน “ค่าที่แสดงใน Live Update (Android)” ค่าเริ่มต้นคือ​ระยะทางรวม</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>บันทึก​การออกกำลังกาย​เมื่อลู่วิ่งหยุด</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>จบและบันทึก​การออกกำลังกาย​ของ QZ เมื่อลู่วิ่ง FTMS ที่รองรับแจ้งการ​หยุด (Stop) จากคอนโซล การพักไม่ทำให้​การออกกำลังกาย​จบลง ค่าเริ่มต้น: ปิด</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>แท็กลู่วิ่งของ Strava</translation>
     </message>
@@ -7770,7 +8469,7 @@ IMPORTANT NOTES:
         <translation>ส่งความชันจริงไป​ยังบริดจ์เสมือน</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>โดยค่าเริ่มต้น QZ จะส่งความชัน​ปัจจุบันของลู่วิ่งไป​ยังบริดจ์เสมือน Bluetooth/DIRCON หากเปิด จะส่งค่าที่ไม่​รวมตัวคูณหรือ​ค่าชดเชยความชัน​แทน ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
@@ -7806,7 +8505,7 @@ IMPORTANT NOTES:
         <translation>หน่วงความชัน:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>ชะลอการเปลี่ยน​ความชันโดยเพิ่ม​เวลาหน่วงระหว่าง​การเปลี่ยน​แต่ละครั้ง ใช้ไม่ได้กับลู่วิ่ง/จักรยานทุกรุ่น ค่าเริ่มต้น: 0</translation>
     </message>
     <message>
@@ -8258,6 +8957,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>เมื่อเปิดใช้ เครื่องกรรเชียงบก​เสมือนจะใช้​โปรโตคอล Concept2 PM5 แทน FTMS เพื่อให้ใช้ได้กับแอป​อย่าง MyWhoosh ที่รองรับเฉพาะ​เครื่องกรรเชียงบก PM5 ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>ไม่ทำงานขณะที่เปิด “%1” อยู่</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>บังคับลู่วิ่งเสมือน</translation>
     </message>
@@ -8407,14 +9110,14 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>อุปกรณ์จำลอง</translation>
+        <translation type="vanished">อุปกรณ์จำลอง</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
         <translation>อุปกรณ์จำลอง (จักรยาน)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>จำลองว่า QZ เชื่อมต่อกับจักรยาน​อยู่ เมื่อเปิดใช้ QZ จะคำนวณ kcal จากอัตราการเต้น​ของหัวใจ ตัวอย่างกรณีที่ควร​ใช้: ○ เพื่อบันทึกข้อมูล​คลาส Peloton ที่ไม่ต้องใช้อุปกรณ์ (เช่น การฝึก​ความแข็งแรงหรือ​โยคะ) ○ เพื่อจัดเรียงไทล์บน​แดชบอร์ด QZ โดยไม่ต้องเชื่อมต่อ​อุปกรณ์ ○ เพื่อใช้แอป QZ บน Apple Watch โดยไม่ต้องเชื่อมต่อ​อุปกรณ์</translation>
     </message>
     <message>
@@ -8470,6 +9173,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>หากต้องการพาย ให้เปิดไทล์ “กำลังเป้าหมาย” ใน “ตัวเลือกไทล์” แล้วกด + บนไทล์ “กำลังเป้า (W)” ที่หน้าจอหลัก</translation>
     </message>
     <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>แอปอื่นจะเห็น QZ เป็นจักรยานขณะที่​ปิด “%1” อยู่</translation>
+    </message>
+    <message>
         <source>iOS Heart Caching</source>
         <translation>แคชชีพจรบน iOS</translation>
     </message>
@@ -8482,7 +9189,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>การแจ้งเตือน Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>เฉพาะ Android: เปิดเพื่อไม่ให้ Android ปิด QZ ขณะทำงานใน​เบื้องหลัง</translation>
     </message>
     <message>
@@ -9439,6 +10146,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ในหน้ากราฟ กราฟสดบนหน้าจอ​หลัก และกราฟในอีเมล​การออกกำลังกาย ให้แสดงเส้นกำลัง แคเดนซ์ และความเร็วเป็น​ค่าเฉลี่ยเคลื่อนที่ใน​ช่วงเวลาที่เลือก​แทนค่าดิบรายวินาที สำหรับกราฟสดจะ​ใช้ค่าเฉลี่ยของ​วินาทีล่าสุดจนถึง​แต่ละจุด อัตโนมัติ: 3 วินาทีระหว่าง​ออกกำลังกาย หลังหยุด 3 วินาทีบวก 2 วินาทีต่อ​การออกกำลังกาย​ครบ 30 นาที สูงสุด 15 วินาที ค่าเฉลี่ย ค่าสูงสุด โซน การกระจายกำลัง และไฟล์ FIT ยังคงใช้ค่าดิบ ค่าเริ่มต้นคือปิด</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>สลับกราฟอัตโนมัติ (วินาที):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>ระยะเวลาที่กราฟ​แต่ละรายการแสดง​เต็มหน้าจอก่อน​เปลี่ยนเป็นกราฟ​ถัดไป ตั้งแต่ 1 ถึง 60 วินาที หากต้องการเริ่ม​สลับ ให้เปิดกราฟแบบ​เต็มหน้าจอแล้วแตะ​ปุ่มเล่นที่มุมขวาบน ค่าเริ่มต้นคือ 5</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>โปรไฟล์​เกียร์เสมือน</translation>
     </message>
@@ -9508,31 +10223,31 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Bike Calories from Cycling Model</source>
-        <translation>แคลอรีจักรยานจากแบบจำลองการปั่นจักรยาน</translation>
+        <translation>แคลอรีจักรยานจาก​แบบจำลองการปั่น​จักรยาน</translation>
     </message>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
-        <translation>ใช้แบบจำลองการปั่นจักรยานของ ACSM เพื่อประมาณแคลอรีจากกำลังและน้ำหนักตัว ปิดเพื่อใช้สูตรเดิม แคลอรีที่จักรยานรายงานและแคลอรีจากอัตราการเต้นของหัวใจเมื่อเปิดใช้งานยังคงมีความสำคัญก่อน</translation>
+        <translation>ใช้แบบจำลองการ​ปั่นจักรยานของ ACSM เพื่อประมาณแคลอรี​จากกำลังและ​น้ำหนักตัว ปิดเพื่อใช้สูตรเดิม แคลอรีที่จักรยาน​รายงานและแคลอรี​จากอัตราการเต้น​ของหัวใจเมื่อ​เปิดใช้งานยังคง​มีความสำคัญก่อน</translation>
     </message>
     <message>
         <source>Native iOS Workout Session (Experimental)</source>
-        <translation>เซสชันการออกกำลังกายแบบเนทีฟของ iOS (ทดลอง)</translation>
+        <translation>เซสชัน​การออกกำลังกาย​แบบเนทีฟของ iOS (ทดลอง)</translation>
     </message>
     <message>
         <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
-        <translation>รับอัตราการเต้นหัวใจจาก AirPods ที่รองรับหรือแหล่งข้อมูล HealthKit อื่น ๆ แม้หน้าจอ iPhone จะปิดหรือล็อกอยู่ ต้องใช้ iOS 26 ขึ้นไป หากมีการแจ้งเตือน ให้อนุญาตการเข้าถึงข้อมูลการออกกำลังกายขณะล็อกเครื่อง ปิดไว้โดยค่าเริ่มต้น เริ่ม QZ ใหม่หลังเปลี่ยนการตั้งค่านี้</translation>
+        <translation>รับอัตราการเต้น​หัวใจจาก AirPods ที่รองรับหรือ​แหล่งข้อมูล HealthKit อื่น ๆ แม้หน้าจอ iPhone จะปิดหรือล็อกอยู่ ต้องใช้ iOS 26 ขึ้นไป หากมีการแจ้งเตือน ให้อนุญาตการ​เข้าถึงข้อมูล​การออกกำลังกาย​ขณะล็อกเครื่อง ปิดไว้โดยค่าเริ่มต้น เริ่ม QZ ใหม่หลังเปลี่ยน​การตั้งค่านี้</translation>
     </message>
     <message>
         <source>Speed Sensor Options</source>
-        <translation>ตัวเลือกเซ็นเซอร์ความเร็ว</translation>
+        <translation>ตัวเลือกเซ็นเซอร์​ความเร็ว</translation>
     </message>
     <message>
         <source>Speed Sensor as a Bike</source>
-        <translation>ใช้เซ็นเซอร์ความเร็วเป็นจักรยาน</translation>
+        <translation>ใช้เซ็นเซอร์​ความเร็วเป็น​จักรยาน</translation>
     </message>
     <message>
         <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
-        <translation>ใช้ความเร็วล้อเป็นความเร็วหลักของจักรยานและประมาณกำลังเป็นวัตต์จากค่านั้น เซ็นเซอร์รอบขาแยกต่างหากยังคงเชื่อมต่อเป็นอุปกรณ์เสริมได้ ค่าเริ่มต้นคือปิด</translation>
+        <translation>ใช้ความเร็วล้อ​เป็นความเร็วหลัก​ของจักรยานและ​ประมาณกำลังเป็น​วัตต์จากค่านั้น เซ็นเซอร์รอบขา​แยกต่างหากยังคง​เชื่อมต่อเป็นอุปกรณ์​เสริมได้ ค่าเริ่มต้นคือปิด</translation>
     </message>
     <message>
         <source>Speed Sensor:</source>
@@ -9540,7 +10255,55 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
-        <translation>เลือกเซ็นเซอร์ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้ค่าจากการตั้งค่าเกียร์ กำลังในหน่วยวัตต์เป็นค่าประมาณและควรตรวจสอบกับเทรนเนอร์</translation>
+        <translation>เลือกเซ็นเซอร์​ความเร็ว Bluetooth CSC ที่ติดตั้งบนล้อ เส้นรอบวงล้อจะใช้​ค่าจากการตั้งค่า​เกียร์ กำลังในหน่วยวัตต์​เป็นค่าประมาณและ​ควรตรวจสอบกับ​เทรนเนอร์</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>การชดเชยค่า​คลาดเคลื่อน ERG ของมิเตอร์วัดกำลัง​ภายนอก</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>สำหรับจักรยานที่มี ERG ในตัวและมิเตอร์วัด​กำลังภายนอก ให้ชดเชย​ความแตกต่าง​ระหว่างค่าที่อ่านได้​จากเทรนเนอร์และ​มิเตอร์วัดกำลัง ตัวกรองวัตต์ขาขึ้น​และขาลงจำกัดการ​แก้ไขในแต่ละ​ทิศทาง ค่าเริ่มต้นคือปิด (การชดเชยแบบเดิม)</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>ตัวเลือกจักรยาน Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC ที่แรงต้านต่ำสุด:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC ที่แรงต้านสูงสุด:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>เกียร์สูงสุด:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>ค่าเกียร์สูงสุดที่​อนุญาต ค่าเริ่มต้นคือ 999</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>เกียร์ต่ำสุด:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>ค่าเกียร์ต่ำสุดที่​อนุญาต ค่าเริ่มต้นคือ -999</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, รุ่นทดลอง)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>สำหรับ​เครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า “จักรยาน FTMS” และ “เครื่องกรรเชียงบก FTMS” เป็น “ปิดใช้งาน” แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัย​แบบอ่านอย่างเดียว</translation>
     </message>
 </context>
 <context>
@@ -9701,7 +10464,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็ว</translation>
     </message>
     <message>
-        <source>order index:</source>
+        <source>Order index:</source>
         <translation>ลำดับ:</translation>
     </message>
     <message>
@@ -9845,7 +10608,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็วพัดลมใน​ตัวลู่วิ่ง (เฉพาะลู่วิ่ง)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -10095,15 +10858,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation>แรงต้านที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation>ค่า:</translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation>ป้ายกำกับ:</translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation>สี:</translation>
     </message>
     <message>
@@ -10171,7 +10934,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>โซนกำลังที่ตั้งไว้ 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation>ค่าโซน:</translation>
     </message>
     <message>
@@ -10364,7 +11127,95 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
-        <translation>ไทล์ปุ่มที่ปิดทับ QZ ด้วยชั้นสีดำระหว่างการออกกำลังกาย สำหรับหน้าจอ OLED กดค้างที่ใดก็ได้ 1.5 วินาทีเพื่อปิด และจะหายไปเองเมื่อกดหยุดหรือเมื่อโปรแกรมการฝึกจบ</translation>
+        <translation>ไทล์ปุ่มที่ปิดทับ QZ ด้วยชั้นสีดำระหว่าง​การออกกำลังกาย สำหรับหน้าจอ OLED กดค้างที่ใดก็ได้ 1.5 วินาทีเพื่อปิด และจะหายไปเอง​เมื่อกดหยุดหรือเมื่อ​โปรแกรมการฝึกจบ</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>ความเร็วที่ตั้งไว้ 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>ความเร็วที่ตั้งไว้ 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>ความเร็วที่ตั้งไว้ 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>ความเร็วที่ตั้งไว้ 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>ความเร็วที่ตั้งไว้ 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>เพซ (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>เพซปัจจุบันต่อไมล์​หรือกิโลเมตรจาก​ความเร็วจักรยาน พร้อมเพซเฉลี่ยและ​เพซสูงสุดในบรรทัด​ที่สอง (จักรยาน)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>รูปแบบกราฟ:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>จำนวนนาทีที่แสดง (ทุกกราฟ):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>ค่าและเส้นกราฟ</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>กราฟเต็มไทล์</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>ปิด</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>ระดับเพซการพาย Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>ปรับระดับเพซการ​พาย Peloton ระหว่าง​ออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">ดัชนีลำดับ:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>ปุ่มบังคับเลี้ยว​ขนาดใหญ่</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>แสดงปุ่มบังคับ​เลี้ยวซ้ายและขวา​บนแดชบอร์ดสำหรับ​แอปที่เชื่อมต่อ เริ่ม QZ ใหม่เพื่อเปิดใช้​บริการบังคับเลี้ยว Bluetooth เสมือนสำหรับ Zwift</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>ปุ่มนำทางขนาดใหญ่</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>แสดงปุ่มนำทางซ้าย​และขวาสำหรับแอป OpenBikeControl เช่น MyWhoosh ปุ่มเหล่านี้ใช้เลือก​ทิศทางของเส้นทาง​แทนการบังคับเลี้ยว​จักรยาน</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>ความเร็วที่ต้องใช้ (ค่าเฉลี่ยเป้าหมาย)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>ความเร็วที่ต้องใช้ %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>สำหรับลู่วิ่งเท่านั้น แสดงความเร็วที่​ต้องใช้เพื่อให้ถึง​ค่าเฉลี่ยเป้าหมาย​ภายในเวลาที่เลือก แตะไทล์เพื่อเปลี่ยน​เป้าหมาย โดยไทล์จะไม่​ควบคุมลู่วิ่ง</translation>
     </message>
 </context>
 <context>
@@ -10665,7 +11516,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ชีพจรสูงสุด</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>งาน</translation>
     </message>
     <message>

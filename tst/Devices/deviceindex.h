@@ -160,6 +160,10 @@ public:
     DEFINE_DEVICE(SoleF80Treadmill, "Sole F80 Treadmill");
     DEFINE_DEVICE(SoleF80Treadmill2, "Sole F80 Treadmill 2");
     DEFINE_DEVICE(SoleF85Treadmill, "Sole F85 Treadmill");
+    DEFINE_DEVICE(SoleFTMSTreadmillModels, "Sole FTMS Treadmill Models");
+    DEFINE_DEVICE(SoleFTMSEllipticalModels, "Sole FTMS Elliptical Models");
+    DEFINE_DEVICE(SoleFTMSBikeModels, "Sole FTMS Bike Models");
+    DEFINE_DEVICE(SoleFTMSRower, "Sole FTMS Rower");
     DEFINE_DEVICE(SpiritTreadmill, "Spirit Treadmill");
     DEFINE_DEVICE(SportsPlusBike, "Sports Plus Bike");
     DEFINE_DEVICE(SportsPlusRower, "Sports Plus Rower");
@@ -189,6 +193,7 @@ public:
     DEFINE_DEVICE(VolavaFTMSBike, "Volava FTMS Bike");
     DEFINE_DEVICE(BodytoneActiveBike, "Bodytone Active Bike");
     DEFINE_DEVICE(BodyBikeSmartPlus, "BODY BIKE Smart+");
+    DEFINE_DEVICE(MyxBikeSensor, "MYX Bike Sensor");
     DEFINE_DEVICE(WahooKickrSnapBike_KICKRCORE, "Wahoo KICKR CORE");
     DEFINE_DEVICE(WahooKickrSarisTrainer, "Wahoo Kickr Saris Trainer");
     DEFINE_DEVICE(WahooKickrSnapBike, "Wahoo Kickr Snap Bike");

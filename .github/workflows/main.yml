@@ -536,6 +536,21 @@ jobs:
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
+      - name: Verify virtual FTMS treadmill control regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/virtual-ftms-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsTreadmillControlTest.*:YpooTreadmillTest.*'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/virtual-ftms-stop.xml").getroot()
+          for name in ("FtmsTreadmillControlTest", "YpooTreadmillTest"):
+              cases = [case for suite in root.findall("testsuite") if suite.get("name") == name
+                       for case in suite.findall("testcase")]
+              assert cases, f"No tests executed for {name}"
+              assert all(case.get("status") == "run" and case.get("result") == "completed"
+                         and case.find("failure") is None for case in cases), name
+          PY
+
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
@@ -899,6 +914,7 @@ jobs:
           # stock Qt install; keep the stock Linux host tools (bin/) since the custom Qt's
           # host tools were built on macOS (Mach-O, not usable on this Linux runner).
           rsync -a --exclude='bin/' "/tmp/qt-page16k/qt5.15.0-android-page16/usr/local/Qt-5.15.0/" "$QT_DIR/"
+          cp "$QT_DIR/jar/QtAndroidBluetooth.jar" "$RUNNER_TEMP/QtAndroidBluetooth-base.jar"
           # qdevice.pri comes from the overlay carrying the macOS origin's NDK host value;
           # fix it back to linux so qmake resolves the NDK toolchain path correctly.
           sed -i 's/darwin-x86_64/linux-x86_64/' "$QT_DIR/mkspecs/qdevice.pri"
@@ -910,8 +926,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -932,8 +951,14 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
+          QT_BT_PATCHES="${{ github.workspace }}/qt-patches/android/5.15.0"
+          QT_CONNECTIVITY_SOURCE="$RUNNER_TEMP/qtconnectivity-5.15.0.tar.gz"
+          curl -fsSL --retry 3 -o "$QT_CONNECTIVITY_SOURCE" \
+            https://codeload.github.com/qt/qtconnectivity/tar.gz/refs/tags/v5.15.0
+          printf '%s  %s\n' 537e6ffaeff829c7ef0ec86d12b4ccefee073ab708e221eb83544cbbbfdb9a03 "$QT_CONNECTIVITY_SOURCE" | sha256sum --check
+          bash "$QT_BT_PATCHES/build_qtandroid_bluetooth_jar.sh" \
+            "$RUNNER_TEMP/QtAndroidBluetooth-base.jar" "$SDK_ROOT/platforms/android-37.0/android.jar" \
+            "$QT_CONNECTIVITY_SOURCE" "$QT_BT_PATCHES/jar/QtAndroidBluetooth.jar" --verify
           python3 "${{ github.workspace }}/qt-patches/android/5.15.0/test_qtandroid_bluetooth_utility.py"
 
       - name: Setup ccache
@@ -1024,22 +1049,23 @@ jobs:
       - name: Build QZ for Android (4 ABIs)
         run: |
           lrelease src/qdomyos-zwift.pri
-          # CONFIG+=debug matches the real reference build validated against the Mac-built
-          # APK: it keeps .so unstripped (matching the reference almost byte-for-byte) and,
-          # with this custom Qt, naturally leaves android-extra-libs unset - the bundled
-          # android_openssl libs are not 16K-page-aligned, so we must NOT inject them (see
-          # below); Qt's own QtNetwork already has openssl linked in.
+          # Keep the validated 16K Qt overlay and build order, but optimize QZ's native code.
+          # Keep full qDebug source/function context and Qt assertions as in the old debug build.
+          # Never reintroduce the non-16K android_openssl libraries; QtNetwork provides OpenSSL.
           # The ABIs are built one after another: with Qt 5.15.0 every ABI writes the same
           # src/qdomyos-zwift_metatypes.json, qdomyos-zwift.qmltypes and
           # qdomyos-zwift_qmltyperegistrations.cpp, and with a plain make -j4 two ABIs can
           # write them at the same time ("Error parsing qdomyos-zwift_metatypes.json").
-          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG+=debug'
+          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG-=debug' 'CONFIG+=release' 'DEFINES+=QT_MESSAGELOGCONTEXT QT_FORCE_ASSERTS'
           make qmake_all
+          # Install each ABI right after its build: the next one rewrites qdomyos-zwift_qmltyperegistrations.cpp,
+          # so a make or make install for all the ABIs at the end would link the first three again.
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
             make -j4 -C src -f Makefile.qdomyos-zwift "$abi-all"
+            make -C src -f Makefile.qdomyos-zwift INSTALL_ROOT=${{ github.workspace }}/output/android/ "$abi-install"
           done
-          make -j4 && make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
           cat src/android-qdomyos-zwift-deployment-settings.json
+          python3 -c 'import json; d=json.load(open("src/android-qdomyos-zwift-deployment-settings.json")); assert not d.get("android-extra-libs"), "Unexpected android-extra-libs in validated 16K build"'
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -1076,7 +1102,36 @@ jobs:
             curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
+          EVIDENCE_DIR="$RUNNER_TEMP/qt-bluetooth-evidence"
+          mkdir -p "$EVIDENCE_DIR/qt-sdk" "$EVIDENCE_DIR/deployed"
+          PINNED_JAR="${{ github.workspace }}/qt-patches/android/5.15.0/jar/QtAndroidBluetooth.jar"
+          cmp "$PINNED_JAR" "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar"
+          cp "$QT_ANDROID_DIR/jar/QtAndroidBluetooth.jar" "$EVIDENCE_DIR/qt-sdk/"
+          DEPLOYED_JAR="${{ github.workspace }}/output/android/libs/QtAndroidBluetooth.jar"
+          if [ -f "$DEPLOYED_JAR" ]; then
+            cmp "$PINNED_JAR" "$DEPLOYED_JAR"
+            cp "$DEPLOYED_JAR" "$EVIDENCE_DIR/deployed/"
+          fi
+          (
+            cd "$EVIDENCE_DIR"
+            find qt-sdk deployed -name QtAndroidBluetooth.jar -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            {
+              printf 'commit=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+              java -version
+              javac -version
+              sha256sum "$SDK_ROOT/platforms/android-37.0/android.jar"
+            } > build-inputs.txt 2>&1
+          )
           "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug bundleDebug
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android testDebugUnitTest --tests org.cagnulen.qdomyoszwift.GarminIncomingMessageCompatibilityTest --tests org.cagnulen.qdomyoszwift.HealthConnectHelperTest
+
+      - name: Archive Qt Bluetooth inputs to Gradle
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-bluetooth-gradle-inputs
+          path: ${{ runner.temp }}/qt-bluetooth-evidence/
+          if-no-files-found: error
 
       - name: Re-sign APK for stable App Links fingerprint
         run: |
@@ -1117,6 +1172,41 @@ jobs:
         with:
           name: android-debug-bundle
           path: ${{ github.workspace }}/output/android/build/outputs/bundle/debug/android-debug.aab
+          if-no-files-found: error
+
+      # Opt-in validation for Android packaging PRs: reuse the same four native
+      # libraries and Gradle project, never publish or use Play credentials here.
+      - name: Build unsigned Play release candidate and measure split download sizes
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="${{ github.workspace }}/.gradle-android"
+          export GRADLE_OPTS="-Dgradle.user.home=$GRADLE_USER_HOME"
+          export QT_ANDROID_DIR="${{ github.workspace }}/output/android/Qt/5.15.0/android"
+          GRADLE_DIST_DIR="${{ github.workspace }}/gradle-9.3.1"
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p "${{ github.workspace }}/output/android" assembleRelease bundleRelease
+          AAB="${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab"
+          APK="${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk"
+          mkdir -p android-release-validation
+          NDK_BIN=/usr/local/lib/android/sdk/ndk/21.1.6352462/toolchains/llvm/prebuilt/linux-x86_64/bin
+          python3 .github/scripts/android_native_package_report.py "$NDK_BIN/llvm-readelf" "$AAB" "$APK" | tee android-release-validation/native-sizes.txt
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          curl -fL --retry 3 -o "$WORK/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar "$WORK/bundletool.jar" validate --bundle="$AAB"
+          keytool -genkeypair -keyalg RSA -keysize 2048 -validity 2 -alias test -keystore "$WORK/test.keystore" -storepass changeit -keypass changeit -dname "CN=QZ CI Size Test" -noprompt
+          java -jar "$WORK/bundletool.jar" build-apks --bundle="$AAB" --output="$WORK/qz.apks" --ks="$WORK/test.keystore" --ks-key-alias=test --ks-pass=pass:changeit --key-pass=pass:changeit
+          java -jar "$WORK/bundletool.jar" get-size total --apks="$WORK/qz.apks" --dimensions=ABI | tee android-release-validation/download-sizes.csv
+
+      - name: Archive unsigned Play release validation
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'CI')
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-validation
+          path: |
+            android-release-validation/
+            ${{ github.workspace }}/output/android/build/outputs/bundle/release/android-release.aab
+            ${{ github.workspace }}/output/android/build/outputs/apk/release/android-release-unsigned.apk
           if-no-files-found: error
 
   # Independent LAN regression for #5830 and #5806; keep the existing UI matrix unchanged.
@@ -1296,6 +1386,10 @@ jobs:
             # First test real split APKs with no Location permission, then uninstall.
             if [ "${{ matrix.api-level }}" -ge 30 ]; then bash .github/scripts/android_split_bluetooth_test.sh; fi
 
+            # Native release qDebug must still write the real support log when enabled.
+            # Run on fresh, isolated installs; the normal emulator scenarios remain unchanged.
+            if [ "${{ matrix.api-level }}" = "31" ] || [ "${{ matrix.api-level }}" = "36" ]; then bash .github/scripts/android_debug_log_test.sh apk-debug/android-debug.apk; fi
+
             # Install the APK. Not streamed: on API 24 the stream through the adbd pty sometimes loses a few bytes
             # and the install waits for them until the step limit; adb push and pm install from the file do not
             adb install --no-streaming apk-debug/android-debug.apk
@@ -1381,7 +1475,7 @@ jobs:
             # the field is not a stop of its own (none:0, it was read bare), an item of its list is
             # picked (the field itself is tapped, as TalkBack does: Qt 5.15 gives a ComboBox no
             # press), and the switch of a tile that is off turns it on, which shows its order field
-            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_order_index: see:Speed,_order_index:_0 none:0 tap:Speed,_order_index:_0 2=Speed,_order_index:_2 Gears=Gears,_order_index:_26
+            sh .github/scripts/android_accessibility_test.sh ◄=Settings tap:Settings=Tiles_Options told:General_Options,_Collapsed=General_Options,_Expanded told:General_Options,_Expanded=General_Options,_Collapsed Tiles_Options=Speed,_Order_index: see:Speed,_Order_index:_0 none:0 tap:Speed,_Order_index:_0 2=Speed,_Order_index:_2 Gears=Gears,_Order_index:_26
             # The settings search, back on the settings page: the search field is read with its
             # name and the text typed. Back with the "◄" of the toolbar (the search button shows
             # only on the settings page), and the text is typed only once the search bar shows
@@ -1433,6 +1527,7 @@ jobs:
             support_email_evidence/**
             split_bluetooth_evidence/**
             training_import_evidence/**
+            debug_log_evidence/**
           if-no-files-found: warn                
 
   ios-build:
@@ -1599,7 +1694,7 @@ jobs:
         with:
           version: '5.15.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts'
+          modules: 'qtnetworkauth qtcharts qtwebengine'
           target: "desktop"
           arch: win64_msvc2019_64
           dir: "${{github.workspace}}/qt/"
@@ -1639,6 +1734,27 @@ jobs:
             cd src\qthttpserver
             nmake install
             cd ../..
+
+      - name: Cache patched Qt Bluetooth
+        id: cache-qtbluetooth
+        uses: actions/cache@v4
+        with:
+          path: qtconnectivity/bin/Qt5Bluetooth.dll
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp', 'qt-patches/windows/5.15.2/*.h') }}
+
+      # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
+      - name: Build patched Qt Bluetooth
+        if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
+        run: |
+            git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt* qtconnectivity/src/bluetooth/
+            cd qtconnectivity
+            qmake
+            nmake
+            # without the WinRT API Qt silently builds a library that never finds a device
+            if (-not (Select-String -Path bin/Qt5Bluetooth.dll -Pattern QLowEnergyControllerPrivateWinRTNew -SimpleMatch -Quiet)) {
+              throw "Qt5Bluetooth.dll is built without the WinRT backend"
+            }
 
       - name: Secrets
         if: github.ref == 'refs/heads/master'
@@ -1698,14 +1814,16 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp ../../../icons/iOS/iTunesArtwork@2x.png .
             cp ../../AppxManifest.xml .
             cp ../../windows/*.py .
@@ -1727,14 +1845,16 @@ jobs:
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
             Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp "C:/mingw64/bin/libwinpthread-1.dll" .
             cp "C:/mingw64/bin/libgcc_s_seh-1.dll" .
             cp "C:/mingw64/bin/libstdc++-6.dll" .              
@@ -1750,14 +1870,29 @@ jobs:
         if: matrix.config.python == false            
 
       - name: patching qt for bluetooth
-        run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+        run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
+
+      # The web pages (charts, workout editor, map) run in Qt WebEngine. QZ builds and starts without it, and
+      # they stay empty: without the module windeployqt only warns that a library of the plugin is missing
+      - name: Check that Qt WebEngine is in the package
+        shell: pwsh
+        run: |
+          $files = @(
+            "Qt5WebView.dll", "webview/qtwebview_webengine.dll", "Qt5WebEngineCore.dll", "Qt5WebEngine.dll",
+            "QtWebEngineProcess.exe", "QtWebView/qmldir", "QtWebEngine/qmldir",
+            "resources/icudtl.dat", "resources/qtwebengine_resources.pak",
+            "resources/qtwebengine_resources_100p.pak", "resources/qtwebengine_resources_200p.pak",
+            "translations/qtwebengine_locales/en-US.pak"
+          )
+          $missing = @($files | Where-Object { -not (Test-Path (Join-Path src/release/output $_)) })
+          if ($missing.Count -gt 0) { throw "Missing in the package: $($missing -join ', ')" }
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-binary.zip
+        run: Compress-Archive src/release/output windows-msvc2019-binary.zip
         if: matrix.config.python
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-binary-no-python.zip
+        run: Compress-Archive src/release/output windows-msvc2019-binary-no-python.zip
         if:  ${{ ! matrix.config.python }}
 
       - name: Archive windows binary
@@ -1804,7 +1939,7 @@ jobs:
         with:
           version: '5.15.2'
           host: 'windows'
-          modules: 'qtnetworkauth qtcharts'
+          modules: 'qtnetworkauth qtcharts qtwebengine'
           target: "desktop"
           arch: win64_msvc2019_64
           dir: "${{github.workspace}}/qt/"
@@ -1844,6 +1979,27 @@ jobs:
             cd src\qthttpserver
             nmake install
             cd ../..
+
+      - name: Cache patched Qt Bluetooth
+        id: cache-qtbluetooth
+        uses: actions/cache@v4
+        with:
+          path: qtconnectivity/bin/Qt5Bluetooth.dll
+          key: qtbluetooth-msvc2019-${{ runner.os }}-qt5.15.2-${{ hashFiles('qt-patches/windows/5.15.2/*.cpp', 'qt-patches/windows/5.15.2/*.h') }}
+
+      # Qt5Bluetooth.dll of the release build: qt-patches only has a working binary for the debug one
+      - name: Build patched Qt Bluetooth
+        if: steps.cache-qtbluetooth.outputs.cache-hit != 'true'
+        run: |
+            git clone --depth 1 --branch v5.15.2 https://github.com/qt/qtconnectivity.git
+            cp qt-patches/windows/5.15.2/qlowenergycontroller_winrt* qtconnectivity/src/bluetooth/
+            cd qtconnectivity
+            qmake
+            nmake
+            # without the WinRT API Qt silently builds a library that never finds a device
+            if (-not (Select-String -Path bin/Qt5Bluetooth.dll -Pattern QLowEnergyControllerPrivateWinRTNew -SimpleMatch -Quiet)) {
+              throw "Qt5Bluetooth.dll is built without the WinRT backend"
+            }
 
       - name: Secrets
         if: github.ref == 'refs/heads/master'
@@ -1906,14 +2062,16 @@ jobs:
             cd src
             echo "#define AISERVER" >> aiserver.h
             cd ..
-            qmake
+            # without the tests: they are not run here, and the debug build has never built them
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             nmake
-            cd src/debug
+            cd src/release
             mkdir output
             mkdir appx
             cp qdomyos-zwift.* output/
             cd output
-            windeployqt --qmldir ../../ qdomyos-zwift.exe
+            windeployqt --no-compiler-runtime --qmldir ../../ qdomyos-zwift.exe
+            Copy-Item -Path "$env:VCToolsRedistDir\x64\Microsoft.VC143.CRT\*.dll" -Destination . -ErrorAction Stop
             cp ../../../icons/iOS/iTunesArtwork@2x.png .
             cp ../../AppxManifest.xml .
             cp ../../windows/zwift-incline-ai-server.py zwift-incline.py
@@ -1929,10 +2087,25 @@ jobs:
             #../../MSIX-Toolkit/WindowsSDK/10/10.0.20348.0/x64/makeappx.exe pack /d ../output/ /p qz                      
 
       - name: patching qt for bluetooth
-        run: cp qt-patches/windows/5.15.2/binary/msvc2019/*.* ${{ github.workspace }}/src/debug/output/
+        run: cp qtconnectivity/bin/Qt5Bluetooth.dll ${{ github.workspace }}/src/release/output/
+
+      # The web pages (charts, workout editor, map) run in Qt WebEngine. QZ builds and starts without it, and
+      # they stay empty: without the module windeployqt only warns that a library of the plugin is missing
+      - name: Check that Qt WebEngine is in the package
+        shell: pwsh
+        run: |
+          $files = @(
+            "Qt5WebView.dll", "webview/qtwebview_webengine.dll", "Qt5WebEngineCore.dll", "Qt5WebEngine.dll",
+            "QtWebEngineProcess.exe", "QtWebView/qmldir", "QtWebEngine/qmldir",
+            "resources/icudtl.dat", "resources/qtwebengine_resources.pak",
+            "resources/qtwebengine_resources_100p.pak", "resources/qtwebengine_resources_200p.pak",
+            "translations/qtwebengine_locales/en-US.pak"
+          )
+          $missing = @($files | Where-Object { -not (Test-Path (Join-Path src/release/output $_)) })
+          if ($missing.Count -gt 0) { throw "Missing in the package: $($missing -join ', ')" }
 
       - name: Zip artifact for deployment
-        run: Compress-Archive src/debug/output windows-msvc2019-ai-server-binary.zip
+        run: Compress-Archive src/release/output windows-msvc2019-ai-server-binary.zip
 
       - name: Archive windows binary
         uses: actions/upload-artifact@v4
@@ -1967,6 +2140,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         run: |
           docker run --rm --platform linux/arm/v6 \
             -v ${{ github.workspace }}:/workspace -w /workspace \
@@ -1981,7 +2155,7 @@ jobs:
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
               find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
               cat qdomyos-zwift.pro &&
-              qmake &&
+              qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
               make -j\$(nproc)
             "
 
@@ -2027,6 +2201,7 @@ jobs:
           cd ..
 
       - name: Build for Raspberry Pi 64-bit
+        # without the tests: they are not run here, linux-x86-build builds and runs them
         # Bullseye is EOL; pin APT to a snapshot containing the ARM64 toolchain.
         uses: docker://arm64v8/debian:bullseye-20241016
         with:
@@ -2044,7 +2219,7 @@ jobs:
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/#include <QtHttpServer/\/\/#include <QtHttpServer/' {} + &&
             find src -type f \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/QHttpServer/\/\/QHttpServer/' {} + &&
             cat qdomyos-zwift.pro &&
-            qmake &&
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro &&
             make -j$(nproc)
             "
 
@@ -2466,7 +2641,8 @@ jobs:
           git fetch --no-tags origin \
             "+refs/heads/${{ github.base_ref }}:${BASE_REF}" \
             "+refs/pull/${{ github.event.pull_request.number }}/head:${PR_REF}"
-          git diff --binary "${BASE_REF}...${PR_REF}" -- . ':(exclude).github/workflows/**' > pr.patch
+          git diff --binary "${BASE_REF}...${PR_REF}" -- . \
+            ':(exclude).github/workflows/**' ':(exclude)qt-patches/android/5.15.0/**' > pr.patch
           if [ ! -s pr.patch ]; then
             echo "No non-workflow PR patch to apply on top of qt6."
             exit 0
@@ -2572,7 +2748,7 @@ jobs:
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-          qmake
+          qmake CONFIG+=debug
           nmake
           cd src/debug
           mkdir output
@@ -2601,7 +2777,7 @@ jobs:
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination . -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\lib\*.* -Destination src/ -Verbose
           Copy-Item -Path ${{ runner.workspace }}\vcpkg\installed\x64-windows\include\* -Destination src/ -Recurse -Verbose
-          qmake
+          qmake CONFIG+=debug
           nmake
           cd src/debug
           mkdir output
@@ -2703,8 +2879,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2722,8 +2901,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -2916,8 +3093,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
 
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -2935,8 +3115,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3132,8 +3310,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3151,8 +3332,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3302,8 +3481,11 @@ jobs:
           distribution: 'temurin' # See 'Supported distributions' for available options
           java-version: '17'
           
-      - name: patching qt for bluetooth
-        run: cp qt-patches/android/5.15.0/jar/*.* ${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/
+      - name: Install checked Qt Android JARs
+        run: |
+          cd qt-patches/android/5.15.0
+          (cd jar && sha256sum --check ../QtAndroidBluetooth.sha256)
+          cp jar/*.jar "${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/"
 
       - name: download 3rd party files for qthttpserver
         run: cp qHttpServerBin/5.15.2/headers/* src/qthttpserver/src/3rdparty/http-parser/
@@ -3321,8 +3503,6 @@ jobs:
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
             ln -s android-37.0 "$SDK_ROOT/platforms/android-37"
           fi
-          QT_BT_JAR="${{ github.workspace }}/output/android/Qt/5.15.0/android/jar/QtAndroidBluetooth.jar"
-          bash "${{ github.workspace }}/qt-patches/android/5.15.0/build_qtandroid_bluetooth_jar.sh" "$QT_BT_JAR" "$SDK_ROOT/platforms/android-37.0/android.jar" "$QT_BT_JAR"
           export ANDROID_NDK="${ANDROID_SDK_ROOT}/ndk-bundle"
           export ANDROID_NDK_ROOT="${ANDROID_NDK}"
           cd src
@@ -3497,7 +3677,10 @@ jobs:
         
       - name: Download artifacts
         uses: actions/download-artifact@v4
-                  
+
+      - name: Verify Raspberry Pi 64-bit release asset
+        run: test -s raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
+
       - name: Update nightly release
         uses: andelf/nightly-release@main
         env:
@@ -3572,7 +3755,7 @@ jobs:
             peloton-bike-plus-android-trial/android-debug-peloton-bike-plus.apk
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
-            raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+            raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
 
   publish-sportstech-f75-apk:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_nightly))

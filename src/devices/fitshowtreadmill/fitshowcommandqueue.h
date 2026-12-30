@@ -1,6 +1,7 @@
 #ifndef FITSHOWCOMMANDQUEUE_H
 #define FITSHOWCOMMANDQUEUE_H
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -56,6 +57,7 @@ class FitShowCommandQueue {
     static constexpr uint8_t CONTROL = 0x53;
     static constexpr uint8_t STATUS_POLL = 0x51;
     static constexpr uint8_t CONTROL_START = 0x01;
+    static constexpr uint8_t CONTROL_TARGET = 0x02;
     // FITSHOW_STATUS_NORMAL, _START and _RUNNING of the driver
     static constexpr uint8_t STATUS_NORMAL = 0x00;
     static constexpr uint8_t STATUS_START = 0x02;
@@ -69,22 +71,59 @@ class FitShowCommandQueue {
         m_queue.push_back(e);
     }
 
+    void enqueueStop() {
+        Entry e;
+        e.payload = {CONTROL, FITSHOW_CONTROL_STOP};
+        e.info = "stop tape";
+        m_queue.push_front(e);
+        m_retry = 0;
+    }
+
+    // 53 02 carries speed and incline together, so it cannot be retained as
+    // an independent incline-only action after motion is superseded.
+    void cancelMotion() {
+        for (size_t i = 0; i < m_queue.size();) {
+            const auto &p = m_queue[i].payload;
+            if (p.size() >= 2 && p[0] == CONTROL &&
+                (p[1] == CONTROL_START || p[1] == CONTROL_TARGET ||
+                 p[1] == FITSHOW_CONTROL_RESUME_V11)) {
+                if (i == 0) m_retry = 0;
+                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
+            } else {
+                ++i;
+            }
+        }
+    }
+
     // Queue a Pause, replacing a pending one.
-    void enqueuePause(bool merachT12) {
+    void enqueuePause(bool merachT12, bool fsPauseV11 = false) {
         cancelPause();
         Entry e;
-        e.payload = {CONTROL, fitshowStopCommand(true, merachT12)};
+        e.payload = {CONTROL, fitshowStopCommand(true, merachT12, fsPauseV11)};
         e.info = "pause tape";
         e.pause = true;
-        e.ladder = !merachT12;
+        e.ladder = !merachT12 && !fsPauseV11;
+        e.v11 = fsPauseV11 && !merachT12;
         m_queue.push_back(e);
+    }
+
+    void removeControl(uint8_t command) {
+        for (size_t i = 0; i < m_queue.size();) {
+            if (m_queue[i].payload.size() == 2 && m_queue[i].payload[0] == CONTROL &&
+                m_queue[i].payload[1] == command) {
+                if (i == 0) m_retry = 0;
+                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
+            } else {
+                ++i;
+            }
+        }
     }
 
     // Remove a pending Pause (or its ladder) from the queue. Returns true if one was removed.
     bool cancelPause() {
         bool removed = false;
         for (size_t i = 0; i < m_queue.size();) {
-            if (m_queue[i].pause) {
+            if (m_queue[i].pause || m_queue[i].pauseFallback) {
                 if (i == 0)
                     m_retry = 0;
                 m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
@@ -113,6 +152,17 @@ class FitShowCommandQueue {
     bool isEmpty() const { return m_queue.empty(); }
     size_t size() const { return m_queue.size(); }
     const std::vector<uint8_t> &headPayload() const { return m_queue.front().payload; }
+
+    bool headDispatched(uint8_t command) const {
+        return !m_queue.empty() && m_queue.front().dispatched && m_queue.front().payload.size() >= 2 &&
+               m_queue.front().payload[0] == CONTROL && m_queue.front().payload[1] == command;
+    }
+
+    void noteDispatched(const uint8_t *payload, size_t len) {
+        if (!m_queue.empty() && m_queue.front().payload.size() == len &&
+            std::equal(m_queue.front().payload.begin(), m_queue.front().payload.end(), payload))
+            m_queue.front().dispatched = true;
+    }
 
     // A valid frame from the treadmill, without the 02 header, checksum and
     // 03 footer: body[0] is the command, body[1] its parameter.
@@ -174,7 +224,8 @@ class FitShowCommandQueue {
             return std::string();
         }
 
-        if (head.payload.size() >= 2 && head.payload[0] == cmd && head.payload[1] == par)
+        if (head.payload.size() >= 2 && head.payload[0] == cmd && head.payload[1] == par &&
+            (!(head.v11 || (cmd == CONTROL && par == FITSHOW_CONTROL_RESUME_V11)) || head.dispatched))
             removeHead();
         return std::string();
     }
@@ -197,11 +248,13 @@ class FitShowCommandQueue {
                 head.info = "pause tape (53 0A)";
                 m_retry = 0;
                 t.log.push_back("FitShow Pause 53 06 not confirmed; trying 53 0A");
-            } else if (head.ladder) {
+            } else if (head.ladder || head.v11) {
                 head.payload[1] = FITSHOW_CONTROL_STOP;
                 head.info = "stop tape (pause fallback)";
                 head.pause = false;
+                head.pauseFallback = true; // Start/Stop may supersede this fallback
                 head.ladder = false;
+                head.v11 = false;
                 m_retry = 0;
                 t.fellBackToStop = true;
                 t.log.push_back("FitShow Pause not confirmed; falling back to Stop");
@@ -265,7 +318,10 @@ class FitShowCommandQueue {
         std::vector<uint8_t> payload;
         std::string info;
         bool pause = false;  // removed by cancelPause()
+        bool pauseFallback = false;
         bool ladder = false; // standard Pause: status completes it, 53 0A and Stop on timeout
+        bool v11 = false;    // ordinary three writes, then Stop if unconfirmed
+        bool dispatched = false; // actual transport write, not enqueue or tick
         int pollsSinceWrite = 0; // ladder: status polls since the latest Pause write
         bool wrotePause06 = false;
         bool wrotePause0A = false;
