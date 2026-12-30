@@ -38,7 +38,7 @@
 class horizontreadmill : public treadmill {
     Q_OBJECT
   public:
-    horizontreadmill(bool noWriteResistance, bool noHeartService);
+    horizontreadmill(bool noWriteResistance, bool noHeartService, bool explicitFtms = false);
     bool connected() override;
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
@@ -59,6 +59,9 @@ class horizontreadmill : public treadmill {
                                   const QString &ftmsTreadmill);
 
   private:
+    friend class GymUnnamedFtmsIntegrationAccess;
+    bool explicitFtms = false;
+    bool acceptsService(const QBluetoothUuid &uuid) const;
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();

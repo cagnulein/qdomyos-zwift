@@ -1074,6 +1074,7 @@ ApplicationWindow {
         onAboutToShow: bluetoothOff = rootItem.bluetoothSearchOff()
         onOpened: {
             pickedDevice = ""
+            selectionError = ""
             // opened again after a disconnection: no row of the last pick marked in the list
             gymModeDeviceComboBox.value = ""
             idleSeconds = 0
@@ -1096,6 +1097,7 @@ ApplicationWindow {
         // The trainer marked in the list: Next connects to it. The list is sorted by signal and
         // filled again at every opening, so a tap only marks and the name is kept apart
         property string pickedDevice: ""
+        property string selectionError: ""
         // Only the found trainers: "Disabled" and "Wifi" of the settings list mean nothing here
         readonly property var devices: {
             var r = []
@@ -1242,6 +1244,7 @@ ApplicationWindow {
                     if (selectedDevice.length === 0)
                         return
                     popupGymMode.pickedDevice = selectedDevice
+                    popupGymMode.selectionError = ""
                 }
             }
 
@@ -1250,7 +1253,8 @@ ApplicationWindow {
                 visible: !popupGymMode.bluetoothOff
                 // while a search runs: the line above says "Searching for the device..." or the list
                 // fills, so no text here; an empty Label keeps its one line, the buttons stay put
-                text: popupGymMode.secondsLeft > 0 ? qsTranslate("homeform", "Next search in %1 s").arg(popupGymMode.secondsLeft) : ""
+                text: popupGymMode.selectionError !== "" ? popupGymMode.selectionError :
+                      popupGymMode.secondsLeft > 0 ? qsTranslate("homeform", "Next search in %1 s").arg(popupGymMode.secondsLeft) : ""
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 color: popupGymMode.modern ? window.ui.textMuted : Material.color(Material.Grey)
@@ -1279,8 +1283,13 @@ ApplicationWindow {
                     text: qsTranslate("Wizard", "Next")
                     onClicked: {
                         var device = popupGymMode.pickedDevice
-                        popupGymMode.close()
-                        rootItem.selectGymModeDevice(device)
+                        if (rootItem.selectGymModeDevice(device))
+                            popupGymMode.close()
+                        else {
+                            popupGymMode.selectionError = qsTr("Cannot select this device. Refresh the list and try again.")
+                            popupGymMode.pickedDevice = ""
+                            gymModeDeviceComboBox.value = ""
+                        }
                     }
                 }
             }

@@ -110,6 +110,8 @@ SOURCES += \
         Devices/TestDirconSerialNumber.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \
+        Devices/TestGymUnnamedFtms.cpp \
+        Devices/TestGymUnnamedFtmsRouting.cpp \
         Devices/TestFtmsBikeDataHint.cpp \
         Devices/TestFreebeatBoomBikeParser.cpp \
         Devices/TestKettlerClassicProtocol.cpp \
