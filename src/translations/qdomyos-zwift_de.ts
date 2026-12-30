@@ -1651,6 +1651,14 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Der Bluetooth-Dienst des Kingsmith-Laufbands ist nicht verfügbar. Ein neuer Verbindungsversuch läuft. Falls das Problem weiterhin besteht, starten Sie das Laufband neu.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Suche nach %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nicht gefunden. Prüfe, ob der Sensor eingeschaltet und aktiv ist.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10416,6 +10424,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Nur für das ältere Rudergerät DKN TC174. Stellen Sie „FTMS Fahrrad“ und „FTMS Rudergerät“ auf „Deaktiviert“ und starten Sie QZ neu. Diagnoseunterstützung nur zum Lesen.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Dieselbe Suche findet auch die gewählten Trittfrequenz- und Leistungssensoren (auch einen Laufsensor), die noch nicht verbunden sind.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Wenn QZ den Sensor beim Start nicht findet, tippe auf der Startseite auf die Kachel „Trittfrequenz“ oder „Schrittzahl“, um erneut zu suchen. Für die automatische Suche schalte „Beim Start nach Herzfrequenzsensor suchen“ unter „Herzfrequenzoptionen“ ein.</translation>
     </message>
 </context>
 <context>

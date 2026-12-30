@@ -1651,6 +1651,14 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Le service Bluetooth du tapis de course Kingsmith est indisponible. Nouvelle tentative de connexion en cours ; si le problème persiste, redémarrez le tapis de course.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Recherche de %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 introuvable. Vérifiez qu’il est allumé et actif.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10436,6 +10444,14 @@ Par défaut : A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Uniquement pour l’ancien rameur DKN TC174. Réglez « Vélo FTMS » et « FTMS Rameur » sur « Désactivé » et redémarrez QZ. Prise en charge du diagnostic en lecture seule.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La même recherche concerne aussi les capteurs de cadence et de puissance choisis (y compris un capteur de foulée) qui ne sont pas encore connectés.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ ne trouve pas le capteur au démarrage, touchez la tuile « Cadence » ou « Nombre de pas » de la page d’accueil pour relancer la recherche. Pour une recherche automatique, activez « Rechercher un capteur cardiaque au démarrage » dans « Options de fréquence cardiaque ».</translation>
     </message>
 </context>
 <context>

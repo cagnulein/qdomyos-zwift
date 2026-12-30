@@ -1651,6 +1651,14 @@ Zaktualizować ustawienia QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Usługa Bluetooth bieżni Kingsmith jest niedostępna. Ponawianie próby połączenia; jeśli problem będzie się powtarzać, uruchom bieżnię ponownie.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Wyszukiwanie: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Nie znaleziono: %1. Sprawdź, czy czujnik jest włączony i aktywny.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10396,6 +10404,14 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Tylko dla starszego ergometru wioślarskiego DKN TC174. Ustaw „Rower FTMS” i „Ergometr wioślarski FTMS” na „Wyłączone” i uruchom ponownie QZ. Obsługa diagnostyczna tylko do odczytu.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>To samo wyszukiwanie obejmuje też wybrane czujniki kadencji i mocy (także czujnik na but), które nie są jeszcze połączone.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Jeśli QZ nie znajdzie czujnika po uruchomieniu, dotknij kafelka „Kadencja” lub „Liczba kroków” na stronie głównej, aby wyszukać ponownie. Aby wyszukiwać automatycznie, włącz „Szukaj pulsometru po uruchomieniu” w sekcji „Opcje tętna”.</translation>
     </message>
 </context>
 <context>

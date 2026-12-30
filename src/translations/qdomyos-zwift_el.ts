@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Η υπηρεσία Bluetooth του διαδρόμου Kingsmith δεν είναι διαθέσιμη. Γίνεται νέα προσπάθεια σύνδεσης· αν το πρόβλημα επιμένει, επανεκκινήστε τον διάδρομο.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Αναζήτηση %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Το %1 δεν βρέθηκε. Βεβαιωθείτε ότι είναι ενεργοποιημένο και όχι σε αδράνεια.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10304,6 +10312,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα «Ποδήλατο FTMS» και «Κωπηλατικό FTMS» σε «Απενεργοποιημένο» και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Η ίδια αναζήτηση βρίσκει και τους επιλεγμένους αισθητήρες συχνότητας και ισχύος (και αισθητήρα παπουτσιού) που δεν έχουν συνδεθεί ακόμα.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Αν το QZ δεν βρει τον αισθητήρα κατά την εκκίνηση, πατήστε το πλακίδιο «Συχνότητα» ή «Βήματα» στην αρχική σελίδα για νέα αναζήτηση. Για αυτόματη αναζήτηση, ενεργοποιήστε το «Αναζήτηση αισθητήρα καρδιακών παλμών κατά την εκκίνηση» στο «Επιλογές καρδιακών παλμών».</translation>
     </message>
 </context>
 <context>

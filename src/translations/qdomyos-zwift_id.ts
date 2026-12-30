@@ -1635,6 +1635,14 @@ Perbarui pengaturan QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Layanan Bluetooth treadmill Kingsmith tidak tersedia. Mencoba menghubungkan kembali; jika masalah berlanjut, mulai ulang treadmill.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Mencari %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 tidak ditemukan. Pastikan sensor menyala dan aktif.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10304,6 +10312,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Hanya untuk mesin dayung DKN TC174 model lama. Atur “Sepeda FTMS” dan “Mesin dayung FTMS” ke “Nonaktif”, lalu mulai ulang QZ. Dukungan diagnostik hanya baca.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Pencarian yang sama juga mencari sensor kadens dan daya yang dipilih (termasuk footpod) yang belum terhubung.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Jika QZ tidak menemukan sensor saat mulai, ketuk petak &quot;Kadens&quot; atau &quot;Jumlah langkah&quot; di halaman utama untuk mencari lagi. Untuk mencari otomatis, aktifkan &quot;Cari Sensor Detak Jantung Saat Mulai&quot; di &quot;Opsi detak jantung&quot;.</translation>
     </message>
 </context>
 <context>

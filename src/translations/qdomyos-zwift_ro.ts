@@ -1635,6 +1635,14 @@ Actualizezi setările QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Serviciul Bluetooth al benzii de alergare Kingsmith nu este disponibil. Se încearcă reconectarea; dacă problema persistă, repornește banda de alergare.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Se caută %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nu a fost găsit. Asigură-te că este pornit și activ.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10304,6 +10312,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează „Bicicletă FTMS” și „Aparat de vâslit FTMS” la „Dezactivat” și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Aceeași căutare găsește și senzorii de cadență și de putere aleși (și un senzor de pantof) care nu sunt încă conectați.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Dacă QZ nu găsește senzorul la pornire, atinge dala „Cadență” sau „Număr de pași” de pe pagina principală pentru a căuta din nou. Pentru căutare automată, activează „Caută senzor de puls la pornire” în „Opțiuni puls”.</translation>
     </message>
 </context>
 <context>
