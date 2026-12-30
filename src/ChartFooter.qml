@@ -1,25 +1,17 @@
 import QtQuick 2.7
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.15
-import QtQuick.Controls.Material 2.0
-import Qt.labs.settings 1.0
 
-ColumnLayout {    
+Item {
+    id: chartFooter
     anchors.fill: parent
-    Loader {
-        id: chartFooterLoader
-        sourceComponent: ChartFooterInnerJS
-        anchors.fill: parent
-        active: false
-    }
+    // The page of the chart is loaded when the chart is shown for the first time, not at every start of QZ with
+    // the chart hidden. It asks QZ for the whole workout then. Hidden again, it stays
+    property bool shown: false
+    onVisibleChanged: if (visible) shown = true
+    Component.onCompleted: if (visible) shown = true
 
     Loader {
         anchors.fill: parent
+        active: chartFooter.shown
         source: CHARTJS ? "ChartFooterInnerJS.qml":"ChartFooterInnerNoJS.qml"
-        onLoaded: {
-            if(CHARTJS) {
-                chartFooterLoader.active = true;
-            }
-        }
     }
 }
