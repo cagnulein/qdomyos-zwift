@@ -244,6 +244,11 @@ HomeForm {
         onTrainingProgramIntervalSoundRequested: trainingProgramSegmentSound.play()
     }
 
+    Connections {
+        target: rootItem
+        function onSensorConnectedSoundRequested() { trainingProgramSegmentSound.play() }
+    }
+
     UiMessageDialog {
         id: messagePelotonAskStart
         text: qsTr("Peloton Workout in progress")
@@ -2359,6 +2364,24 @@ HomeForm {
                 Accessible.focusable: true
                 Accessible.ignored: !enabled
                 Accessible.onPressAction: { if (enabled) { rootItem.bluetoothSearchNow(); rootItem.reconnectHeartRateBelt(); } }
+            }
+
+            // The cadence and step count tiles, with a cadence or power sensor (a footpod) chosen: a tap looks for it
+            // again, as on the heart rate tile. With none chosen they stay as they are, not buttons
+            MouseArea {
+                id: sensorTap
+                objectName: "sensorTap"
+                width: id1.width - 2 * settings.ui_zoom / 100
+                height: id1.height - 2 * settings.ui_zoom / 100
+                enabled: (identificator === "cadence" || identificator === "step_count") && !window.lockTiles &&
+                         rootItem.cadenceOrPowerSensorChosen()
+                function search() { rootItem.bluetoothSearchNow(); rootItem.searchChosenSensors(); }
+                onClicked: search()
+                Accessible.role: Accessible.Button
+                Accessible.name: name
+                Accessible.focusable: true
+                Accessible.ignored: !enabled
+                Accessible.onPressAction: { if (enabled) search() }
             }
 
             MouseArea {
