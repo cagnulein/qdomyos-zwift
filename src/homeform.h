@@ -323,6 +323,8 @@ class homeform : public QObject {
 
   public:
     static homeform *singleton() { return m_singleton; }
+    // the end of main() on a PC
+    void finishMailOnQuit();
     bluetooth *bluetoothManager;
     QQmlApplicationEngine *getEngine() { return engine; }
 
@@ -1778,6 +1780,8 @@ public:
 
     QList<QString> chartImagesFilenames;
     bool mailSent = false;
+    // the threads that send the email of a workout, null once they are done
+    QList<QPointer<QThread>> m_mailThreads;
     void removeOldWorkoutImages();
 
     bool m_autoresistance = true;
@@ -2102,6 +2106,8 @@ public:
     void stopRequestedChanged(bool value);
     // a new workout is about to clear the data of the stopped one, whoever starts it (QZ, the console, a web page)
     void newWorkoutStarting();
+    // QZ is closed on a PC: the pages are still there, and so is the machine
+    void quitting();
     void trainingProgramIntervalSoundRequested();
 
     void previewWorkoutPointsChanged(int value);
