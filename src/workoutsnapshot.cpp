@@ -7,9 +7,9 @@
 namespace {
 const quint32 SNAPSHOT_MAGIC = 0x515a5753; // "QZWS"
 // Raise it when a field is added
-const quint32 SNAPSHOT_VERSION = 3;
+const quint32 SNAPSHOT_VERSION = 4;
 // The oldest one that is read: a workout cut off by the update of QZ itself can be continued too.
-// 3 added the training program
+// 3 added the training program; 4 adds the optional Strava program title
 const quint32 SNAPSHOT_OLDEST_VERSION = 2;
 
 QDataStream &operator<<(QDataStream &out, const metric::State &s) {
@@ -119,7 +119,7 @@ QByteArray packProgram(const WorkoutSnapshot &s) {
     writeRows(out, p.loadedRows);
     out << qint32(p.loadedDeviceType) << p.isFitWorkout << p.description << p.tags << p.ticks << p.offset
         << p.currentStep << p.currentStepDistance << p.stepElapsed << p.powerOffset << p.resistanceOffset
-        << p.shownTextEvents << s.routeFile << p.title << s.activityNameFromJsonProgram;
+        << p.shownTextEvents << s.routeFile;
     return qCompress(bytes, 1);
 }
 
@@ -137,10 +137,6 @@ void unpackProgram(const QByteArray &packed, WorkoutSnapshot &s) {
     in >> type >> p.isFitWorkout >> p.description >> p.tags >> p.ticks >> p.offset >> p.currentStep >>
         p.currentStepDistance >> p.stepElapsed >> p.powerOffset >> p.resistanceOffset >>
         p.shownTextEvents >> routeFile;
-    if (in.status() == QDataStream::Ok && !in.atEnd())
-        in >> p.title;
-    if (in.status() == QDataStream::Ok && !in.atEnd())
-        in >> s.activityNameFromJsonProgram;
     p.loadedDeviceType = static_cast<BLUETOOTH_TYPE>(type);
     if (in.status() != QDataStream::Ok || p.currentStep >= p.rows.size()) {
         qDebug() << "workout snapshot: the training program is damaged, the workout goes on without it";
@@ -169,7 +165,7 @@ bool WorkoutSnapshot::save(const QString &filename) const {
     for (const SessionLine &line : session) {
         writeLine(out, line);
     }
-    out << packProgram(*this);
+    out << packProgram(*this) << stravaProgramTitle;
     if (out.status() != QDataStream::Ok || !file.commit()) {
         qDebug() << "workout snapshot: not written" << filename << file.errorString();
         return false;
@@ -215,6 +211,9 @@ bool WorkoutSnapshot::load(const QString &filename) {
         QByteArray packed;
         in >> packed;
         unpackProgram(packed, s);
+    }
+    if (version >= 4) {
+        in >> s.stravaProgramTitle;
     }
     if (in.status() != QDataStream::Ok || !s.savedAt.isValid() || s.session.isEmpty()) {
         qDebug() << "workout snapshot: damaged" << filename;

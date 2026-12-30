@@ -274,12 +274,6 @@ QString intervalsWorkoutFileSuffix(const QJsonObject &event, const QByteArray &z
     return QStringLiteral("Workout");
 }
 
-QString stravaProgramTitle(const QString &base, const QString &suffix, bool enabled, bool currentWorkout,
-                           const QString &programTitle) {
-    const QString name = programTitle.trimmed();
-    return base + (enabled && currentWorkout && !name.isEmpty() ? QStringLiteral(" - ") + name : QString()) + suffix;
-}
-
 QString uploadActivityLabelFromFitFile(const QString &fitFilePath) {
     if (!QFile::exists(fitFilePath)) {
         return QStringLiteral("Ride");
@@ -1983,7 +1977,8 @@ void homeform::peloton_abort_workout() {
 void homeform::peloton_start_workout() {
 
     QSettings settings;
-    activityNameFromJsonProgram = false;
+    if (trainProgram)
+        trainProgram->stravaTitle.clear();
     stravaPelotonActivityName = pelotonAskedName;
     stravaPelotonInstructorName = pelotonAskedInstructor;
     if (pelotonHandler) {
@@ -2359,7 +2354,6 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     s.sport = stravaPelotonWorkoutType;
     s.activityName = stravaPelotonActivityName;
     s.instructorName = stravaPelotonInstructorName;
-    s.activityNameFromJsonProgram = activityNameFromJsonProgram;
     s.workoutName = stravaWorkoutName;
     if (pelotonHandler && !pelotonHandler->current_ride_id.isEmpty()) {
         s.pelotonRideId = pelotonHandler->current_ride_id;
@@ -2370,6 +2364,7 @@ void homeform::storeWorkoutSnapshot(Qt::ConnectionType connection, const QString
     }
     s.metrics = dev->workoutState();
     s.session = Session;
+    s.stravaProgramTitle = currentStravaProgramTitle();
     if (trainProgram) {
         s.program = trainProgram->state();
         if (s.program.isRoute()) {
@@ -2629,7 +2624,6 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
     if (!pelotonHandler || !pelotonHandler->isWorkoutInProgress()) {
         stravaPelotonActivityName = m_unfinishedWorkout.activityName;
         stravaPelotonInstructorName = m_unfinishedWorkout.instructorName;
-        activityNameFromJsonProgram = m_unfinishedWorkout.activityNameFromJsonProgram;
         stravaPelotonWorkoutType = m_unfinishedWorkout.sport;
         if (stravaWorkoutName.isEmpty()) {
             stravaWorkoutName = m_unfinishedWorkout.workoutName;
@@ -2650,10 +2644,16 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
     }
-    if (unfinishedProgramGoesOn()) {
+    const bool restoreProgram = unfinishedProgramGoesOn();
+    if (restoreProgram) {
         const QString program = unfinishedProgramText();
         resumeTrainingProgram();
         setToastRequested(underWay ? program : program + QLatin1Char('\n') + tr("Press Start to go on."));
+    }
+    // Even when the program has ended, its title belongs to the recovered session. Never overwrite a replacement.
+    if (trainProgram && (restoreProgram || trainProgram->rows.isEmpty()) &&
+        !(pelotonHandler && pelotonHandler->isWorkoutInProgress())) {
+        trainProgram->stravaTitle = m_unfinishedWorkout.stravaProgramTitle;
     }
     emit workoutHistoryChanged();
     emit workoutStartDateChanged(workoutStartDate());
@@ -9369,6 +9369,11 @@ void homeform::Start_inner(bool send_event_to_device) {
 
     clearTargetPowerOverride();
 
+    // A console can start another workout while the RPE popup is open. Save the stopped session first,
+    // without a rating, rather than allowing a late callback to save the next session.
+    if (stopped && m_pendingFitSave && bluetoothManager && bluetoothManager->device())
+        finalizeFitSave(-1, -1);
+
     if (m_resumeHeld) {
         if (!bluetoothManager->device()) {
             setToastRequested(tr("The workout continues once the equipment is connected."));
@@ -9421,7 +9426,8 @@ void homeform::Start_inner(bool send_event_to_device) {
 
         if (stopped) {
             emit newWorkoutStarting();
-            stoppedTrainingProgramTitle.clear();
+            m_pendingFitSave = false;
+            m_stoppedStravaProgram = StravaProgramTitle();
             trainProgram->restart();
             if (bluetoothManager->device()) {
 
@@ -9623,10 +9629,8 @@ void homeform::Stop() {
     }
 
     // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
-    stoppedTrainingProgramTitle = trainProgram && !trainProgram->rows.isEmpty() ? trainProgram->title : QString();
-    stoppedActivityName = stravaPelotonActivityName;
-    stoppedInstructorName = stravaPelotonInstructorName;
-    stoppedActivityNameFromJsonProgram = activityNameFromJsonProgram;
+    m_stoppedStravaProgram = StravaProgramTitle::stopped(currentStravaProgramTitle(),
+        Session.isEmpty() ? QDateTime() : Session.constFirst().time);
     if (qobject_cast<fitshowrower *>(device) && !Session.isEmpty()) {
         Session.last().distance = device->odometer();
     }
@@ -9646,7 +9650,8 @@ void homeform::Stop() {
 
     m_workoutRpe = -1;
     m_workoutFeel = -1;
-    if (!settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool()) {
+    m_pendingFitSave = settings.value(QZSettings::rpe_feel_popup_enabled, QZSettings::default_rpe_feel_popup_enabled).toBool();
+    if (!m_pendingFitSave) {
         // Popup disabled: save (and upload) the FIT file right away, as before.
         fit_save_clicked();
     } else {
@@ -13303,7 +13308,7 @@ void homeform::trainprogram_open_clicked(const QUrl &fileName) {
 
             trainProgram = trainprogram::load(file.fileName(), bluetoothManager, file.fileName().right(3).toUpper());
             if (!trainProgram->rows.isEmpty())
-                trainProgram->title = QFileInfo(file.fileName()).completeBaseName();
+                trainProgram->stravaTitle = QFileInfo(file.fileName()).completeBaseName();
             if (trainProgram->isFitWorkout) {
                 const bool matchesDevice = trainProgram->fitWorkoutMatchesDevice();
                 // A known incompatible sport is only exposed after a successful decode, so keep
@@ -13517,9 +13522,9 @@ void homeform::trainprogram_zwo_loaded(const QString &s) {
         if (doc.isObject()) {
             QJsonObject obj = doc.object();
             if (obj.contains(QStringLiteral("name"))) {
-                trainProgram->title = obj[QStringLiteral("name")].toString();
+                if (!trainProgram->rows.isEmpty())
+                    trainProgram->stravaTitle = obj[QStringLiteral("name")].toString();
                 stravaPelotonActivityName = obj[QStringLiteral("name")].toString();
-                activityNameFromJsonProgram = true;
                 stravaPelotonInstructorName = QStringLiteral("");
                 emit workoutNameChanged(workoutName());
                 emit instructorNameChanged(instructorName());
@@ -13697,6 +13702,15 @@ static void healthConnectWriteWorkout(const QList<SessionLine> &session, bluetoo
 }
 #endif
 
+QString homeform::currentStravaProgramTitle() const {
+    if (stopped)
+        return m_stoppedStravaProgram.forSession(Session.isEmpty() ? QDateTime() : Session.constFirst().time);
+    if (!stravaPelotonInstructorName.isEmpty() || !m_resumedPelotonRideId.isEmpty() ||
+        (pelotonHandler && (!pelotonHandler->current_ride_id.isEmpty() || pelotonHandler->isWorkoutInProgress())))
+        return QString();
+    return trainProgram ? trainProgram->stravaTitle : QString();
+}
+
 void homeform::fit_save_clicked() {
 
     bluetoothdevice *dev = bluetoothManager->device();
@@ -13738,11 +13752,9 @@ void homeform::fit_save_clicked() {
                    workoutSource, pelotonWorkoutId, pelotonUrl, trainingProgramFile,
                    m_workoutRpe, m_workoutFeel);
         lastFitFileSaved = filename;
-        lastFitTrainingProgramTitle = stopped ? stoppedTrainingProgramTitle
-                                             : (trainProgram && !trainProgram->rows.isEmpty() ? trainProgram->title : QString());
-        lastFitActivityName = stopped ? stoppedActivityName : stravaPelotonActivityName;
-        lastFitInstructorName = stopped ? stoppedInstructorName : stravaPelotonInstructorName;
-        lastFitActivityNameFromJsonProgram = stopped ? stoppedActivityNameFromJsonProgram : activityNameFromJsonProgram;
+        m_savedStravaProgram = StravaProgramTitle::saved(currentStravaProgramTitle(), filename,
+            !stopped && workoutSource == QStringLiteral("PELOTON"));
+        m_pendingFitSave = false;
         // also when saved from the menu and the workout goes on: storeWorkoutSnapshot() waits for a new second
         if (fitFileIsWhole(filename)) {
             m_savedSeconds = WorkoutSnapshot::secondsWithData(Session);
@@ -13817,7 +13829,10 @@ void homeform::strava_upload_file_prepare() {
     QFile f(lastFitFileSaved);
     f.open(QFile::OpenModeFlag::ReadOnly);
     QByteArray fitfile = f.readAll();
-    strava_upload_file(fitfile, lastFitFileSaved, lastFitTrainingProgramTitle, true);
+    QSettings settings;
+    const QString programTitle = m_savedStravaProgram.forUpload(lastFitFileSaved,
+        settings.value(QZSettings::strava_program_title, QZSettings::default_strava_program_title).toBool());
+    strava_upload_file(fitfile, lastFitFileSaved, programTitle);
     f.close();
 }
 
@@ -13897,6 +13912,8 @@ void homeform::gpx_open_clicked(const QUrl &fileName) {
             }
             hasRouteSegments = !list.isEmpty();
             trainProgram = new trainprogram(list, bluetoothManager, nullptr, nullptr, videoIconVisible());
+            if (hasRouteSegments)
+                trainProgram->stravaTitle = QFileInfo(file.fileName()).completeBaseName();
         }
 
         trainProgramSignals();
@@ -14083,8 +14100,7 @@ void homeform::strava_refreshtoken() {
     setToastRequested(QObject::tr("Strava Login OK!"));
 }
 
-bool homeform::strava_upload_file(const QByteArray &data, const QString &remotename, const QString &programTitle,
-                                  bool useSavedActivityName) {
+bool homeform::strava_upload_file(const QByteArray &data, const QString &remotename, const QString &programTitle) {
 
     strava_refreshtoken();
 
@@ -14125,15 +14141,12 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
     // use metadata config if the user selected it
     QString activityName =
         QStringLiteral(" ") + settings.value(QZSettings::strava_suffix, QZSettings::default_strava_suffix).toString();
-    const QString workoutActivityName = useSavedActivityName ? lastFitActivityName : stravaPelotonActivityName;
-    const QString workoutInstructorName = useSavedActivityName ? lastFitInstructorName : stravaPelotonInstructorName;
-    const bool savedActivityNameFromJsonProgram = useSavedActivityName ? lastFitActivityNameFromJsonProgram : activityNameFromJsonProgram;
-    const bool programTitleEnabled = settings.value(QZSettings::strava_program_title,
-                                                    QZSettings::default_strava_program_title).toBool();
-    const bool jsonProgramName = programTitleEnabled && savedActivityNameFromJsonProgram && !programTitle.isEmpty() &&
-                                 workoutInstructorName.isEmpty();
-    if (!workoutActivityName.isEmpty() && !jsonProgramName) {
-        activityName = workoutActivityName + QStringLiteral(" - ") + workoutInstructorName + activityName;
+    if (!programTitle.isEmpty()) {
+        // The extra title and sport belong to the saved FIT, not the currently connected device/program.
+        activityName = StravaProgramTitle::format(prefix + uploadActivityLabelFromFitFile(remotename),
+                                                  programTitle, activityName);
+    } else if (!stravaPelotonActivityName.isEmpty()) {
+        activityName = stravaPelotonActivityName + QStringLiteral(" - ") + stravaPelotonInstructorName + activityName;
         if (pelotonHandler &&
             settings.value(QZSettings::peloton_description_link, QZSettings::default_peloton_description_link).toBool())
             activityDescription =
@@ -14150,8 +14163,7 @@ bool homeform::strava_upload_file(const QByteArray &data, const QString &remoten
         } else {
             activityLabel = uploadActivityLabelFromFitFile(remotename);
         }
-        activityName = stravaProgramTitle(prefix + activityLabel, activityName, programTitleEnabled,
-                                          !programTitle.isEmpty(), programTitle);
+        activityName = prefix + activityLabel + activityName;
     }
     activityNamePart.setHeader(QNetworkRequest::ContentTypeHeader,
                                QVariant(QStringLiteral("text/plain;charset=utf-8")));

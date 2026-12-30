@@ -477,7 +477,8 @@ HomeForm {
             try {
                 exit = null;
                 close();
-                rootItem.finalizeFitSave(rpe, feel);
+                if (!startedSinceStop)
+                    rootItem.finalizeFitSave(rpe, feel);
                 finish_stop();
             } finally {
                 exit = previousExit;
@@ -793,7 +794,13 @@ HomeForm {
     property bool startedSinceStop: false
     Connections {
         target: typeof rootItem !== "undefined" ? rootItem : null
-        function onNewWorkoutStarting() { startedSinceStop = true }
+        function onNewWorkoutStarting() {
+            startedSinceStop = true;
+            if (rpeFeelPopup.visible) {
+                rpeFeelPopup.close();
+                window.workoutRatingPending = false;
+            }
+        }
     }
 
     // Every Stop with a summary comes here: the button, its confirmation, the console of the treadmill

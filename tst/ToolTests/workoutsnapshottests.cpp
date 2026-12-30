@@ -246,8 +246,6 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     a.program.isFitWorkout = true;
     a.program.description = QStringLiteral("Intervals");
     a.program.tags = QStringLiteral("run");
-    a.program.title = QStringLiteral("Intervals – hill");
-    a.activityNameFromJsonProgram = true;
     a.program.ticks = 754;
     a.program.offset = -3;
     a.program.currentStep = 1;
@@ -257,6 +255,7 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     a.program.resistanceOffset = -2;
     a.program.shownTextEvents = {QStringLiteral("0:1"), QStringLiteral("1:0")};
     a.routeFile = QStringLiteral("/sdcard/маршрут.gpx");
+    a.stravaProgramTitle = QStringLiteral("Háčky – hills");
     ASSERT_TRUE(a.save(file));
     WorkoutSnapshot b;
     ASSERT_TRUE(b.load(file));
@@ -267,8 +266,6 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     EXPECT_TRUE(b.program.isFitWorkout);
     EXPECT_EQ(a.program.description, b.program.description);
     EXPECT_EQ(a.program.tags, b.program.tags);
-    EXPECT_EQ(a.program.title, b.program.title);
-    EXPECT_EQ(a.activityNameFromJsonProgram, b.activityNameFromJsonProgram);
     EXPECT_EQ(754, b.program.ticks);
     EXPECT_EQ(-3, b.program.offset);
     EXPECT_EQ(1, b.program.currentStep);
@@ -278,6 +275,7 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
     EXPECT_EQ(-2, b.program.resistanceOffset);
     EXPECT_EQ(a.program.shownTextEvents, b.program.shownTextEvents);
     EXPECT_EQ(a.routeFile, b.routeFile);
+    EXPECT_EQ(a.stravaProgramTitle, b.stravaProgramTitle);
     EXPECT_TRUE(b.program.isRoute());
     EXPECT_TRUE(std::isnan(b.program.rows.at(0).latitude));
     EXPECT_FALSE(b.program.rows.at(0).waitForLap);
@@ -346,12 +344,12 @@ TEST(WorkoutSnapshotTest, TheTrainingProgramSurvivesTheFile) {
 TEST(WorkoutSnapshotTest, TheFileOfTheVersionBeforeIsRead) {
     QTemporaryDir dir;
     const QString file = dir.filePath(QStringLiteral("workout-current.dat"));
-    ASSERT_TRUE(snapshot().save(file)); // no program: an empty byte array, 4 bytes, ends the file
+    ASSERT_TRUE(snapshot().save(file)); // no program or title: two empty/null QDataStream fields
     QFile f(file);
     ASSERT_TRUE(f.open(QIODevice::ReadOnly));
     QByteArray bytes = f.readAll();
     f.close();
-    ASSERT_EQ(3, bytes.at(7));
+    ASSERT_EQ(4, bytes.at(7));
 
     const auto loadsAs = [&](char version, const QByteArray &data) {
         QByteArray other = data;
@@ -364,11 +362,62 @@ TEST(WorkoutSnapshotTest, TheFileOfTheVersionBeforeIsRead) {
         const bool loaded = s.load(file);
         EXPECT_EQ(loaded ? 2 : 0, s.session.size());
         EXPECT_TRUE(s.program.isEmpty());
+        EXPECT_TRUE(s.stravaProgramTitle.isEmpty());
         return loaded;
     };
-    EXPECT_TRUE(loadsAs(2, bytes.left(bytes.size() - 4)));
-    EXPECT_FALSE(loadsAs(1, bytes.left(bytes.size() - 4)));
-    EXPECT_FALSE(loadsAs(4, bytes));
+    EXPECT_TRUE(loadsAs(3, bytes.left(bytes.size() - 4)));
+    EXPECT_TRUE(loadsAs(2, bytes.left(bytes.size() - 8)));
+    EXPECT_FALSE(loadsAs(1, bytes.left(bytes.size() - 8)));
+    EXPECT_FALSE(loadsAs(5, bytes));
+}
+
+TEST(WorkoutSnapshotTest, StravaTitleSurvivesWithoutTrainingRows) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("stopped.dat"));
+    WorkoutSnapshot a = snapshot();
+    a.stravaProgramTitle = QStringLiteral("Hills – 5×4");
+    ASSERT_TRUE(a.program.isEmpty());
+    ASSERT_TRUE(a.save(file));
+    WorkoutSnapshot b;
+    ASSERT_TRUE(b.load(file));
+    EXPECT_TRUE(b.program.isEmpty());
+    EXPECT_EQ(a.stravaProgramTitle, b.stravaProgramTitle);
+    const auto stopped = StravaProgramTitle::stopped(b.stravaProgramTitle, b.session.first().time);
+    const auto saved = StravaProgramTitle::saved(stopped.forSession(b.session.first().time),
+                                                QStringLiteral("recovered.fit"), false);
+    EXPECT_EQ(a.stravaProgramTitle, saved.forUpload(QStringLiteral("recovered.fit"), true));
+}
+
+TEST(StravaProgramTitleTest, DeferredSaveBelongsToStoppedSessionAndSavedFit) {
+    const QDateTime first = snapshot().session.first().time;
+    const QDateTime next = first.addSecs(3600);
+    QString loaded = QStringLiteral("  Intervals  ");
+    const auto stopped = StravaProgramTitle::stopped(loaded, first);
+    loaded = QStringLiteral("New program");
+    EXPECT_EQ(QStringLiteral("Intervals"), stopped.forSession(first));
+    EXPECT_TRUE(stopped.forSession(next).isEmpty());
+    EXPECT_TRUE(stopped.forSession(QDateTime()).isEmpty());
+    const auto saved = StravaProgramTitle::saved(stopped.forSession(first), QStringLiteral("old.fit"), false);
+    EXPECT_EQ(QStringLiteral("Intervals"), saved.forUpload(QStringLiteral("old.fit"), true));
+    EXPECT_TRUE(saved.forUpload(QStringLiteral("other.fit"), true).isEmpty());
+    EXPECT_TRUE(saved.forUpload(QStringLiteral("old.fit"), false).isEmpty());
+    EXPECT_TRUE(saved.forUpload(QString(), true).isEmpty());
+    EXPECT_EQ(QStringLiteral("New program"), loaded);
+}
+
+TEST(StravaProgramTitleTest, PelotonDefaultOffHistoricalAndUnnamedKeepLegacyTitle) {
+    const QString file = QStringLiteral("ride.fit");
+    const auto peloton = StravaProgramTitle::saved(QStringLiteral("Intervals"), file, true);
+    const auto empty = StravaProgramTitle::saved(QStringLiteral("   "), file, false);
+    const auto named = StravaProgramTitle::saved(QStringLiteral("Intervals"), file, false);
+    const QString suffix = QStringLiteral(" #QZ");
+    const QString base = QStringLiteral(" Run");
+    EXPECT_TRUE(peloton.forUpload(file, true).isEmpty());
+    EXPECT_TRUE(empty.forUpload(file, true).isEmpty());
+    EXPECT_EQ(base + suffix, StravaProgramTitle::format(base, named.forUpload(file, false), suffix));
+    EXPECT_EQ(base + suffix, StravaProgramTitle::format(base, named.forUpload(QStringLiteral("historical.fit"), true), suffix));
+    EXPECT_EQ(QStringLiteral(" Run - Intervals #QZ"), StravaProgramTitle::format(base, named.forUpload(file, true), suffix));
+    EXPECT_EQ(QStringLiteral(" 2026 Run - Intervals custom"), StravaProgramTitle::format(QStringLiteral(" 2026 Run"), named.forUpload(file, true), QStringLiteral(" custom")));
 }
 
 // The workout is worth more than its program
@@ -390,6 +439,7 @@ TEST(WorkoutSnapshotTest, FileCutShortAnywhereIsRefused) {
     const QString file = dir.filePath(QStringLiteral("whole.dat"));
     WorkoutSnapshot withProgram = snapshot();
     withProgram.program.rows = {trainrow()};
+    withProgram.stravaProgramTitle = QStringLiteral("Intervals");
     ASSERT_TRUE(withProgram.save(file));
     QFile whole(file);
     ASSERT_TRUE(whole.open(QIODevice::ReadOnly));
