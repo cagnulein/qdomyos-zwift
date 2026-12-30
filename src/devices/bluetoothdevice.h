@@ -15,6 +15,7 @@
 #include <QMap>
 #include <QObject>
 #include <QTimer>
+#include <functional>
 
 #include <QtBluetooth/qlowenergyadvertisingdata.h>
 #include <QtBluetooth/qlowenergyadvertisingparameters.h>
@@ -290,6 +291,8 @@ class bluetoothdevice : public QObject {
      * @brief VirtualDevice The virtual bridge to Zwift for example, or to any 3rd party app.
      */
     virtualdevice *VirtualDevice();
+    virtualdevice *takeVirtualDevice();
+    void adoptVirtualDevice(virtualdevice *endpoint);
 
     /**
      * @brief watts Calculates the amount of power used. Units: watts
@@ -389,6 +392,9 @@ class bluetoothdevice : public QObject {
      * @brief disconnectBluetooth Disconnect from the device from bluetooth.
      */
     void disconnectBluetooth();
+    bool hasBleController() const { return m_control != nullptr; }
+    // Snapshot the workout, not the physical controller or the previous target commands.
+    std::function<void(bluetoothdevice &)> captureBluetoothWorkoutState() const;
 
     /**
      * @brief setPaused Sets the paused mode.

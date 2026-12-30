@@ -536,6 +536,9 @@ jobs:
       - name: Test DirCon loopback integration
         run: cd tst; GTEST_OUTPUT=xml:test-results/dircon-loopback.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter=DirconLoopbackTestSuite.*; cd ..
 
+      - name: Test Android Bluetooth recovery regressions
+        working-directory: tst
+        run: ./qdomyos-zwift-tests --gtest_filter=AndroidBluetoothRecovery.*:PowerSensorRecoveryTest.*:VirtualBikeBleRecoveryTest.* --gtest_output=xml:test-results/android-bluetooth-recovery.xml
       - name: Verify virtual FTMS treadmill control regressions
         working-directory: tst
         run: |

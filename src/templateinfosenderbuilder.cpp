@@ -315,6 +315,17 @@ void TemplateInfoSenderBuilder::start(bluetoothdevice *dev) {
     buildContext(true);
     device = dev;
     activityDescription = QLatin1String("");
+#ifdef Q_HTTPSERVER
+    // Bluetooth restart stops the template web servers before deleting the old device.
+    // Reopen the existing listener on its saved port before the QML chart pages reload.
+    // Leave already-running servers and asynchronous TCP client templates alone.
+    for (TemplateInfoSender *sender : qAsConst(templateInfoMap)) {
+        if (qobject_cast<WebServerInfoSender *>(sender) && !sender->isRunning()) {
+            qDebug() << QStringLiteral("Restarting template webserver") << sender->getId();
+            sender->init(sender->js());
+        }
+    }
+#endif
     updateTimer.start(1s);
 }
 

@@ -5,7 +5,6 @@
 #include "characteristicnotifier.h"
 
 class CharacteristicNotifier2A53 : public CharacteristicNotifier {
-    bluetoothdevice *Bike;
     bool garminFootPod;
 
   public:

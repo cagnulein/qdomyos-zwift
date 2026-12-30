@@ -27,6 +27,7 @@ patches=(
     0006-Android-BluetoothScan-neverForLocation.patch
     0009-Android-support-Racer-S-characteristic-read.patch
     0010-Android-addresses-of-advertised-fitness-machines.patch
+    0009-Android-drop-stale-BLE-server-notifications.patch
 )
 for patch in "${patches[@]}"; do
     git -C "$source_tree" apply --whitespace=nowarn "$patch_dir/$patch"

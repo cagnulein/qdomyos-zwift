@@ -20,6 +20,7 @@
 
 #include "currentsetup.h"
 #include "devices/discoveryoptions.h"
+#include "devices/androidbluetoothrecovery.h"
 #include "qzsettings.h"
 
 #include "devices/activiotreadmill/activiotreadmill.h"
@@ -191,6 +192,7 @@
 #include "ios/lockscreen.h"
 #endif
 
+class virtualbike;
 class bluetooth : public QObject, public SignalHandler {
 
     Q_OBJECT
@@ -305,6 +307,11 @@ class bluetooth : public QObject, public SignalHandler {
     }
 
   private:
+    friend class BluetoothPowerRecoveryTestAccess;
+    virtualbike *preservedVirtualEndpoint = nullptr;
+    QBluetoothDeviceInfo preservedVirtualTrainer;
+    void preserveVirtualEndpoint(bluetoothdevice *trainer);
+    void restoreVirtualEndpoint(bluetoothdevice *trainer);
     bool useDiscovery = false;
 #ifdef Q_OS_ANDROID
     // Only the already-bonded Coach S direct SPP path is deferred.
@@ -547,12 +554,28 @@ class bluetooth : public QObject, public SignalHandler {
     int hrmDiscoveryOffered = 0;
 
 
+    void connectPowerSensor();
+    void startPowerSensorRecovery(const QBluetoothDeviceInfo &trainer);
+    void stopPowerSensorRecovery();
+    void retryPowerSensorRecovery();
+    QTimer powerRecoveryTimer;
+    QString powerRecoveryName;
+    QBluetoothDeviceInfo powerRecoveryTrainer;
+    qint64 powerRecoveryDeadlineMs = 0;
+    qint64 powerRecoveryScanMs = 0;
     QTimer discoveryTimeout;
     bool discoveryFinishedHandled = false;
     int rescanCount = 0;
     qint64 rescanStartedMs = 0;
     // Android: while Bluetooth is off, asks the adapter every 2 s whether it is on again
     QTimer bluetoothOffPoll;
+#ifdef Q_OS_ANDROID
+    QTimer bluetoothRecoveryPoll;
+    AndroidBluetoothRecovery bluetoothRecovery;
+    std::function<void(bluetoothdevice &)> bluetoothWorkoutRecovery;
+    QBluetoothDeviceInfo bluetoothRecoveryDevice;
+    void pollBluetoothAdapterRecovery();
+#endif
     bool noPermissionAtStart = false;
     QTimer rescanTimer;
     qint64 nextRescanMs = 0;

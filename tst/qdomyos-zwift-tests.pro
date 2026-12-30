@@ -12,6 +12,9 @@ CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
 
+# Tests that instantiate the template webserver need the same Qt module as the app.
+qtHaveModule(httpserver): QT += httpserver
+
 SOURCES += \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
         Devices/TrixterXDreamBike/trixterxdreambikestub.cpp \
@@ -116,6 +119,7 @@ SOURCES += \
         Devices/TestFitPlusBikeResistance.cpp \
         Devices/TestTargetPowerOverride.cpp \
         Devices/TestExternalPowerErg.cpp \
+        Devices/TestAndroidBluetoothRecovery.cpp \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestComputrainerInclination.cpp \
