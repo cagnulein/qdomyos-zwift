@@ -1,4 +1,5 @@
 #include "trainprogram.h"
+#include "trainprogramlapboundary.h"
 #include "zwiftworkout.h"
 #include "workoutimport.h"
 #include "homeform.h"
@@ -1219,11 +1220,17 @@ void trainprogram::scheduler() {
 
                 rows[currentStep].ended = QDateTime::currentDateTime();
 
-                // Emit lap for each completed row, but skip intermediate ramp steps
-                // Only emit lap when rampDuration is 0 (standalone row or end of ramp)
-                if (settings.value(QZSettings::trainprogram_auto_lap_on_segment,
-                                   QZSettings::default_trainprogram_auto_lap_on_segment).toBool() &&
-                    QTime(0, 0, 0).secsTo(rows.at(currentStep).rampDuration) == 0) {
+                // Some ZWO ramps include the current row in rampDuration, so even
+                // their last row has time remaining. The next row starts a new
+                // segment when rampElapsed resets to zero. Preserve the existing
+                // behavior for non-ramp rows and other ramp producers.
+                const int rampRemaining = QTime(0, 0, 0).secsTo(rows.at(currentStep).rampDuration);
+                const bool nextStartsSegment = currentStep + 1 < rows.length() &&
+                    rows.at(currentStep + 1).rampElapsed == QTime(0, 0, 0);
+                if (shouldEmitTrainProgramAutoLap(
+                        settings.value(QZSettings::trainprogram_auto_lap_on_segment,
+                                       QZSettings::default_trainprogram_auto_lap_on_segment).toBool(),
+                        rampRemaining, nextStartsSegment)) {
                     qDebug() << "Emitting lap for completed row" << currentStep;
                     emit lap();
                 }
@@ -1768,6 +1775,18 @@ void trainprogram::applyCurrentStepSettings() {
         p.setAltitude(rows.at(currentStep).altitude);
         emit changeGeoPosition(p, rows.at(currentStep).azimuth, avgAzimuthNext300Meters());
     }
+}
+
+void trainprogram::sendMapStart(bluetoothdevice *device) {
+    if (!device || (ticks > 0 && device->currentCordinate().isValid()))
+        return;
+    if (currentStep >= rows.length()) {
+        device->setMapStart(QGeoCoordinate(), 0, 0);
+        return;
+    }
+    const trainrow &row = rows.at(currentStep);
+    device->setMapStart(QGeoCoordinate(row.latitude, row.longitude, row.altitude), row.azimuth,
+                        avgAzimuthNext300Meters());
 }
 
 void trainprogram::goToPreviousRow() {

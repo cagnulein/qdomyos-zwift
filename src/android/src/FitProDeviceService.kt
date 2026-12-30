@@ -186,6 +186,9 @@ object FitProDeviceService {
     // Metric getters (JNI surface)
     // ---------------------------------------------------------------------------------------------
 
+    @JvmStatic fun isSessionStreaming(): Boolean =
+        connected && session?.sessionState?.value is SessionState.Streaming
+
     @JvmStatic fun getCurrentSpeed(): Double = (latest.speed ?: 0f).toDouble()
     @JvmStatic fun getCurrentIncline(): Double = (latest.incline ?: 0f).toDouble()
     @JvmStatic fun getCurrentWatts(): Double = (latest.power ?: 0).toDouble()

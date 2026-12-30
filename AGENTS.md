@@ -115,10 +115,37 @@ grep -n "KS-" src/devices/bluetooth.cpp
 - ANT+ integration for sensors
 - Custom protocol implementations for specific brands
 
+### Current Setup Page
+The "Current setup" page shows what QZ uses right now. `homeform::currentSetupSnapshot()` reads the running objects,
+`CurrentSetup::rows()` (`src/currentsetup.cpp`) turns them into rows. A change to the logic below updates the page in
+the same change:
+
+- **A new sensor, fan or controller** in `bluetooth.cpp`: add it to `bluetooth::accessories()`, with its
+  `CurrentSetup::SensorKind` and its row in `sensorRow()`. The numbers of `SensorKind` are saved: a new one goes to the
+  end, and `devicesFromJson()` checks against the last one.
+- **A new or changed mode of a virtual device**: set `m_protocol`, `m_advertisedName`, `m_heartRoute` and `m_garminUse`
+  where the mode is chosen, in the Qt and in the native iOS branch. On Android `BleAdvertiser.java` advertises most of
+  the modes: `m_heartRoute.advertised` follows it. Pass every new GATT service that notifies apps to `followApps()`,
+  in `reconnect()` too.
+- **A new connection to other apps or services** (a server, a broker, a sign-in): add its row to the Connections section.
+- **A driver whose `connected()` is always true or always false**: add it to `connectionStateMissing()` in `homeform.cpp`.
+
+In grey the page also shows the devices QZ was connected to before (written by `homeform::saveConnectedDevices()`),
+without the ones that have their own row now. They are removed only by hand. Two devices with the same name are two
+rows with the end of the address (`mark`), unless the address is one that changes (`sameDevice()`; not known on Apple
+platforms).
+
+Show the state of the running object. Read a saved setting only for what no object can tell, such as a sensor that is
+chosen but not found yet. Where QZ cannot know the state, say "Connection unknown". Add the new case to
+`tst/ToolTests/currentsetuptests.cpp`.
+
 ### UI & QML
 - QML-based UI with Qt Quick Controls 2
 - Main QML files in `src/` (main.qml, settings.qml, etc.)
 - Platform-specific UI adaptations (iOS, Android, desktop)
+- When there is no value to show (no pace while standing, no METS target in the workout), show an en dash (`–`, U+2013)
+  as the value in the tiles, the floating window and the web pages, not `N/A`, `-1.0`, a false `0:00` or nothing at all.
+  A real zero stays a zero, and an optional second line may stay empty. The dash is not a translatable string.
 
 ### Integration Features
 - Peloton workout/resistance integration (`peloton.cpp`)

@@ -640,6 +640,13 @@ void nordictrackifitadbtreadmill::onWatt(double watt) {
     wattReadFromTM = true;
 }
 
+#ifdef Q_OS_ANDROID
+void nordictrackifitadbtreadmill::setIphoneRunningCadence(int strides) {
+    iphoneCadence = strides;
+    iphoneCadenceAge.start();
+}
+#endif
+
 void nordictrackifitadbtreadmill::onCadence(double cadence) {
     Cadence = cadence;
     cadenceReadFromTM = true;
@@ -828,20 +835,40 @@ void nordictrackifitadbtreadmill::update() {
             emit debug(QString("gRPC Watts: %1").arg(currentWatts));
         }
         
-        if (currentCadence != Cadence.value() && currentCadence > 0) {
-            Cadence = currentCadence;
-            cadenceReadFromTM = true;
-            emit debug(QString("gRPC Cadence: %1").arg(currentCadence));
+        constexpr int cadenceTimeoutMs = 5000;
+        const bool externalCadenceRecent = lastCadenceSensorMs > 0 &&
+            QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < cadenceTimeoutMs;
+        if (currentCadence > 0) {
+            if (currentCadence != Cadence.value()) {
+                Cadence = currentCadence;
+                cadenceReadFromTM = true;
+                emit debug(QString("gRPC Cadence: %1").arg(currentCadence));
+            }
+            usingIphoneCadence = false;
+        } else if (externalCadenceRecent) {
+            usingIphoneCadence = false;
+        } else if (Speed.value() > 0 && iphoneCadenceAge.isValid() && !iphoneCadenceAge.hasExpired(cadenceTimeoutMs)) {
+            // The iPhone relays one-foot strides per minute. Store total steps per minute.
+            if (usingIphoneCadence && Cadence.value() > 0)
+                evaluateStepCount(true);
+            const double gain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+            const double offset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+            const double stepsPerMinute = iphoneCadence * 2.0 * gain + offset;
+            Cadence = iphoneCadence > 0 && qIsFinite(stepsPerMinute) ? qBound(0.0, stepsPerMinute, 255.0) : 0.0;
+            usingIphoneCadence = true;
+        } else if (usingIphoneCadence) {
+            Cadence = 0;
+            usingIphoneCadence = false;
         }
-        
+
         if (currentFanSpeed != FanSpeed) {
             FanSpeed = currentFanSpeed;
             emit debug(QString("gRPC Fan Speed: %1").arg(currentFanSpeed));
         }
 
         if (!firstDataReceived) {
-            Distance += ((Speed.value() / (double)3600.0) /
-                        ((double)1000.0 / (double)(lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
+            recordWorkoutDistanceIncrement((Speed.value() / (double)3600.0) /
+                                           ((double)1000.0 / (double)(lastTimeDataReceived.msecsTo(QDateTime::currentDateTime()))));
         }
         lastTimeDataReceived = QDateTime::currentDateTime();
         firstDataReceived = false;
@@ -970,7 +997,54 @@ void nordictrackifitadbtreadmill::changeInclinationRequested(double grade, doubl
     changeInclination(grade, percentage);
 }
 
-bool nordictrackifitadbtreadmill::connected() { return true; }
+void nordictrackifitadbtreadmill::recordWorkoutDistanceIncrement(double incrementKm) {
+    // Preserve the existing odometer and exported data, even when a last positive
+    // speed arrives during Pause. The workout timer stops, so those metres must
+    // not contribute to the displayed averages.
+    Distance += incrementKm;
+    const double excluded = workoutDistanceExcludedDuringPause(incrementKm, isPaused());
+    if (excluded > 0.0)
+        displayPausedDistance += excluded;
+}
+
+void nordictrackifitadbtreadmill::clearStats() {
+    treadmill::clearStats();
+    displayPausedDistance.clear(true);
+}
+
+QMap<QString, bluetoothdevice::WorkoutMetric> nordictrackifitadbtreadmill::workoutMetrics() {
+    auto metrics = treadmill::workoutMetrics();
+    if (grpcInitialized)
+        metrics.insert(QStringLiteral("displayPausedDistance"), {&displayPausedDistance, metric::RESUME_COUNTER});
+    return metrics;
+}
+
+double nordictrackifitadbtreadmill::displayAverageSpeedKmh() {
+    // The local FitPro reader assigns Speed only when the console value changes.
+    // A sample average would weight each change equally instead of its duration.
+    // Keep the legacy OCR/remote path unchanged and use the workout totals for
+    // this local reader's display only; FIT/Strava and instantaneous speed stay as before.
+    return grpcInitialized ? workoutAverageSpeedFromTotals(odometer(), elapsed.value(), displayPausedDistance.value())
+                           : treadmill::displayAverageSpeedKmh();
+}
+
+QTime nordictrackifitadbtreadmill::displayAveragePace() {
+    if (!grpcInitialized)
+        return treadmill::displayAveragePace();
+    const QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    return QTime(0, 0).addSecs(workoutAveragePaceSeconds(displayAverageSpeedKmh(), miles));
+}
+
+bool nordictrackifitadbtreadmill::connected() {
+#ifdef Q_OS_ANDROID
+    if (grpcInitialized) {
+        return QAndroidJniObject::callStaticMethod<jboolean>(
+            "org/cagnulen/qdomyoszwift/FitProDeviceService", "isSessionStreaming", "()Z");
+    }
+#endif
+    return true;
+}
 
 bool nordictrackifitadbtreadmill::canStartStop() {
 #ifdef Q_OS_ANDROID

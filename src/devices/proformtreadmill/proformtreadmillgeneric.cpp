@@ -38,7 +38,7 @@ void proformtreadmill::genericFail(const QString &reason) {
     genericClearRequests();
     // A timed-out motor command might have reached the console. Never retry,
     // switch protocols, or claim that communication failure stopped the belt.
-    if (homeform::singleton()) homeform::singleton()->setToastRequested(
+    if (homeform::singleton()) homeform::singleton()->setToastUntilTapped(
         tr("FitPro generic communication failed. Use the treadmill's physical STOP button."));
 }
 void proformtreadmill::genericSend(GenericStep step, uint8_t device, uint8_t opcode, const Bytes &content) {
@@ -137,7 +137,7 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
             genericReducedControl=genericLegacyArm=genericArmed=genericArmPartial=genericStartPending=false;
             genericClearRequests();
             emit debug(QStringLiteral("FitPro legacy arming field 95 rejected; retaining read-only telemetry"));
-            if (homeform::singleton()) homeform::singleton()->setToastRequested(
+            if (homeform::singleton()) homeform::singleton()->setToastUntilTapped(
                 tr("FitPro remote control rejected. Use the treadmill console."));
             genericNext=GenericStep::Poll; return;
         }
@@ -217,7 +217,9 @@ void proformtreadmill::genericHandleReply(GenericStep step,const Bytes &frame) {
         // Share the normal HR routing (selected belt, Ignore built-in HR,
         // recent device samples and external sources) with other drivers.
         updateHeartFromDeviceOrExternal(pulse<=240 ? pulse : 0u);
-        if (!cadenceFromAppleWatch() && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
+        // An external cadence sensor wins over the estimate while its last value is recent, as in the other profiles.
+        const bool sensorCadenceRecent=lastCadenceSensorMs>0 && QDateTime::currentMSecsSinceEpoch()-lastCadenceSensorMs<3000;
+        if (!cadenceFromAppleWatch() && !sensorCadenceRecent && speed>0 && settings.value(QZSettings::power_sensor_name,QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled"))) {
             const double cadence=calculateCadenceFromSpeed(speed);
             if (cadence>0) { evaluateStepCount(); Cadence=cadence; }
         }

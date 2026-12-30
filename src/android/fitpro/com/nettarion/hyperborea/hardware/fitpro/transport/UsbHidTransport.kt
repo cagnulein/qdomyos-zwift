@@ -27,7 +27,10 @@ class UsbHidTransport(
 
     override suspend fun open() {
         if (_isOpen) return
-        connection.claimInterface(usbInterface, true)
+        if (!connection.claimInterface(usbInterface, true)) {
+            connection.close()
+            throw IllegalStateException("Failed to claim FitPro USB interface")
+        }
         _isOpen = true
         logger.d(TAG, "Transport opened")
     }

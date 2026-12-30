@@ -25,6 +25,8 @@ class TemplateInfoSenderBuilder : public QObject {
 
     void previewSessionOnChart(QList<SessionLine> *session, FIT_SPORT sport);
     void previewSessionOnChart(QList<SessionLine> *session, FIT_SPORT sport, const QString &workoutName);
+    // A workout cut off is continued: the charts begin with these lines, not with the continuation. After start()
+    void continueSession(const QList<SessionLine> &session);
   signals:
     void activityDescriptionChanged(QString newDescription);
     void chartSaved(QString filename);
