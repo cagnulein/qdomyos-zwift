@@ -5388,8 +5388,8 @@ void bluetooth::connectPowerSensor(const QBluetoothDeviceInfo &b) {
     }
 }
 
-// "connected!" with the first cadence or power (0 too: a footpod on a standing foot), not when QZ starts connecting:
-// that may take a minute, or never end when the sensor went to sleep
+// "connected!" with the first cadence, power or inclination (0 too: a footpod on a standing foot), not when QZ starts
+// connecting: that may take a minute, or never end when the sensor went to sleep
 void bluetooth::announceFirstData(bluetoothdevice *sensor, const QString &text) {
     auto announced = std::make_shared<bool>(false);
     auto announce = [this, announced, text]() {
@@ -5402,6 +5402,8 @@ void bluetooth::announceFirstData(bluetoothdevice *sensor, const QString &text) 
     };
     connect(sensor, &bluetoothdevice::cadenceChanged, this, announce);
     connect(sensor, &bluetoothdevice::powerChanged, this, announce);
+    // a sensor that gives only the inclination of a treadmill
+    connect(sensor, &bluetoothdevice::inclinationChanged, this, announce);
 }
 
 // A tap on the cadence or step count tile: looks at once for the chosen cadence and power sensors (a footpod too) not
