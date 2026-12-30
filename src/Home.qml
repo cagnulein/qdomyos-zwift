@@ -2378,7 +2378,7 @@ HomeForm {
                 function search() { rootItem.bluetoothSearchNow(); rootItem.searchChosenSensors(); }
                 onClicked: search()
                 Accessible.role: Accessible.Button
-                Accessible.name: name
+                Accessible.name: name + ": " + value
                 Accessible.focusable: true
                 Accessible.ignored: !enabled
                 Accessible.onPressAction: { if (enabled) search() }
