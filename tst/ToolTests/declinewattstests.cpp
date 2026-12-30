@@ -80,18 +80,32 @@ TEST_F(DeclineWattsTest, PowerSensorWithInclinationIsNotNegative) {
 }
 
 // "Simulate inclination with speed": the speed asked is multiplied by the power on the slope over the power on the flat
-TEST_F(DeclineWattsTest, SimulatedInclinationKeepsTheSpeedWithoutPower) {
+TEST_F(DeclineWattsTest, SimulatedInclinationIsNotSlowerThanHalfOfTheSpeed) {
     settings.qsettings.setValue(QZSettings::treadmill_simulate_inclination_with_speed, true);
     DeclineTreadmill device;
-    device.ask(5, -15);
+    // no power, almost no power and 47 % of the flat
+    for (double inclination : {-15.0, -13.0, -7.0}) {
+        device.ask(5, inclination);
+        device.update_metrics(false, 0);
+        EXPECT_DOUBLE_EQ(2.5, device.speedAsked()) << inclination;
+    }
+
+    // only the inclination changes: from the last speed asked, not from the reduced one
+    device.changeSpeed(5);
+    for (double inclination : {-13.0, -15.0}) {
+        device.ask(-1, inclination);
+        device.update_metrics(false, 0);
+        EXPECT_DOUBLE_EQ(2.5, device.speedAsked()) << inclination;
+    }
+    device.ask(-1, 0);
     device.update_metrics(false, 0);
     EXPECT_DOUBLE_EQ(5.0, device.speedAsked());
 
-    // only the inclination changes: no new speed
-    device.changeSpeed(5);
-    device.ask(-1, -15);
-    device.update_metrics(false, 0);
-    EXPECT_DOUBLE_EQ(-1.0, device.speedAsked());
+    // no speed was asked yet
+    DeclineTreadmill idle;
+    idle.ask(-1, -15);
+    idle.update_metrics(false, 0);
+    EXPECT_DOUBLE_EQ(-1.0, idle.speedAsked());
 
     // the belt can still be stopped
     device.ask(0, -5);
@@ -105,6 +119,10 @@ TEST_F(DeclineWattsTest, SimulatedInclinationWithPowerIsTheSameAsBefore) {
     device.ask(10, -5);
     device.update_metrics(false, 0);
     EXPECT_DOUBLE_EQ(160 * 10.0 / 196, device.speedAsked());
+    // 62 % of the flat, still over the half
+    device.ask(5, -5);
+    device.update_metrics(false, 0);
+    EXPECT_DOUBLE_EQ(61 * 5.0 / 98, device.speedAsked());
     device.changeSpeed(10);
     device.ask(-1, 5);
     device.update_metrics(false, 0);
