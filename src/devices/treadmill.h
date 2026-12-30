@@ -18,6 +18,13 @@ class treadmill : public bluetoothdevice {
     metric lastRequestedInclination() { return RequestedInclination; }
     bool connected() override;
     metric currentInclination() override;
+    // A command acknowledgement is a presentation hint, not measured inclination.
+    // Keep power, elevation, calories, workout exports and automatic controls on currentInclination().
+    virtual bool estimatedInclinationForDisplay(double & /*estimate*/) const { return false; }
+    double manualInclinationBaseline() {
+        double estimate = 0;
+        return estimatedInclinationForDisplay(estimate) ? estimate : currentInclination().value();
+    }
     virtual double requestedSpeed();
     virtual double currentTargetSpeed();
     virtual double requestedInclination();
