@@ -4063,6 +4063,11 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Greitis (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nuolydis</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Keisti lango dydį</translation>
     </message>

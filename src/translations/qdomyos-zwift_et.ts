@@ -4063,6 +4063,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Kiirus (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, kalle</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Muuda akna suurust</translation>
     </message>

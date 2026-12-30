@@ -4063,6 +4063,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Brzina (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nagib</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Promijeni veličinu prozora</translation>
     </message>
