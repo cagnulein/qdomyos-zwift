@@ -374,6 +374,7 @@ const QString QZSettings::filter_device = QStringLiteral("filter_device");
 const QString QZSettings::default_filter_device = QStringLiteral("Disabled");
 const QString QZSettings::strava_suffix = QStringLiteral("strava_suffix");
 const QString QZSettings::default_strava_suffix = QStringLiteral("#QZ");
+const QString QZSettings::strava_program_title = QStringLiteral("strava_program_title");
 const QString QZSettings::intervalsicu_upload_enabled = QStringLiteral("intervalsicu_upload_enabled");
 const QString QZSettings::intervalsicu_suffix = QStringLiteral("intervalsicu_suffix");
 const QString QZSettings::default_intervalsicu_suffix = QStringLiteral("#QZ");
@@ -1792,6 +1793,7 @@ QVariant allSettings[][2] = {
     {QZSettings::speed_gain, QZSettings::default_speed_gain},
     {QZSettings::filter_device, QZSettings::default_filter_device},
     {QZSettings::strava_suffix, QZSettings::default_strava_suffix},
+    {QZSettings::strava_program_title, QZSettings::default_strava_program_title},
     {QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name},
     {QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike},
     {QZSettings::cadence_sensor_as_treadmill, QZSettings::default_cadence_sensor_as_treadmill},

@@ -181,6 +181,7 @@ class trainprogram : public QObject {
     bool fitWorkoutMatchesDevice() const;
     QString description = "";
     QString tags = "";
+    QString stravaTitle; // name of this loaded program, not the last file selected
     bool enabled = true;
     bool videoAvailable = false;
     void setVideoAvailable(bool v) {videoAvailable = v;}

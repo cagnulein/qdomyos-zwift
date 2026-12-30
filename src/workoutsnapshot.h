@@ -12,6 +12,36 @@
 #include <QString>
 #include <functional>
 
+// Only the extra Strava title is captured; existing Peloton title/description behavior is untouched.
+// A stopped session and a saved FIT each have their own identity, so neither uses a later loaded program.
+struct StravaProgramTitle {
+    QString title;
+    QDateTime sessionStart;
+    QString fitPath;
+
+    static StravaProgramTitle stopped(const QString &name, const QDateTime &start) {
+        StravaProgramTitle result;
+        result.title = name.trimmed();
+        result.sessionStart = start;
+        return result;
+    }
+    QString forSession(const QDateTime &start) const {
+        return start.isValid() && sessionStart == start ? title : QString();
+    }
+    static StravaProgramTitle saved(const QString &name, const QString &path, bool peloton) {
+        StravaProgramTitle result;
+        if (!peloton) result.title = name.trimmed();
+        result.fitPath = path;
+        return result;
+    }
+    QString forUpload(const QString &path, bool enabled) const {
+        return enabled && !path.isEmpty() && fitPath == path ? title : QString();
+    }
+    static QString format(const QString &base, const QString &title, const QString &suffix) {
+        return base + (title.isEmpty() ? QString() : QStringLiteral(" - ") + title) + suffix;
+    }
+};
+
 // A workout as it is under way: the lines recorded so far, the totals and averages of the equipment, and the training
 // program with the place in it. The program itself is kept, not its file: a file, if any, has neither the place nor the
 // changes made during the workout, and saveXML() does not write all the targets.
@@ -34,6 +64,7 @@ class WorkoutSnapshot {
     QList<SessionLine> session;
     trainprogram::State program; // empty when there was none
     QString routeFile;           // the GPX file of the program, for the route on the map
+    QString stravaProgramTitle;  // independent of program rows (e.g. after Stop or completion)
 
     bool isEmpty() const { return session.isEmpty(); }
 

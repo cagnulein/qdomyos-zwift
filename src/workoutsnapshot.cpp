@@ -7,9 +7,9 @@
 namespace {
 const quint32 SNAPSHOT_MAGIC = 0x515a5753; // "QZWS"
 // Raise it when a field is added
-const quint32 SNAPSHOT_VERSION = 3;
+const quint32 SNAPSHOT_VERSION = 4;
 // The oldest one that is read: a workout cut off by the update of QZ itself can be continued too.
-// 3 added the training program
+// 3 added the training program; 4 adds the optional Strava program title
 const quint32 SNAPSHOT_OLDEST_VERSION = 2;
 
 QDataStream &operator<<(QDataStream &out, const metric::State &s) {
@@ -165,7 +165,7 @@ bool WorkoutSnapshot::save(const QString &filename) const {
     for (const SessionLine &line : session) {
         writeLine(out, line);
     }
-    out << packProgram(*this);
+    out << packProgram(*this) << stravaProgramTitle;
     if (out.status() != QDataStream::Ok || !file.commit()) {
         qDebug() << "workout snapshot: not written" << filename << file.errorString();
         return false;
@@ -211,6 +211,9 @@ bool WorkoutSnapshot::load(const QString &filename) {
         QByteArray packed;
         in >> packed;
         unpackProgram(packed, s);
+    }
+    if (version >= 4) {
+        in >> s.stravaProgramTitle;
     }
     if (in.status() != QDataStream::Ok || !s.savedAt.isValid() || s.session.isEmpty()) {
         qDebug() << "workout snapshot: damaged" << filename;

@@ -738,6 +738,9 @@ class homeform : public QObject {
     // Called from QML once the post-workout RPE/feel popup is dismissed (Save or Skip, rpe/feel -1 if skipped).
     // Stop() defers fit_save_clicked() until this is called when the popup is enabled.
     Q_INVOKABLE void finalizeFitSave(int rpe, int feel) {
+        if (!stopped || !m_pendingFitSave)
+            return;
+        m_pendingFitSave = false;
         m_workoutRpe = rpe;
         m_workoutFeel = feel;
         fit_save_clicked();
@@ -1770,6 +1773,10 @@ public:
     QString pelotonAbortedInstructor = QStringLiteral("");
 
     QString lastFitFileSaved = QLatin1String("");
+    StravaProgramTitle m_stoppedStravaProgram;
+    StravaProgramTitle m_savedStravaProgram;
+    QString currentStravaProgramTitle() const;
+    bool m_pendingFitSave = false;
     QString lastTrainProgramFileSaved = QLatin1String("");
 
     // Perceived exertion (RPE, 0-10) and feel (0-100) entered in the post-workout popup; -1 means not set
@@ -1813,7 +1820,8 @@ public:
     QNetworkReply *replyStrava;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
-    bool strava_upload_file(const QByteArray &data, const QString &remotename);
+    bool strava_upload_file(const QByteArray &data, const QString &remotename,
+                            const QString &programTitle = QString());
     QString stravaAuthUrl;
     bool stravaAuthWebVisible;
 

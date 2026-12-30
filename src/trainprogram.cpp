@@ -609,6 +609,7 @@ double trainprogram::avgAzimuthNext300Meters() {
 void trainprogram::clearRows() {
     QMutexLocker(&this->schedulerMutex);
     rows.clear();
+    stravaTitle.clear();
 }
 
 void trainprogram::pelotonOCRprocessPendingDatagrams() {
