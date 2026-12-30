@@ -24,7 +24,6 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
-#include <QElapsedTimer>
 #include <QObject>
 
 #include <cmath>
@@ -181,7 +180,7 @@ class fitshowtreadmill : public treadmill {
         qint64 started = -1;
     };
     PhysicalResumeSpeed m_fsResume;
-    QElapsedTimer m_fsResumeClock;
+    QZElapsedTimer m_fsResumeClock;
     qint64 m_fsPauseAt = -1;
     bool m_fsSawStopping = false;
     bool m_fsHadPause = false;
@@ -214,7 +213,7 @@ class fitshowtreadmill : public treadmill {
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotifyCharacteristic;
 
-    QDateTime lastChangedStepCount = QDateTime::currentDateTime();
+    QDateTime lastChangedStepCount = QZClock::currentDateTime();
 
     bool initDone = false;
     bool initRequest = false;

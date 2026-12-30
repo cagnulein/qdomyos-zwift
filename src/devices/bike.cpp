@@ -301,7 +301,7 @@ void bike::changePower(int32_t power) {
                 requestPower = corrected;
             }
         } else {
-            const qint64 targetAgeMs = RequestedPower.valueChanged().msecsTo(QDateTime::currentDateTime());
+            const qint64 targetAgeMs = RequestedPower.valueChanged().msecsTo(QZClock::currentDateTime());
             const bool settling = targetAgeMs >= 0 && targetAgeMs < 3000;
             const double rawPower = m_rawWatt.average5s();
             const double externalPower = m_watt.average5s();
