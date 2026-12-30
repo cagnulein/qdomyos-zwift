@@ -643,6 +643,10 @@ class FtmsBikeSimulationReplayTestAccess {
         // Exact FTMS callback shared by the BLE 2AD9 and 0003 handlers.
         return v.receiveBleFtmsFrame(QLowEnergyCharacteristic(), raw, reply, true);
     }
+    static int receiveBleFrame(virtualbike &v, const QByteArray &raw) {
+        QByteArray reply;
+        return v.receiveBleFtmsFrame(QLowEnergyCharacteristic(), raw, reply, true);
+    }
     static void receiveBleGear(virtualbike &v, const QByteArray &protobuf) {
         // The BLE handler dispatches the same ratio bytes after its 4-byte prefix.
         v.writeP0003->handleZwiftGear(protobuf.mid(4));
@@ -1184,4 +1188,21 @@ TEST(FtmsBikeParserTest, ResistanceLevelOnlyFeatureIsExplicitlyScoped) {
     EXPECT_TRUE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("mrk-s29c-1234")));
     EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("MRK-S28-1234")));
     EXPECT_FALSE(ftmsbike::usesResistanceLevelOnlyControl(QStringLiteral("SUITO")));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, ResistanceLevelOnlyZwiftGradeUsesResistance) {
+    auto *v = setupTransport();
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                  QStringLiteral("MRK-S29C-TEST"), 0);
+    Access::resistanceLevelOnlyReady(device);
+    settings.qsettings.setValue(QZSettings::virtualbike_forceresistance, true);
+    // Zwift's 2AD9 simulation command is filtered at the physical bike; the
+    // shared virtual-bike processor translates its slope into resistance.
+    const QByteArray raw = QByteArray::fromHex("110000ae022828");
+    ASSERT_EQ(CP_OK, Access::receiveBleFrame(*v, raw));
+    Access::tick(device);
+    expectWrite("046e00");
+    device.setGears(1);
+    Access::tick(device);
+    expectWrite("047800");
 }
