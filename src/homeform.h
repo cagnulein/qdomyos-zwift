@@ -435,6 +435,8 @@ class homeform : public QObject {
     Q_INVOKABLE void removePreviousDevice(const QString &id);
 
     QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
+    // See CurrentSetup::machineKind()
+    Q_INVOKABLE QString lastMachine() const;
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);

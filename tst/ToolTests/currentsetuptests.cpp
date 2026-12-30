@@ -521,6 +521,23 @@ TEST(CurrentSetupTests, AddDevice) {
     EXPECT_EQ(4, devices.size());
 }
 
+// The machine the settings pages open for: the one in use, else the last one
+TEST(CurrentSetupTests, MachineKind) {
+    const QDate today(2026, 12, 30);
+    const QList<CurrentSetup::Device> previous{device(CurrentSetup::HeartRate, "HRM", "H", today),
+                                               trainerDevice(ROWING, "ROW-1", "A", today),
+                                               trainerDevice(BIKE, "BIKE-1", "B", today)};
+    EXPECT_EQ(QStringLiteral("rower"), CurrentSetup::machineKind(UNKNOWN, previous)); // not the sensor, not the bike
+    EXPECT_EQ(QStringLiteral("bike"), CurrentSetup::machineKind(BIKE, previous));
+    EXPECT_EQ(QStringLiteral("treadmill"), CurrentSetup::machineKind(TREADMILL, {}));
+    EXPECT_EQ(QStringLiteral("elliptical"), CurrentSetup::machineKind(ELLIPTICAL, {}));
+    // no settings of their own: everything is shown, not the settings of the machine before
+    EXPECT_EQ(QStringLiteral(""), CurrentSetup::machineKind(STAIRCLIMBER, previous));
+    EXPECT_EQ(QStringLiteral(""), CurrentSetup::machineKind(JUMPROPE, previous));
+    EXPECT_EQ(QStringLiteral(""), CurrentSetup::machineKind(UNKNOWN, {}));
+    EXPECT_EQ(QStringLiteral(""), CurrentSetup::machineKind(UNKNOWN, previous.mid(0, 1)));
+}
+
 // "same name", with the addresses of one: does the other one get its own row
 TEST(CurrentSetupTests, DevicesOfOneName) {
     struct Pair {

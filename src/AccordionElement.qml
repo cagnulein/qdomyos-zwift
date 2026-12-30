@@ -7,6 +7,12 @@ ColumnLayout {
     property string title: ""
     // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
     property string iconName: ""
+    // The kinds of machine it is for, separated by a space (MachineFilter.qml); empty - for any
+    property string machines: ""
+    property var machineFilter: null
+    // Of another machine than the page shows: on the page only with the others brought up
+    readonly property bool otherMachine: machineFilter !== null && !machineFilter.fits(machines)
+    visible: !otherMachine || machineFilter.othersShown
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -51,6 +57,7 @@ ColumnLayout {
             depth: rootElement.depth
             iconName: rootElement.iconName
             chevron: "expand_more"
+            dashed: rootElement.otherMachine
             onClicked: rootElement.isOpen = !rootElement.isOpen
 
             // A short copy of the header at the top of the page while the open section scrolls

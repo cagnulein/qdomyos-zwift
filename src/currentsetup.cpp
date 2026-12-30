@@ -164,6 +164,26 @@ bool CurrentSetup::addDevice(QList<Device> &devices, const Device &device) {
     return true;
 }
 
+QString CurrentSetup::machineKind(BLUETOOTH_TYPE inUse, const QList<Device> &previous) {
+    BLUETOOTH_TYPE type = inUse;
+    for (int i = 0; type == UNKNOWN && i < previous.size(); i++) {
+        if (previous.at(i).isTrainer)
+            type = previous.at(i).trainerType;
+    }
+    switch (type) {
+    case BIKE:
+        return QStringLiteral("bike");
+    case TREADMILL:
+        return QStringLiteral("treadmill");
+    case ROWING:
+        return QStringLiteral("rower");
+    case ELLIPTICAL:
+        return QStringLiteral("elliptical");
+    default:
+        return QString();
+    }
+}
+
 QByteArray CurrentSetup::devicesToJson(const QList<Device> &devices) {
     QJsonArray array;
     for (const Device &device : devices) {

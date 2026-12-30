@@ -667,6 +667,7 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 // Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
 // One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
 // and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
+// A row that scrolls sideways (MachineChips.qml) is scrolled so too: it has a sidewaysMargin, the room its arrows take.
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
@@ -674,6 +675,19 @@ static bool scrollItemIntoView(QQuickItem *item) {
             !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
             continue;
         const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+        const QVariant sidewaysMargin = flickable->property("sidewaysMargin");
+        if (sidewaysMargin.isValid()) {
+            const qreal left = rect.left() - sidewaysMargin.toReal();
+            const qreal right = rect.right() + sidewaysMargin.toReal() - flickable->width();
+            const qreal contentX = flickable->property("contentX").toReal();
+            const qreal end = flickable->property("contentWidth").toReal() - flickable->width();
+            const qreal target = qBound(qreal(0), contentX + (left < 0 ? left : right > 0 ? qMin(left, right) : 0), qMax(qreal(0), end));
+            if (target != contentX) {
+                flickable->setProperty("contentX", target);
+                scrolled = true;
+            }
+            continue;
+        }
         const qreal height = flickable->height();
         // as Android's ScrollView: an item that already covers the whole view stays where it is,
         // one taller than the view is shown from its top

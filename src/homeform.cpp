@@ -3559,6 +3559,11 @@ void homeform::saveConnectedDevices() {
         savePreviousDevices();
 }
 
+QString homeform::lastMachine() const {
+    bluetoothdevice *trainer = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return CurrentSetup::machineKind(trainer ? trainer->deviceType() : UNKNOWN, m_previousDevices);
+}
+
 void homeform::removePreviousDevice(const QString &id) {
     for (int i = m_previousDevices.size() - 1; i >= 0; i--) {
         if (m_previousDevices.at(i).id() == id)

@@ -89,6 +89,9 @@ class CurrentSetup {
     };
     // Puts the device first in the list, once. False: the list already had exactly this
     static bool addDevice(QList<Device> &devices, const Device &device);
+    // The settings pages by kind of machine (MachineFilter.qml): "bike", "treadmill", "rower" or "elliptical" of the
+    // trainer in use, or without one (UNKNOWN) of the last one. Empty: none yet, or a kind without settings of its own
+    static QString machineKind(BLUETOOTH_TYPE inUse, const QList<Device> &previous);
     static QByteArray devicesToJson(const QList<Device> &devices);
     static QList<Device> devicesFromJson(const QByteArray &json);
 
