@@ -40,6 +40,9 @@ fakebike::fakebike(bool noWriteResistance, bool noHeartService, bool noVirtualDe
 
 void fakebike::update() {
     QSettings settings;
+    // one time for the replay, the calories and the distance: what the update itself takes belongs to the next one
+    const QDateTime now = QZClock::currentDateTime();
+    const qint64 sinceLastUpdate = lastRefreshCharacteristicChanged.msecsTo(now);
     const bool virtualEchelonEnabled =
         settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
     QString heartRateBeltName =
@@ -59,8 +62,7 @@ void fakebike::update() {
     */
 
     WorkoutReplay::Sample sample;
-    const WorkoutReplay::State replay =
-        replayWorkout(lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()), &sample);
+    const WorkoutReplay::State replay = replayWorkout(sinceLastUpdate, &sample);
     if (replay != WorkoutReplay::INACTIVE) {
         // the replayed workout drives the bike, the requests of the app on the virtual device do not
         if (replay == WorkoutReplay::RUNNING && !paused && sample.speed < 0)
@@ -97,10 +99,7 @@ void fakebike::update() {
     
     double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (watts())
-        KCal +=
-            ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
-             (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            QDateTime::currentDateTime()))));
+        KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) / (60000.0 / ((double)sinceLastUpdate)));
     
     if (Cadence.value() > 0) {
         CrankRevs++;
@@ -115,9 +114,8 @@ void fakebike::update() {
 
     update_metrics(false, watts());
 
-    Distance += ((Speed.value() / (double)3600.0) /
-                 ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
-    lastRefreshCharacteristicChanged = QDateTime::currentDateTime();    
+    Distance += ((Speed.value() / (double)3600.0) / ((double)1000.0 / (double)sinceLastUpdate));
+    lastRefreshCharacteristicChanged = now;
 
     // ******************************************* virtual bike init *************************************
     if (!firstStateChanged && !this->hasVirtualDevice() && !noVirtualDevice
