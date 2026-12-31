@@ -7824,6 +7824,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 leftPadding: 0
                                 clip: false
                                 checked: settings["domyos_treadmill_distance_display"]
+                                // Screen reader: Qt 5.15 gives a SwitchDelegate no press action, so TalkBack's swipe passed over it
+                                Accessible.name: text
+                                Accessible.checkable: true
+                                Accessible.checked: checked
+                                Accessible.onPressAction: {
+                                    checked = !checked
+                                    clicked()
+                                }
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 // The setting has two rows on the page, and a tap takes the binding off: put back, so
@@ -7978,6 +7986,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 leftPadding: 0
                                 clip: false
                                 checked: settings["proform_hybrid_trainer_PFEL03815"]
+                                // Screen reader: Qt 5.15 gives a SwitchDelegate no press action, so TalkBack's swipe passed over it
+                                Accessible.name: text
+                                Accessible.checkable: true
+                                Accessible.checked: checked
+                                Accessible.onPressAction: {
+                                    checked = !checked
+                                    clicked()
+                                }
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: { settings["proform_hybrid_trainer_PFEL03815"] = checked; checked = Qt.binding(function () { return settings["proform_hybrid_trainer_PFEL03815"] }); window.settings_restart_to_apply = true; }
@@ -16633,12 +16649,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         visible: settingsPane.machineFilter.lends("rower", "elliptical")
                         spacing: 10
                         Label {
+                            id: domyosRowerSpeedRatioLabel
                             text: "Domyos - " + qsTr("Speed Ratio:")
                             wrapMode: window.labelWrap
                             Layout.fillWidth: true
                         }
                         SettingsNumberField {
                             id: domyosRowerSpeedRatioTextField
+                            Accessible.name: domyosRowerSpeedRatioLabel.text + " " + text
                             savedText: settings["domyos_elliptical_speed_ratio"]
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false

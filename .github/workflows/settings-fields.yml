@@ -78,7 +78,7 @@ jobs:
         run: |
           mkdir build-pages
           cd build-pages
-          $(command -v qmake || echo /usr/lib/qt5/bin/qmake) ../tst/pages/pages.pro
+          /usr/lib/qt5/bin/qmake ../tst/pages/pages.pro
           make -j"$(nproc)"
 
       - name: Test the settings pages

@@ -194,7 +194,7 @@ Item {
             verify(page.settingsSearchActive)
             verify(page.filteredSettings.length > 0, text)
         }
-        // As the user does: Clear in the classic look; in the modern one the search bar stays, with a cross in the field
+        // Clear in the classic look; in the modern one the search bar stays and its field is cleared
         function finishSearch(page) {
             if (!host.ui.modern) {
                 page.hideSettingsSearch()
