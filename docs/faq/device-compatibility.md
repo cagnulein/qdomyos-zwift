@@ -308,3 +308,25 @@ A separate owner of the exact **NTEX50725** model also confirmed live metrics on
 ## Can QZ read cycling metrics from a Zipro Flame WM exercise bike?
 
 A Zipro Flame WM (iConsole+) owner confirmed that QZ detected the bike and displayed cycling metrics on Android. The exact QZ build and individual metrics were not specified. This establishes local telemetry on that setup, not remote resistance control or compatibility with every training app. Verify the intended training app separately before relying on the bridge.
+
+## Does QZ support the Trekkrunner TR4400 treadmill that uses Gfit.INTL?
+
+QZ has a proprietary RunnerT/Activio treadmill driver. The Trekkrunner TR4400 advertises as `RunnerT` and uses the proprietary service `e54eaa50-371b-476c-99a3-74d267e3edae`, not standard FTMS. Close Gfit.INTL and other apps using the treadmill, wake the treadmill and let QZ discover it automatically.
+
+An Android trial user confirmed live treadmill data, physical incline control while the belt was running, and the built-in GPX route in QZ's 3D map. Manual speed commands and automatic incline via Kinomap were not separately verified. Kinomap on the same Android tablet did not discover the virtual treadmill in that test; use a separate device for the training app if testing the virtual Bluetooth bridge, rather than assuming same-device pairing will work.
+
+## Can I use QZ with the original Apex Rides bike without the Apex app?
+
+The original Apex Rides bike can connect directly to QZ over its proprietary Bluetooth protocol; it is not an FTMS bike. Its Bluetooth name generally begins with `WLT8266BM`. Close the Apex app, wake the bike and let QZ connect. Resistance remains manually adjusted with the physical dial.
+
+If QZ shows false speed or cadence spikes even with the pedals stopped, use an updated build containing the Apex family handling (see [merged PR #5524](https://github.com/cagnulein/qdomyos-zwift/pull/5524)). An owner confirmed in iOS QZ 2.22 TestFlight build 1848 that speed stayed at zero at rest, speed and cadence followed pedalling, and the displayed resistance followed the dial during a completed standalone session.
+
+QZ estimates power for this bike; this test did not verify absolute power accuracy, automatic physical resistance control, or pairing with a third-party training app. Installing a test build is not the same as the fix being available in the stable store.
+
+## How do I configure a USB CSAFE elliptical connection on Android?
+
+For a compatible serial CSAFE console, use the **Life Fitness 95xi (CSAFE)** profile under **Settings > Elliptical Options** and enter a port name such as `COM1` in its **Serial Port** field. Connect a compatible USB serial adapter through USB OTG and allow Android's USB permission prompt, then restart QZ.
+
+In Android builds containing [merged PR #6071](https://github.com/cagnulein/qdomyos-zwift/pull/6071), QZ's CSAFE serial path uses 9600 baud; a conventional name such as `COM1` selects the first USB serial adapter. This is distinct from a local `/dev/...` serial device or the special `auto` internal-port search.
+
+The connector shape alone is not sufficient to determine the electrical interface or cable wiring. A CSAFE RJ45 port is not a network Ethernet port. Verify the manufacturer's documentation and the correct serial adapter/cable for your exact console before connecting anything. The Android configuration is supported in code; the Life Fitness 95X with an Engage touchscreen has not been hardware-verified by this case.

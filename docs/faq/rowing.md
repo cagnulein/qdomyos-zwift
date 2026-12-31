@@ -194,3 +194,19 @@ An Android user confirmed that QZ connected to a physical SmartRow pulley and se
 If the native ProForm rower connection otherwise works, update QZ to the latest Android beta via Google Play (see [Android](android.md)). Keep the existing matching native rower profile and **FTMS Rower** disabled if that is how the machine connects; there is no need to change the stroke-rate tile or Garmin settings merely to compensate for these readings.
 
 A ProForm 750R owner reported repeated spikes near 144 strokes per minute on both native profile tests, then explicitly confirmed that updating to the QZ 2.22.0 beta resolved the stroke-rate issue. The exact beta build was not reported. This confirms the stroke-rate correction, not the separate distance behavior when the console resets its counter after warm-up.
+
+## My SportPlus SP-MR-009-iE appears as an exercise bike. How do I record rowing workouts?
+
+In a build containing [merged PR #6159](https://github.com/cagnulein/qdomyos-zwift/pull/6159), enable **Settings > Rower Options > SportPlus SP-MR-009-iE**, save and fully restart QZ.
+
+This switch defaults to off because both this rower and some exercise bikes advertise as `Cardiofit`. Enable it specifically for the SportPlus SP-MR-009-iE rower. Start a new rowing workout after reconnecting; newly recorded FIT activities use the indoor-rowing activity type.
+
+An iOS TestFlight user confirmed the activity was recorded as Indoor Rowing in Garmin Connect, then confirmed that a longer 30-minute session worked well. The driver uses the console distance counter and estimates speed and power; the confirmation does not establish absolute accuracy for every metric. The change is merged, but a build containing it is required.
+
+## Why is my FIT- rower's pace much slower than expected and distance jumps in 10 m steps?
+
+Some rowers advertising with a `FIT-` Bluetooth name may be routed to a treadmill driver, or report an instantaneous pace inconsistent with their distance counter. In the Android test build from December 29, 2026 associated with [open PR #5745](https://github.com/cagnulein/qdomyos-zwift/pull/5745), selecting the rower under **FTMS Rower** and using the revised distance-based speed calculation improved the pace shown on the tested rower. Follow any restart prompt after selecting the rower. Earlier experimental builds also used a FIT- FTMS Rower switch, where present.
+
+In that test the owner confirmed more realistic pace, but QZ distance still advanced in 10 m steps because the Bluetooth distance counter used that resolution. The console itself showed individual metres in manual mode and switched to an APP screen without live metrics when Bluetooth was enabled. QZ cannot display exact intervening metres if the console does not transmit them.
+
+This is a confirmation of the tested Android build and rower, not every FIT- model, later revisions of the open PR, stable-store availability or independently measured pace accuracy.
