@@ -1651,6 +1651,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Служба Bluetooth бігової доріжки Kingsmith недоступна. Виконується повторна спроба підключення; якщо проблема не зникає, перезапустіть доріжку.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Пошук: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Не знайдено: %1. Перевірте, що датчик увімкнений і не спить.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10400,6 +10408,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Лише для старої моделі гребного тренажера DKN TC174. Виберіть «Вимкнено» у налаштуваннях «Велотренажер FTMS» і «Гребний тренажер FTMS» та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Цей самий пошук знаходить вибрані датчики каденсу й потужності (і крокомір на взутті), які ще не підключені.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Якщо на старті QZ не знайшов датчик, натисніть плитку «Каденс» або «Кроки» на головній – пошук повториться. Щоб QZ шукав сам, увімкніть «Шукати пульсометр на старті» у розділі «Параметри пульсу».</translation>
     </message>
 </context>
 <context>

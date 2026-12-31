@@ -1651,6 +1651,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>El servicio Bluetooth de la cinta de correr Kingsmith no está disponible. Se está reintentando la conexión; si el problema persiste, reinicia la cinta.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Buscando %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 no encontrado. Comprueba que esté encendido y activo.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10424,6 +10432,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Solo para la antigua máquina de remo DKN TC174. Configura «Bicicleta FTMS» y «Remo FTMS» como «Desactivado» y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La misma búsqueda también busca los sensores de cadencia y de potencia elegidos (también un podómetro de zapatilla) que aún no están conectados.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ no encuentra el sensor al inicio, toca el mosaico «Cadencia» o «Recuento de pasos» en la página principal para volver a buscar. Para buscar automáticamente, activa «Buscar un sensor de frecuencia cardíaca al inicio» en «Opciones de frecuencia cardíaca».</translation>
     </message>
 </context>
 <context>

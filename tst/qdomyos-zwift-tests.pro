@@ -114,6 +114,7 @@ SOURCES += \
         Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
+        Devices/TestChosenSensorSearch.cpp \
         Devices/TestDirconSerialNumber.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \

@@ -1627,6 +1627,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>O serviço Bluetooth da esteira Kingsmith está indisponível. Tentando conectar novamente; se o problema persistir, reinicie a esteira.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Procurando %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 não encontrado. Verifique se está ligado e ativo.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10229,6 +10237,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Somente para o antigo aparelho de remo DKN TC174. Defina FTMS Bike e FTMS Rower como Desativado e reinicie o QZ. Suporte de diagnóstico somente para leitura.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>A mesma busca também procura os sensores de cadência e de potência escolhidos (inclusive um footpod) que ainda não estão conectados.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Se o QZ não encontrar o sensor ao iniciar, toque no bloco &quot;Cadence / Cadência&quot; ou &quot;Step Count&quot; na página inicial para procurar novamente. Para procurar automaticamente, ative &quot;Procurar sensor de frequência cardíaca ao iniciar&quot; em &quot;Heart Rate Options&quot;.</translation>
     </message>
 </context>
 <context>

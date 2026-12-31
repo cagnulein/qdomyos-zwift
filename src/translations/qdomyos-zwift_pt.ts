@@ -1651,6 +1651,14 @@ Deseja atualizar as configurações do QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>O serviço Bluetooth da passadeira Kingsmith não está disponível. A tentar ligar novamente; se o problema persistir, reinicie a passadeira.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Procurando %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 não encontrado. Verifique se está ligado e ativo.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10420,6 +10428,14 @@ Padrão: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Apenas para o antigo remo DKN TC174. Defina “Bike FTMS” e “Remo FTMS” como “Desativado” e reinicie o QZ. Suporte de diagnóstico somente leitura.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>A mesma procura inclui os sensores de cadência e de potência escolhidos (também um sensor de passada) que ainda não estão conectados.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Se o QZ não encontrar o sensor ao iniciar, toque no bloco &quot;Cadência&quot; ou &quot;Contagem de passos&quot; na página inicial para procurar novamente. Para procurar automaticamente, ative &quot;Procurar um sensor de FC ao iniciar&quot; em &quot;Opções de Frequência Cardíaca&quot;.</translation>
     </message>
 </context>
 <context>

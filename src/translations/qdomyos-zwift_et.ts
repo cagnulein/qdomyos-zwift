@@ -1635,6 +1635,14 @@ Kas soovite QZ sätteid värskendada?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmithi jooksulindi Bluetooth-teenus pole saadaval. Proovitakse uuesti ühenduda; kui probleem püsib, taaskäivitage jooksulint.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Otsimine: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 ei leitud. Veenduge, et andur on sisse lülitatud ja ärkvel.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10296,6 +10304,14 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Sama otsing otsib ka valitud kadentsi- ja võimsusandureid (ka jalaandurit), mis pole veel ühendatud.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Kui QZ ei leia andurit käivitamisel, puudutage uuesti otsimiseks avalehel paani „Kadents“ või „Sammude arv“. Automaatseks otsimiseks lülitage jaotises „Pulsi valikud“ sisse „Otsi käivitamisel pulsiandurit“.</translation>
     </message>
 </context>
 <context>

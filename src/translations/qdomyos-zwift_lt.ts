@@ -1635,6 +1635,14 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith bėgimo takelio Bluetooth paslauga nepasiekiama. Bandoma prisijungti iš naujo; jei problema kartosis, paleiskite bėgimo takelį iš naujo.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Ieškoma: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nerastas. Įsitikinkite, kad jis įjungtas ir aktyvus.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10296,6 +10304,14 @@ Numatyta: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Ta pati paieška ieško ir pasirinktų dar neprijungtų kadencijos ir galios jutiklių (taip pat bato jutiklio).</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Jei paleidžiant QZ neranda jutiklio, pagrindiniame puslapyje palieskite plytelę „Kadencija“ arba „Žingsniai“ ir ieškokite iš naujo. Kad būtų ieškoma automatiškai, skiltyje „Pulso parinktys“ įjunkite „Paleidžiant ieškoti pulso jutiklio“.</translation>
     </message>
 </context>
 <context>
