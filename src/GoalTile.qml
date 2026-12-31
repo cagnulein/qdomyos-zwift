@@ -43,8 +43,8 @@ Item {
     readonly property bool narrow: tall && !wide
     readonly property bool small: !tall && !wide
 
-    // The ring: the middle and the radius
-    readonly property real ringRadius: wide && tall ? 78 : narrow ? 48 : 32
+    // The ring: the middle and the radius. On the largest tile of a narrow phone smaller: a long time needs the room
+    readonly property real ringRadius: wide && tall ? Math.max(62, Math.min(78, (cardWidth - 229) / 2)) : narrow ? 48 : 32
     // on a small tile in the edit mode alone, between the buttons
     readonly property bool ringAlone: ringed && small && badges
     readonly property real ringX: narrow || ringAlone ? cardWidth / 2 : side + ringRadius + 4
@@ -59,9 +59,9 @@ Item {
         id: valueText
         visible: !goalItem.ringAlone
         x: goalItem.textX * goalItem.zoom
-        y: (goalItem.narrow ? (goalItem.ringed ? 154 : 60) : goalItem.tall ? (goalItem.ringed ? 56 : 48) : 32) * goalItem.zoom
+        y: (goalItem.narrow ? (goalItem.ringed ? 154 : 60) : goalItem.tall ? (goalItem.ringed ? 50 : 48) : 32) * goalItem.zoom
         width: Math.max(1, goalItem.textWidth * goalItem.zoom)
-        height: (goalItem.narrow ? (goalItem.ringed ? 38 : 70) : goalItem.tall ? (goalItem.ringed ? 92 : 100) : 50) * goalItem.zoom
+        height: (goalItem.narrow ? (goalItem.ringed ? 38 : 70) : goalItem.tall ? (goalItem.ringed ? 98 : 100) : 50) * goalItem.zoom
         text: goalItem.loaded ? goalItem.goal.value : ""
         color: goalItem.main
         font.pixelSize: Math.max(1, (goalItem.narrow ? (goalItem.ringed ? 34 : 56) : goalItem.tall ? (goalItem.ringed ? 82 : 88)
