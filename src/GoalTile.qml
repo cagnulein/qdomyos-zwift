@@ -44,14 +44,14 @@ Item {
     readonly property bool small: !tall && !wide
 
     // The ring: the middle and the radius
-    readonly property real ringRadius: wide && tall ? 62 : narrow ? 48 : 32
+    readonly property real ringRadius: wide && tall ? 78 : narrow ? 48 : 32
     // on a small tile in the edit mode alone, between the buttons
     readonly property bool ringAlone: ringed && small && badges
     readonly property real ringX: narrow || ringAlone ? cardWidth / 2 : side + ringRadius + 4
-    readonly property real ringY: narrow ? 98 : wide && tall ? 138 : 78
+    readonly property real ringY: narrow ? 98 : wide && tall ? 140 : 78
 
     // The value and its line: beside the ring, in the middle, or on the left of a wide tile
-    readonly property real textX: ringed && !narrow ? ringX + ringRadius + 12 : wide && !tall ? 14 : 10
+    readonly property real textX: ringed && !narrow ? ringX + ringRadius + (tall ? 16 : 12) : wide && !tall ? 14 : 10
     readonly property real textWidth: wide && !tall ? cardWidth * 0.54 - textX : cardWidth - textX - 10
     readonly property int textAlign: wide && !tall ? Text.AlignLeft : Text.AlignHCenter
 
@@ -59,12 +59,12 @@ Item {
         id: valueText
         visible: !goalItem.ringAlone
         x: goalItem.textX * goalItem.zoom
-        y: (goalItem.narrow ? (goalItem.ringed ? 154 : 60) : goalItem.tall ? (goalItem.ringed ? 70 : 48) : 32) * goalItem.zoom
+        y: (goalItem.narrow ? (goalItem.ringed ? 154 : 60) : goalItem.tall ? (goalItem.ringed ? 56 : 48) : 32) * goalItem.zoom
         width: Math.max(1, goalItem.textWidth * goalItem.zoom)
-        height: (goalItem.narrow ? (goalItem.ringed ? 38 : 70) : goalItem.tall ? (goalItem.ringed ? 64 : 100) : 50) * goalItem.zoom
+        height: (goalItem.narrow ? (goalItem.ringed ? 38 : 70) : goalItem.tall ? (goalItem.ringed ? 92 : 100) : 50) * goalItem.zoom
         text: goalItem.loaded ? goalItem.goal.value : ""
         color: goalItem.main
-        font.pixelSize: Math.max(1, (goalItem.narrow ? (goalItem.ringed ? 34 : 56) : goalItem.tall ? (goalItem.ringed ? 56 : 88)
+        font.pixelSize: Math.max(1, (goalItem.narrow ? (goalItem.ringed ? 34 : 56) : goalItem.tall ? (goalItem.ringed ? 82 : 88)
                                                      : goalItem.ringed && !goalItem.wide ? 34 : 47) * goalItem.zoom)
         fontSizeMode: Text.Fit
         minimumPixelSize: 8
