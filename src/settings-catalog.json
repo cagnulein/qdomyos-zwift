@@ -18252,7 +18252,7 @@
     {
       "key": "tile_workout_goal_order",
       "name": "Order index",
-      "description": null,
+      "description": "What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.",
       "parent": "tile_workout_goal_enabled",
       "type": "integer",
       "qmlType": "int",
