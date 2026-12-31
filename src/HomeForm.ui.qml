@@ -64,7 +64,10 @@ Page {
         }
 
         // Modern controls. They forward to the classic buttons below, which Home.qml listens to:
-        // Bluetooth, Start/Pause, Stop and Lap, as the classic row
+        // Bluetooth, Start/Pause, Stop and Lap, as the classic row. The state of the workout picks them:
+        // stopped - one wide Start, running - Pause, Stop and Lap, paused - Resume and Stop. The row is as
+        // wide in every state, so Bluetooth stays where it is. Until the first equipment connects there is
+        // nothing to control: Bluetooth alone
         Loader {
             id: modernRow
             // Made only in the modern look: the classic look creates none of it
@@ -77,7 +80,48 @@ Page {
             // The row scrolls with the tiles (Home.qml), the toolbar slides over it
             anchors.topMargin: 14
             sourceComponent: Row {
+                id: buttons
                 spacing: 8
+
+                readonly property bool ready: window.rootReady && rootItem.workoutButtonsReady
+                readonly property bool running: window.rootReady && rootItem.workoutRunning
+                readonly property bool paired: window.rootReady && rootItem.workoutPaused
+                readonly property int workoutState: running ? 0 : (paired ? 1 : 2)
+                // A new set of buttons fades in and ignores a tap that begins in its first 300 ms (the double
+                // tap time of Android): the second tap of a double tap would otherwise land on another button
+                // under the finger. Both the clock and the fade: Qt 5.15 moves an animation 1/60 s a frame on
+                // Android, so at 120 frames a second it ends in half its duration; and a tap queued while the
+                // thread was busy (Stop writes the FIT file) comes late by the clock, but the fade stood still
+                // meanwhile
+                property real shown: 1
+                property double quietUntil: 0
+                // The press under way counts; a change of the state under the finger (the machine paused by
+                // itself) takes it back: its release would act on the new button
+                property bool taken: false
+                function settled() {
+                    var left = quietUntil - Date.now()
+                    return !appear.running && (left <= 0 || left > 1000) // above 1000: the clock was set back
+                }
+                function arrive(quiet) {
+                    var now = Date.now(), left = quietUntil - now
+                    taken = false
+                    quietUntil = now + (left <= 1000 ? Math.max(left, quiet) : quiet)
+                    appear.restart()
+                }
+                // Longer when the workout starts: Stop comes under the right end of Start and Resume, and a second
+                // tap "it did not take the first" would end the workout
+                onWorkoutStateChanged: arrive(running ? 600 : 300)
+                // Longer here: a button comes where Bluetooth was, and a finger may be on its way to it
+                onReadyChanged: if (ready) arrive(1000)
+                NumberAnimation {
+                    id: appear
+                    target: buttons
+                    property: "shown"
+                    from: 0
+                    to: 1
+                    duration: 300
+                    easing.type: Easing.OutCubic
+                }
 
                 Item {
                     width: 48
@@ -137,9 +181,13 @@ Page {
 
                 AbstractButton {
                     id: modernStart
-                    width: 120
+                    visible: buttons.ready
+                    // alone it takes the place of two buttons and the gap between them
+                    width: buttons.running ? 120 : (buttons.paired ? 180 : 248)
                     height: 56
-                    onClicked: start.clicked()
+                    opacity: buttons.shown
+                    onPressed: buttons.taken = buttons.settled()
+                    onClicked: if (buttons.taken) start.clicked()
                     background: Rectangle {
                         radius: height / 2
                         // Steady green while stopped/paused ("Start"), accent while running ("Pause");
@@ -164,7 +212,8 @@ Page {
                                 // At most what the pill has left beside the icon: with the elide on, a
                                 // label with a long and a short variant ("Resume" in ru, de, cs ...)
                                 // shows the first that fits, like the classic button
-                                width: Math.min(implicitWidth, modernStart.width - 24 - 26 - 6)
+                                // (12 for both ends in the pair: more of the word at a larger text)
+                                width: Math.min(implicitWidth, modernStart.width - (buttons.paired ? 12 : 24) - 26 - 6)
                                 elide: Text.ElideRight
                                 text: rootItem.startText
                                 color: window.ui.accentInk
@@ -182,14 +231,18 @@ Page {
                     Accessible.name: rootItem.startText.split("\u009C")[0]
                     Accessible.description: qsTr("Start workout")
                     Accessible.focusable: true
-                    Accessible.onPressAction: start.clicked()
+                    Accessible.onPressAction: if (buttons.settled()) start.clicked()
                 }
 
                 AbstractButton {
                     id: modernStop
-                    width: 120
+                    visible: buttons.ready && (buttons.running || buttons.paired)
+                    // narrower than Resume, the main button of the pair
+                    width: buttons.paired ? 116 : 120
                     height: 56
-                    onClicked: stop.clicked()
+                    opacity: buttons.shown
+                    onPressed: buttons.taken = buttons.settled()
+                    onClicked: if (buttons.taken) stop.clicked()
                     background: UiFrame {
                         radius: height / 2
                         fill: modernStop.down ? window.ui.surfaceHighest : window.ui.surfaceHigh
@@ -213,7 +266,9 @@ Page {
                                 color: window.ui.textMain
                                 font.pixelSize: window.ui.fontBody
                                 font.weight: Font.DemiBold
-                                visible: text !== ""
+                                // The whole word, or the icon alone when a large text or a long translation
+                                // does not fit beside it. 12 for both ends: "Hentikan" (id) fits at 116 dp
+                                visible: text !== "" && implicitWidth <= modernStop.width - 12 - 24 - 6
                                 Accessible.ignored: true
                             }
                         }
@@ -222,16 +277,19 @@ Page {
                     Accessible.name: rootItem.stopText
                     Accessible.description: qsTr("Stop workout")
                     Accessible.focusable: true
-                    Accessible.onPressAction: stop.clicked()
+                    Accessible.onPressAction: if (buttons.settled()) stop.clicked()
                 }
 
+                // hidden while paused: Resume and Stop take its place
                 AbstractButton {
                     id: modernLap
+                    visible: buttons.ready && !buttons.paired
                     width: 48
                     height: 56
                     enabled: rootItem.lap
-                    opacity: rootItem.lap ? 1 : 0.4
-                    onClicked: lap.clicked()
+                    opacity: (rootItem.lap ? 1 : 0.4) * buttons.shown
+                    onPressed: buttons.taken = buttons.settled()
+                    onClicked: if (buttons.taken) lap.clicked()
                     background: Rectangle {
                         anchors.centerIn: parent
                         width: 48
@@ -252,7 +310,7 @@ Page {
                     Accessible.name: qsTr("Lap")
                     Accessible.description: qsTr("Record a new lap")
                     Accessible.focusable: true
-                    Accessible.onPressAction: if (modernLap.enabled) lap.clicked()
+                    Accessible.onPressAction: if (modernLap.enabled && buttons.settled()) lap.clicked()
                 }
             }
         }
