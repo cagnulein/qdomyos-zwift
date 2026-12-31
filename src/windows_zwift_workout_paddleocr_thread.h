@@ -9,6 +9,7 @@
 #include <QtGui/qguiapplication.h>
 #endif
 #include "devices/bluetoothdevice.h"
+#include "windows_ocr_process.h"
 #include <QDateTime>
 #include <QObject>
 #include <QString>
@@ -27,6 +28,7 @@ class windows_zwift_workout_paddleocr_thread : public QThread {
     void run();
 
   signals:
+    void ocrReading(bool speedValid, double speed, bool inclineValid, double incline);
     void onInclination(double inclination, double grade);
     void onSpeed(double speed);
     void debug(QString string);
@@ -35,7 +37,7 @@ class windows_zwift_workout_paddleocr_thread : public QThread {
     double inclination = 0;
     double speed = 0;
     bluetoothdevice *device;
-    QString runPython(QString command);
+    WindowsOcrResult runPython(QString command);
 };
 
 #endif // WINDOWS_ZWIFT_WORKOUT_PADDLEOCR_THREAD_H

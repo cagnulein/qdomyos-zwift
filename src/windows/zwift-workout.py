@@ -7,10 +7,10 @@
 # imports
 import cv2
 import numpy as np
-import re
 import win32gui
 from datetime import datetime
 from paddleocr import PaddleOCR
+from zwift_ocr_text import detected_words, parse_workout_targets
 from PIL import Image, ImageGrab
 
 # Enable DPI aware on Windows
@@ -18,60 +18,71 @@ from ctypes import windll
 user32 = windll.user32
 user32.SetProcessDPIAware()
 
-# Take Zwift screenshot - windowed mode only
-hwnd = win32gui.FindWindow(None, 'Zwift')
-if not hwnd:
-    print("Zwift is not running")
-    exit()
-x, y, x1, y1 = win32gui.GetClientRect(hwnd)
-x, y = win32gui.ClientToScreen(hwnd, (x, y))
-x1, y1 = win32gui.ClientToScreen(hwnd, (x1, y1))
-screenshot = ImageGrab.grab((x, y, x1, y1))
+import sys
+import time
+import traceback
 
-# Scale image to 3000 x 2000
-screenshot = screenshot.resize((3000, 2000))
 
-# Crop image to workout instruction area
-screenwidth, screenheight = screenshot.size
+def read_workout(ocr):
+    # Take Zwift screenshot - windowed mode only
+    hwnd = win32gui.FindWindow(None, 'Zwift')
+    if not hwnd:
+        print("Zwift is not running")
+        return "None;None"
+    x, y, x1, y1 = win32gui.GetClientRect(hwnd)
+    x, y = win32gui.ClientToScreen(hwnd, (x, y))
+    x1, y1 = win32gui.ClientToScreen(hwnd, (x1, y1))
+    screenshot = ImageGrab.grab((x, y, x1, y1))
 
-# Values for Zwift workout instructions
-col1 = int(screenwidth/3000 * 1010)
-row1 = int(screenheight/2000 * 260)
-col2 = int(screenwidth/3000 * 1285)
-row2 = int(screenheight/2000 * 480)
+    # Scale image to 3000 x 2000
+    screenshot = screenshot.resize((3000, 2000))
 
-cropped = screenshot.crop((col1, row1, col2, row2))
+    # Crop image to workout instruction area
+    screenwidth, screenheight = screenshot.size
 
-# Convert image to np array
-cropped_np = np.array(cropped)
+    # Values for Zwift workout instructions
+    col1 = int(screenwidth/3000 * 1010)
+    row1 = int(screenheight/2000 * 260)
+    col2 = int(screenwidth/3000 * 1285)
+    row2 = int(screenheight/2000 * 550)
 
-# OCR image
-ocr = PaddleOCR(lang='en', use_gpu=False, show_log=False, det_db_unclip_ratio=2.0, det_db_box_thresh=0.40, drop_score=0.40, rec_algorithm='CRNN', cls_model_dir='paddleocr/ch_ppocr_mobile_v2.0_cls_infer', det_model_dir='paddleocr/en_PP-OCRv3_det_infer', rec_model_dir='paddleocr/en_PP-OCRv3_rec_infer')
-result = ocr.ocr(cropped_np, cls=False, det=True, rec=True)
+    cropped = screenshot.crop((col1, row1, col2, row2))
 
-# Extract OCR text
-ocr_text = ''
-for line in result:
-    for word in line:
-        ocr_text += f"{word[1][0]} "
+    # Convert image to np array
+    cropped_np = np.array(cropped)
 
-# Find the incline number
-if "incline" in ocr_text.lower():
-    pattern = r'-?\d+(?:\.\d+)?'
-    numbers = re.findall(pattern, ocr_text)
-    incline = str(float(numbers[0]))
-    speedindex = 1
-else:
-    incline = 'None'
-    speedindex = 0
+    # OCR image
+    result = ocr.ocr(cropped_np, cls=False, det=True, rec=True)
 
-# Find the speed number
-if "kph" in ocr_text.lower():
-    pattern = r'-?\d+(?:\.\d+)?'
-    numbers = re.findall(pattern, ocr_text)
-    speed = str(float(numbers[speedindex]))
-else:
-    speed = 'None'
+    # Extract OCR text
+    ocr_text = ' '.join(detected_words(result))
 
-print(speed + ";" + incline)
+    return parse_workout_targets(ocr_text)
 
+
+
+def main():
+    loop = "--loop" in sys.argv
+    ocr = None
+    while True:
+        try:
+            if win32gui.FindWindow(None, 'Zwift'):
+                if ocr is None:
+                    ocr = PaddleOCR(lang='en', use_gpu=False, show_log=False, det_db_unclip_ratio=2.0, det_db_box_thresh=0.40, drop_score=0.40, rec_algorithm='CRNN', cls_model_dir='paddleocr/ch_ppocr_mobile_v2.0_cls_infer', det_model_dir='paddleocr/en_PP-OCRv3_det_infer', rec_model_dir='paddleocr/en_PP-OCRv3_rec_infer')
+                value = read_workout(ocr)
+            else:
+                value = "None;None"
+            print(("QZ_OCR:" if loop else "") + value, flush=True)
+        except Exception:
+            traceback.print_exc(file=sys.stderr)
+            if not loop:
+                raise
+            print("QZ_OCR_ERROR", flush=True)
+            time.sleep(5)
+        if not loop:
+            return
+        time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    main()
