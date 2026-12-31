@@ -3662,6 +3662,23 @@ static QString localSupportText(const QString &prompt) {
 #endif
 }
 
+void homeform::checkSupportAIAvailability() {
+#ifdef Q_OS_ANDROID
+    auto *watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher]() {
+        const bool available = watcher->result();
+        watcher->deleteLater();
+        emit supportAIAvailability(available);
+    });
+    watcher->setFuture(QtConcurrent::run([]() {
+        return QAndroidJniObject::callStaticMethod<jboolean>(
+                   "org/cagnulen/qdomyoszwift/LocalModel", "isAvailable", "()Z") == JNI_TRUE;
+    }));
+#else
+    emit supportAIAvailability(true);
+#endif
+}
+
 void homeform::askSupport(const QString &question) {
     auto *watcher = new QFutureWatcher<SupportKnowledge::Answer>(this);
     connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {

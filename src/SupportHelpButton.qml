@@ -122,7 +122,27 @@ Item {
         // Do not dismiss the report accidentally by tapping beside it.
         closePolicy: Popup.CloseOnEscape
         // Opened from the home page: the chart under the tiles (a WebView) would be drawn over it
-        onAboutToShow: window.popupOverNativeViewsShown(supportDialog)
+        property bool aiAvailable: Qt.platform.os !== "android"
+        property bool checkingAI: false
+        onAboutToShow: {
+            window.popupOverNativeViewsShown(supportDialog)
+            if (Qt.platform.os === "android") {
+                aiAvailable = false
+                if (!checkingAI && window.rootReady) {
+                    checkingAI = true
+                    rootItem.checkSupportAIAvailability()
+                }
+            }
+        }
+        Connections {
+            target: window.rootReady ? rootItem : null
+            function onSupportAIAvailability(available) {
+                if (Qt.platform.os === "android") {
+                    supportDialog.checkingAI = false
+                    supportDialog.aiAvailable = available
+                }
+            }
+        }
         onAboutToHide: window.popupOverNativeViewsHidden(supportDialog)
         Component.onDestruction: window.popupOverNativeViewsHidden(supportDialog)
         padding: 0
@@ -285,14 +305,17 @@ Item {
                     bottomPadding: supportDialog.card ? 8 : 0
                     color: supportDialog.card ? window.ui.textMuted
                          : support.modern ? window.ui.textMain : Material.foreground
-                    text: qsTr("Ask the QZ guides on this device, or choose Open email to contact support with your question and device information.")
+                    text: supportDialog.aiAvailable
+                        ? qsTr("Ask the QZ guides on this device, or choose Open email to contact support with your question and device information.")
+                        : qsTr("Tell us what is not working. QZ will add your device and app information.")
                 }
 
                 TextArea {
                     id: issueDescription
                     width: parent.width
                     height: 150
-                    placeholderText: qsTr("Ask a question or describe the problem...")
+                    placeholderText: supportDialog.aiAvailable ? qsTr("Ask a question or describe the problem...")
+                                                              : qsTr("Describe the problem...")
                     wrapMode: TextEdit.Wrap
                     selectByMouse: true
                     Accessible.name: qsTr("Describe the problem")
@@ -331,6 +354,7 @@ Item {
 
                 UiButton {
                     id: askButton
+                    visible: supportDialog.aiAvailable
                     width: parent.width
                     cardSurface: supportDialog.card
                     property bool busy: false
@@ -342,7 +366,7 @@ Item {
                     property string title: ""
                     property string passage: ""
                     property string notice: ""
-                    readonly property bool current: asked.length > 0 && asked === issueDescription.text.trim()
+                    readonly property bool current: supportDialog.aiAvailable && asked.length > 0 && asked === issueDescription.text.trim()
                     enabled: !busy && !refreshing && issueDescription.text.trim().length > 0
                     text: busy ? qsTr("Looking up guides...") : qsTr("Ask a question")
                     onClicked: {
