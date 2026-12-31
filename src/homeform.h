@@ -202,7 +202,8 @@ class homeform : public QObject {
     // the state of the workout, for the buttons of the modern look; neither of them: stopped or not started
     Q_PROPERTY(bool workoutRunning READ workoutRunning NOTIFY workoutStateChanged)
     Q_PROPERTY(bool workoutPaused READ workoutPaused NOTIFY workoutStateChanged)
-    // the belt of a treadmill moves, whatever the workout does: it must be possible to stop it
+    // the belt of a treadmill moves, whatever the workout does: Stop stays, as a driver may still stop it
+    // (stopWhenIdle())
     Q_PROPERTY(bool beltMoving READ beltMoving NOTIFY workoutStateChanged)
     // false until the first equipment connects, then true to the end, also when the connection is lost
     Q_PROPERTY(bool workoutButtonsReady READ workoutButtonsReady NOTIFY workoutStateChanged)
