@@ -110,6 +110,7 @@
         const ramp = RAMPS[key];
         if (rampOn(row, key)) {
             row['__ramp_' + key] = false;
+            leaveFtpUnit(row);
         } else {
             row['__ramp_' + key] = true;
             if (row[ramp.to] === undefined) {
@@ -126,16 +127,30 @@
         }
     }
 
-    // An interval without a power ramp (switched off, or the machine or the interval cannot have one) has its power in
-    // watts. watts: the start as the app counted it, for a workout just loaded
+    // An interval without a power ramp (switched off, or the machine or the interval cannot have one now) has its power
+    // in watts, and the ramp goes on in watts when it is back. watts: the start as the app counted it, for a workout
+    // just loaded
     function leaveFtpUnit(row, watts) {
         if (row.powerrampunit !== '% FTP' || rampOn(row, 'power')) {
             return;
         }
-        row.powerrampunit = 'W';
-        row.__ramp_power = false;
-        row.power = watts !== undefined ? watts : Math.round(ftpToWatts(row.power));
-        row.powerto = Math.round(ftpToWatts(row.powerto));
+        setPowerUnit(row, 'W');
+        if (watts !== undefined) {
+            row.power = watts;
+        }
+    }
+
+    // Both ends of a power ramp in the other unit
+    function setPowerUnit(row, unit) {
+        if ((row.powerrampunit || 'W') === unit) {
+            return;
+        }
+        ['power', 'powerto'].forEach(key => {
+            if (row[key] !== undefined) {
+                row[key] = Math.round(unit === 'W' ? ftpToWatts(row[key]) : Number(row[key]) * 100 / (state.ftp || 200));
+            }
+        });
+        row.powerrampunit = unit;
     }
 
     function ftpToWatts(percent) {
@@ -602,7 +617,7 @@
         const fileUrl = fileObj.url;
 
         if (/\.fit$/i.test(name)) {
-            sendMessage('gettrainingprogram', { url: fileUrl }, 'R_gettrainingprogram')
+            sendMessage('gettrainingprogram', { url: fileUrl, editor: true }, 'R_gettrainingprogram')
                 .then(content => {
                     const rows = Array.isArray(content && content.list) ? content.list : [];
                     if (!rows.length) {
@@ -624,7 +639,7 @@
 
         // Wait a bit for the file to load, then get the program rows
         setTimeout(() => {
-            sendMessage('gettrainingprogram', '', 'R_gettrainingprogram')
+            sendMessage('gettrainingprogram', { editor: true }, 'R_gettrainingprogram')
                 .then(content => {
                     const rows = Array.isArray(content && content.list) ? content.list : [];
                     if (!rows.length) {
@@ -1142,7 +1157,11 @@
                         sel.appendChild(option);
                     });
                     sel.addEventListener('change', () => {
-                        row[field.key] = sel.value;
+                        if (field.key === 'powerrampunit') {
+                            setPowerUnit(row, sel.value);
+                        } else {
+                            row[field.key] = sel.value;
+                        }
                         row['__enabled_' + field.key] = true;
                         renderIntervals();
                         updateChart();
@@ -1822,7 +1841,7 @@
             }
             announce(t('workoutEditor.fixField', 'Interval {number}, {field}: {error}')
                 .replace('{number}', i + 1)
-                .replace('{field}', resolveFieldLabel(field, state.intervals[i]))
+                .replace('{field}', (field.rampOf ? `${fieldName(field)}, ` : '') + resolveFieldLabel(field, state.intervals[i]))
                 .replace('{error}', message), true);
             return null;
         }

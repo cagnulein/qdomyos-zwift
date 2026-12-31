@@ -112,7 +112,7 @@ class trainprogram : public QObject {
     static bool saveXML(const QString &filename, const QList<trainrow> &rows, BLUETOOTH_TYPE device_type = UNKNOWN);
     // The rows a ramp is run with, a new one whenever a target changes; a row without a ramp comes back as it is
     static QList<trainrow> expandRamp(const trainrow &row, double ftp);
-    // The reverse, for the Workout Editor: one row for each ramp
+    // The reverse, for the Workout Editor. A power ramp of a ZWO or ERG file stays split
     static QList<trainrow> compactRamps(const QList<trainrow> &rows);
     static bool hasTargetPower(const QString &filename);
     static QString deviceTypeToXmlKey(BLUETOOTH_TYPE type);

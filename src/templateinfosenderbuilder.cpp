@@ -106,11 +106,9 @@ QString openEndedRowLabel(const trainrow &row) {
     item[QStringLiteral("azimuth")] = row.azimuth;
 
 namespace {
-// The rows for the Workout Editor: a ramp is one interval there
 QJsonArray trainingProgramToJson(const QList<trainrow> &rows) {
     QJsonArray list;
-    const QList<trainrow> intervals = trainprogram::compactRamps(rows);
-    for (const trainrow &row : intervals) {
+    for (const trainrow &row : rows) {
         QJsonObject item;
         TRAINPROGRAM_FIELD_TO_STRING();
         if (row.rampSpeedTo >= 0)
@@ -637,6 +635,9 @@ void TemplateInfoSenderBuilder::onGetTrainingProgram(const QJsonValue &msgConten
         programDevice = homeform::singleton()->trainingProgram()->loadedDeviceType;
     }
     if (!lst.isEmpty()) {
+        // The editor has one interval for a ramp. The live charts draw the rows and count them (training_row_index)
+        if (msgContent.toObject().value(QStringLiteral("editor")).toBool())
+            lst = trainprogram::compactRamps(lst);
         outArr = trainingProgramToJson(lst);
         outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(programDevice);
     }
@@ -1421,7 +1422,7 @@ void TemplateInfoSenderBuilder::onPasteTrainingProgramFromClipboard(const QJsonV
                 outObj[QStringLiteral("ok")] = true;
                 outObj[QStringLiteral("name")] = fileName + QStringLiteral(".xml");
                 outObj[QStringLiteral("path")] = fullPath;
-                outObj[QStringLiteral("list")] = trainingProgramToJson(rows);
+                outObj[QStringLiteral("list")] = trainingProgramToJson(trainprogram::compactRamps(rows));
             }
         }
     }

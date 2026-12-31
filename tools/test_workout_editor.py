@@ -45,7 +45,7 @@ def main() -> None:
 
     backend = (SOURCE.parents[2] / "templateinfosenderbuilder.cpp").read_text(encoding="utf-8")
     assert 'QStringLiteral("*.fit")' in backend, "FIT files must appear in the editor list"
-    assert "gettrainingprogram', { url: fileUrl }" in source, "FIT editing must read the selected file directly"
+    assert "gettrainingprogram', { url: fileUrl, editor: true }" in source, "FIT editing must read the selected file directly"
     assert 'lst = workoutimport::load(path, QStringLiteral("FIT")' in backend
     assert 'rows = workoutimport::load(filePath, extension' in backend, "FIT preview must use the importer"
     assert "sourceFit: state.sourceFit" in source

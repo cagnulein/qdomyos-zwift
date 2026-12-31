@@ -1244,6 +1244,7 @@ void trainprogram::scheduler() {
                     emit lap();
                 }
 
+                const int leftStep = currentStep;
                 const trainrow leftRow = rows.at(currentStep);
                 if (!distanceStep)
                     currentStep = calculatedLine;
@@ -1261,8 +1262,11 @@ void trainprogram::scheduler() {
                 rows[currentStep].started = QDateTime::currentDateTime();
 
                 currentStepDistance = 0;
-                // the elapsed time grows only inside the same ramp: the first row of the next one has 0
-                applyCurrentStepSettings(rows.at(currentStep).rampElapsed > leftRow.rampElapsed ? &leftRow : nullptr);
+                // an interval starts with a row that has no elapsed time of a ramp
+                bool sameRamp = currentStep > leftStep;
+                for (int i = leftStep + 1; i <= currentStep && sameRamp; i++)
+                    sameRamp = rows.at(i).rampElapsed != QTime(0, 0, 0);
+                applyCurrentStepSettings(sameRamp ? &leftRow : nullptr);
             } else {
                 end();
                 distanceEvaluation = false;
@@ -1560,7 +1564,9 @@ void trainprogram::applyCurrentStepSettings(const trainrow *rampRow) {
 
     QSettings settings;
     auto setErgMode = [&settings](bool enabled) { settings.setValue(QZSettings::zwift_erg, enabled); };
-    const bool sameSpeed = rampRow && rampRow->speed == rows.at(currentStep).speed;
+    // zoneHR 0: the speed is compensated for a change of the incline (homeform::update()), so it is sent again
+    const bool sameSpeed =
+        rampRow && rampRow->speed == rows.at(currentStep).speed && rows.at(currentStep).zoneHR != 0;
     const bool sameInclination = rampRow && rampRow->inclination == rows.at(currentStep).inclination;
     const bool sameResistance = rampRow && rampRow->resistance == rows.at(currentStep).resistance;
     emit intervalTransitionApplied();

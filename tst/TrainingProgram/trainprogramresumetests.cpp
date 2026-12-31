@@ -478,3 +478,36 @@ TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
     EXPECT_DOUBLE_EQ(9, speeds.last());
     EXPECT_EQ((QList<double>{2, 2}), inclinations);
 }
+
+TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
+    trainrow ramp = step(60, 8);
+    ramp.rampSpeedTo = 9;
+    ramp.inclination = 2;
+    const QList<trainrow> one = trainprogram::expandRamp(ramp, 200);
+    trainprogram program(one + one, manager);
+    listen(program);
+    QList<double> inclinations;
+    QObject::connect(&program, &trainprogram::changeInclination,
+                     [&inclinations](double grade, double) { inclinations.append(grade); });
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(90); // the timer stood: over the start of the second ramp
+    program.scheduler();
+    EXPECT_GT(program.currentRowIndex(), one.size());
+    EXPECT_EQ((QList<double>{2, 2}), inclinations);
+}
+
+TEST_F(TrainProgramResumeTest, AnInclineRampHoldsTheSpeedWithoutAHeartZone) {
+    // zonehr="0": homeform compensates the speed for each change of the incline, the program brings it back
+    trainrow ramp = step(60, 8);
+    ramp.zoneHR = 0;
+    ramp.inclination = 1;
+    ramp.rampInclinationTo = 4;
+    trainprogram program(trainprogram::expandRamp(ramp, 200), manager);
+    listen(program);
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(20);
+    program.scheduler();
+    EXPECT_EQ((QList<double>{8, 8}), speeds);
+}

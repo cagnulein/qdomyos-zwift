@@ -4337,6 +4337,10 @@ void homeform::accessibilityFocus(QObject *item) {
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
+    // a step of a ramp is not a new interval
+    if (trainProgram && trainProgram->currentRow().rampElapsed != QTime(0, 0, 0))
+        return;
+
     QSettings settings;
     if (settings.value(QZSettings::trainprogram_sound_on_segment,
                        QZSettings::default_trainprogram_sound_on_segment)
