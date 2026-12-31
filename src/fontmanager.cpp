@@ -1,6 +1,9 @@
 #include "fontmanager.h"
 #include <QDebug>
 #include <QCoreApplication>
+#include <QFont>
+#include <QFontInfo>
+#include <QGuiApplication>
 
 // a release tag, not main: on main the file moved to 2D/fonts/ on 17.09.2026 and the old path answers 404
 const QString FontManager::EMOJI_FONT_URL = "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.051/fonts/NotoColorEmoji.ttf";
@@ -17,6 +20,8 @@ FontManager::FontManager(QObject *parent)
 void FontManager::initializeEmojiFont()
 {
 #ifdef Q_OS_ANDROID
+    useEmojiFontInAllScripts();
+
     QString cacheFile = getCacheFilePath();
     QFile file(cacheFile);
     
@@ -51,6 +56,22 @@ void FontManager::initializeEmojiFont()
     m_emojiFontReady = true; // Use fallback
     emit emojiFontReadyChanged();
 #endif
+}
+
+// Noto Color Emoji, the one of the system and the downloaded one, declares Latin only, so Qt does not take it as a
+// fallback in a text of another script: an emoji next to Cyrillic letters is an empty box. A substitution is asked for
+// in every script. It comes after the font of the letters, which do not change
+void FontManager::useEmojiFontInAllScripts()
+{
+    const QString emojiFamily = "Noto Color Emoji";
+    // The font of the app on Android has a family that is not there (Helvetica), and Qt takes Roboto for it; the
+    // controls of the Material style ask for Roboto themselves. Not QFontInfo of the font of the app itself: it would
+    // load that font with the old list of fallback fonts, and the texts that take it as it is would keep the list
+    const QString family = QGuiApplication::font().family();
+    const QString drawnFamily = QFontInfo(QFont(family)).family();
+    QFont::insertSubstitution(drawnFamily, emojiFamily);
+    if (family.compare(drawnFamily, Qt::CaseInsensitive) != 0)
+        QFont::insertSubstitutions(family, QStringList() << drawnFamily << emojiFamily);
 }
 
 void FontManager::downloadEmojiFont()
