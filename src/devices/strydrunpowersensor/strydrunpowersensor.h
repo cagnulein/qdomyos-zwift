@@ -83,7 +83,9 @@ class strydrunpowersensor : public treadmill {
     bool noVirtualDevice = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a sensor without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     uint16_t LastCrankEventTime = 0;
     double CrankRevs = 0;
 
