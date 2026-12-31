@@ -3227,6 +3227,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property bool tile_workout_goal_enabled: false
+            property int tile_workout_goal_order: 0
+            property string tile_workout_goal_look: "left"
+            property string workout_goal_type: "distance"
+            property real workout_goal_distance: 5.0
+            property int workout_goal_minutes: 30
 
         }
 

@@ -19,6 +19,8 @@ Item {
     property bool twoColumns: false
     // The tile can show a chart
     property bool hasChart: true
+    // Goal: it has looks of its own in the place of the chart
+    property bool isGoal: false
     readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
     readonly property real tileRows: !tile ? 1 : half ? 0.5 : Math.max(1, tile.cellRows)
     // The tile may be half a row high, and it is: the icon and the value. Its chart, AVG and MAX stay stored for the larger
@@ -143,7 +145,8 @@ Item {
             x: 16
             width: panel.width - 32
             // To the bottom of the last chips: they are 8 above the end of their touch area
-            height: !panel.hasChart ? sizes.y + sizes.height
+            height: panel.isGoal ? Math.max(goalLooks.y + goalLooks.height, sizes.y + sizes.height)
+                                    : !panel.hasChart ? sizes.y + sizes.height
                                     : Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
 
             Text {
@@ -220,6 +223,48 @@ Item {
                     Accessible.checkable: true
                     Accessible.checked: checked
                     Accessible.onPressAction: { toggle(); clicked() }
+                }
+            }
+            Column {
+                id: goalLooks
+                visible: panel.isGoal
+                enabled: !panel.half
+                opacity: enabled ? 1 : 0.38
+                x: panel.twoColumns ? sizes.width + 24 : 0
+                y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
+                width: sizes.width
+                spacing: 4
+                readonly property string caption: qsTr("Look")
+                property string look: ""
+                function load() { look = rootItem.workoutGoal().look || "left" }
+                Component.onCompleted: load()
+                Connections {
+                    target: rootItem
+                    function onWorkoutGoalChanged() { goalLooks.load() }
+                }
+                Text {
+                    width: parent.width
+                    text: goalLooks.caption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                    Accessible.ignored: true
+                }
+                Row {
+                    spacing: 8
+                    Repeater {
+                        //: Look of the Goal tile: what is left of the goal of the workout, what is done, a ring
+                        model: [["left", qsTr("Left")], ["done", qsTr("Done")], ["ring", qsTr("Ring")]]
+                        GoalLookCard {
+                            width: (goalLooks.width - 16) / 3
+                            look: modelData[0]
+                            text: modelData[1]
+                            caption: goalLooks.caption
+                            selected: goalLooks.look === look
+                            onChosen: rootItem.setWorkoutGoalLook(look)
+                        }
+                    }
                 }
             }
             Column {

@@ -2759,6 +2759,18 @@ ApplicationWindow {
             stackView.currentItem.openSetting(key)
     }
 
+    // The goal of the workout, from the menu and from a tap on its tile. Made on the first use
+    Loader {
+        id: workoutGoalLoader
+        active: false
+        source: "WorkoutGoalPopup.qml"
+    }
+    function openWorkoutGoal() {
+        workoutGoalLoader.active = true
+        if (workoutGoalLoader.item)
+            workoutGoalLoader.item.openGoal()
+    }
+
     // Drawer entries, shared by the classic and the modern drawer
     function drawerAction(key) {
         switch (key) {
@@ -2796,6 +2808,9 @@ ApplicationWindow {
                 stackView.push("ChartJsTest.qml")
             } else
                 stackView.push("ChartsEndWorkout.qml")
+            break
+        case "goal":
+            openWorkoutGoal()
             break
         case "opengpx":
             stackView.push("GPXList.qml")
@@ -3037,6 +3052,12 @@ ApplicationWindow {
                     text: qsTr("Charts")
                     width: parent.width
                     onClicked: drawerAction("charts")
+                }
+                ItemDelegate {
+                    text: qsTr("Workout Goal")
+                    width: parent.width
+                    onClicked: drawerAction("goal")
+                    Accessible.onPressAction: clicked()
                 }
                 ItemDelegate {
                     id: gpx_open
@@ -3359,6 +3380,7 @@ ApplicationWindow {
                 }
 
                 Loader { property string title: qsTr("Workout"); sourceComponent: drawerSectionHeader }
+                UiDrawerItem { text: qsTr("Workout Goal"); iconName: "target"; onClicked: drawerAction("goal") }
                 UiDrawerItem { text: qsTr("Open Train Program"); iconName: "list_alt"; onClicked: drawerAction("trainprogram") }
                 UiDrawerItem { text: qsTr("Workout Editor"); iconName: "edit_note"; onClicked: drawerAction("editor") }
                 UiDrawerItem { text: qsTr("Open GPX"); iconName: "route"; onClicked: drawerAction("opengpx") }

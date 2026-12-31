@@ -62,6 +62,7 @@ SOURCES += \
         ToolTests/tilesizetests.cpp \
         ToolTests/currentsetuptests.cpp \
         ToolTests/requiredspeedgoaltests.cpp \
+        ToolTests/workoutgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \

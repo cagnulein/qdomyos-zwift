@@ -893,6 +893,10 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 
     nextRows = new DataObject(QString(), QStringLiteral("icons/icons/clock.png"), QString(QChar(0x2013)),
                        false, QStringLiteral("nextrows"), valueElapsedFontSize, labelFontSize);
+    workoutGoalTile = new DataObject(QString(), QStringLiteral("icons/icons/goal.png"), QString(QChar(0x2013)), false,
+                                     QStringLiteral("workout_goal"), 48, labelFontSize);
+    // the tile always has its picture in the modern look (GoalTile.qml)
+    workoutGoalTile->setChart(QStringLiteral("goal"), false, 0);
 
     mets = new DataObject(QString(), QStringLiteral("icons/icons/watt.png"), QStringLiteral("0"), false,
                           QStringLiteral("mets"), 48, labelFontSize);
@@ -4746,6 +4750,7 @@ void homeform::setTileNames() {
     remaningTimeTrainingProgramCurrentRow->setName(tr("Time to Next"));
     //: Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.
     nextRows->setName(tr("Next Rows"));
+    updateWorkoutGoal();
     mets->setName(tr("METS"));
     targetMets->setName(tr("Target METS"));
     rss->setName(tr("RSS"));
@@ -4983,6 +4988,11 @@ static QString tileSizeEntryName(const QString &entry) {
     return entry.split(QLatin1Char(':')).at(0).trimmed().toLower();
 }
 
+// The size of a tile that is not in the setting. The Goal tile takes the whole width: what is left, what is done and the time to go
+static QSizeF defaultTileCells(const QString &name) {
+    return name == QLatin1String("workout_goal") ? QSizeF(2, 1) : QSizeF(1, 1);
+}
+
 QSizeF homeform::tileCells(const QString &sizes, const QString &name) {
     for (const QString &entry : sizes.split(QLatin1Char(','))) {
         const QStringList parts = entry.split(QLatin1Char(':'));
@@ -4998,7 +5008,7 @@ QSizeF homeform::tileCells(const QString &sizes, const QString &name) {
         if (size.width() >= 1 && size.width() <= 2 && size.height() >= 1 && size.height() <= 2)
             return size;
     }
-    return QSizeF(1, 1);
+    return defaultTileCells(name);
 }
 
 QString homeform::tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells) {
@@ -5009,7 +5019,7 @@ QString homeform::tileSizesWith(const QString &sizes, const QString &name, const
         if (!other.isEmpty() && other != name)
             entries.append(entry.trimmed());
     }
-    if (cells != QSizeF(1, 1))
+    if (cells != defaultTileCells(name))
         entries.append(QStringLiteral("%1:%2x%3").arg(name).arg(cells.width()).arg(cells.height()));
     return entries.join(QLatin1Char(','));
 }
@@ -5326,6 +5336,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         cadence->setName(tr("Cadence (spm)"));
         cadence->setIcon(QStringLiteral("icons/icons/steps.png"));
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -5795,6 +5812,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         cadence->setName(tr("Cadence (spm)"));
         cadence->setIcon(QStringLiteral("icons/icons/steps.png"));
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -6236,6 +6260,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
 
@@ -6756,6 +6787,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         target_cadence->setName(tr("T.Stroke Rate"));
         target_cadence->setIcon(QStringLiteral("icons/icons/rowing.png"));
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_rower_pace_level_enabled, false).toBool()) &&
                 settings.value(QZSettings::tile_rower_pace_level_order, 86).toInt() == i) {
                 rower_pace_level->setGridId(i);
@@ -7139,6 +7177,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         target_cadence->setName(tr("T.Cadence(jpm)"));
         target_cadence->setIcon(QStringLiteral("icons/icons/jumprope.png"));
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -7517,6 +7562,13 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
         }
     } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
         for (int i = 0; i < 100; i++) {
+            // before the others: first on the page until it is moved, as its order is 0 at first
+            if ((all || settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) &&
+                settings.value(QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order).toInt() == i) {
+                workoutGoalTile->setGridId(i);
+                addTile(list, workoutGoalTile, QZSettings::tile_workout_goal_enabled, QZSettings::tile_workout_goal_order);
+            }
+
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
                 settings.value(QZSettings::tile_speed_order, 0).toInt() == i) {
                 speed->setGridId(i);
@@ -10088,6 +10140,163 @@ void homeform::configureRequiredSpeedTarget3(double averageSpeedKmh, int duratio
     refreshRequiredSpeedTile();
 }
 
+// "5", "42.2": the goal as it was typed, a distance in miles is stored in kilometres
+static double roundedDistance(double distance) { return qRound(distance * 100) / 100.0; }
+
+QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
+                                     const QString &look) {
+    const bool timed = type == QLatin1String("time");
+    const workoutgoal::Progress progress = workoutgoal::at(goal, done);
+    const auto clock = [](double secs) {
+        const int whole = static_cast<int>(secs);
+        return QTime(0, 0, 0).addSecs(whole).toString(whole >= 3600 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
+    };
+    // the two numbers of the tile always add up to the goal
+    const double left = workoutgoal::shownLeft(progress.left);
+    const int decimals = progress.reached ? 1 : workoutgoal::decimals(progress.left);
+    const QString leftText = timed ? clock(progress.left) : QString::number(left, 'f', decimals);
+    const QString doneText = timed ? clock(progress.done)
+                                   : QString::number(progress.reached ? progress.done : qMax(0.0, goal - left), 'f', decimals);
+    const QString whole = timed ? clock(goal) : QString::number(goal) + QLatin1Char(' ') + unit;
+    //: Goal tile: the goal of the workout after what is done, "of 20 km", "of 30:00"
+    const QString ofGoal = tr("of %1").arg(whole);
+    //: Goal tile: the unit under what is left of the goal, "km left", or the number with it, "6.4 km left"
+    const QString leftPattern = tr("%1 left");
+    const bool showDone = progress.reached || look == QLatin1String("done");
+    const int minutes = timed ? -1 : workoutgoal::minutesToGo(progress, seconds);
+    QString line, more;
+    if (progress.reached) {
+        //: Goal tile: small line once the goal of the workout is behind
+        line = tr("Goal reached");
+        more = ofGoal;
+    } else if (showDone) {
+        line = ofGoal;
+        more = leftPattern.arg(timed ? leftText : leftText + QLatin1Char(' ') + unit);
+    } else {
+        //: Goal tile: small line under the time that is left, "12:30" - "left"
+        line = timed ? tr("left") : leftPattern.arg(unit);
+        //: Goal tile: what is done and the goal, "13.6 of 20 km"
+        more = tr("%1 of %2").arg(doneText, whole);
+    }
+    return QVariantMap{{QStringLiteral("value"), showDone ? doneText : leftText},
+                       {QStringLiteral("line"), line},
+                       {QStringLiteral("more"), more},
+                       //: Goal tile: the time to the goal at the average speed so far
+                       {QStringLiteral("eta"), minutes > 0 ? tr("about %1 min to go").arg(minutes) : QString()},
+                       {QStringLiteral("part"), progress.part},
+                       {QStringLiteral("reached"), progress.reached},
+                       {QStringLiteral("look"), look}};
+}
+
+void homeform::updateWorkoutGoal() {
+    QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double conversion = miles ? 0.621371 : 1.0;
+    const QString type = settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString();
+    const QString look = settings.value(QZSettings::tile_workout_goal_look, QZSettings::default_tile_workout_goal_look).toString();
+    const bool timed = type == QLatin1String("time");
+    const int minutes = settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt();
+    const double distance =
+        settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() * conversion;
+    const double goal = timed ? minutes * 60.0 : roundedDistance(distance);
+    const QString unit = miles ? tr("mi") : tr("km");
+
+    // without the machine (it was lost during the workout) the numbers stay
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    const int secondsBefore = m_goalSeconds;
+    if (device) {
+        m_goalSeconds = QTime(0, 0, 0).secsTo(device->elapsedTime());
+        m_goalDistance = device->odometer();
+    }
+    const double done = timed ? m_goalSeconds : m_goalDistance * conversion;
+
+    const QString goalText = timed ? tr("%1 min").arg(minutes) : QString::number(goal) + QLatin1Char(' ') + unit;
+    //: Tile title: the goal of the workout, "Goal: 20 km", "Goal: 30 min"
+    workoutGoalTile->setName(tr("Goal: %1").arg(goalText));
+    // the classic look, half a row, a screen reader and the floating metrics show these two: always what is left
+    const QVariantMap plain = workoutGoalMap(type, goal, done, m_goalSeconds, unit, QStringLiteral("left"));
+    const bool reached = plain.value(QStringLiteral("reached")).toBool();
+    workoutGoalTile->setValue(plain.value(QStringLiteral("value")).toString());
+    const QString line = plain.value(QStringLiteral("line")).toString();
+    //: Goal tile of the classic look, after what is left: "km left - 68% done"
+    const QString part = tr("%1% done").arg(static_cast<int>(plain.value(QStringLiteral("part")).toDouble() * 100 + 1e-6));
+    workoutGoalTile->setSecondLine(reached ? line : line + QStringLiteral(" \u00b7 ") + part);
+
+    const bool sameGoal = goalText == m_goalText;
+    if (device && sameGoal && workoutgoal::justReached(m_goalReached, reached, secondsBefore, m_goalSeconds) &&
+        settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) {
+        qDebug() << "workout goal reached" << goalText << m_goalSeconds << m_goalDistance;
+        //: Message, also spoken: the goal of the workout, "Goal reached: 20 km"
+        onToastRequested(tr("Goal reached: %1").arg(goalText));
+    }
+    m_goalText = goalText;
+    m_goalReached = reached;
+
+    const QVariantMap map = workoutGoalMap(type, goal, done, m_goalSeconds, unit, look);
+    if (map == m_workoutGoal)
+        return;
+    m_workoutGoal = map;
+    emit workoutGoalChanged();
+}
+
+QVariantMap homeform::workoutGoalOptions() const {
+    QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const double conversion = miles ? 0.621371 : 1.0;
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    const BLUETOOTH_TYPE kind = device ? device->deviceType() : UNKNOWN;
+    const QVariantList distances = kind == BIKE     ? QVariantList{5, 10, 20, 30}
+                                   : kind == ROWING ? QVariantList{2, 5, 10, 15}
+                                                    : QVariantList{3, 5, 10, 15};
+    return QVariantMap{
+        {QStringLiteral("on"),
+         settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()},
+        {QStringLiteral("type"), settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString()},
+        {QStringLiteral("distance"),
+         roundedDistance(settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() *
+                         conversion)},
+        {QStringLiteral("minutes"),
+         settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt()},
+        {QStringLiteral("unit"), miles ? tr("mi") : tr("km")},
+        {QStringLiteral("maximum"), workoutgoal::maximumDistance},
+        {QStringLiteral("distances"), distances},
+        {QStringLiteral("times"), QVariantList{20, 30, 45, 60}}};
+}
+
+void homeform::setWorkoutGoal(const QString &type, double amount) {
+    qDebug() << "setWorkoutGoal" << type << amount;
+    QSettings settings;
+    if (type == QLatin1String("time")) {
+        settings.setValue(QZSettings::workout_goal_minutes,
+                          qBound(workoutgoal::minimumMinutes, qRound(amount), workoutgoal::maximumMinutes));
+        settings.setValue(QZSettings::workout_goal_type, type);
+    } else {
+        const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+        const double shown = qBound(workoutgoal::minimumDistance, amount, workoutgoal::maximumDistance);
+        settings.setValue(QZSettings::workout_goal_distance, miles ? shown / 0.621371 : shown);
+        settings.setValue(QZSettings::workout_goal_type, QStringLiteral("distance"));
+    }
+    settings.setValue(QZSettings::tile_workout_goal_enabled, true);
+    updateWorkoutGoal();
+    // queued, as in setTileEnabled(): the call may come from a tile of the model being replaced
+    if (!dataList.contains(workoutGoalTile))
+        QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
+}
+
+void homeform::clearWorkoutGoal() {
+    qDebug() << "clearWorkoutGoal";
+    QSettings settings;
+    settings.setValue(QZSettings::tile_workout_goal_enabled, false);
+    QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
+}
+
+void homeform::setWorkoutGoalLook(const QString &look) {
+    qDebug() << "setWorkoutGoalLook" << look;
+    QSettings settings;
+    settings.setValue(QZSettings::tile_workout_goal_look, look);
+    updateWorkoutGoal();
+}
+
 void homeform::refreshRequiredSpeedTile() {
     DataObject *tiles[] = {required_speed, required_speed_2, required_speed_3};
     const double averages[] = {m_requiredSpeedTargetAverageKmh, m_requiredSpeedTargetAverageKmh2, m_requiredSpeedTargetAverageKmh3};
@@ -10112,6 +10321,7 @@ void homeform::update() {
 
     QSettings settings;
     watchHeartTick();
+    updateWorkoutGoal();
     double currentHRZone = 1;
     double ftpZone = 1;
 

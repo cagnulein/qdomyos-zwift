@@ -3862,6 +3862,23 @@ class QZSettings {
     static const QString default_tile_averages_hidden;
 
     /**
+     * @brief The goal of the workout, workoutgoal.h: on with its tile, which shows what is left ("left"), what is done
+     * ("done") or a ring ("ring"). The type is "distance" (km) or "time" (minutes)
+     */
+    static const QString tile_workout_goal_enabled;
+    static constexpr bool default_tile_workout_goal_enabled = false;
+    static const QString tile_workout_goal_order;
+    static constexpr int default_tile_workout_goal_order = 0;
+    static const QString tile_workout_goal_look;
+    static const QString default_tile_workout_goal_look;
+    static const QString workout_goal_type;
+    static const QString default_workout_goal_type;
+    static const QString workout_goal_distance;
+    static constexpr double default_workout_goal_distance = 5.0;
+    static const QString workout_goal_minutes;
+    static constexpr int default_workout_goal_minutes = 30;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */
