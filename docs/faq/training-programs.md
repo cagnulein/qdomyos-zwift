@@ -2,9 +2,15 @@
 
 ## Can I create an incline ramp in a QZ XML training program?
 
-QZ XML training programs support a direct speed ramp with `speedfrom` and `speedto`, but there is currently no generic `inclinefrom` / `inclineto` attribute for an incline ramp. The `inclination` attribute sets the incline for a row.
+Yes. Use `inclinationfrom` and `inclinationto` on a row with a `duration`, as `speedfrom` and `speedto` for a speed ramp. Both ramps can be on the same row:
 
-To simulate a gradual incline change, split the ramp into consecutive short rows and increase or decrease `inclination` a little on each row. For example:
+```xml
+<row duration="00:05:00" speed="8.0" inclinationfrom="1" inclinationto="4" forcespeed="1" zonehr="0"/>
+```
+
+In the Workout Editor, press the slope button next to **Incline** (or Speed, Resistance, Cadence, Power) and enter the value at the end of the interval.
+
+Older versions of QZ ignore these two attributes. For them, split the ramp into consecutive short rows and increase or decrease `inclination` a little on each row. For example:
 
 ```xml
 <row duration="00:00:30" speed="8.0" inclination="1" forcespeed="1" zonehr="0"/>

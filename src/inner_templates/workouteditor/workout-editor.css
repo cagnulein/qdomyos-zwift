@@ -254,6 +254,60 @@ button.small {
     border-color: var(--danger-color);
 }
 
+/* The caption of a target and the button that makes it change gradually */
+.field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.field-head .field-label {
+    align-self: center;
+}
+
+button.ramp-toggle {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted-color);
+}
+
+button.ramp-toggle[aria-pressed="true"] {
+    background: var(--accent-color);
+    color: var(--accent-ink, var(--bg-color));
+}
+
+/* a touch area larger than the icon, short of the field under it */
+button.ramp-toggle::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    bottom: -4px;
+    left: -8px;
+}
+
+/* The two ends of a ramp side by side, in the columns of the grid around them */
+.ramp-pair {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px 14px;
+}
+
+.ramp-pair .field-label {
+    min-height: 24px;
+}
+
 .field-error {
     font-size: 0.75rem;
     color: var(--danger-color);
@@ -794,6 +848,24 @@ html.modern .card-actions button {
 
 html.modern .card-actions button:disabled {
     color: var(--muted-color);
+}
+
+html.modern button.ramp-toggle:not(.qzmc-chip) {
+    min-height: 24px;
+    padding: 0;
+    border-radius: 12px;
+    background: transparent;
+}
+
+html.modern button.ramp-toggle[aria-pressed="true"]:not(.qzmc-chip) {
+    background: var(--accent-color);
+}
+
+html.modern button.ramp-toggle:not(.qzmc-chip)::after {
+    top: -10px;
+    right: -8px;
+    bottom: -4px;
+    left: -8px;
 }
 
 /* One field with "-" and "+" at its ends, as the spin boxes of the settings: a phone gives the

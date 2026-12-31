@@ -81,8 +81,12 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.maxResistance", QT_TRANSLATE_NOOP("WebTranslations", "Max Resistance")},
     {"workoutEditor.ramp", QT_TRANSLATE_NOOP("WebTranslations", "Ramp")},
     {"workoutEditor.powerRampUnit", QT_TRANSLATE_NOOP("WebTranslations", "Ramp Unit")},
-    {"workoutEditor.powerRampFrom", QT_TRANSLATE_NOOP("WebTranslations", "Ramp From")},
-    {"workoutEditor.powerRampTo", QT_TRANSLATE_NOOP("WebTranslations", "Ramp To")},
+    //: Workout editor, caption of the first of two fields: the target ("Speed", "Incline"...) changes from this value to another one during the interval. The second field is "to".
+    {"workoutEditor.rampFrom", QT_TRANSLATE_NOOP("WebTranslations", "{name}, from")},
+    //: Workout editor, caption of the second of two fields, after "Speed, from": the value at the end of the interval. A unit follows: "to (km/h)".
+    {"workoutEditor.rampTo", QT_TRANSLATE_NOOP("WebTranslations", "to")},
+    //: Workout editor, tooltip of a button next to a target, after its name: "Speed: change gradually" (from one value to another during the interval).
+    {"workoutEditor.rampToggle", QT_TRANSLATE_NOOP("WebTranslations", "change gradually")},
     {"workoutEditor.strokeRate", QT_TRANSLATE_NOOP("WebTranslations", "Stroke Rate")},
     {"workoutEditor.strokesPerMinute", QT_TRANSLATE_NOOP("WebTranslations", "Strokes/min")},
     {"workoutEditor.speedMph", QT_TRANSLATE_NOOP("WebTranslations", "Speed (mph)")},

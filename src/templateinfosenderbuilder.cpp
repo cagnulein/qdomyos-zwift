@@ -106,6 +106,45 @@ QString openEndedRowLabel(const trainrow &row) {
     item[QStringLiteral("azimuth")] = row.azimuth;
 
 namespace {
+// The rows for the Workout Editor: a ramp is one interval there
+QJsonArray trainingProgramToJson(const QList<trainrow> &rows) {
+    QJsonArray list;
+    const QList<trainrow> intervals = trainprogram::compactRamps(rows);
+    for (const trainrow &row : intervals) {
+        QJsonObject item;
+        TRAINPROGRAM_FIELD_TO_STRING();
+        if (row.rampSpeedTo >= 0)
+            item[QStringLiteral("speedto")] = row.rampSpeedTo;
+        if (row.rampInclinationTo >= -50)
+            item[QStringLiteral("inclinationto")] = row.rampInclinationTo;
+        if (row.rampResistanceTo >= 0)
+            item[QStringLiteral("resistanceto")] = row.rampResistanceTo;
+        if (row.rampCadenceTo >= 0)
+            item[QStringLiteral("cadenceto")] = row.rampCadenceTo;
+        if (row.rampPowerFromOriginal >= 0 && row.rampIsFtpFraction) {
+            item[QStringLiteral("powerzonefrom")] = row.rampPowerFromOriginal;
+            item[QStringLiteral("powerzoneto")] = row.rampPowerToOriginal;
+            item[QStringLiteral("powerrampunit")] = QStringLiteral("% FTP");
+        } else if (row.rampPowerFromOriginal >= 0) {
+            item[QStringLiteral("powerfrom")] = (int)row.rampPowerFromOriginal;
+            item[QStringLiteral("powerto")] = (int)row.rampPowerToOriginal;
+            item[QStringLiteral("powerrampunit")] = QStringLiteral("W");
+        }
+        if (!row.textEvents.isEmpty()) {
+            QJsonArray textEvents;
+            for (const auto &evt : row.textEvents) {
+                QJsonObject textEvent;
+                textEvent[QStringLiteral("timeoffset")] = static_cast<int>(evt.timeoffset);
+                textEvent[QStringLiteral("message")] = evt.message;
+                textEvents.append(textEvent);
+            }
+            item[QStringLiteral("textEvents")] = textEvents;
+        }
+        list.append(item);
+    }
+    return list;
+}
+
 QString sanitizeTrainingProgramName(const QString &input) {
     return homeform::safeFileName(input, QStringLiteral("Workout"));
 }
@@ -598,59 +637,7 @@ void TemplateInfoSenderBuilder::onGetTrainingProgram(const QJsonValue &msgConten
         programDevice = homeform::singleton()->trainingProgram()->loadedDeviceType;
     }
     if (!lst.isEmpty()) {
-        int idx = 0;
-        while (idx < lst.size()) {
-            const trainrow &curRow = lst[idx];
-            if (curRow.rampPowerFromOriginal >= 0.0) {
-                double fromOrig = curRow.rampPowerFromOriginal;
-                double toOrig = curRow.rampPowerToOriginal;
-                bool isFtp = curRow.rampIsFtpFraction;
-                trainrow firstRow = curRow;
-                int totalSecs = 0;
-                while (idx < lst.size() &&
-                       lst[idx].rampPowerFromOriginal == fromOrig &&
-                       lst[idx].rampPowerToOriginal == toOrig) {
-                    totalSecs += QTime(0,0,0).secsTo(lst[idx].duration);
-                    idx++;
-                }
-                QJsonObject item;
-                {
-                    trainrow compactRow = firstRow;
-                    compactRow.duration = QTime(0,0,0).addSecs(totalSecs);
-                    compactRow.rampPowerFromOriginal = -1.0;
-                    compactRow.rampPowerToOriginal = -1.0;
-                    const trainrow &row = compactRow;
-                    TRAINPROGRAM_FIELD_TO_STRING();
-                }
-                item[QStringLiteral("duration")] = QTime(0,0,0).addSecs(totalSecs).toString(QStringLiteral("hh:mm:ss"));
-                if (isFtp) {
-                    item[QStringLiteral("powerzonefrom")] = fromOrig;
-                    item[QStringLiteral("powerzoneto")] = toOrig;
-                    item[QStringLiteral("powerrampunit")] = QStringLiteral("% FTP");
-                } else {
-                    item[QStringLiteral("powerfrom")] = (int)fromOrig;
-                    item[QStringLiteral("powerto")] = (int)toOrig;
-                    item[QStringLiteral("powerrampunit")] = QStringLiteral("W");
-                }
-                outArr.append(item);
-            } else {
-                QJsonObject item;
-                const trainrow &row = curRow;
-                TRAINPROGRAM_FIELD_TO_STRING();
-                if (!curRow.textEvents.isEmpty()) {
-                    QJsonArray textEvents;
-                    for (const auto &evt : curRow.textEvents) {
-                        QJsonObject textEvent;
-                        textEvent[QStringLiteral("timeoffset")] = static_cast<int>(evt.timeoffset);
-                        textEvent[QStringLiteral("message")] = evt.message;
-                        textEvents.append(textEvent);
-                    }
-                    item[QStringLiteral("textEvents")] = textEvents;
-                }
-                outArr.append(item);
-                idx++;
-            }
-        }
+        outArr = trainingProgramToJson(lst);
         outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(programDevice);
     }
     outObj[QStringLiteral("list")] = outArr;
@@ -1242,6 +1229,9 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             if (row.contains(QStringLiteral("speed"))) {
                 tR.speed = row[QStringLiteral("speed")].toDouble();
             }
+            if (row.contains(QStringLiteral("speedto"))) {
+                tR.rampSpeedTo = row[QStringLiteral("speedto")].toDouble();
+            }
             if (row.contains(QStringLiteral("minSpeed"))) {
                 tR.minSpeed = row[QStringLiteral("minSpeed")].toDouble();
             }
@@ -1257,8 +1247,14 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             if (row.contains(QStringLiteral("inclination"))) {
                 tR.inclination = row[QStringLiteral("inclination")].toDouble();
             }
+            if (row.contains(QStringLiteral("inclinationto"))) {
+                tR.rampInclinationTo = row[QStringLiteral("inclinationto")].toDouble();
+            }
             if (row.contains(QStringLiteral("resistance"))) {
                 tR.resistance = row[QStringLiteral("resistance")].toInt();
+            }
+            if (row.contains(QStringLiteral("resistanceto"))) {
+                tR.rampResistanceTo = row[QStringLiteral("resistanceto")].toInt();
             }
             if (row.contains(QStringLiteral("maxResistance"))) {
                 tR.maxResistance = row[QStringLiteral("maxResistance")].toInt();
@@ -1289,6 +1285,9 @@ void TemplateInfoSenderBuilder::onSaveTrainingProgram(const QJsonValue &msgConte
             }
             if (row.contains(QStringLiteral("cadence"))) {
                 tR.cadence = row[QStringLiteral("cadence")].toInt();
+            }
+            if (row.contains(QStringLiteral("cadenceto"))) {
+                tR.rampCadenceTo = row[QStringLiteral("cadenceto")].toInt();
             }
             if (row.contains(QStringLiteral("lower_cadence"))) {
                 tR.lower_cadence = row[QStringLiteral("lower_cadence")].toInt();
@@ -1419,16 +1418,10 @@ void TemplateInfoSenderBuilder::onPasteTrainingProgramFromClipboard(const QJsonV
                 QFile::remove(fullPath);
                 outObj[QStringLiteral("message")] = QStringLiteral("Clipboard XML is not a valid QZ workout");
             } else {
-                QJsonArray outArr;
-                for (auto &row : rows) {
-                    QJsonObject item;
-                    TRAINPROGRAM_FIELD_TO_STRING();
-                    outArr.append(item);
-                }
                 outObj[QStringLiteral("ok")] = true;
                 outObj[QStringLiteral("name")] = fileName + QStringLiteral(".xml");
                 outObj[QStringLiteral("path")] = fullPath;
-                outObj[QStringLiteral("list")] = outArr;
+                outObj[QStringLiteral("list")] = trainingProgramToJson(rows);
             }
         }
     }
