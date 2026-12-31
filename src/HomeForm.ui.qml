@@ -67,8 +67,8 @@ Page {
         // Bluetooth, Start/Pause, Stop and Lap, as the classic row. The state of the workout picks them:
         // stopped - one wide Start and Lap, running - Pause, Stop and Lap, paused - Resume and Stop. While the
         // belt of a treadmill moves with the workout stopped, Stop stays: homeform::Stop() then still asks the
-        // driver (stopWhenIdle(), YPOO for now). The row is as wide in every state, so Bluetooth stays where it is. Until the
-        // first equipment connects there is nothing to control: Bluetooth alone
+        // driver (stopWhenIdle(), YPOO for now). The row is as wide in every state, so Bluetooth stays where it
+        // is. Until the first equipment connects there is nothing to control: Bluetooth alone
         Loader {
             id: modernRow
             // Made only in the modern look: the classic look creates none of it
@@ -85,12 +85,12 @@ Page {
                 spacing: 8
 
                 readonly property bool ready: window.rootReady && rootItem.workoutButtonsReady
-                readonly property bool resumable: window.rootReady && rootItem.workoutPaused
-                readonly property bool moving: window.rootReady && !resumable
-                                               && (rootItem.workoutRunning || rootItem.beltMoving)
-                // 0 running, 1 paused, 2 stopped, 3 stopped while the belt still moves
-                readonly property int workoutState: resumable ? 1
-                                                    : (window.rootReady && rootItem.workoutRunning ? 0 : (moving ? 3 : 2))
+                // 0 running, 1 paused, 2 stopped, 3 stopped while the belt still moves. One binding on the values
+                // of homeform: from bindings on each other the handler below would see a state in between
+                readonly property int workoutState: !window.rootReady ? 2 : rootItem.workoutPaused ? 1
+                                                    : rootItem.workoutRunning ? 0 : rootItem.beltMoving ? 3 : 2
+                readonly property bool resumable: workoutState === 1
+                readonly property bool moving: workoutState === 0 || workoutState === 3
                 property int lastState: 2
                 // A new set of buttons fades in and ignores a tap that begins in its first 300 ms (the double
                 // tap time of Android): the second tap of a double tap would otherwise land on another button
@@ -117,7 +117,8 @@ Page {
                 // the first" would end the workout. The longest when the belt has come to rest: the wide Start
                 // comes where Stop was, seconds after the tap
                 onWorkoutStateChanged: {
-                    arrive(workoutState === 2 && lastState === 3 ? 1000 : (moving ? 600 : 300))
+                    arrive(workoutState === 2 && lastState === 3 ? 1000
+                                                                 : (workoutState === 0 || workoutState === 3 ? 600 : 300))
                     lastState = workoutState
                 }
                 // Longer here: a button comes where Bluetooth was, and a finger may be on its way to it
