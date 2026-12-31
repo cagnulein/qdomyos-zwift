@@ -80,6 +80,10 @@ This setup was confirmed on a Horizon 7.4AT to correct the displayed km/h value 
 
 Because **Speed Gain** also participates in QZ's treadmill speed-control path, verify both directions after changing it: manually set a simple treadmill speed and confirm QZ displays the same value, then start a Peloton treadmill workout and confirm an automatically requested speed produces the expected treadmill speed.
 
+**Newer experimental alternative:** QZ 2.22 TestFlight build 1857 from [draft PR #5051](https://github.com/cagnulein/qdomyos-zwift/pull/5051) adds a protocol-specific speed-unit setting. For a console whose proprietary speed values are already in km/h, leave **Force Using FTMS** off and set **Horizon 7.4AT speed is in miles** off. This is separate from the display units. Review any Speed Gain previously used solely to compensate for the incorrect conversion; do not apply the conversion correction twice.
+
+A Horizon 7.4AT owner tested this iOS build with those settings: speed in QZ matched the console, speed commands worked in both directions, and manual incline changes stayed in sync. A subsequent short Zwift run also confirmed correct reported speed and physical automatic incline changes, with no further incline commands after Stop. Peloton automatic speed on this experimental build and FTMS mode were not tested. The older workaround above remains relevant to builds without the new setting; this TestFlight result does not establish stable-store availability.
+
 ## My Adidas T-800 High Incline shows an incline 6% higher in QZ, or ignores QZ speed/incline controls. How do I fix it?
 
 The Adidas T-800 High Incline has a **-6% to +40%** incline range. QZ has dedicated handling for this range, so do not compensate for the +6% mismatch with the generic **Treadmill Inclination Offset** setting.
@@ -428,7 +432,7 @@ A ProForm Power 995i owner using QZ 2.20.29 on Android could read live speed and
 2. Fully close QZ and any competing iFIT app, restart QZ and wait for the connection to finish.
 3. With the belt unoccupied, safety key attached and physical STOP within reach, press **Start in QZ**, then test small manual speed and incline changes. Verify Stop; if anything behaves unexpectedly, use the physical safety controls.
 
-The owner explicitly confirmed physical Start and speed and incline increases/decreases from QZ; the follow-up test also showed speed returning to zero following QZ Stop. This is a confirmed short Android experimental-profile test, not a guarantee of other 995i console revisions, automatic Zwift workouts, iOS or stable-store availability.
+The owner explicitly confirmed physical Start and speed and incline increases/decreases from QZ; the follow-up test also showed speed returning to zero following QZ Stop. The same owner subsequently confirmed that Zwift could communicate with and control the treadmill through QZ. Specific Zwift control modes and complete automatic workouts were not separately verified. These are confirmed Android experimental-profile results for that 995i console, not a guarantee for other console revisions, iOS or stable-store availability.
 
 ## My ProForm 905 CST connects to QZ, but its speed and incline controls do not respond. What should I try?
 
@@ -462,3 +466,13 @@ An Android tester using the PR's test APK inspected the exported FIT file after 
 A Sole F80 manufactured in the first quarter of 2019, with console firmware V1.0, was tested using QZ 2.20.29 on Android. With the dedicated Sole driver, **Inclination (experimental)** enabled and **Fast Inclination (experimental)** disabled under Sole Treadmill Options, the owner confirmed correct live speed, distance and incline. Keep the **FTMS Treadmill** selection disabled to use the dedicated driver in this setup.
 
 The owner also tested the dedicated driver and the forced FTMS profile: neither changed physical speed or incline remotely. The original Sole Fitness app could send a selected workout program and duration to that console, but did not offer direct speed or incline adjustment. Telemetry compatibility does not imply remote control, and these results do not prove that all F80 console revisions are limited or that a firmware update would enable control.
+
+## Why does my Kettler Alpha Run treadmill connect as an elliptical or show zero metrics?
+
+The **KETTLER TREADMILL** Bluetooth name is shared across Alpha Run consoles. Older QZ builds could incorrectly route it to the elliptical driver. The discovery correction is in [merged PR #6088](https://github.com/cagnulein/qdomyos-zwift/pull/6088).
+
+- In QZ, clear any stale **Settings > Advanced Settings > Manual Device** selection by choosing **Disabled**, save and fully close QZ. Put the treadmill in **APP Mode**, close other fitness apps and look for **KETTLER TREADMILL** when reopening QZ.
+- **Alpha Run 800:** QZ initially selected a Life Fitness treadmill profile rather than the Kettler. After selecting the correct treadmill and installing a newer iOS test build, the owner confirmed that speed and incline could be changed from QZ and from the console. Other metrics and automatic workouts were not separately tested.
+- **Alpha Run 600:** with iOS TestFlight build 1848 and **Force Using FTMS** enabled, an owner confirmed clean treadmill-only discovery and correct live speed, distance, pace and calories. Physical incline accepted manual commands, but the treadmill did not report actual incline in its FTMS data, so the QZ incline tile remained at zero. The same firmware rejected the FTMS target-speed command as unsupported. Do not assume QZ can control the belt speed or report actual incline on this console just because incline commands work.
+
+These are separate hardware results, not a promise of identical control support across the Alpha Run range. Verify the available controls with the belt unoccupied, safety key attached and physical stop within reach.
