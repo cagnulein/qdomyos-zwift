@@ -1719,15 +1719,22 @@ bool ftmsbike::shouldUseCalculatedResistanceFallback(const QDateTime &now) {
 }
 
 void ftmsbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    handleNotification(characteristic.uuid(), newValue,
+                       toputureFitShowService && sender() == toputureFitShowService);
+}
+
+// Keep the transport gate ahead of queue completion and metric integration.
+// Normalized vendor status goes straight to processCharacteristic, not back here.
+void ftmsbike::handleNotification(const QBluetoothUuid &uuid, const QByteArray &newValue, bool fromVendorService) {
     if (toputureFitShowMode) {
-        if (sender() == toputureFitShowService && characteristic.uuid() == QBluetoothUuid((quint16)0xfff1)) {
+        if (fromVendorService && uuid == QBluetoothUuid((quint16)0xfff1)) {
             processToputureFitShow(newValue);
             return;
         }
         // FFF1 is the authoritative cadence/speed/level source in this mode.
         // Mixing the two transports double-counts distance and overwrites watts.
-        if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ad2) ||
-            characteristic.uuid() == QBluetoothUuid((quint16)0x2ace))
+        if (uuid == QBluetoothUuid((quint16)0x2ad2) ||
+            uuid == QBluetoothUuid((quint16)0x2ace))
             return;
     }
     if (isWriting && currentWriteWaitingForResponse && sender() == currentWriteService) {
@@ -1737,13 +1744,13 @@ void ftmsbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
             static_cast<uint8_t>(writeBuffer->at(0)) == FTMS_REQUEST_CONTROL;
         if ((!uses16BitResistanceForDevice(bluetoothDevice.name()) && !domyosRecoveryAck) ||
             (writeBuffer && !writeBuffer->isEmpty() &&
-             isMatchingFtmsControlResponse(characteristic.uuid(), newValue,
+             isMatchingFtmsControlResponse(uuid, newValue,
                                            (uint8_t)writeBuffer->at(0)))) {
             completeCurrentWrite();
         }
     }
 
-    processCharacteristic(characteristic.uuid(), newValue);
+    processCharacteristic(uuid, newValue);
 }
 
 void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {

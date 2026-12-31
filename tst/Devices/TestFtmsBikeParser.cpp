@@ -609,6 +609,18 @@ class FtmsBikeSimulationReplayTestAccess {
     static void setNativeGearObserved(ftmsbike &bike, bool observed) {
         bike.R200_nativeGearObserved = observed;
     }
+    static void configureTransport(ftmsbike &bike, const QString &name, bool enabled) {
+        bike.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
+        bike.TOPUTURE_TEB5 = ftmsbike::usesToputureFitShowForDevice(name, true);
+        bike.toputureFitShowMode = ftmsbike::usesToputureFitShowForDevice(name, enabled);
+        bike.toputureFitShowSubscribed = bike.toputureFitShowMode;
+        bike.toputureFitShowClock.start();
+    }
+    static void notify(ftmsbike &bike, quint16 uuid, const char *hex, bool vendor = false) {
+        bike.handleNotification(QBluetoothUuid(uuid), QByteArray::fromHex(hex), vendor);
+    }
+    static int vendorLevel(ftmsbike &bike) { return bike.toputureFitShowControl.observedLevel(); }
+    static int power(ftmsbike &bike) { return int(bike.m_watt.value()); }
     static void useVendorControl(ftmsbike &bike, bool enabled) { bike.toputureFitShowMode = enabled; }
     static void setFsIb50(ftmsbike &bike, bool enabled) { bike.FS_IB50 = enabled; }
 
@@ -1283,4 +1295,63 @@ TEST(ToputureFitShow, ObservedLevelWithoutAckDoesNotRetryAndNextTargetWorks) {
     control.observe(8, 2750);
     EXPECT_EQ(0, control.inFlightLevel());
     EXPECT_EQ(0, control.failedLevel());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, RecordedMixedNotificationsChooseExactlyOneTransport) {
+    // Real TEB5 notifications: native 2AD2 (Dec 9), FFF1 (Dec 14).
+    // Both arrive on some consoles. A dropped packet must not add another crank.
+    const char *native = "540bbe057200000000cf000000ffffff000100";
+    const char *status = "024202080708460000e5080000ec03";
+    settings.qsettings.setValue(QZSettings::speed_power_based, false);
+    settings.qsettings.setValue(QZSettings::toputure_teb1, false);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+    settings.qsettings.setValue(QZSettings::watt_offset, 0.0);
+    for (bool enabled : {false, true}) {
+        SimulationReplayTestBike bike;
+        Access::stopTimer(bike);
+        Access::configureTransport(bike, QStringLiteral("Toputure TEB5"), enabled);
+        const auto initial = bike.currentCrankRevolutions();
+        Access::notify(bike, 0x2ad2, native);
+        EXPECT_EQ(initial + (enabled ? 0 : 1), bike.currentCrankRevolutions());
+        Access::notify(bike, 0xfff1, status, true);
+        EXPECT_EQ(initial + 1, bike.currentCrankRevolutions());
+        EXPECT_NEAR(enabled ? 18.0 : 14.7, bike.currentSpeed().value(), 0.01);
+        EXPECT_EQ(enabled ? 70 : 57, bike.currentCadence().value());
+        EXPECT_EQ(enabled ? 228 : 207, Access::power(bike));
+        EXPECT_EQ(enabled ? 8 : 0, Access::vendorLevel(bike));
+        if (enabled) {
+            EXPECT_EQ(8, bike.currentResistance().value());
+            Access::notify(bike, 0x2ad2, "21001400");
+            Access::notify(bike, 0x2ace, "00000000");
+            Access::notify(bike, 0x2ad2, native);
+            Access::notify(bike, 0xfff1, "024202b8061643000059070000f503", false);
+            EXPECT_EQ(initial + 1, bike.currentCrankRevolutions());
+            EXPECT_EQ(8, bike.currentResistance().value());
+            EXPECT_EQ(228, Access::power(bike));
+        }
+        EXPECT_TRUE(bike.writes.isEmpty());
+    }
+}
+
+TEST_F(FtmsSimulationGearReplayTest, VendorOptionDoesNotRedirectOtherFtmsBikes) {
+    // Captured KICKR frame from replay-ftms-bike-kickr.csv.
+    settings.qsettings.setValue(QZSettings::speed_power_based, false);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+    settings.qsettings.setValue(QZSettings::watt_offset, 0.0);
+    for (bool enabled : {false, true}) {
+        SimulationReplayTestBike bike;
+        Access::stopTimer(bike);
+        Access::configureTransport(bike, QStringLiteral("KICKR CORE"), enabled);
+        Access::notify(bike, 0x2ad2, "4400d80274004300");
+        Access::notify(bike, 0xfff1, "024202080708460000e5080000ec03", true);
+        EXPECT_EQ(0, Access::vendorLevel(bike));
+        EXPECT_NEAR(7.28, bike.currentSpeed().value(), 0.01);
+        EXPECT_EQ(58, bike.currentCadence().value());
+        EXPECT_EQ(67, Access::power(bike));
+        EXPECT_TRUE(bike.writes.isEmpty());
+    }
 }

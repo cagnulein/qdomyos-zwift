@@ -174,6 +174,7 @@ class ftmsbike : public bike {
     QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
     friend class FtmsBikeLogReplayAccess;
+    void handleNotification(const QBluetoothUuid &uuid, const QByteArray &newValue, bool fromVendorService);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
