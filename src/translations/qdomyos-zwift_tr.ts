@@ -33,6 +33,25 @@
         <source>Show AVG and MAX</source>
         <translation>Ort. ve maks. göster</translation>
     </message>
+    <message>
+        <source>Look</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Kalan</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Yapılan</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Halka</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -817,6 +836,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Hız hedefini düzenle</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Hedefi düzenle</translation>
     </message>
 </context>
 <context>
@@ -3615,6 +3638,53 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>dk</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Hedef:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Mesafe</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Süre</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Azalt</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Artır</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>“Hedef” kutucuğu ne kadar kaldığını gösterir. Hedef, antrenmanı durdurmaz.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Hedef yok</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5340,6 +5410,59 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Hedef kad. (atl./dk)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 kaldı</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Hedefe ulaşıldı</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>kaldı</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>yaklaşık %1 dk kaldı</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 dk</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Hedef: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%%1 tamamlandı</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Hedefe ulaşıldı: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Hedef kaydedildi. Kutucuğu, ekipman bağlanınca görünür.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5944,6 +6067,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
     <message>
         <source>Build %1 UTC</source>
         <translation>Derleme %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
     </message>
 </context>
 <context>
@@ -11329,6 +11456,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Yalnızca koşu bandı. Seçilen sürede hedef ortalamaya ulaşmak için gereken hızı gösterir. Hedefleri değiştirmek için kutucuğa dokunun; koşu bandını kontrol etmez.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Antrenman hedefinden kalan mesafe veya süre. Hedefi menüdeki “Antrenman hedefi” ile veya kutucuğa dokunarak seçin.</translation>
     </message>
 </context>
 <context>

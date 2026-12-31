@@ -33,6 +33,25 @@
         <source>Show AVG and MAX</source>
         <translation>Zobraziť priem. a max.</translation>
     </message>
+    <message>
+        <source>Look</source>
+        <translation>Vzhľad</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Zostáva</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Prejdené</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Krúžok</translation>
+    </message>
 </context>
 <context>
     <name>ChartsEndWorkoutForm.ui</name>
@@ -801,6 +820,10 @@ Chcete zapnúť požadované služby?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Upraviť cieľ rýchlosti</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Upraviť cieľ</translation>
     </message>
 </context>
 <context>
@@ -3587,6 +3610,53 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cieľ tréningu</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Cieľ:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Vzdialenosť</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Čas</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Znížiť</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Zvýšiť</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Dlaždica „Cieľ“ ukazuje, koľko zostáva. Cieľ tréning neukončí.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Uložiť</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Zrušiť</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez cieľa</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5294,6 +5364,59 @@ a reštartujte QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cieľ. kadencia (sk./min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>z %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 zostáva</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Cieľ splnený</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>zostáva</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 z %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>ešte asi %1 min</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Cieľ: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % hotovo</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Cieľ splnený: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Cieľ je uložený. Jeho dlaždica sa zobrazí po pripojení zariadenia.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5872,6 +5995,10 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
     <message>
         <source>Build %1 UTC</source>
         <translation>Zostava %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cieľ tréningu</translation>
     </message>
 </context>
 <context>
@@ -11229,6 +11356,14 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Len bežecký pás. Zobrazuje rýchlosť potrebnú na dosiahnutie cieľového priemeru v zvolenom čase. Ťuknutím na dlaždicu zmeníte ciele; pás neovláda.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cieľ tréningu</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Koľko zostáva do cieľa tréningu: vzdialenosť alebo čas. Cieľ vyberiete položkou „Cieľ tréningu“ v ponuke alebo ťuknutím na dlaždicu.</translation>
     </message>
 </context>
 <context>
