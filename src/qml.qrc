@@ -41,6 +41,7 @@
         <file>inner_templates/chartjs/chartjs-adapter-moment.js</file>
         <file>inner_templates/chartjs/chartjs-plugin-annotation.min.js</file>
         <file>inner_templates/chartjs/chartjs.3.4.1.min.js</file>
+        <file>inner_templates/chartjs/chartjs.3.9.1.min.js</file>
         <file>inner_templates/chartjs/dochart.js</file>
         <file>inner_templates/chartjs/globals.js</file>
         <file>inner_templates/chartjs/qzcharttheme.js</file>

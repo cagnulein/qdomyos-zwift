@@ -96,7 +96,7 @@ void treadmill::changeSpeed(double speed) {
         requestSpeed = (speed * m_difficult) + m_difficult_offset;
     if (closedLoopEnabled && autoResistanceEnable && requestSpeed >= 5.0 &&
         m_lastRawSpeedRequested >= 5.0) {
-        m_runnController.start(RequestedSpeed.value(), requestSpeed, QDateTime::currentMSecsSinceEpoch());
+        m_runnController.start(RequestedSpeed.value(), requestSpeed, QZClock::currentMSecsSinceEpoch());
         qDebug() << "Runn closed-loop: requested" << m_lastRawSpeedRequested
                  << "motor target" << m_runnController.target()
                  << "initial motor command" << requestSpeed;
@@ -181,7 +181,7 @@ void treadmill::updateRunnClosedLoop() {
         m_runnController.reset();
         return;
     }
-    const std::int64_t now = QDateTime::currentMSecsSinceEpoch();
+    const std::int64_t now = QZClock::currentMSecsSinceEpoch();
     const std::int64_t age = now - rawSpeed.lastChanged().toMSecsSinceEpoch();
     // Only devices updating rawSpeed through parseSpeed() expose independent
     // machine feedback. Without that, never issue a blind motor correction.
@@ -216,7 +216,7 @@ void treadmill::updateRunnClosedLoop() {
 void treadmill::onTrainingProgramTransition() {
     targetWatts = -1;
     m_followPowerLastSpeedWhenTargetSet = -1;
-    m_followPowerSuppressedUntil = QDateTime::currentDateTime().addMSecs(5000);
+    m_followPowerSuppressedUntil = QZClock::currentDateTime().addMSecs(5000);
     qDebug() << "Training program transition detected - temporarily suspending power-follow speed adjustments";
 }
 metric treadmill::currentInclination() { return Inclination; }
@@ -228,7 +228,7 @@ double treadmill::minStepSpeed() { return 0.5; }
 
 void treadmill::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
 
-    QDateTime current = QDateTime::currentDateTime();
+    QDateTime current = QZClock::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
     bool power_as_treadmill =
@@ -308,7 +308,8 @@ uint16_t treadmill::wattsCalc(double weight, double speed, double inclination) {
         double VO2A = (VO2R * weight) / 1000.0;
         double hwatts = 75 * VO2A;
         double vwatts = ((9.8 * weight) * (inclination / 100.0));
-        watts = hwatts + vwatts;
+        // slow on a decline the sum is negative
+        watts = qMax(0.0, hwatts + vwatts);
     }
     return watts;
 }
@@ -524,7 +525,7 @@ void treadmill::cadenceSensor(uint8_t cadence) {
     if (Cadence.value() > 0 || cadence > 0) {
         evaluateStepCount();
     }
-    lastCadenceSensorMs = QDateTime::currentMSecsSinceEpoch();
+    lastCadenceSensorMs = QZClock::currentMSecsSinceEpoch();
     Cadence.setValue(cadence);
 }
 void treadmill::powerSensor(uint16_t power) {
@@ -551,7 +552,8 @@ void treadmill::powerSensor(uint16_t power) {
             }
         }
     }
-    m_watt.setValue(power + vwatts, false);
+    m_sensorPowerLostOnDecline = power > 0 && power + vwatts <= 0;
+    m_watt.setValue(qMax(0.0, power + vwatts), false);
 }
 
 void treadmill::speedSensor(double speed) {
@@ -824,7 +826,7 @@ void treadmill::evaluateStepCount(bool cadenceAlreadyInStepsPerMinute) {
     QSettings settings;
     const double stepGain = settings.value(QZSettings::step_gain, QZSettings::default_step_gain).toDouble();
     StepCount += stepCountIncrement(Speed.value(), Cadence.value(),
-                                   Cadence.lastChanged().msecsTo(QDateTime::currentDateTime()),
+                                   Cadence.lastChanged().msecsTo(QZClock::currentDateTime()),
                                    stepGain, cadenceAlreadyInStepsPerMinute);
 }
 
@@ -961,13 +963,13 @@ bool treadmill::simulateInclinationWithSpeed() {
         if (requestInclination != -100) {
             qDebug() << QStringLiteral("treadmill_simulate_inclination_with_speed enabled!") << requestInclination
                      << requestSpeed << m_lastRawSpeedRequested;
-            if (requestSpeed != -1) {
-                requestSpeed =
-                    wattsCalc(w, requestSpeed, requestInclination) * requestSpeed / wattsCalc(w, requestSpeed, 0);
-            } else if (m_lastRawSpeedRequested != -1) {
-                requestSpeed = wattsCalc(w, m_lastRawSpeedRequested, requestInclination) * m_lastRawSpeedRequested /
-                               wattsCalc(w, m_lastRawSpeedRequested, 0);
-            }
+            const double speed = requestSpeed != -1 ? requestSpeed : m_lastRawSpeedRequested;
+            const uint16_t flatWatts = wattsCalc(w, speed, 0);
+            const uint16_t slopeWatts = wattsCalc(w, speed, requestInclination);
+            // The formula goes down to 0 on a decline, and that almost stopped the belt. The measured cost of walking and
+            // running does not fall below about half of the flat (Minetti 2002, doi 10.1152/japplphysiol.01177.2001)
+            if (flatWatts > 0)
+                requestSpeed = qMax(slopeWatts * speed / flatWatts, speed / 2);
         }
         requestInclination = -100;
         return true;
@@ -985,7 +987,7 @@ bool treadmill::followPowerBySpeed() {
             .toBool();
     double w = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
     if (treadmill_follow_wattage) {
-        if (m_followPowerSuppressedUntil.isValid() && QDateTime::currentDateTime() < m_followPowerSuppressedUntil) {
+        if (m_followPowerSuppressedUntil.isValid() && QZClock::currentDateTime() < m_followPowerSuppressedUntil) {
             m_followPowerLastInclination = currentInclination().value();
             return false;
         }
@@ -1000,11 +1002,25 @@ bool treadmill::followPowerBySpeed() {
             m_followPowerLastSpeedWhenTargetSet = -1;
         }
 
-        if (currentInclination().value() != m_followPowerLastInclination && wattsMetric().value() != 0) {
+        // 0 is no data, except when a steep decline takes all the power: then a faster belt can give it back
+        const bool noPowerOnDecline =
+            currentSpeed().value() > 0 &&
+            (powerReceivedFromPowerSensor
+                 ? m_sensorPowerLostOnDecline
+                 : currentInclination().value() < 0 &&
+                       wattsCalc(w, currentSpeed().value(), currentInclination().value()) == 0);
+        if (currentInclination().value() != m_followPowerLastInclination &&
+            (wattsMetric().value() != 0 || noPowerOnDecline)) {
 
             // If not following power mode, calculate new target from current values
             if (targetWatts == -1) {
                 targetWatts = wattsCalc(w, currentSpeed().value(), m_followPowerLastInclination);
+                if (targetWatts <= 0) {
+                    // slow on a decline there was no power to keep
+                    targetWatts = -1;
+                    m_followPowerLastInclination = currentInclination().value();
+                    return false;
+                }
                 m_followPowerLastSpeedWhenTargetSet = currentSpeed().value();
                 qDebug() << "Starting power following mode with target watts:" << targetWatts
                          << "speed:" << m_followPowerLastSpeedWhenTargetSet;

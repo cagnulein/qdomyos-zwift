@@ -2,6 +2,7 @@
 
 #include "Tools/testsettings.h"
 #include "devices/bluetooth.h"
+#include "devices/deviceregistry.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
 #include "qzsettings.h"
@@ -113,5 +114,81 @@ TEST(FtmsBikeDataHint, FtmsBikeConnectsTheMatrixBike) {
         bluetoothDevice.restart();
     }
 
+    testSettings.deactivate();
+}
+
+TEST(FtmsBikeRestrictedStartup, SunnyPrefixAndManualSupportAreIndependent) {
+    for (const QString &name : {QStringLiteral("SF-B1805 SMART"), QStringLiteral("sf-b1805smart"),
+                                QStringLiteral("SF-B1805 SMART 1234")}) {
+        EXPECT_TRUE(DeviceRegistry::requiresRestrictedFtmsBikeStartup(name));
+        EXPECT_TRUE(DeviceRegistry::requiresRestrictedFtmsBikeStartup(name, true));
+    }
+    for (const QString &name : {QStringLiteral("SF-B1806 SMART"), QStringLiteral("Sunny SF-B1000"),
+                                QStringLiteral("HAMMER"), QStringLiteral("OtherFTMS"), QString()}) {
+        EXPECT_FALSE(DeviceRegistry::requiresRestrictedFtmsBikeStartup(name));
+        EXPECT_TRUE(DeviceRegistry::requiresRestrictedFtmsBikeStartup(name, true)); // Existing manual opt-in.
+    }
+}
+
+TEST(FtmsBikeRestrictedStartup, SunnyRoutesThroughTheExistingFtmsDriver) {
+    TestSettings testSettings(QStringLiteral("Roberto Viola"), QStringLiteral("QDomyos-Zwift FTMS Restricted Startup"));
+    testSettings.activate();
+    testSettings.qsettings.clear();
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+    testSettings.qsettings.setValue(QZSettings::hammer_racer_s, false);
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    const auto address = QBluetoothUuid(QStringLiteral("b8f79bac-32e5-11ed-a261-0242ac120002"));
+    for (const QString &name : {QStringLiteral("SF-B1805 SMART"), QStringLiteral("sf-b1805smart"),
+                                QStringLiteral("SF-B1805 SMART 1234")}) {
+        QBluetoothDeviceInfo info(address, name, 0);
+        const auto *entry = DeviceRegistry::match(info);
+        ASSERT_NE(entry, nullptr);
+        EXPECT_EQ(entry->id, QStringLiteral("ftmsbike"));
+        bluetooth bluetoothDevice(options);
+        EXPECT_NE(dynamic_cast<ftmsbike *>(routeWithFtmsBike(testSettings, bluetoothDevice,
+                                                             QZSettings::default_ftms_bike, name)), nullptr);
+        bluetoothDevice.restart();
+    }
+
+    // Other Sunny names remain unknown by default, but explicitly selecting one
+    // in the existing FTMS Bike setting continues to work.
+    const QString other = QStringLiteral("SF-B1806 SMART");
+    QBluetoothDeviceInfo otherInfo(address, other, 0);
+    const auto *otherEntry = DeviceRegistry::match(otherInfo);
+    EXPECT_TRUE(otherEntry == nullptr || otherEntry->id != QStringLiteral("ftmsbike"));
+    {
+        bluetooth bluetoothDevice(options);
+        EXPECT_EQ(dynamic_cast<ftmsbike *>(routeWithFtmsBike(testSettings, bluetoothDevice,
+                                                             QZSettings::default_ftms_bike, other)), nullptr);
+        bluetoothDevice.restart();
+    }
+    {
+        testSettings.qsettings.setValue(QZSettings::ftms_bike, other);
+        const auto *entry = DeviceRegistry::match(otherInfo);
+        ASSERT_NE(entry, nullptr);
+        EXPECT_EQ(entry->id, QStringLiteral("ftmsbike"));
+        bluetooth bluetoothDevice(options);
+        EXPECT_NE(dynamic_cast<ftmsbike *>(routeWithFtmsBike(testSettings, bluetoothDevice, other, other)), nullptr);
+        bluetoothDevice.restart();
+    }
+
+    // Explicit FTMS Rower selection still excludes the FTMS-bike branch.
+    const QString sunny = QStringLiteral("SF-B1805 SMART");
+    testSettings.qsettings.setValue(QZSettings::ftms_bike, QZSettings::default_ftms_bike);
+    testSettings.qsettings.setValue(QZSettings::ftms_rower, sunny);
+    QBluetoothDeviceInfo sunnyInfo(address, sunny, 0);
+    const auto *rowerEntry = DeviceRegistry::match(sunnyInfo);
+    EXPECT_TRUE(rowerEntry == nullptr || rowerEntry->id != QStringLiteral("ftmsbike"));
+    {
+        bluetooth bluetoothDevice(options);
+        EXPECT_EQ(dynamic_cast<ftmsbike *>(routeWithFtmsBike(testSettings, bluetoothDevice,
+                                                             QZSettings::default_ftms_bike, sunny)), nullptr);
+        bluetoothDevice.restart();
+    }
     testSettings.deactivate();
 }

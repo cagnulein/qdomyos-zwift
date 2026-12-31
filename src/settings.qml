@@ -3226,6 +3226,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property real required_speed_3_target_average_kmh: 10.0
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
+            property bool sportplus_sp_mr_009_ie: false
 
         }
 
@@ -16564,6 +16565,17 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+                    IndicatorOnlySwitch {
+                        text: qsTr("SportPlus SP-MR-009-iE")
+                        checked: settings.sportplus_sp_mr_009_ie
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.sportplus_sp_mr_009_ie = checked;
+                            window.settings_restart_to_apply = true;
+                        }
+                        Accessible.onPressAction: { toggle(); settings.sportplus_sp_mr_009_ie = checked; window.settings_restart_to_apply = true; }
                     }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")

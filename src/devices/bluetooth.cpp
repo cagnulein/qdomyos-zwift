@@ -1573,6 +1573,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 continue;
             }
+            const bool cardiofitRower = DeviceRegistry::isCardiofitRower(deviceName, settings);
             // Some Hammer Speed Race S bikes advertise a four-digit prefix, e.g. "4864 RACER S".
             // Keep plain "RACER S" on the existing Kettler/Stages paths.
             bool isNumericRacerS = deviceName.length() == 12 && upperDeviceName.endsWith(QStringLiteral(" RACER S"));
@@ -2923,6 +2924,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 kettlerRacerSBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(kettlerRacerSBike);
             } else if (((b.name().startsWith("FS-") && hammerRacerS && !fitshow_rower) ||
+                        DeviceRegistry::requiresRestrictedFtmsBikeStartup(b.name()) ||
                         b.name().toUpper().startsWith("HS-5000L") ||
                         (b.name().toUpper().startsWith(QStringLiteral("ICONSOLE+")) && toorx_ftms ) ||
                         (b.name().toUpper().startsWith("DI") && b.name().length() == 2) || // Elite smart trainer #1682
@@ -3687,7 +3689,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 connect(sportsTechRower, &sportstechrower::debug, this, &bluetooth::debug);
                 sportsTechRower->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsTechRower);
-            } else if ((b.name().toUpper().startsWith(QStringLiteral("CARDIOFIT")) ||
+            } else if (((upperDeviceName.startsWith(QStringLiteral("CARDIOFIT")) && !cardiofitRower) ||
                         ((b.name().toUpper().startsWith(QStringLiteral("HT")) && b.name().length() == 10) &&
                          ftms_bike.contains(QZSettings::default_ftms_bike)) ||
                         (b.name().toUpper().contains(QStringLiteral("CARE")) &&
@@ -3709,14 +3711,15 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // SLOT(inclinationChanged(double)));
                 sportsPlusBike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(sportsPlusBike);
-            } else if (((b.name().toUpper().contains(QStringLiteral("CARE")) && b.name().length() >= 12 &&
+            } else if ((cardiofitRower ||
+                        (b.name().toUpper().contains(QStringLiteral("CARE")) && b.name().length() >= 12 &&
                          !sportsplusbike::isCareSportsPlusBike13Name(b.name()) &&
                          !b.name().toUpper().startsWith(QStringLiteral("CARE11216+"))) ||  // CARE968300122, CARE10692135
                        (b.name().toUpper().startsWith(QStringLiteral("VMAX"))))
                        && !sportsPlusRower && filter) {
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
-                sportsPlusRower = new sportsplusrower(noWriteResistance, noHeartService);
+                sportsPlusRower = new sportsplusrower(noWriteResistance, noHeartService, cardiofitRower);
                 // stateFileRead();
                 emit deviceConnected(b);
                 connect(sportsPlusRower, &bluetoothdevice::connectedAndDiscovered, this,

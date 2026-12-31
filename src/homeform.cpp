@@ -3818,6 +3818,13 @@ bool homeform::openSupportEmail(const QString &subject, QString body, const QStr
 
 
 homeform::~homeform() {
+#ifndef Q_OS_IOS
+    // These objects use iphone_server/cache and callbacks into this form; stop them
+    // before the member server and cache are destroyed.
+    delete iphone_browser;
+    delete iphone_resolver;
+    delete iphone_socket;
+#endif
     // Cleanup FIT backup thread
     if (fitBackupThread && fitBackupThread->isRunning()) {
         fitBackupThread->quit();

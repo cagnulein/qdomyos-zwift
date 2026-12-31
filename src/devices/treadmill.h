@@ -143,6 +143,8 @@ class treadmill : public bluetoothdevice {
     bool callingFromFollowPower = false;  // Flag to track if change comes from followPowerBySpeed
     double targetWatts = -1;              // Target watts to maintain during power following
     double m_followPowerLastInclination = 0;
+    // the last power of the sensor was used up by the inclination added to it
+    bool m_sensorPowerLostOnDecline = false;
     double m_followPowerLastSpeedWhenTargetSet = -1;
     QDateTime m_followPowerSuppressedUntil;
 

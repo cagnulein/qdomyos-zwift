@@ -104,6 +104,7 @@ protected:
         double pendingSpeed() const { return requestSpeed; }
         void clearSpeed() { requestSpeed = -1; }
         void setControllerTarget(double speed) { requestSpeed = speed; }
+        void setPhysicalSpeed(double speed) { rawSpeed = speed; }
         bool recording = false;
         QList<QByteArray> writes;
     protected:
@@ -224,7 +225,38 @@ protected:
         }
         return result;
     }
+    int inclineSent(TestTreadmill &treadmill, double incline) {
+        clearQueue(treadmill);
+        treadmill.forceSpeedOrIncline(1.0, incline);
+        const QByteArray command = queued(treadmill);
+        return command.size() == 5 ? int8_t(command.at(4)) : -100;
+    }
+    bool inclineIgnored(const TestTreadmill &treadmill) { return treadmill.inclineIgnored; }
+    void setNoblePro(TestTreadmill &treadmill) { treadmill.noblepro_connected = true; }
+    void setAutoClockTimes(TestTreadmill &treadmill, qint64 start, qint64 stop) {
+        treadmill.lastStart = start;
+        treadmill.lastStop = stop;
+    }
 };
+
+TEST_F(FitShowTreadmillFeedbackTest, AutoTransitionsUsePhysicalSpeedAndSimulatedClock) {
+    struct ResetClock { ~ResetClock() { QZClock::useRealTime(); } } resetClock;
+    QZClock::simulate(100000);
+    TestTreadmill treadmill;
+    setAutoClockTimes(treadmill, 100000, 100000);
+    treadmill.setPhysicalSpeed(0);
+    EXPECT_FALSE(treadmill.autoPauseWhenSpeedIsZero());
+    EXPECT_FALSE(treadmill.autoStartWhenSpeedIsGreaterThenZero());
+    QZClock::simulate(110001);
+    EXPECT_TRUE(treadmill.autoPauseWhenSpeedIsZero());
+    treadmill.setPhysicalSpeed(2);
+    EXPECT_FALSE(treadmill.autoPauseWhenSpeedIsZero());
+    EXPECT_FALSE(treadmill.autoStartWhenSpeedIsGreaterThenZero());
+    QZClock::simulate(125001);
+    EXPECT_TRUE(treadmill.autoStartWhenSpeedIsGreaterThenZero());
+    treadmill.setPhysicalSpeed(0);
+    EXPECT_FALSE(treadmill.autoStartWhenSpeedIsGreaterThenZero());
+}
 
 TEST_F(FitShowTreadmillFeedbackTest, PauseCancelsQueuedAndInflightMotionOnRealUpdate) {
     for (int profile = 0; profile != 3; ++profile) {
@@ -378,6 +410,68 @@ TEST_F(FitShowTreadmillFeedbackTest, SafetyAndErrorRemovePendingMotion) {
         EXPECT_FALSE(queued(treadmill).contains(QByteArray::fromHex("5301")));
         EXPECT_FALSE(queued(treadmill).contains(QByteArray::fromHex("5302")));
     }
+}
+
+// The Trinfit T15 Pro of #4808: "02 50 03 28 fb 02 82 03" is 40 % to -5 %. With the minimum read as 251 every
+// command was -5
+TEST_F(FitShowTreadmillFeedbackTest, DeclineOfTheConsoleIsTheMinimum) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("02500328fb028203"));
+    EXPECT_EQ(3, inclineSent(treadmill, 3));
+    EXPECT_EQ(0, inclineSent(treadmill, 0));
+    EXPECT_EQ(-4, inclineSent(treadmill, -4));
+    EXPECT_EQ(-5, inclineSent(treadmill, -10));
+    EXPECT_EQ(40, inclineSent(treadmill, 50));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, ConsoleWithoutDeclineStopsAtZero) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    EXPECT_EQ(3, inclineSent(treadmill, 3));
+    EXPECT_EQ(0, inclineSent(treadmill, -4));
+    EXPECT_EQ(15, inclineSent(treadmill, 20));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, InclineOutsideTheRangeOfTheConsoleIsIgnored) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("02500328fb028203"));
+    feedRunning(treadmill, 82);
+    EXPECT_DOUBLE_EQ(0.0, treadmill.currentInclination().value());
+    EXPECT_TRUE(inclineIgnored(treadmill));
+    // a speed command repeats the inclination: with 82 it would ask for the maximum, 40 %
+    clearQueue(treadmill);
+    queueSpeedWithFeedbackIncline(treadmill, 1.5);
+    ASSERT_EQ(5, queued(treadmill).size());
+    EXPECT_EQ(0, int8_t(queued(treadmill).at(4)));
+    feedRunning(treadmill, 0xfb);
+    EXPECT_DOUBLE_EQ(-5.0, treadmill.currentInclination().value());
+    EXPECT_FALSE(inclineIgnored(treadmill));
+    feedRunning(treadmill, 82);
+    EXPECT_DOUBLE_EQ(-5.0, treadmill.currentInclination().value());
+    feedRunning(treadmill, 40);
+    EXPECT_DOUBLE_EQ(40.0, treadmill.currentInclination().value());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, InclineIsNotCheckedWithoutTheRangeOfTheConsole) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedRunning(treadmill, 0xfd);
+    EXPECT_DOUBLE_EQ(-3.0, treadmill.currentInclination().value());
+    feedRunning(treadmill, 35);
+    EXPECT_DOUBLE_EQ(35.0, treadmill.currentInclination().value());
+}
+
+// The NoblePro sends the incline in halves: 26 is 13 %, inside its 20 %
+TEST_F(FitShowTreadmillFeedbackTest, HalvesOfTheNobleProAreInsideTheRange) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    setNoblePro(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250031400024503"));
+    feedRunning(treadmill, 26);
+    EXPECT_DOUBLE_EQ(13.0, treadmill.currentInclination().value());
 }
 
 TEST_F(FitShowTreadmillFeedbackTest, SpeedCommandKeepsActualIncline) {

@@ -8,6 +8,7 @@
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
 #include "Tools/testsettings.h"
 #include "homeform.h"
+#include "fitdatabaseprocessor.h"
 #include <QQmlApplicationEngine>
 #include <QEventLoop>
 #include <QDir>
@@ -81,6 +82,59 @@ template <typename Tag, typename Tag::type Member> struct AccessHomeSingletonSlo
     friend typename Tag::type homeSingletonSlot(Tag) { return Member; }
 };
 template struct AccessHomeSingletonSlot<HomeSingletonSlot, &homeform::m_singleton>;
+struct HomeFitProcessorSlot {
+    using type = FitDatabaseProcessor *homeform::*;
+    friend type homeFitProcessorSlot(HomeFitProcessorSlot);
+};
+template <typename Tag, typename Tag::type Member> struct AccessHomeFitProcessorSlot {
+    friend typename Tag::type homeFitProcessorSlot(Tag) { return Member; }
+};
+template struct AccessHomeFitProcessorSlot<HomeFitProcessorSlot, &homeform::fitProcessor>;
+struct ProcessorDatabaseSlot {
+    using type = QSqlDatabase FitDatabaseProcessor::*;
+    friend type processorDatabaseSlot(ProcessorDatabaseSlot);
+};
+template <typename Tag, typename Tag::type Member> struct AccessProcessorDatabaseSlot {
+    friend typename Tag::type processorDatabaseSlot(Tag) { return Member; }
+};
+template struct AccessProcessorDatabaseSlot<ProcessorDatabaseSlot, &FitDatabaseProcessor::db>;
+
+// Declared before the form so its worker outlives the form but not the test.
+class ScopedHomeFitProcessor {
+public:
+    void capture(homeform &form) { processor = form.*homeFitProcessorSlot(HomeFitProcessorSlot{}); }
+    ~ScopedHomeFitProcessor() {
+        if (!processor) return;
+        QThread *worker = processor->thread();
+        QThread *owner = QThread::currentThread();
+        // The processor owns its QThread: it must not delete itself on that thread.
+        QObject::disconnect(worker, &QThread::finished, processor, &QObject::deleteLater);
+        const bool moved = QMetaObject::invokeMethod(processor, [this, owner] {
+            auto &db = processor->*processorDatabaseSlot(ProcessorDatabaseSlot{});
+            db.close();
+            db = QSqlDatabase();
+            processor->moveToThread(owner);
+        }, Qt::BlockingQueuedConnection);
+        EXPECT_TRUE(moved);
+        if (!moved) return;
+        processor->stopProcessing();
+        EXPECT_TRUE(worker->wait());
+        delete processor;
+        EXPECT_FALSE(QSqlDatabase::contains(FitDatabaseProcessor::DB_CONNECTION_NAME));
+    }
+private:
+    FitDatabaseProcessor *processor = nullptr;
+};
+#ifndef Q_OS_IOS
+struct HomeBrowserSlot {
+    using type = QMdnsEngine::Browser *homeform::*;
+    friend type homeBrowserSlot(HomeBrowserSlot);
+};
+template <typename Tag, typename Tag::type Member> struct AccessHomeBrowserSlot {
+    friend typename Tag::type homeBrowserSlot(Tag) { return Member; }
+};
+template struct AccessHomeBrowserSlot<HomeBrowserSlot, &homeform::iphone_browser>;
+#endif
 struct ProgramTimerSlot {
     using type = QTimer trainprogram::*;
     friend type programTimerSlot(ProgramTimerSlot);
@@ -197,7 +251,50 @@ void replayStartupOrdering(int scenario) {
 }
 }
 
+TEST(FitShowProductionReplay, HomeformDestroysIphoneBrowserBeforeItsCache) {
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    QTemporaryDir sandbox;
+    ASSERT_TRUE(sandbox.isValid());
+    struct RestoreDirectory {
+        QString original = QDir::currentPath();
+        ~RestoreDirectory() { QDir::setCurrent(original); }
+    } restoreDirectory;
+    ASSERT_TRUE(QDir::setCurrent(sandbox.path()));
+    TestSettings settings(QStringLiteral("QZ tests"), QStringLiteral("Homeform browser lifetime"));
+    settings.activate(); settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::dircon_yes, false);
+    discoveryoptions options; options.startDiscovery = false; options.logs = false;
+    bluetooth manager(options);
+    QQmlApplicationEngine engine;
+    engine.loadData("import QtQml 2.0\nQtObject { property QtObject home: QtObject { objectName: 'home' } }");
+    ASSERT_FALSE(engine.rootObjects().isEmpty());
+    struct RestoreSingleton {
+        homeform **slot = homeSingletonSlot(HomeSingletonSlot{});
+        homeform *original = *slot;
+        ~RestoreSingleton() { *slot = original; }
+    } restoreSingleton;
+    QPointer<QMdnsEngine::Browser> browser;
+    ScopedHomeFitProcessor history;
+    {
+        homeform form(&engine, &manager);
+        history.capture(form);
+        browser = form.*homeBrowserSlot(HomeBrowserSlot{});
+        ASSERT_FALSE(browser.isNull());
+        auto &program = form.*homeProgramSlot(HomeProgramSlot{});
+        delete program;
+        program = nullptr;
+    }
+    EXPECT_TRUE(browser.isNull());
+    // Avoid leaving a live timer pointing at a destroyed cache in the failing case.
+    delete browser.data();
+#else
+    GTEST_SKIP() << "HomeForm storage is isolated by temporary working directory only on Linux desktop";
+#endif
+}
+
 static void replayHomeformStart(bool withIncline, int invalidateOwner = 0) {
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     QTemporaryDir sandbox;
     ASSERT_TRUE(sandbox.isValid());
     struct RestoreDirectory {
@@ -228,7 +325,9 @@ static void replayHomeformStart(bool withIncline, int invalidateOwner = 0) {
         homeform *original = *slot;
         ~RestoreSingleton() { *slot = original; }
     } restoreSingleton;
+    ScopedHomeFitProcessor history;
     homeform form(&engine, &manager);
+    history.capture(form);
     const QDateTime beforeSpeed = form.*homeSpeedTimeSlot(HomeSpeedTimeSlot{});
     for (QTimer *timer : form.findChildren<QTimer *>(QString(), Qt::FindDirectChildrenOnly)) timer->stop();
     auto &program = form.*homeProgramSlot(HomeProgramSlot{});
@@ -567,6 +666,92 @@ static void replayHomeformStart(bool withIncline, int invalidateOwner = 0) {
     scheduler.stop();
     delete program;
     program = nullptr;
+#else
+    Q_UNUSED(withIncline);
+    Q_UNUSED(invalidateOwner);
+    GTEST_SKIP() << "HomeForm storage is isolated by temporary working directory only on Linux desktop";
+#endif
+}
+
+TEST(FitShowProductionReplay, SimulatedHomeformConvergenceRetainsInvalidInclineAndRearmsRunn) {
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    QTemporaryDir sandbox;
+    ASSERT_TRUE(sandbox.isValid());
+    struct RestoreDirectory { QString original = QDir::currentPath(); ~RestoreDirectory() { QDir::setCurrent(original); } } restoreDirectory;
+    ASSERT_TRUE(QDir::setCurrent(sandbox.path()));
+    struct ResetClock { ~ResetClock() { QZClock::useRealTime(); } } resetClock;
+    QZClock::simulate(1000000);
+    TestSettings settings(QStringLiteral("QZ tests"), QStringLiteral("Fitshow simulated convergence"));
+    settings.activate(); settings.qsettings.clear();
+    settings.qsettings.setValue(QZSettings::continuous_moving, false);
+    settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    settings.qsettings.setValue(QZSettings::dircon_yes, false);
+    settings.qsettings.setValue(QZSettings::stryd_speed_instead_treadmill, true);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Runn"));
+    settings.qsettings.setValue(QZSettings::treadmill_runn_closed_loop, true);
+    discoveryoptions options; options.startDiscovery = false; options.logs = false;
+    bluetooth manager(options);
+    auto *device = new ReplayFitshow(0.8);
+    device->*fitshowFsProfileSlot(FitshowFsProfileSlot{}) = true;
+    manager.*fitshowDeviceSlot(FitshowDeviceSlot{}) = device;
+    QQmlApplicationEngine engine;
+    engine.loadData("import QtQml 2.0\nQtObject { property QtObject home: QtObject { objectName: 'home' } }");
+    ASSERT_FALSE(engine.rootObjects().isEmpty());
+    struct RestoreSingleton { homeform **slot = homeSingletonSlot(HomeSingletonSlot{}); homeform *original = *slot;
+        ~RestoreSingleton() { *slot = original; } } restoreSingleton;
+    ScopedHomeFitProcessor history;
+    homeform form(&engine, &manager);
+    history.capture(form);
+    for (QTimer *timer : form.findChildren<QTimer *>(QString(), Qt::FindDirectChildrenOnly)) timer->stop();
+    auto &program = form.*homeProgramSlot(HomeProgramSlot{});
+    delete program;
+    trainrow row; row.duration = QTime(0, 0).addSecs(600); row.speed = 10.4; row.forcespeed = true; row.inclination = 4;
+    program = new trainprogram({row}, &manager);
+    ASSERT_TRUE(QMetaObject::invokeMethod(&form, "trainProgramSignals", Qt::DirectConnection));
+    device->receive("0250030f00025e03");
+    device->externalSpeed(0);
+    form.*homeStoppedSlot(HomeStoppedSlot{}) = true;
+    ASSERT_TRUE(QMetaObject::invokeMethod(&form, "Start", Qt::DirectConnection));
+    for (int i = 0; i < 10 && !device->writes.contains(QByteArray::fromHex("02530100000000000000005203")); ++i) { program->scheduler(); device->tick(); }
+    ASSERT_TRUE(device->writes.contains(QByteArray::fromHex("02530100000000000000005203")));
+    device->receive("025301035103"); device->tick();
+    ASSERT_TRUE(device->writes.contains(QByteArray::fromHex("02530208005903")));
+    device->receive("02530208005903");
+    device->receive("025102035003"); device->receive("025102025103"); device->receive("025102015203");
+    device->receive("025103080402000000000000003300006f03");
+    const QByteArray target = QByteArray::fromHex("02530268043d03");
+    for (int i = 0; i < 10 && !device->writes.contains(target); ++i) { program->scheduler(); device->tick(); }
+    ASSERT_TRUE(device->writes.contains(target)) << "writes: " << [&] { QByteArray all; for (const auto &w : device->writes) all += w.toHex() + ' '; return all.toStdString(); }();
+    device->receive(target.toHex().constData());
+    device->externalSpeed(1.0); program->scheduler();
+    ASSERT_DOUBLE_EQ(4.0, device->pendingIncline());
+    const int beforeConvergence = device->writes.size();
+    for (int i = 0; i < 3; ++i) {
+        QZClock::simulate(1000200 + 200 * i);
+        device->receive(i == 2 ? "025103685202000000000000003300005903" :
+                                  "025103680402000000000000003300000f03"); // final sample has invalid incline 82
+    }
+    EXPECT_EQ(1, device->writes.mid(beforeConvergence).count(target));
+    EXPECT_TRUE(device->closedLoopActive());
+    for (int i = 1; i <= 10; ++i) {
+        QZClock::simulate(1000600 + i * 1000);
+        device->externalSpeed(9.8);
+        device->receive("025103680402000000000000003300000f03");
+        device->tick();
+    }
+    EXPECT_EQ(1, device->writes.count(QByteArray::fromHex("0253026a043f03")));
+    EXPECT_EQ(2, device->writes.count(target));
+    for (const QByteArray &frame : device->writes.mid(beforeConvergence)) {
+        if (frame.startsWith(QByteArray::fromHex("025302"))) {
+            ASSERT_EQ(7, frame.size());
+            EXPECT_TRUE(uint8_t(frame[3]) == 104 || uint8_t(frame[3]) == 106) << frame.toHex().constData();
+        }
+    }
+    (program->*programTimerSlot(ProgramTimerSlot{})).stop();
+    delete program; program = nullptr;
+#else
+    GTEST_SKIP() << "HomeForm storage is isolated by temporary working directory only on Linux desktop";
+#endif
 }
 
 TEST(FitShowProductionReplay, HomeformStartRunsRealSchedulerWithCapturedResponses) { replayHomeformStart(true); }

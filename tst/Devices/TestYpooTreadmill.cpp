@@ -186,6 +186,7 @@ TEST_F(YpooTreadmillTest, IdleStopHookCancelsPhysicalCountdownWithTargetsQueued)
 }
 
 TEST_F(YpooTreadmillTest, VirtualFtmsFinishCancelsCountdownForBothModels) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     for (bool ypM1552 : {false, true}) {
         ypootreadmill modelDevice{false, false};
         YpooTreadmillTestPeer::model(modelDevice, ypM1552);

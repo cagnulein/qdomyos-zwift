@@ -2,6 +2,7 @@
 #include <utility>
 
 #include "Tools/testsettings.h"
+#include "qzsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "devices/elliptical.h"
@@ -45,7 +46,10 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsTreadmillControl")};
     ControlPointTestTreadmill treadmill;
     CharacteristicWriteProcessor2AD9 processor{1, 0, &treadmill, nullptr};
-    void SetUp() override { settings.activate(); }
+    void SetUp() override {
+        settings.qsettings.clear();
+        settings.activate();
+    }
 };
 } // namespace
 
@@ -76,6 +80,7 @@ TEST_F(FtmsTreadmillControlTest, DecodesSignedInclineAndHighBitPositiveTargets) 
 }
 
 TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartForwardingAndQueuesStopOnce) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     QList<QByteArray> forwarded;
     QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &data) {
@@ -97,6 +102,7 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartForwardingAndQueue
 }
 
 TEST_F(FtmsTreadmillControlTest, PauseThenFinishCancelsPendingStartAtRestAndWhileMoving) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     for (double speed : {1.0, 0.0}) {
         treadmill.reportSpeed(speed);
         treadmill.queueStartForTest();
@@ -117,6 +123,7 @@ TEST_F(FtmsTreadmillControlTest, PauseThenFinishCancelsPendingStartAtRestAndWhil
 }
 
 TEST_F(FtmsTreadmillControlTest, RejectsMalformedStopAndUnsupportedControl) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     unsigned forwarded = 0;
     QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &) { ++forwarded; });
@@ -137,6 +144,7 @@ TEST_F(FtmsTreadmillControlTest, RejectsMalformedStopAndUnsupportedControl) {
 }
 
 TEST_F(FtmsTreadmillControlTest, DuplicateFinishLeavesSingleStopPending) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     for (int i = 0; i < 2; ++i) {
         QByteArray reply;
         ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
@@ -145,6 +153,57 @@ TEST_F(FtmsTreadmillControlTest, DuplicateFinishLeavesSingleStopPending) {
         EXPECT_EQ(treadmill.queuedPause(), -1);
         EXPECT_EQ(treadmill.queuedStart(), -1);
     }
+}
+
+TEST_F(FtmsTreadmillControlTest, ExternalFinishIsOptInAndPauseRemainsIndependent) {
+    unsigned forwarded = 0;
+    QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                     [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &) { ++forwarded; });
+    EXPECT_FALSE(QZSettings::default_trainprogram_stop_at_end);
+    treadmill.reportSpeed(3.0);
+    treadmill.queueStartForTest();
+    QByteArray reply;
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedStart(), 1);
+    EXPECT_EQ(treadmill.queuedStop(), -1);
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+    EXPECT_EQ(treadmill.stopCalls, 0u);
+    EXPECT_EQ(forwarded, 0u);
+
+    // Explicitly disabled behaves the same; invalid Stop is still rejected.
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, false);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.stopCalls, 0u);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0800"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800803"));
+    EXPECT_EQ(forwarded, 0u);
+
+    // Pause remains available independently of workout-end Stop.
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0802"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedPause(), 1);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
+    EXPECT_EQ(forwarded, 1u);
+
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+    EXPECT_EQ(treadmill.stopCalls, 2u);
+    EXPECT_EQ(forwarded, 2u);
+}
+
+TEST_F(FtmsTreadmillControlTest, ManualStopDoesNotDependOnWorkoutEndSetting) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, false);
+    treadmill.stop(false);
+    EXPECT_EQ(treadmill.queuedStop(), 1);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
 }
 
 TEST_F(FtmsTreadmillControlTest, SharedDecoderPreservesEllipticalInclineRouting) {
