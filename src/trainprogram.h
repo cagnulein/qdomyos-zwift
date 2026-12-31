@@ -5,6 +5,7 @@
 #include <QGeoCoordinate>
 #include <QMutex>
 #include <QObject>
+#include <QPointer>
 #include <QSet>
 #include <QTime>
 #include <QTimer>
@@ -186,6 +187,7 @@ class trainprogram : public QObject {
     void setVideoAvailable(bool v) {videoAvailable = v;}
 
     void restart();
+    void armFitShowWorkoutStart();
     bool isStarted() { return started; }
 
     // The program under way and the place in it, to go on after a restart of QZ (WorkoutSnapshot)
@@ -234,6 +236,7 @@ private slots:
     void stop(bool paused);
     void lap();
     void changeSpeed(double speed);
+    void workoutStartSpeedQueued(double speed); // notification only; delivery and application are unconfirmed
     bool changeFanSpeed(uint8_t speed);
     void changeInclination(double grade, double inclination);
     void changeNextInclination300Meters(QList<MetersByInclination>);
@@ -270,6 +273,10 @@ private slots:
     bluetooth *bluetoothManager;
     bool started = false;
     int32_t ticks = 0;
+    enum class FitShowFirstSpeed { Normal, Staged, Released, Recoverable, RowRequested, Superseded };
+    FitShowFirstSpeed firstFitShowSpeed = FitShowFirstSpeed::Normal;
+    QMetaObject::Connection fitShowStartConnection;
+    QPointer<QObject> fitShowStartDevice;
     uint16_t currentStep = 0;
     int32_t offset = 0;
     double lastOdometer = 0;

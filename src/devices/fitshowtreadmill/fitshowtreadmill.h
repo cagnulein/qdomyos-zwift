@@ -25,6 +25,7 @@
 
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QPointer>
 #include <QObject>
 
 #include <cmath>
@@ -87,11 +88,24 @@ class fitshowtreadmill : public treadmill {
                      double forceInitSpeed = 0.0, double forceInitInclination = 0.0);
     virtual ~fitshowtreadmill();
     bool connected() override;
+    void start() override;
     void stop(bool pause) override;
+    void stopWhenIdle() override;
+    void setPaused(bool paused) override;
+    void setAutoResistance(bool value) override;
     void changeSpeed(double speed) override;
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     double minStepInclination() override;
+    bool stageWorkoutStart(QObject *owner, double speed);
+    bool releaseWorkoutStart(QObject *owner, double speed);
+    bool workoutStartRecoveryAllowed();
+    enum class WorkoutStartEnd { Superseded, SensorMoved, Expired, Released };
+    void cancelWorkoutStart(WorkoutStartEnd reason = WorkoutStartEnd::Superseded);
+    void invalidateWorkoutSession(QObject *owner);
+
+  signals:
+    void workoutStartEnded(QObject *owner, fitshowtreadmill::WorkoutStartEnd reason);
 
   protected:
     virtual bool transportConnected() const;
@@ -102,7 +116,7 @@ class fitshowtreadmill : public treadmill {
     friend class FitShowTreadmillFeedbackTest;
     friend class ConnectionLostTestAccess;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
-    void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
+    double forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false, bool workoutTarget = false);
     void cancelPendingStartTarget(const QString &reason);
     void cancelPendingPause(const QString &reason);
     bool supportsFsPauseV11() const;
@@ -155,6 +169,21 @@ class fitshowtreadmill : public treadmill {
     bool IS_STATUS_ERRO = false;
     bool IS_STATUS_SAFETY = false;
     bool IS_RUNNING = false;
+    QPointer<QObject> m_workoutStartOwner;
+    QPointer<QObject> m_workoutStartObserver;
+    QPointer<QObject> m_startupSessionOwner;
+    QMetaObject::Connection m_startupOwnerDestroyed;
+    quint64 m_startupSessionGeneration = 0;
+    bool m_startupSessionPending = false;
+    void clearStartupSession(bool cancelControls);
+    bool startupSessionInvalid() const;
+    double m_workoutStartSpeed = -1;
+    qint64 m_workoutStartAt = -1;
+    qint64 m_workoutArmedAt = -1;
+    qint64 m_workoutMotionAt = -1;
+    int m_workoutCountdown = 0;
+    int m_workoutBootstrapSpeed = -1;
+    int m_workoutPreviousSpeed = -1;
     FitShowStartSpeedGate m_startSpeedGate;
     // Only restore after pause confirmation, a resume status and fresh belt motion.
     class PhysicalResumeSpeed {
@@ -208,6 +237,15 @@ class fitshowtreadmill : public treadmill {
     int INDOORRUN_DISTANCE_DATA = 0;
     int RUN_WAY = 0;
     FitShowCommandQueue m_writeQueue;
+    double m_workoutQueuedInclination = -100;
+    double m_startupCommandedSpeed = -1;
+    bool m_startupTargetAcknowledged = false;
+    double m_startupPreviousMotorSpeed = -1;
+    qint64 m_startupCommandedAt = -1;
+    int m_startupStableSamples = 0;
+    qint64 m_startupTelemetryAt = -1;
+    quint64 m_physicalStatusSequence = 0;
+    qint64 m_lastPhysicalTelemetryAt = -1;
 
     QTimer *refresh;
 

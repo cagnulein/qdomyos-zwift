@@ -409,7 +409,7 @@ class bluetoothdevice : public QObject {
     /**
      * @brief setAutoResistance Toggles auto-resistance.
      */
-    void setAutoResistance(bool value) { autoResistanceEnable = value; }
+    virtual void setAutoResistance(bool value) { autoResistanceEnable = value; }
 
     /**
      * @brief autoResistance Indicates the state of auto-resistance.

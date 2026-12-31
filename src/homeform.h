@@ -1845,7 +1845,7 @@ public:
     void backup();
     bool getDevice();
     bool getLap();
-    void Start_inner(bool send_event_to_device);
+    void Start_inner(bool send_event_to_device, bool userRequest = false);
 
     void speak(const QString &text);
     QTextToSpeech m_speech;

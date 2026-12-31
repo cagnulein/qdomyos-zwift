@@ -14,8 +14,10 @@
 // every poll and onFrame() for every valid packet from the treadmill.
 //
 // Ordinary commands keep the existing policy: written on every other tick,
-// three writes, then dropped. A command is answered when the treadmill echoes
-// its first two bytes. With an empty queue every tick polls the status.
+// three writes, then dropped. A startup workout target is written only once;
+// its acknowledgement can be observed during the same bounded wait. A command is answered when the treadmill echoes
+// its first two bytes, except workout targets require a full matching echo
+// after dispatch. With an empty queue every tick polls the status.
 //
 // Standard Pause is a ladder:
 //   53 06 - the original FitShow Pause. Some controllers apply it without an
@@ -64,11 +66,26 @@ class FitShowCommandQueue {
     static constexpr uint8_t STATUS_RUNNING = 0x03;
     static constexpr int IDLE_STATUS_FRAMES = 3;
 
-    void enqueue(const uint8_t *payload, size_t len, const std::string &info) {
+    void enqueue(const uint8_t *payload, size_t len, const std::string &info, bool workoutTarget = false) {
         Entry e;
         e.payload.assign(payload, payload + len);
         e.info = info;
+        e.workoutTarget = workoutTarget;
         m_queue.push_back(e);
+    }
+
+    bool cancelWorkoutTarget() {
+        bool removed = false;
+        for (size_t i = 0; i < m_queue.size();) {
+            if (m_queue[i].workoutTarget) {
+                if (i == 0) m_retry = 0;
+                m_queue.erase(m_queue.begin() + static_cast<std::ptrdiff_t>(i));
+                removed = true;
+            } else {
+                ++i;
+            }
+        }
+        return removed;
     }
 
     void enqueueStop() {
@@ -150,12 +167,33 @@ class FitShowCommandQueue {
     }
 
     bool isEmpty() const { return m_queue.empty(); }
+    bool hasPendingMotionControl() const {
+        for (const Entry &e : m_queue) {
+            if (e.payload.size() >= 2 && e.payload[0] == CONTROL &&
+                (e.payload[1] == CONTROL_START || e.payload[1] == CONTROL_TARGET ||
+                 e.payload[1] == FITSHOW_CONTROL_STOP || e.payload[1] == FITSHOW_CONTROL_PAUSE ||
+                 e.payload[1] == FITSHOW_CONTROL_PAUSE_V2 || e.payload[1] == FITSHOW_CONTROL_RESUME_V11))
+                return true;
+        }
+        return false;
+    }
     size_t size() const { return m_queue.size(); }
     const std::vector<uint8_t> &headPayload() const { return m_queue.front().payload; }
 
     bool headDispatched(uint8_t command) const {
         return !m_queue.empty() && m_queue.front().dispatched && m_queue.front().payload.size() >= 2 &&
                m_queue.front().payload[0] == CONTROL && m_queue.front().payload[1] == command;
+    }
+
+    bool headDispatchedWorkoutTarget() const {
+        return !m_queue.empty() && m_queue.front().workoutTarget && m_queue.front().dispatched;
+    }
+
+    bool hasUndispatchedWorkoutTarget() const {
+        for (const Entry &entry : m_queue)
+            if (entry.workoutTarget && !entry.dispatched)
+                return true;
+        return false;
     }
 
     void noteDispatched(const uint8_t *payload, size_t len) {
@@ -224,7 +262,15 @@ class FitShowCommandQueue {
             return std::string();
         }
 
+        // A workout target shares 53 02 with bootstrap and other targets. A
+        // short ACK cannot identify it. Never retry: the console target may
+        // have changed while the motor was still accelerating. Even a
+        // full echo cannot distinguish an older identical target (no sequence id).
+        const bool workoutEchoMatches = !head.workoutTarget ||
+            (head.dispatched && len == head.payload.size() &&
+             std::equal(head.payload.begin(), head.payload.end(), body));
         if (head.payload.size() >= 2 && head.payload[0] == cmd && head.payload[1] == par &&
+            workoutEchoMatches &&
             (!(head.v11 || (cmd == CONTROL && par == FITSHOW_CONTROL_RESUME_V11)) || head.dispatched))
             removeHead();
         return std::string();
@@ -236,9 +282,13 @@ class FitShowCommandQueue {
             Entry &head = m_queue.front();
             const bool idle = head.ladder && head.payload[1] == FITSHOW_CONTROL_PAUSE && head.idleBeforeWrite &&
                               head.idleFrames >= IDLE_STATUS_FRAMES && head.otherStatusFrames == 0;
-            if (!idle)
-                t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info +
-                                ")");
+            if (!idle) {
+                if (head.workoutTarget)
+                    t.log.push_back("WARNING: startup workout target not acknowledged; delivery is unknown, not retrying (" + head.info + ")");
+                else
+                    t.log.push_back("WARNING: answer not received for command " + hex(head.payload) + " (" + head.info +
+                                    ")");
+            }
             if (idle) {
                 t.log.push_back("FitShow treadmill idle (short status 0 before and after 53 06); Pause not needed, "
                                 "no 53 0A or Stop");
@@ -291,7 +341,7 @@ class FitShowCommandQueue {
                 t.action = Action::PollStatus;
                 t.payload = {STATUS_POLL};
             }
-        } else if (m_retry % 2) { // write on odd ticks: on even ticks wait some more time for the answer
+        } else if ((head.workoutTarget && m_retry == 1) || (!head.workoutTarget && m_retry % 2)) {
             t.action = Action::Write;
             t.payload = head.payload;
             t.info = head.info;
@@ -317,6 +367,7 @@ class FitShowCommandQueue {
     struct Entry {
         std::vector<uint8_t> payload;
         std::string info;
+        bool workoutTarget = false;
         bool pause = false;  // removed by cancelPause()
         bool pauseFallback = false;
         bool ladder = false; // standard Pause: status completes it, 53 0A and Stop on timeout

@@ -53,6 +53,30 @@ const uint8_t kStop[] = {0x53, 0x03};
 
 } // namespace
 
+TEST(FitShowCommandQueue, WorkoutTargetRequiresFullMatchingEchoAndIsWrittenOnce) {
+    Queue q;
+    q.enqueue(kSpeed, sizeof(kSpeed), "workout target", true);
+    EXPECT_EQ("W 53 02 32 00", tickOnce(q));
+    receive(q, {0x53, 0x02}); // ambiguous short ACK
+    EXPECT_EQ("-", tickOnce(q));
+    EXPECT_EQ("-", tickOnce(q));
+    receive(q, {0x53, 0x02, 0x32, 0x01}); // same speed, different incline
+    EXPECT_EQ("-", tickOnce(q));
+    EXPECT_EQ("-", tickOnce(q));
+    receive(q, {0x53, 0x02});
+    EXPECT_EQ("-", tickOnce(q));
+    EXPECT_EQ("P", tickOnce(q)); // retry budget exhausted
+    EXPECT_TRUE(q.isEmpty());
+}
+
+TEST(FitShowCommandQueue, OrdinaryTargetStillAcceptsShortEcho) {
+    Queue q;
+    q.enqueue(kSpeed, sizeof(kSpeed), "ordinary target");
+    EXPECT_EQ("W 53 02 32 00", tickOnce(q));
+    receive(q, {0x53, 0x02});
+    EXPECT_TRUE(q.isEmpty());
+}
+
 // Synthetic transport-boundary replay: tick alone does not dispatch a write.
 TEST(FitShowCommandQueue, SyntheticV11EchoRequiresMatchingDispatch) {
     for (uint8_t command : {uint8_t(0x09), uint8_t(0x0a)}) {

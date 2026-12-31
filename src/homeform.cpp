@@ -3901,6 +3901,8 @@ void homeform::trainProgramSignals() {
                    &treadmill::changeSpeed);
         disconnect(trainProgram, &trainprogram::changeSpeed, this,
                    &homeform::onTrainingProgramSpeedChanged);
+        disconnect(trainProgram, &trainprogram::workoutStartSpeedQueued, this,
+                   &homeform::onTrainingProgramSpeedChanged);
         disconnect(trainProgram, &trainprogram::changeInclination, ((treadmill *)bluetoothManager->device()),
                    &treadmill::changeInclination);
         disconnect(trainProgram, &trainprogram::changeNextInclination300Meters, bluetoothManager->device(),
@@ -3966,6 +3968,8 @@ void homeform::trainProgramSignals() {
                 &homeform::onTrainingProgramIntervalTransition);
         // Connect training program speed changes to reset HR PID timer
         connect(trainProgram, &trainprogram::changeSpeed, this,
+                &homeform::onTrainingProgramSpeedChanged);
+        connect(trainProgram, &trainprogram::workoutStartSpeedQueued, this,
                 &homeform::onTrainingProgramSpeedChanged);
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             connect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
@@ -9300,7 +9304,7 @@ void homeform::Minus(const QString &name) {
     }
 }
 
-void homeform::Start() { Start_inner(true); }
+void homeform::Start() { Start_inner(true, true); }
 
 void homeform::setTargetPowerReleaseVisible(bool value) {
     if (m_targetPowerReleaseVisible == value) {
@@ -9354,7 +9358,7 @@ void homeform::syncTreadmillStateFromDevice(bool running) {
     Start_inner(false);
 }
 
-void homeform::Start_inner(bool send_event_to_device) {
+void homeform::Start_inner(bool send_event_to_device, bool userRequest) {
     QSettings settings;
     qDebug() << QStringLiteral("Start pressed - paused") << paused << QStringLiteral("stopped") << stopped;
 
@@ -9468,6 +9472,8 @@ void homeform::Start_inner(bool send_event_to_device) {
             }
         }
 
+        if (userRequest && send_event_to_device && trainProgram)
+            trainProgram->armFitShowWorkoutStart();
         paused = false;
         stopped = false;
     }
