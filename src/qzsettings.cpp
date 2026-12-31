@@ -368,6 +368,7 @@ const QString QZSettings::power_avg_5s = QStringLiteral("power_avg_5s");
 const QString QZSettings::power_avg_3s = QStringLiteral("power_avg_3s");
 const QString QZSettings::instant_power_on_pause = QStringLiteral("instant_power_on_pause");
 const QString QZSettings::toputure_teb1 = QStringLiteral("toputure_teb1");
+const QString QZSettings::toputure_teb5_fitshow = QStringLiteral("toputure_teb5_fitshow");
 const QString QZSettings::speed_offset = QStringLiteral("speed_offset");
 const QString QZSettings::speed_gain = QStringLiteral("speed_gain");
 const QString QZSettings::filter_device = QStringLiteral("filter_device");
@@ -1790,6 +1791,7 @@ QVariant allSettings[][2] = {
     {QZSettings::power_avg_3s, QZSettings::default_power_avg_3s},
     {QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause},
     {QZSettings::toputure_teb1, QZSettings::default_toputure_teb1},
+    {QZSettings::toputure_teb5_fitshow, QZSettings::default_toputure_teb5_fitshow},
     {QZSettings::speed_offset, QZSettings::default_speed_offset},
     {QZSettings::speed_gain, QZSettings::default_speed_gain},
     {QZSettings::filter_device, QZSettings::default_filter_device},
