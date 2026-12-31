@@ -1651,6 +1651,14 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>De Bluetooth-service van de Kingsmith-loopband is niet beschikbaar. Er wordt opnieuw geprobeerd verbinding te maken; start de loopband opnieuw op als het probleem aanhoudt.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Zoeken naar %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 niet gevonden. Controleer of de sensor aan staat en actief is.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10396,6 +10404,14 @@ Standaard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Alleen voor de oudere DKN TC174-roeitrainer. Stel ‘FTMS-fiets’ en ‘FTMS-roeitrainer’ in op ‘Uitgeschakeld’ en start QZ opnieuw. Diagnoseondersteuning met alleen leestoegang.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Dezelfde zoekactie zoekt ook naar de gekozen cadans- en vermogenssensoren (ook een footpod) die nog niet verbonden zijn.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Vindt QZ de sensor bij het starten niet, tik dan op de tegel &apos;Cadans&apos; of &apos;Stappen&apos; op de startpagina om opnieuw te zoeken. Zet &apos;Bij het starten naar een hartslagsensor zoeken&apos; aan bij &apos;Hartslagopties&apos; om automatisch te zoeken.</translation>
     </message>
 </context>
 <context>

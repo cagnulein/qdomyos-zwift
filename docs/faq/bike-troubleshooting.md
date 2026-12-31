@@ -361,3 +361,25 @@ For the MYX bike with a compatible Bluetooth Cycling Power sensor advertising wi
 4. After a successful response, disconnect and close nRF Connect (leave Bluetooth enabled), reopen QZ and check power and cadence while pedalling. Only then connect MyWhoosh to QZ's virtual bike.
 
 A MYX owner confirmed that the standard calibration restored variable power in QZ on iOS and that the bike then worked with MyWhoosh. Resistance on that bike remained manually controlled by the knob. This is a sensor-specific confirmed procedure, consistent with the [MYX bridge's calibration implementation](https://github.com/bnevets27/MYX-Power-Cadence-Bridge/blob/main/src/main.cpp); do not write arbitrary commands to other sensors or repeat a successful calibration. Restoring usable readings does not establish accurate absolute power.
+
+## FortiusANT sends speed from my Tacx Bushido to QZ, but watts and cadence are missing. What should I select?
+
+FortiusANT can expose separate ANT+ trainer (FE-C), power (PWR) and speed/cadence channels. On Android QZ 2.20.29, a Bushido owner restored watts and cadence while retaining speed by selecting FortiusANT's separate power channel:
+
+1. Keep FortiusANT running and leave the existing trainer connection in place. Disconnect any unnecessary external power meters from QZ for this test.
+2. Open **Settings > Bike Options > Technogym Bike Options**, enable **Group Cycle** and set **ANT+ Bike Device Number (0=Auto)** to the separate **PWR** device number shown by your own FortiusANT installation, not its FE-C device number.
+3. Save and restart QZ. If asked to select the trainer, choose the FE-C trainer channel. Pedal and check that speed, watts and cadence update.
+
+Group Cycle selects the ANT+ metric-reading path here; it does not mean the Bushido is a Technogym bike. The owner confirmed all three live readings, but cadence could remain stale after disconnecting. This is a metrics workaround, not verification of QZ's automatic resistance control through FortiusANT.
+
+## My Sunny SF-B1805 SMART bike is detected, but its readings stay at zero. What should I try?
+
+Use the FTMS bike driver, not a standalone cycling sensor as the equipment source.
+
+1. Close SunnyFit and other apps using the bike. Under **Settings > Bike Options > FTMS Bike**, select the bike's actual Bluetooth name (normally beginning with `SF-B1805`).
+2. Disable **Cadence Sensor as a Bike** and **Speed Sensor as a Bike** if they were enabled for this setup. Remove stale external sensor selections that are not in use.
+3. If an older build connects without updating metrics, enable **Settings > Bike Options > Hammer Racer Bike Options > Enable support** for its restricted FTMS startup behavior. Save and fully restart QZ. Current development code also selects that startup behavior automatically for Bluetooth names beginning with `SF-B1805`.
+
+An iPhone owner confirmed live cadence, speed, power and displayed resistance after enabling Hammer Racer support and restarting, followed by successful data reception in Zwift. That does not establish power accuracy or automatic resistance control.
+
+The tested console sent instantaneous watts through FTMS but did not include a resistance level. QZ therefore calculated an equivalent resistance from the received power and cadence; that fallback resistance does **not** generate the watts sent to Zwift. The owner observed that the reported watts and resistance did not materially change when the physical knob was turned at similar cadence. Changing a resistance offset cannot recover the physical knob position or correct the underlying power measurement. Leave Watt Gain and Offset at their defaults unless you have a reference measurement; an independent compatible power meter is an alternative for measured watts.

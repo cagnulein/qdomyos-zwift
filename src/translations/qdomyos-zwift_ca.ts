@@ -1635,6 +1635,14 @@ Vols actualitzar la configuració de QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>El servei Bluetooth de la cinta de córrer Kingsmith no està disponible. Es torna a intentar la connexió; si el problema continua, reinicia la cinta de córrer.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>S’està cercant %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>No s’ha trobat %1. Comprova que estigui encès i actiu.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10304,6 +10312,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Només per a l’antic rem DKN TC174. Configura «Bicicleta FTMS» i «Rem FTMS» com a «Desactivat» i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La mateixa cerca també busca els sensors de cadència i de potència triats (també un podòmetre de sabata) que encara no estan connectats.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ no troba el sensor en iniciar, toca el mosaic «Cadència» o «Nombre de passos» de la pàgina d’inici per tornar a cercar. Per cercar automàticament, activa «Cerca un sensor de freqüència cardíaca en iniciar» a «Opcions de freqüència cardíaca».</translation>
     </message>
 </context>
 <context>

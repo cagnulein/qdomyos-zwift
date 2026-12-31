@@ -303,6 +303,15 @@ class bluetooth : public QObject, public SignalHandler {
                                        bool dismissed) {
         return !sensorChosen && !heartRateComes && !dismissed && (onTap || backgroundSearch);
     }
+    // Whether the device found is the sensor chosen in the settings (its name starts with the chosen one, as QZ always
+    // compared them). usedAsMachine: the speed sensor used as the bike, not taken as a cadence sensor too
+    static bool isChosenSensor(const QString &chosen, const QString &found, const QString &usedAsMachine = QString());
+    // The cadence and the power sensor (a footpod too) chosen beside the machine; empty: none, or used as the machine
+    static QString chosenCadenceSensor();
+    static QString chosenPowerSensor();
+    static bool usesPowerSensor(BLUETOOTH_TYPE machine);
+    // Whether a tap on the cadence or step count tile has a sensor to look for beside this machine
+    bool searchesChosenSensors();
 
   private:
     bool useDiscovery = false;
@@ -531,8 +540,24 @@ class bluetooth : public QObject, public SignalHandler {
     void startHeartRateBeltScan(QBluetoothDeviceDiscoveryAgent *agent);
     void heartRateSensorScan();
     void heartRateSensorSearch();
-    void startHeartRateSensorScan(const QString &heartRateBeltName, bool onTap);
-    // heartRateSensorScan() runs during the first 5 minutes after the fitness machine first connects, with
+    void startSensorScan(const QString &heartRateBeltName, bool onTap, bool sensorsOnTap);
+    void startSensorSearchOnTap();
+    // chosen, and not found yet
+    bool cadenceSensorMissing();
+    bool powerSensorMissing();
+    QString missingSensorNames();
+    bool isChosenCadenceSensor(const QBluetoothDeviceInfo &b);
+    bool isChosenPowerSensor(const QBluetoothDeviceInfo &b);
+    void connectCadenceSensor(const QBluetoothDeviceInfo &b);
+    void connectPowerSensor(const QBluetoothDeviceInfo &b);
+    void announceFirstData(bluetoothdevice *sensor, const QString &text);
+    // hrmDiscoveryAgent is the scan of a tap on the cadence or step count tile (searchChosenSensors())
+    bool sensorSearchOnTap = false;
+    // such a tap during another scan: searches when that one ends
+    bool sensorSearchWaiting = false;
+    // the heart rate came: heartRateSensorScan() goes on for the other sensors only
+    bool heartRateSensorScanDone = false;
+    // heartRateSensorScan() runs during the first 5 minutes after the fitness machine connects, with
     // heart_rate_belt_suggest on
     QTimer heartRateSensorScanTimer;
     qint64 heartRateSensorScanStartedMs = 0;
@@ -636,6 +661,8 @@ class bluetooth : public QObject, public SignalHandler {
     // search for one to offer.
     // address: of the sensor shown on the bar, so another one with the same name is not connected; empty – any.
     void reconnectHeartRateBelt(const QString &name = QString(), const QString &address = QString());
+    // A tap on the cadence or step count tile: looks for the chosen cadence and power sensors not found yet
+    void searchChosenSensors();
     void selectGymModeDevice(const QString &deviceName);
     void debug(const QString &string);
     void heartRate(uint8_t heart);

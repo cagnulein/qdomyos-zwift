@@ -7,6 +7,7 @@
 #include "Tools/testsettings.h"
 #include "devices/domyosbike/domyosbike.h"
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
+#include "devices/strydrunpowersensor/strydrunpowersensor.h"
 #include "qzclock.h"
 
 // The packets of real machines, taken from the debug logs of the issues with tools/log_to_replay.py, go through the
@@ -20,6 +21,17 @@
 // - IMMEDIATE: the packets one after the other, with the real clock. Checks the numbers of each packet.
 // - RECORDED: also with the intervals of the log. The clock is simulated, so nothing waits. Checks what the driver adds
 //   up with the time too: distance, calories, elapsed time.
+
+class RunPodTestAccess {
+  public:
+    static void speedPacket(strydrunpowersensor &device, const char *hex) {
+        device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::RSCMeasurement), QByteArray::fromHex(hex));
+    }
+    static void turnsPacket(strydrunpowersensor &device, const char *hex) {
+        device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::CSCMeasurement), QByteArray::fromHex(hex));
+    }
+    static void hold(strydrunpowersensor &device, bool on) { device.holdCounters(on); }
+};
 
 namespace {
 struct Timing {
@@ -299,6 +311,130 @@ TEST_F(LogReplayTest, DomyosBikeIntervalsChangeTheTotals) {
     EXPECT_NEAR(slow.distance, normal.distance * 2, 1e-9);
     EXPECT_NEAR(slow.calories, normal.calories * 2, 1e-6);
     EXPECT_NEAR(slow.elapsed, normal.elapsed * 2, 2.5 * DOMYOS_REFRESH_MS / 1000.0);
+}
+
+// #1098: a Zwift RunPod as the treadmill, all the speed packets of the log. When the runner stops the pod sends the speed 0
+// once and then nothing until the next step, 17 and 64 seconds later: the runner stood there
+TEST_F(LogReplayTest, ZwiftRunPodStandingWithTime) {
+    settings.qsettings.setValue(QZSettings::power_sensor_as_treadmill, true);
+    settings.qsettings.setValue(QZSettings::speed_offset, 5); // from the log
+    struct Step {
+        qint64 ms;
+        const char *packet;
+        double kmh;
+        // what QZ printed that the packet added, 0 for the first packet and for the ones that added a stand
+        double km;
+    };
+    const Step steps[] = {
+        {0, "03ee0344570122000000", 14.1469, 0},
+        {2232, "03920344ea0051000000", 12.8531, 0.0216373 - 0.0105733},
+        {7179, "03000000000051000000", 0, 0},
+        {24279, "0714035bca0065000000", 11.0813, 0},
+        {28460, "07970258a10099000000", 9.32344, 0.114633 - 0.0980098},
+        {31872, "075402569500b6000000", 8.38125, 0.127301 - 0.114633},
+        {37199, "030000000000b6000000", 0, 0},
+        {101040, "03a6012fd000cb000000", 5.93438, 0},
+        {107883, "030000000000cb000000", 0, 0},
+    };
+    SimulatedClock clock(true);
+    Replayed<strydrunpowersensor> pod(false, false, true);
+    pod.connectAs(QStringLiteral("Zwift RunPod"));
+    treadmill &values = pod;
+    double expected = 0;
+    for (const Step &step : steps) {
+        clock.at(step.ms);
+        RunPodTestAccess::speedPacket(pod, step.packet);
+        expected += step.km;
+        EXPECT_NEAR(values.currentSpeed().value(), step.kmh > 0 ? step.kmh + 5 : 0, 0.0001) << step.ms << " ms";
+        EXPECT_NEAR(pod.totals().distance, expected, 0.0001) << step.ms << " ms";
+    }
+    EXPECT_GT(expected, 0.04);
+}
+
+// The connection is lost and comes back while the runner stands. The first packet after it adds nothing, the second one
+// counts again
+TEST_F(LogReplayTest, ZwiftRunPodConnectionBackWhileStandingWithTime) {
+    settings.qsettings.setValue(QZSettings::power_sensor_as_treadmill, true);
+    SimulatedClock clock(true);
+    Replayed<strydrunpowersensor> pod(false, false, true);
+    pod.connectAs(QStringLiteral("Zwift RunPod"));
+    // the time from the connection to the first packet is not a run
+    clock.at(30000);
+    RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
+    EXPECT_DOUBLE_EQ(pod.totals().distance, 0);
+    clock.at(31000);
+    RunPodTestAccess::speedPacket(pod, "03000000000065000000");
+    RunPodTestAccess::hold(pod, true);
+    RunPodTestAccess::hold(pod, false);
+    clock.at(91000);
+    RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
+    EXPECT_DOUBLE_EQ(pod.totals().distance, 0);
+    clock.at(101000);
+    RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
+    EXPECT_NEAR(pod.totals().distance, 11.0813 / 360, 0.0001);
+}
+
+// Packets missing while the runner moves: that time still counts
+TEST_F(LogReplayTest, ZwiftRunPodMissingPacketsWithTime) {
+    settings.qsettings.setValue(QZSettings::power_sensor_as_treadmill, true);
+    SimulatedClock clock(true);
+    Replayed<strydrunpowersensor> pod(false, false, true);
+    pod.connectAs(QStringLiteral("Zwift RunPod"));
+    RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
+    clock.at(60000);
+    RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
+    EXPECT_NEAR(pod.totals().distance, 11.0813 / 60, 0.0001);
+}
+
+// A wheel sensor on the belt as the treadmill (Cadence Sensor as Treadmill). The first packet is the one of #4693, the
+// belt stands: 183 turns counted before
+TEST_F(LogReplayTest, WheelSensorTreadmillWithTime) {
+    settings.qsettings.setValue(QZSettings::cadence_sensor_as_treadmill, true);
+    settings.qsettings.setValue(QZSettings::cadence_sensor_speed_ratio, 0.1);
+    struct Step {
+        qint64 ms;
+        const char *packet;
+        double cadence;
+        const char *what;
+    };
+    const Step steps[] = {
+        {0, "01b7000000f2ce", 0, "first packet"},
+        {1000, "01b7000000f2ce", 0, "standing"},
+        {2000, "01b8000000f2d2", 60, "a turn in 1024 ticks"},
+        {3000, "01b9000000f2d6", 60, "the next one"},
+        {5500, "01b9000000f2d6", 0, "standing"},
+        {43000, "01ba000000f276", 1.5, "a turn after 40 s: 40960 ticks do not fit in 15 bits"},
+        {44000, "01bb000000f27a", 60, "moving again"},
+        {45000, "0101000000f27e", 60, "the sensor starts from 0 again, the value stays"},
+        {46000, "0102000000f282", 60, "and counts on"},
+        {116000, "0177000000f29a", 0, "no packets for 70 s, 117 turns: the time of the sensor has only 6 s more"},
+        {117000, "0178000000f29e", 60, "counts on"},
+        {150000, "0178000000f29e", 0, "standing, the packets go on"},
+        {186000, "0178000000f29e", 0, "still standing"},
+        {187000, "0179000000f2b6", 0, "a turn after a stand of 70 s: again only 6 s more in the packet"},
+        {188000, "017a000000f2ba", 60, "moving again"},
+    };
+    SimulatedClock clock(true);
+    Replayed<strydrunpowersensor> sensor(false, false, true);
+    sensor.connectAs(QStringLiteral("CAD-SIM"));
+    treadmill &values = sensor;
+    for (const Step &step : steps) {
+        clock.at(step.ms);
+        RunPodTestAccess::turnsPacket(sensor, step.packet);
+        EXPECT_NEAR(values.currentCadence().value(), step.cadence, 0.001) << step.what;
+        EXPECT_NEAR(values.currentSpeed().value(), step.cadence * 0.1, 0.001) << step.what;
+    }
+}
+
+// The turns of the wheel are a 32 bit counter: 70000, then 70001
+TEST_F(LogReplayTest, WheelSensorTreadmillAbove65535Turns) {
+    settings.qsettings.setValue(QZSettings::cadence_sensor_as_treadmill, true);
+    Replayed<strydrunpowersensor> sensor(false, false, true);
+    sensor.connectAs(QStringLiteral("CAD-SIM"));
+    treadmill &values = sensor;
+    RunPodTestAccess::turnsPacket(sensor, "01701101000000");
+    RunPodTestAccess::turnsPacket(sensor, "01711101000004");
+    EXPECT_NEAR(values.currentCadence().value(), 60, 0.001);
 }
 
 TEST(QZClockTest, IsTheRealTimeUnlessATestSimulatesIt) {

@@ -1651,6 +1651,14 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith 러닝머신의 Bluetooth 서비스를 사용할 수 없습니다. 연결을 다시 시도합니다. 문제가 계속되면 러닝머신을 재시작하세요.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 검색 중…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1을(를) 찾을 수 없습니다. 켜져 있고 절전 상태가 아닌지 확인하세요.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10396,6 +10404,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>구형 DKN TC174 로잉 머신 전용입니다. ‘FTMS 자전거’ 및 ‘FTMS 로잉 머신’ 설정을 ‘사용 안 함’으로 바꾸고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>같은 검색에서 선택했지만 아직 연결되지 않은 케이던스 센서와 파워 센서(풋팟 포함)도 찾습니다.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>시작할 때 QZ가 센서를 찾지 못하면 홈 화면의 &apos;케이던스&apos; 또는 &apos;걸음 수&apos; 타일을 눌러 다시 검색하세요. 자동으로 검색하려면 &apos;심박수 옵션&apos;에서 &apos;시작할 때 심박 센서 찾기&apos;을(를) 켜세요.</translation>
     </message>
 </context>
 <context>

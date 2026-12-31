@@ -114,6 +114,7 @@ SOURCES += \
         Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
+        Devices/TestChosenSensorSearch.cpp \
         Devices/TestDirconSerialNumber.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \
@@ -129,6 +130,7 @@ SOURCES += \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
         Devices/TestLogReplay.cpp \
+        Devices/TestOctaneElliptical.cpp \
         Devices/TestFirstCrankPacket.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \

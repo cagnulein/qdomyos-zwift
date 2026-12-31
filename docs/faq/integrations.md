@@ -426,6 +426,8 @@ This is a **Bluetooth Cycling Power** connection, **not ANT+**: an iPhone cannot
 
 **If the watch detects QZ but will not pair**, try the temporary phone-disconnect step above first. A previous Garmin Epix Pro Gen 2 report found QZ but could not complete pairing; the watch-specific workaround was not confirmed for that model. If live sensor pairing still does not work, QZ can instead record the workout and upload the completed **FIT activity** to **Garmin Connect** using its Garmin Connect / Garmin Upload integration. That alternative transfers workout metrics *after* the ride, without recording them natively on the watch.
 
+**Garmin Edge 550:** an Echelon EX5 owner found that the Edge repeatedly reconnected to the phone running QZ, interrupting live power. Moving QZ and the bike connection to a dedicated iPad resolved that problem. Use the Garmin Bluetooth Sensor mode above, pair the Edge with **PWR - QZ**, and start/end the indoor ride on the Edge itself. Disable QZ's Garmin and Strava uploads on the iPad if the Edge handles syncing, to avoid duplicate activities. The owner confirmed continuous use of QZ as a power sensor and the Edge's native activity syncing to Garmin Connect and Strava. This does not independently verify every Garmin training metric.
+
 ## Can QZ and ROUVY run on the same Android tablet and connect through QZ's virtual Bluetooth trainer?
 
 **Not with the usual QZ virtual-Bluetooth-to-ROUVY pairing workflow.** In a reported Android tablet setup, both apps could launch, but ROUVY did not discover QZ's virtual trainer on that same tablet. The established working arrangement used **QZ on an Android phone** and **ROUVY on a separate computer**.
@@ -539,6 +541,8 @@ Yes. After connecting your Strava account, open **Settings > Advanced Settings >
 These modes affect the upload, not local FIT recording. If you want the virtual route, map and elevation from a Zwift ride, disable QZ's Strava upload and keep the Zwift-to-Strava connection enabled. Finish and save the ride in Zwift. This also avoids two competing activity uploads.
 
 The current QZ code saves the workout and then applies the Strava upload mode. Garmin Connect uses its own Enable Garmin Upload switch; in the reviewed build, that integration does not have the same per-workout request mode. Disabling Garmin Upload also prevents the automatic Garmin workout fetch described above.
+
+**Can Suffix activity insert the name of the loaded training program?** In current QZ code, **Settings > Advanced Settings > Suffix activity** (default `#QZ`) is literal text, not a template. It does not expand a tag into the XML or imported training-program name. You can set fixed text or rename an activity in Strava after upload. The existing Peloton title/instructor handling is separate.
 
 ## Can I record treadmill speed and distance live on a COROS PACE 4 using QZ?
 
