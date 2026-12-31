@@ -469,6 +469,15 @@ class homeform : public QObject {
     // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
     static double targetSpeedKmh(bluetoothdevice *device);
 
+    // The Next Rows tile: the next step of the training program as a large value with a small line under it, and as
+    // one line for the floating window, which has no second line
+    struct NextStepTile {
+        QString value;
+        QString secondLine;
+        QString text;
+    };
+    static NextStepTile nextStepTile(const trainrow &next, const trainrow &following, double ftp, bool miles);
+
     Q_INVOKABLE void save_screenshot() {
 
         QString path = getWritableAppDir();
@@ -1469,6 +1478,7 @@ public:
     QPointer<bike> steeringButtonBike;
     DataObject *remaningTimeTrainingProgramCurrentRow;
     DataObject *nextRows;
+    QString nextStepText = QString(QChar(0x2013));
     DataObject *mets;
     DataObject *targetMets;
     DataObject *steeringAngle;
