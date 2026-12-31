@@ -38,6 +38,9 @@ class octaneelliptical : public elliptical {
     double minStepSpeed();
     bool autoPauseWhenSpeedIsZero();
     bool autoStartWhenSpeedIsGreaterThenZero();
+    enum Field { CADENCE = 0x07, LEVEL = 0x09 };
+    // the value as the console sends it, -1 if the packet does not have it
+    static int fieldFromPacket(const QByteArray &packet, Field field);
 
   private:
     double GetSpeedFromPacket(const QByteArray &packet, int index);
@@ -57,10 +60,7 @@ class octaneelliptical : public elliptical {
     QDateTime lastTimeCharacteristicChanged;
     bool firstCharacteristicChanged = true;
 
-    QByteArray actualPaceSign;
-    QByteArray actualPace2Sign;
     QByteArray actualHR;
-    QByteArray actualResistance;
     QByteArray actualOdometer;
     int distance = 0;
     QDateTime lastTimeDistance = QDateTime::currentDateTime();

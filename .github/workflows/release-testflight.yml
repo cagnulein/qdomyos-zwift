@@ -26,12 +26,14 @@ on:
         required: false
         default: false
 
-# Keep each release request independent. GitHub's concurrency group can cancel
-# an older *pending* run when a newer one arrives, even with
-# cancel-in-progress: false. Do not use workflow-level concurrency here.
-
+# Serialize actual uploads across all refs, but keep archive-only checks independent.
+# queue: max preserves pending release requests (up to GitHub's 100-job limit).
 jobs:
   release-ios:
+    concurrency:
+      group: ${{ ((github.event_name == 'pull_request' && github.event.label.name == 'testflight-upload') || inputs.publish) && 'qz-testflight-upload' || format('qz-ios-archive-{0}-{1}', github.run_id, github.run_attempt) }}
+      cancel-in-progress: false
+      queue: max
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'pull_request' &&

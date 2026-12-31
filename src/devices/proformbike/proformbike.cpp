@@ -1,4 +1,6 @@
 #include "proformbike.h"
+#include <cmath>
+#include <algorithm>
 
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -2688,8 +2690,8 @@ void proformbike::publishPacketMetrics(const QDateTime &now, const QSettings &se
 }
 
 void proformbike::updateGenericFitPro() {
-    // All incoming workout-control requests are local in this mode.
-    requestResistance = requestPower = -1;
+    // ERG and inclination remain unsupported in this experimental mode.
+    requestPower = -1;
     requestInclination = -100;
     if (requestStart != -1) {
         requestStart = -1;
@@ -2705,6 +2707,7 @@ void proformbike::updateGenericFitPro() {
     if (initRequest) {
         initRequest = false;
         genericFitProSession = {};
+        requestResistance = -1;
         genericFitProTimer.invalidate();
     }
 
@@ -2718,6 +2721,16 @@ void proformbike::updateGenericFitPro() {
     if (genericFitProTimer.isValid() && !genericFitProTimer.hasExpired(500))
         return;
 
+    if (requestResistance != -1 && (!autoResistanceEnable || !initDone ||
+                                   !genericFitProSession.canControlResistance() || genericFitProSession.readyForResistance())) {
+        if (autoResistanceEnable && initDone && genericFitProSession.canControlResistance()) {
+            const auto limit = genericFitProSession.maxResistance;
+            const double level = requestResistance;
+            if (std::isfinite(level) && level >= 0 && limit)
+                genericFitProSession.queueResistance(static_cast<unsigned>(std::max(1.0, std::min(double(limit), std::round(level)))));
+        }
+        requestResistance = -1;
+    }
     genericFitProWrites = genericFitProSession.request();
     genericFitProWriteIndex = 0;
     genericFitProAssembler.reset();
@@ -2754,6 +2767,8 @@ void proformbike::finishGenericFitProReply() {
         failGenericFitPro(QStringLiteral("unsupported device or read command rejected"));
         return;
     }
+    if (result == Result::ControlRejected)
+        emit debug(QStringLiteral("FitPro bike: control rejected; continuing read-only"));
     if (result != Result::Metrics)
         return;
 

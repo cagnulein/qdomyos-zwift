@@ -9,6 +9,32 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>acum</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Dimensiune</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Această dimensiune arată doar valoarea. Pentru MED., MAX. sau un grafic, alegeți una mai mare.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Afișează MED. și MAX.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -41,12 +67,52 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ a găsit %1, dar nu îl cunoaște. Ce este?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Alegerea deschide setarea care trebuie activată. QZ nu schimbă nimic singur.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 este conectat, dar nu trimite date. Dacă vă antrenați deja, ce este?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 funcționează acum cu QZ. Trimiteți jurnalul de depanare, pentru ca QZ să îl conecteze singur la toată lumea?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Vedeți e-mailul înainte de trimitere.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Trimite jurnalul</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajutor</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>%1 indică faptul că este o bicicletă sau o eliptică, nu o bandă de alergare. Care este?</translation>
     </message>
     <message>
         <source>%1 says it is a bike, not a treadmill.</source>
         <translation>%1 indică faptul că este o bicicletă, nu o bandă de alergare.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 trimite date de bicicletă, nu de bandă de alergare. Dacă este o bicicletă, alegeți-o la Bicicletă FTMS.</translation>
     </message>
     <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
@@ -90,6 +156,264 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Un mare mulțumesc&lt;br&gt;tuturor dezvoltatorilor&lt;br&gt;(în ordine alfabetică):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Configurația curentă</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Aparat de fitness</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Senzori</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Dispozitiv virtual</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Conexiuni</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth este dezactivat</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Se caută dispozitivul...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Căutare oprită</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Niciun aparat de fitness</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Niciun senzor</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Autentificat</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Neautentificat</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Nicio conexiune</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă de alergare</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Aparat de urcat scări</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Coardă de sărit</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Conectat</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Neconectat</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulat</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Starea conexiunii necunoscută, ultima valoare %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Starea conexiunii necunoscută</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Cadență</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Putere</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ventilator</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Se așteaptă aparatul de fitness</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Pornește când este conectat un aparat de fitness</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Nu rulează</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Doar prin Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Aplicație conectată prin Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Nicio aplicație conectată prin Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Se trimite în datele aparatului și ca serviciu separat</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Se trimite în datele aparatului; serviciul separat nu este anunțat</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Se trimite doar în datele aparatului</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Se trimite doar ca serviciu separat</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Se trimite doar ca serviciu separat, care nu este anunțat</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Nu se trimite</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Ceasul poate folosi QZ ca senzor de pas</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Ceasul poate folosi QZ ca senzor de putere</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Ceasul nu îl poate folosi: activează %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Nu este folosit de acest dispozitiv virtual</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Conexiuni ale aplicațiilor: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Aplicație conectată</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Nicio aplicație conectată</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Ultima utilizare: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Elimină din listă</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Elimini „%1” din listă? Dispozitivul revine când se conectează din nou.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Elimină</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Elimină %1 din listă</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>recunoscut ca bicicletă</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>recunoscut ca bandă de alergare</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>recunoscut ca eliptică</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>recunoscut ca aparat de vâslit</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>recunoscut ca aparat de urcat scări</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>recunoscut ca o coardă de sărit</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Toate celelalte dispozitive Bluetooth găsite</translation>
     </message>
 </context>
 <context>
@@ -152,6 +476,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Senzori de puls găsiți: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Folosește aparatul</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -375,6 +703,10 @@ Activezi serviciile necesare?</translation>
         <translation>QZ nu modifică acum rezistența. Aplică: nivelurile din panourile Rezistență, R. țintă și presetări intră în vigoare, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ nu modifică acum viteza și înclinarea. Aplică: panourile de viteză și înclinare, inclusiv presetările, funcționează, iar rezistența automată rămâne dezactivată. Comenzile de la aplicații (de exemplu Zwift) sunt în continuare ignorate.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Aplică</translation>
     </message>
@@ -389,6 +721,22 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ are un aspect nou pentru ecranul principal, meniul lateral, setări și asistent. Poți reveni oricând din Setări &gt; Opțiuni generale ale interfeței.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Antrenament neterminat</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuă</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Salvează în istoric</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Îl continui?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -421,6 +769,38 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Elimină panoul: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Opțiuni panou: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Obiectiv pentru viteza necesară</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Media dorită (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Viteza medie dorită</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Durata totală (minute)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Durata totală în minute</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Doar informativ. Nu modifică viteza benzii.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Editează obiectivul de viteză</translation>
     </message>
 </context>
 <context>
@@ -1255,6 +1635,14 @@ Actualizezi setările QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Serviciul Bluetooth al benzii de alergare Kingsmith nu este disponibil. Se încearcă reconectarea; dacă problema persistă, repornește banda de alergare.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Se caută %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nu a fost găsit. Asigură-te că este pornit și activ.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1529,6 +1917,13 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>%1 Port:</source>
         <translation>Port %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>lățime %1, înălțime %2</translation>
     </message>
 </context>
 <context>
@@ -2768,12 +3163,93 @@ Actualizezi setările QZ?</translation>
         <translation>Glisează la stânga sau la dreapta pentru a schimba graficele</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Schimbă graficele automat</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Oprește schimbarea automată a graficelor</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Diferență de nivel pozitivă cumulată</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Această pagină nu poate fi deschisă</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Această versiune QZ nu are o componentă pentru afișarea paginilor web.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Fă o captură de ecran a acestei pagini. Apoi închide complet QZ, deschide-l din nou și așteaptă să se conecteze aparatul tău.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Ține QZ pe ecran.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Conectează QZ și %1 la aceeași rețea.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Rulează %1 pe alt dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>În %1, activează %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Selectează %1 de două ori: ca %2 și ca %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>În %1, selectează %2 ca sursă a vitezei de alergare.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>În %1, selectează %2 ca %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ sau numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Numele acestui dispozitiv</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 pe Android afișează alt nume: QZ sau numele acestui dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>În %1, adaugă un echipament și alege marca %2, nu marca aparatului tău.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Selectează acest dispozitiv.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>În %1, selectează acest dispozitiv, nu aparatul tău, ca %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>În %1, selectează acest dispozitiv ca aparat de vâslit.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Bun venit în QZ</translation>
@@ -2945,6 +3421,14 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Aici vei vedea configurări personalizate pe baza funcției alese.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Conectează %1 la QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>În %1, caută</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3254,6 +3738,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Upload to Apple Health</source>
         <translation>Încarcă în Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Redă antrenamentul</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3571,12 +4059,21 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Conexiunea cu echipamentul s-a pierdut. Datele lui nu se înregistrează până când conexiunea este restabilită.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Niciun indicator activat</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Viteză (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, înclinare</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -3589,6 +4086,26 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Smaller window</source>
         <translation>Micșorează fereastra</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimizează fereastra</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Fereastra de antrenament QZ, minimizată</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Întrebare Peloton în așteptarea unui răspuns</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Mută pe cealaltă parte</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Închide fereastra</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3695,7 +4212,7 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Viteză ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -4023,7 +4540,7 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>, puls maxim </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, lucru mecanic </translation>
     </message>
     <message>
@@ -4132,6 +4649,32 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Nu s-a putut partaja fișierul FIT al acestui antrenament</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Încheie mai întâi antrenamentul reluat</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Fișierul antrenamentului nu a putut fi citit</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Pentru a reda acest antrenament, activează doar „%1” dintre dispozitivele simulate și repornește QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Redarea este pregătită: %1. Apasă Pornește</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Redarea a început: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Redarea s-a încheiat, antrenamentul este în pauză</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Putere</translation>
     </message>
@@ -4158,6 +4701,37 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Without workout data: %1.</source>
         <translation>Fără date de antrenament: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Antrenamentul neterminat a fost salvat în istoric.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Antrenamentul din %1 a fost întrerupt: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Traseu: %1 din %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program de antrenament: pasul %1 din %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program de antrenament: pasul %1 din %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Apasă Pornește pentru a continua.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Antrenamentul va continua după conectarea echipamentului.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
@@ -4242,6 +4816,16 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Android permite 5 căutări Bluetooth în 30&#xa0;s, următoarea începe în %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls): nu există date de puls. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (senzor de puls) nu a fost găsit. Aparatul transmite un puls de %2 bpm. Îl folosești pe acesta? Poți alege din nou senzorul în „Opțiuni puls”.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>în pauză</translation>
@@ -4315,6 +4899,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>offset </source>
         <translation>decalaj </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>N/A</translation>
     </message>
     <message>
         <source> /min</source>
@@ -4626,6 +5214,12 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>QZ rulează</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Permiteți „Dispozitive din apropiere”
+și reporniți QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth este dezactivat</translation>
     </message>
@@ -4641,6 +5235,65 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <source>This workout sport does not match the connected device.</source>
         <translation>Sportul acestui antrenament nu corespunde dispozitivului conectat.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ECRAN NEGRU</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Nivelul ritmului</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Virează la stânga</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Virează la dreapta</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. stânga</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. dreapta</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Cadență (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Ritm vâslire țintă</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Vit. necesară (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Vit. necesară %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Timp expirat</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Medie %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Cadență (săr./min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Cad. țintă (săr./min)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4655,6 +5308,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programul a fost încărcat. Apasă Pornește pentru a începe!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Traseul a început</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4817,6 +5474,10 @@ Nu: QZ îl păstrează ca bandă de alergare și nu va mai întreba (aparatul de
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Contul Intervals.icu este deja conectat. Vrei să ieși din cont?</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Pentru a vedea harta, conectează echipamentul și deschide un traseu GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5117,8 +5778,8 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation type="vanished">Blochează panourile</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Deblochează panourile</translation>
+        <source>Edit tiles</source>
+        <translation>Editează panourile</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5788,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>Activează rezistența automată</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Mai multe opțiuni</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5189,12 +5854,28 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Aparat de vâslit</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Configurația curentă</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Încearcă noua interfață</translation>
     </message>
     <message>
         <source>Done</source>
         <translation>Gata</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Versiune compilată %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Versiune compilată %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -5312,6 +5993,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Comunicarea prin protocolul FitPro generic nu a reușit. Folosește butonul fizic STOP al benzii de alergare.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Controlul de la distanță FitPro a fost respins. Folosește consola benzii de alergare.</translation>
     </message>
 </context>
 <context>
@@ -5445,6 +6130,34 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Catalană</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Estonă</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Letonă</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Lituaniană</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Croată</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovenă</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovacă</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgară</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Caută în setări</translation>
     </message>
@@ -5553,7 +6266,7 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -6782,8 +7495,12 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
         <translation>Doar pentru Android și iOS: QZ citește în timp real înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Nu funcționează în antrenamentele structurate Zwift</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Doar pentru PC, când QZ rulează pe același dispozitiv ca Zwift. Această setare activează IA (inteligența artificială) din QZ, care citește înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Pentru aceasta va apărea o fereastră despre înregistrarea ecranului.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Înclinare automată Zwift pe bandă (citirea ecranului cu IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Doar pentru Android și PC, când QZ rulează pe același dispozitiv ca Zwift. Această setare activează IA (inteligența artificială) din QZ, care citește înclinarea din aplicația Zwift și ajustează înclinarea benzii tale de alergare. Pentru aceasta va apărea o fereastră despre înregistrarea ecranului.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7136,8 +7853,8 @@ Introdu-l mai jos:</translation>
         <translation>Înclinare maximă:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Înlocuiește valoarea maximă de înclinare a benzii de alergare (pentru a limita mișcarea de înclinare). Implicit: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Înlocuiește valoarea maximă de înclinare a benzii de alergare (pentru a limita mișcarea de înclinare). Implicit: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7185,7 +7902,7 @@ Introdu-l mai jos:</translation>
         <translation>Bandă de alergare FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Dacă ai o bandă de alergare FTMS generică și panourile nu apar pe ecranul principal QZ, alege aici numele Bluetooth al benzii.</translation>
     </message>
     <message>
@@ -7465,8 +8182,8 @@ Introdu-l mai jos:</translation>
         <translation>Aparat de vâslit FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Face ca QZ să se conecteze la aparatul de vâslit FTMS. Dacă ai dubii, lasă „Dezactivat” și trimite un e-mail la asistența QZ. Implicit: „Dezactivat”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Alegeți aici aparatul de vâslit dacă QZ nu se conectează la el sau nu afișează date, dar în alte aplicații funcționează ca aparat de vâslit FTMS (de exemplu, în Kinomap). Dacă QZ afișează deja datele, lăsați Dezactivat. Implicit: Dezactivat.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7653,6 +8370,14 @@ Introdu-l mai jos:</translation>
         <translation>Android 16 și versiunile ulterioare: pe o bandă de alergare, cipul din bara de stare afișează această metrică în locul „Metrică Live Update (Android)”. Implicit: distanța totală.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Salvează antrenamentul la oprirea benzii</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Încheie și salvează antrenamentul QZ când o bandă de alergare FTMS compatibilă raportează oprirea (Stop) de la consola ei. Pauza nu încheie antrenamentul. Implicit: dezactivat.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Etichetă bandă de alergare Strava</translation>
     </message>
@@ -7757,7 +8482,7 @@ NOTE IMPORTANTE:
         <translation>Trimite înclinarea reală la dispozitivul virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Implicit, QZ trimite la dispozitivul virtual Bluetooth/DIRCON înclinarea curentă a benzii de alergare. Dacă activezi opțiunea, trimite în schimb înclinarea fără factorul și decalajul de înclinare. Implicit: dezactivat.</translation>
     </message>
     <message>
@@ -7793,7 +8518,7 @@ NOTE IMPORTANTE:
         <translation>Întârziere înclinare:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Încetinește modificările de înclinare, adăugând o întârziere între ele. Nu se aplică tuturor modelelor de benzi de alergare și biciclete. Implicit: 0.</translation>
     </message>
     <message>
@@ -8245,6 +8970,10 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Când este activat, aparatul de vâslit virtual folosește protocolul Concept2 PM5 în loc de FTMS. Asigură compatibilitatea cu aplicații ca MyWhoosh, care acceptă doar aparate de vâslit PM5. Implicit: dezactivat.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Nu funcționează cât timp opțiunea „%1” este activată.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Mereu bandă de alergare virtuală</translation>
     </message>
@@ -8394,14 +9123,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Dispozitiv simulat</translation>
+        <translation type="vanished">Dispozitiv simulat</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
         <translation>Dispozitiv simulat (bicicletă)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulează conectarea QZ la o bicicletă. Când este activat, QZ calculează caloriile (kcal) pe baza pulsului. Exemple de folosire: ○ Pentru a înregistra datele cursurilor Peloton fără echipament conectat (de exemplu, un antrenament de forță sau de yoga). ○ Pentru a aranja panourile pe ecranul principal QZ fără a conecta echipamentul. ○ Pentru a folosi aplicația QZ pentru Apple Watch fără a conecta echipamentul.</translation>
     </message>
     <message>
@@ -8457,6 +9186,10 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Pentru a vâsli, activează panoul Putere țintă din Opțiuni panouri și apasă + pe panoul Putere țintă (W) de pe ecranul principal.</translation>
     </message>
     <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Celelalte aplicații văd QZ ca bicicletă cât timp opțiunea „%1” este dezactivată.</translation>
+    </message>
+    <message>
         <source>iOS Heart Caching</source>
         <translation>Memorarea pulsului în cache pe iOS</translation>
     </message>
@@ -8469,7 +9202,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Notificare Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Doar Android: activează pentru ca Android să nu închidă QZ când rulează în fundal</translation>
     </message>
     <message>
@@ -9426,6 +10159,14 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Pe pagina Grafice, în graficul live de pe ecranul principal și în graficele din e-mailul antrenamentului, afișează puterea, cadența și viteza ca medie mobilă în intervalul ales, în locul valorilor brute pe secundă. În graficul live se folosește media ultimelor secunde până la fiecare punct. Automat: 3 secunde în timpul antrenamentului; după apăsarea butonului Oprește, 3 secunde plus 2 pentru fiecare 30 de minute complete de antrenament, până la 15. Mediile, maximele, zonele, distribuția puterii și fișierul FIT folosesc în continuare valorile brute. Implicit: dezactivat.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Schimbarea automată a graficelor (secunde):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Cât timp rămâne fiecare grafic pe ecran complet înainte de următorul, de la 1 la 60 de secunde. Pentru a porni schimbarea, deschide un grafic pe ecran complet și atinge butonul de redare din colțul din dreapta sus. Valoarea implicită este 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Profil de trepte virtuale</translation>
     </message>
@@ -9500,6 +10241,90 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Utilizați modelul de ciclism ACSM pentru a estima caloriile pe baza puterii și greutății corporale. Dezactivați pentru a utiliza formula anterioară. Caloriile raportate de bicicletă și cele bazate pe puls, când sunt activate, au în continuare prioritate.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Sesiune de antrenament nativă iOS (experimentală)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Primește ritmul cardiac de la AirPods compatibile sau alte surse HealthKit chiar și când ecranul iPhone-ului este stins sau blocat. Necesită iOS 26 sau o versiune mai nouă. Dacă ți se solicită, permite accesul la datele de antrenament când dispozitivul este blocat. Dezactivată implicit. Repornește QZ după modificare.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Opțiuni senzor de viteză</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Senzor de viteză ca bicicletă</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Folosește viteza roții ca viteză principală a bicicletei și estimează puterea în wați pe baza acesteia. Un senzor de cadență separat poate rămâne conectat ca accesoriu. Dezactivat implicit.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Senzor de viteză:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Selectează senzorul de viteză Bluetooth CSC montat pe roată. Circumferința roții este preluată din setările treptelor de viteză. Puterea în wați este o estimare și trebuie verificată pe trainer.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Compensarea abaterii ERG a wattmetrului extern</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Pentru bicicletele cu ERG nativ și un wattmetru extern, compensează diferența dintre valorile măsurate de trainer și cele ale wattmetrului. Filtrele de creștere și scădere a puterii limitează corecția în fiecare direcție. Dezactivat implicit (compensarea anterioară).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Opțiuni bicicletă Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC la rezistență minimă:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC la rezistență maximă:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Treapta maximă:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Valoarea maximă permisă pentru treaptă. Valoarea implicită este 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Treapta minimă:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Valoarea minimă permisă pentru treaptă. Valoarea implicită este -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimental)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează „Bicicletă FTMS” și „Aparat de vâslit FTMS” la „Dezactivat” și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Aceeași căutare găsește și senzorii de cadență și de putere aleși (și un senzor de pantof) care nu sunt încă conectați.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Dacă QZ nu găsește senzorul la pornire, atinge dala „Cadență” sau „Număr de pași” de pe pagina principală pentru a căuta din nou. Pentru căutare automată, activează „Caută senzor de puls la pornire” în „Opțiuni puls”.</translation>
     </message>
 </context>
 <context>
@@ -9660,8 +10485,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Viteză</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>poziție:</translation>
+        <source>Order index:</source>
+        <translation>Poziție:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -9804,7 +10629,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Viteza ventilatorului integrat al benzii de alergare (doar benzi de alergare)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Lucru mecanic (kJ)</translation>
     </message>
     <message>
@@ -10054,16 +10879,16 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare rezistență 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>valoare:</translation>
+        <source>Value:</source>
+        <translation>Valoare:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etichetă:</translation>
+        <source>Label:</source>
+        <translation>Etichetă:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>culoare:</translation>
+        <source>Color:</source>
+        <translation>Culoare:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10130,8 +10955,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Presetare zonă de putere 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>valoarea zonei:</translation>
+        <source>Zone value:</source>
+        <translation>Valoarea zonei:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10316,6 +11141,102 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Tiles Options</source>
         <translation>Opțiuni panouri</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Ecran negru</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Un panou-buton care acoperă QZ cu un strat negru în timpul antrenamentului, pentru ecrane OLED. Apasă lung oriunde timp de 1.5 secunde pentru a-l elimina; dispare și la Oprește și la finalul unui program de antrenament.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Presetare viteză 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Presetare viteză 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Presetare viteză 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Presetare viteză 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Presetare viteză 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ritm (bicicletă)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Ritmul curent pe milă sau kilometru din viteza bicicletei, cu ritmul mediu și cel maxim pe al doilea rând (bicicletă)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Stilul graficului:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minute afișate (toate graficele):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Valoare și curbă</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Grafic pe toată dala</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Nivelul ritmului de vâslit Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Ajustează nivelul ritmului de vâslit Peloton în timpul unui antrenament.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Indice de ordine:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Butoane mari de direcție</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Afișează pe panoul principal butoane pentru viraj la stânga și la dreapta în aplicațiile conectate. Repornește QZ pentru a activa serviciul virtual de direcție Bluetooth pentru Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Butoane mari de navigare</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Afișează butoane de navigare la stânga și la dreapta pentru aplicații OpenBikeControl precum MyWhoosh. Aceste butoane selectează direcția traseului în loc să dirijeze bicicleta.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Viteza necesară (media dorită)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Viteza necesară %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Doar pentru banda de alergare. Afișează viteza necesară pentru a atinge media dorită în durata aleasă. Atinge panoul pentru a schimba obiectivele; acesta nu controlează banda.</translation>
     </message>
 </context>
 <context>
@@ -10616,7 +11537,7 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Puls maxim</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Lucru mecanic</translation>
     </message>
     <message>

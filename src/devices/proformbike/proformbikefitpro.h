@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <vector>
+#include "../proformtreadmill/fitproprotocol.h"
 
 namespace ProformBikeFitPro {
 using Bytes = std::vector<uint8_t>;
@@ -188,7 +189,7 @@ inline bool decodeFields(const Bytes &frame, const Bytes &fields, Telemetry &tel
 
 class ReadSession {
   public:
-    enum class Result { Ignore, Accepted, Metrics, Unsupported };
+    enum class Result { Ignore, Accepted, Metrics, Unsupported, ControlRejected };
 
     Chunks request() const {
         switch (step) {
@@ -197,6 +198,11 @@ class ReadSession {
         case Step::SupportedCommands: return encode(bikeFamily, 0x88);
         case Step::SystemInfo: return encode(2, 0x82, {0, 0});
         case Step::VersionInfo: return encode(2, 0x84, {0, 0});
+        case Step::Unlock: return encode(bikeFamily, 0x90, unlock);
+        case Step::Resistance: {
+            const unsigned raw = requestedLevel * (10000 / maxResistance) - 1;
+            return encode(bikeFamily, readData, {1, 4, static_cast<uint8_t>(raw), static_cast<uint8_t>(raw >> 8), 0});
+        }
         case Step::Limits: return encode(bikeFamily, readData, readFields(limitsFields));
         case Step::Telemetry: return encode(bikeFamily, readData, readFields(telemetryFields));
         case Step::Keys: return encode(bikeFamily, readData, readFields({7}));
@@ -207,7 +213,19 @@ class ReadSession {
     Result onReply(const Bytes &frame) {
         if (!validFrame(frame) || frame.size() < 5 || frame[2] != opcode())
             return Result::Ignore;
-        if (frame[0] != bikeFamily || frame[3] != success)
+        if (frame[0] != bikeFamily)
+            return Result::Unsupported;
+        if (step == Step::Unlock || step == Step::Resistance) {
+            // Control replies have no field payload. Never mistake a delayed telemetry
+            // reply for a successful resistance write.
+            if (frame.size() != 5)
+                return Result::Ignore;
+            const bool accepted = frame[3] == success;
+            controlEnabled = accepted;
+            step = Step::Telemetry;
+            return accepted ? Result::Accepted : Result::ControlRejected;
+        }
+        if (frame[3] != success)
             return Result::Unsupported;
 
         switch (step) {
@@ -215,20 +233,30 @@ class ReadSession {
             Bytes capabilities;
             if (!readCapabilities(frame, capabilities))
                 return Result::Unsupported;
+            deviceInfo = frame;
             configure(frame[4], capabilities);
             step = Step::SupportedDevices;
             break;
         }
         case Step::SupportedDevices: step = Step::SupportedCommands; break;
         case Step::SupportedCommands: step = Step::SystemInfo; break;
-        case Step::SystemInfo: step = Step::VersionInfo; break;
-        case Step::VersionInfo: step = limitsFields.empty() ? Step::Telemetry : Step::Limits; break;
+        case Step::SystemInfo:
+            systemInfo = frame;
+            step = Step::VersionInfo;
+            break;
+        case Step::VersionInfo:
+            // Older consoles do not acknowledge 0x90. Keep those and incomplete
+            // discovery responses read-only until hardware control is validated.
+            if (frame.size() > 7 && (unsigned(frame[5]) | (unsigned(frame[6]) << 8)) > 75)
+                unlock = FitProProtocol::computeUnlock(deviceInfo, systemInfo, frame, bikeFamily);
+            step = limitsFields.empty() ? Step::Telemetry : Step::Limits;
+            break;
         case Step::Limits: {
             Telemetry limits;
             if (!decodeFields(frame, limitsFields, limits))
                 return Result::Ignore;
             maxResistance = limits.maxResistance;
-            step = Step::Telemetry;
+            step = hasResistance && maxResistance && !unlock.empty() ? Step::Unlock : Step::Telemetry;
             break;
         }
         case Step::Telemetry:
@@ -236,6 +264,7 @@ class ReadSession {
                 return Result::Ignore;
             step = pollKeys ? Step::Keys : Step::Telemetry;
             return Result::Metrics;
+        case Step::Unlock: case Step::Resistance: return Result::Ignore;
         case Step::Keys: {
             Telemetry unused;
             if (!decodeFields(frame, {7}, unused))
@@ -258,11 +287,23 @@ class ReadSession {
         return std::min(std::max(level, 1u), maxResistance);
     }
 
+    bool queueResistance(unsigned level) {
+        if (!controlEnabled || step != Step::Telemetry || !maxResistance ||
+            !level || level > maxResistance || level == resistanceLevel())
+            return false;
+        requestedLevel = level;
+        step = Step::Resistance;
+        return true;
+    }
+
+    bool canControlResistance() const { return controlEnabled; }
+    bool readyForResistance() const { return step == Step::Telemetry; }
+
     Telemetry telemetry;
     unsigned maxResistance = 0;
 
   private:
-    enum class Step { DeviceInfo, SupportedDevices, SupportedCommands, SystemInfo, VersionInfo, Limits, Telemetry, Keys };
+    enum class Step { DeviceInfo, SupportedDevices, SupportedCommands, SystemInfo, VersionInfo, Limits, Unlock, Resistance, Telemetry, Keys };
 
     uint8_t opcode() const {
         switch (step) {
@@ -271,6 +312,7 @@ class ReadSession {
         case Step::SupportedCommands: return 0x88;
         case Step::SystemInfo: return 0x82;
         case Step::VersionInfo: return 0x84;
+        case Step::Unlock: return 0x90;
         default: return readData;
         }
     }
@@ -299,6 +341,9 @@ class ReadSession {
     }
 
     Step step = Step::DeviceInfo;
+    Bytes deviceInfo, systemInfo, unlock;
+    bool controlEnabled = false;
+    unsigned requestedLevel = 0;
     Bytes limitsFields;
     Bytes telemetryFields;
     bool legacy225 = false;

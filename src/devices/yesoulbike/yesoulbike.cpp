@@ -322,7 +322,7 @@ void yesoulbike::serviceScanDone(void) {
                 settings.setValue(QZSettings::ftms_treadmill, bluetoothDevice.name());
                 qDebug() << "forcing FTMS treadmill for YESOUL device exposing FTMS service";
                 if (homeform::singleton()) {
-                    homeform::singleton()->setToastRequested(
+                    homeform::singleton()->requestRestartToApply(
                         QObject::tr("FTMS treadmill found, restart the app to apply the change"));
                 }
                 delete ftmsService;

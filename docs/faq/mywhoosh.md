@@ -20,6 +20,12 @@ If the Click changes resistance in QZ but the gear shown inside MyWhoosh does no
 
 If MyWhoosh does not discover the OpenBikeControl service at all, verify local-network permissions, that both devices are on the same network, and then restart both QZ and MyWhoosh before collecting a QZ debug log.
 
+**Confirmed Zwift Hub + Click V2 Android test-build setup:** If MyWhoosh receives power/cadence but the Controllable role is missing, verify that **Enable Virtual Device** and **Virtual Device Bluetooth** are on. Disable **Bike Power Sensor** and **Cycling/Running Sensor (Peloton compatibility)** so QZ exposes the virtual trainer rather than only sensor data. Use the OpenBikeControl settings above, with Click connected to QZ. An owner confirmed shifting and resistance response during free rides, including hills, with this setup and the right-hand Click V2 controller. When the Click also failed in ROUVY, restarting the tablet restored the controller there before another successful MyWhoosh test.
+
+With local gear changes overridden, MyWhoosh owns the gear number: QZ's local Gears tile may remain at zero. MyWhoosh sends simulation commands combining the route grade and its own gearing, so a gear shift does not imply a fixed one-percentage-point incline change. Long-session connection reliability and heart-rate forwarding were not established by this test.
+
+If you intend to change **local QZ gears** (rather than MyWhoosh's gear number), disable **Enable OpenBikeControl** and **Override Local Gear Changes** under **Bike Options > OpenBikeControl**, and keep **Get Gears from Zwift** disabled. The current setting description confirms that when Override Local Gear Changes is enabled, gear commands go only to OpenBikeControl clients; thus a paired virtual trainer supplying power/cadence is not enough if no separate OpenBikeControl controller is connected. Re-enable the OpenBikeControl settings above only if you intend MyWhoosh to own the gears. This describes the two configuration modes, not a confirmed fix for every controller pairing issue.
+
 ## QZ detects my Domyos knob movements, but MyWhoosh's gear number does not change. What should I check?
 
 If **MyWhoosh Link / OpenBikeControl** is connected, **Change gears using knob** is enabled and **Align Gear** is off, set **Settings > Bike Options > Gears Gain** to **1.0**, then test individual up/down steps.
@@ -38,6 +44,8 @@ Yes. This is a different configuration from the OpenBikeControl setup above: QZ 
 4. On a second device, pair MyWhoosh to QZ's virtual trainer as power, cadence and controllable trainer, rather than pairing the physical KICKR directly.
 
 A rider confirmed single-step shifting after configuring the controller and later confirmed that physical effort changed while shifting on a nearly flat MyWhoosh route. In this mode, read the current gear in QZ; MyWhoosh's own gear display is not necessarily synchronized.
+
+If the Ride handlebars shift up but not down while both directions work using QZ's on-screen buttons, see [the Zwift controller handshake troubleshooting](zwift.md#zwift-click-v2-disconnects-or-freezes-about-one-minute-after-qz-connects-on-ios-what-should-i-try). This controller-side check applies before troubleshooting MyWhoosh's gear forwarding or the trainer's resistance.
 
 ## HAMMER SX8 BT connects to QZ, but MyWhoosh cannot find QZ or the metrics stop. What setup worked?
 
@@ -126,3 +134,25 @@ A Domyos EB 520 B rider initially ran QZ on a Redmi Note 11 (Android 13) and MyW
 Try running QZ on a compatible smartphone instead of the Chromebook. Close QZ on ChromeOS so it does not hold the rower's Bluetooth connection, connect the rower to QZ on the phone, and check its live rowing metrics before pairing MyWhoosh to QZ's virtual rower. See the [MyWhoosh virtual rower setup](rowing.md#mywhoosh-does-not-see-or-use-qzs-virtual-rower-correctly-what-should-i-try) for the Virtual Rower and PM5 options.
 
 A Joroto MR280 Pro owner reported that the Chromebook setup did not work but that moving QZ to a smartphone made the MyWhoosh setup work perfectly. The specific cause on ChromeOS was not isolated; this is an alternative setup rather than a statement that all Chromebooks are incompatible.
+
+## Why does my MyWhoosh avatar ride much slower than the speed shown in QZ?
+
+MyWhoosh calculates virtual speed from the power it receives, the route gradient and its own simulation parameters. The bike's reported speed in QZ can therefore differ from the avatar's speed.
+
+If the avatar is unusually slow, check **Watt Gain** and **Watt Offset** in QZ's advanced settings before changing speed settings. Unless you intentionally calibrated the power against a reference, use **Watt Gain = 1.0** and **Watt Offset = 0**. For example, a gain of 0.1 reduces the reported power to one tenth of its unscaled value (before offset). Keep any required bike-specific power calculation enabled.
+
+A Toputure TEB5 rider confirmed that the setup worked after receiving this correction together with the [separate GPX gearing advice](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). See [the Watt Gain explanation](zwift.md#why-did-zwift-become-slower-after-i-lowered-watt-gain-even-though-speed-gain-is-still-1) for the distinction between power calibration and measured speed, and [the Toputure setup](bike-troubleshooting.md#my-toputure-teb5-reports-unrealistically-high-watts-in-qz-or-mywhoosh-is-there-a-dedicated-power-formula) for the model-specific option.
+
+## MyWhoosh Running receives treadmill speed but does not control incline, or the grade is too low. What should I check?
+
+When QZ can already move the physical treadmill incline manually, check the running-device pairing and MyWhoosh's own gradient setting before modifying QZ's incline calibration.
+
+1. In QZ, leave **Enable Virtual Device** and **Virtual Device Bluetooth** on. Under **Treadmill Options**, turn **Treadmill as a Bike** off.
+2. If MyWhoosh connects QZ under **Cadence** instead of **Run Speed**, turn off **Garmin Bluetooth Sensor** under **Garmin Options**, restart QZ, and pair QZ in the **Run Speed** field of MyWhoosh Running. This changes the advertised device type; a Garmin running-sensor setup may need that option re-enabled when used separately.
+3. Confirm that QZ is recording a session and that speed updates in MyWhoosh.
+4. In MyWhoosh, set **Gradient** to **100%** if you want the full route gradient. A reduced gradient setting can reduce the grade sent to QZ even while speed works.
+5. Match QZ's **Inclination Step** to the physical treadmill's supported increment. Test a modest climb with the treadmill's stop control accessible.
+
+**Confirmed setup:** A Megagym Infinity Pro owner using QZ on a phone and MyWhoosh on a computer confirmed speed pairing under Run Speed after disabling Garmin Bluetooth Sensor, followed by automatic physical incline after setting MyWhoosh Gradient to 100%. The treadmill accepted whole-percentage incline increments with **Inclination Step = 1** and **Simulate Inclination with Speed** off. See the [whole-percent incline guidance](treadmill-troubleshooting.md). This confirms automatic incline on that setup, not automatic speed control by MyWhoosh or support for every treadmill or same-device setup.
+
+**Discovery on Android:** If MyWhoosh on a second device cannot see QZ at all, rename the Android phone to a short device name (four characters or fewer) and restart QZ; see the [Bluetooth advertising FAQ](../qz_faq_public.md#24-ble-advertising-error-on-android-cannot-start-advertising-in-closingstate). A NordicTrack C960i owner confirmed this restored discovery with QZ on a Samsung phone and MyWhoosh on iOS. This confirms pairing, not automatic speed control. Remote Stop did not stop the belt in that test; use the treadmill's physical STOP.

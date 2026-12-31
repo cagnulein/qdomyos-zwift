@@ -11,6 +11,8 @@ Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **S
 
 **Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
 
+A Van Rysel D500 owner on the Android beta reported that both the right Click's + and B buttons initially shifted up. After explicitly setting **Right Shift Up (RS1) = Gear Up**, **Right Shift Down (RS2) = Gear Down**, keeping right-only mode on and **Swap** off, the owner confirmed correct shifting. The first press after several idle minutes could still be missed. This confirms the mapping workaround, not a fix for idle reconnection or MyWhoosh's own displayed gear number.
+
 When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
 
 
@@ -32,6 +34,8 @@ In confirmed support cases, waiting about three minutes in Zwift before continui
 
 This procedure also applies to a different symptom on **Zwift Ride handlebars**: both controllers may show solid blue LEDs and vibrate when QZ changes gears on screen, yet their physical buttons do not reliably shift. A rider using QZ 2.21.6 on iPhone with two Ride controllers (firmware 1.4.2, hardware D.0) confirmed that closing QZ, connecting both controllers to the full Zwift app for about three minutes, closing Zwift and reopening QZ restored both controllers. Test the physical buttons against the QZ Gears tile before opening the receiving training app.
 
+**Zwift Ride shifts up but not down (or only one controller responds):** If both directions work using QZ's on-screen Gears buttons but one direction fails on the handlebars, test the controller connection before changing the trainer or gear table. For MyWhoosh, keep **Zwift Play** enabled, **Zwift Click** disabled, and **Get Gears from Zwift** disabled. Fully close QZ and MyWhoosh, connect both Ride controllers in the full Zwift app for at least 3 minutes, then fully close Zwift and reopen QZ with both controllers awake. Test the physical shift buttons against the QZ Gears tile before starting MyWhoosh. A rider with Zwift Ride and a Wahoo KICKR CORE 2 confirmed that the recommended configuration and troubleshooting resolved this symptom. The exact individual step responsible and the suspected controller lock were not independently verified.
+
 An active Zwift subscription is not required for this handshake procedure; a Zwift account that can reach the pairing flow is sufficient.
 
 ## Why can't Zwift find QZ or Wahoo KICKR 0000 when QZ is in the background on iOS?
@@ -50,6 +54,19 @@ On iPhone, **initial discovery** of QZ's virtual trainer can behave differently 
 This concerns the **virtual trainer's discovery** and connection continuity, not the separate Zwift Click v2 controller keepalive/handshake.
 
 For the **newer QZ iOS beta**, QZ and Zwift can also run **on the same iPhone or iPad** by enabling **Experimental Settings > iOS Background Keep Alive**. See the [iOS same-device FAQ](ios.md); the initial-discovery caution above still applies.
+
+## Zwift shows a "Secure Your Connection" popup when pairing to QZ on an iPad. What should I try?
+
+If Zwift detects the iPhone running QZ over Bluetooth but Power Source and Cadence remain on **Connecting**, Resistance is unavailable, or Zwift repeatedly asks for a secure connection, try QZ's Wahoo Direct Connect (DIRCON) virtual trainer over Wi-Fi instead of the phone's Bluetooth entry.
+
+1. On the iPhone running QZ, enable **Experimental Settings > Wahoo DIRCON**, restart QZ, and ensure the physical trainer is connected and live power/cadence are available in QZ.
+2. Keep QZ in the foreground and make sure the iPhone and iPad are on the same local Wi-Fi network.
+3. In Zwift on the iPad, unpair the existing phone Bluetooth entries. Open the **Power Source** device list, select **All**, and look for **Wahoo KICKR 0000** with the Wi-Fi connection icon.
+4. Pair this virtual trainer as **Power Source**, **Resistance/Controllable**, and **Cadence** if offered. If your Zwift Click was already paired directly to Zwift, keep that controller connection unchanged.
+
+**Confirmed workaround (December 2026):** A Wahoo KICKR v4 rider using QZ on an iPhone reported that switching to the DIRCON configuration resolved the pairing issue. The secure-connection popup had appeared on the iPad but not on the second iPhone used to run Zwift. This is a confirmed workaround for that setup, not proof of a universal iPad issue or of the underlying cause of the Bluetooth pairing failure.
+
+If the problem persists, report whether the popup also appears on another Zwift device, the iOS/iPadOS and Zwift versions, whether the Wi-Fi virtual trainer appears under **All**, and a QZ debug log covering the pairing attempt.
 
 ## Zwift on Windows cannot find QZ as Wahoo KICKR 0000 over Wi-Fi. What should I try?
 
@@ -175,6 +192,8 @@ The current code uses Gears Gain to control the step applied to local gear chang
 5. Pair **Zwift Click to Zwift itself**, rather than pairing the controller to QZ.
 
 QZ's settings UI explicitly warns that enabling **Get Gears from Zwift** together with QZ's **Zwift Play/Click** controller options can cause conflicts, and offers to disable those options. If using Zwift on **Apple TV** over QZ's Wi-Fi/DIRCON virtual-trainer connection, this setup also leaves the Apple TV's Bluetooth connection available for Zwift Click; see [Apple TV/Wi-Fi bridging](integrations.md).
+
+A rider with a **Wahoo KICKR v5 and physical Cog**, QZ on an iPhone and Zwift on a Mac, confirmed that the trainer and controllers worked with this configuration. This confirms that setup, not every KICKR model or all workout/control modes.
 
 **This is not the MyWhoosh setup.** For MyWhoosh with QZ/OpenBikeControl, the Click normally connects to QZ and **Get Gears from Zwift** is disabled; see [MyWhoosh](mywhoosh.md). The specific reports of disappearing Click controllers or overly strong resistance in Zwift were still being investigated, so this is code-verified configuration guidance rather than a claimed confirmed fix for those symptoms.
 
@@ -305,3 +324,38 @@ An H2 rider explicitly confirmed working virtual shifts and hill resistance with
 When QZ offers several virtual running devices, select its **Wahoo TREAD** virtual device as the running speed source in Zwift, instead of selecting the phone's generic running sensor or a physical footpod directly. A Toorx 3500 user running QZ on an iPhone and Zwift on an iPad confirmed that incline transmission worked after changing this pairing. The same setup also used QZ's Garmin Bluetooth running sensor separately for the watch.
 
 If testing Zwift alone, close other receiving apps and verify the chosen virtual device and the resulting Zwift activity. This concerns incline sent **from QZ to Zwift**, not the separate Zwift-to-treadmill automatic incline control feature. Simultaneous recording on the Garmin and Zwift was not independently confirmed in this case.
+
+## Can I use Shimano Di2 hood buttons for QZ virtual shifting?
+
+Yes, on a QZ build containing the merged [Shimano Di2 D-FLY controller integration (#6059)](https://github.com/cagnulein/qdomyos-zwift/pull/6059).
+
+1. In Shimano E-TUBE Project, assign one hood button to **D-FLY Ch1** and one to **D-FLY Ch2**, then completely close E-TUBE so QZ can connect to the wireless Di2 unit.
+2. In QZ settings, open **Shimano Di2 Options**, enable **Shimano Di2 (D-FLY)** and restart QZ.
+3. Connect the trainer to QZ, enable the **Gears** tile and check the gear number when pressing the hood buttons. Ch1 shifts up and Ch2 shifts down; enable **Swap Ch1 / Ch2** if you prefer the opposite direction.
+
+The buttons control QZ's virtual gears, not the physical derailleur configuration. A long press counts as one shift. The implementation was tested on an Ultegra R8100 Di2 (RD-R8150) with QZ on Android, a Saris H3 and Zwift. Other groupsets and iOS hardware behavior are not established by that test. Use a build containing the change and compatible wireless D-FLY hardware.
+
+## What does the Zwift Treadmill Climb Portal option do?
+
+**Settings > Zwift Options > Zwift Treadmill Climb Portal** is a screen-reading (OCR) option, not an incline multiplier. The Windows OCR implementation selects a dedicated Climb Portal screenshot-processing script instead of the normal incline OCR script. Android also has a Zwift screen-capture OCR path; this option is not a general requirement for receiving incline data from Zwift over another connection.
+
+If QZ already receives automatic incline from Zwift without OCR, leave **Zwift Treadmill Climb Portal** off. An iPhone/iPad setup owner explicitly confirmed that enabling it stopped incline response in Zwift's Climb Portal and disabling it restored control. Restart QZ after changing the setting.
+
+For grade scaling, use **Zwift Inclination Gain** in **Advanced Settings** instead: 1 leaves the received grade unchanged, while 0.5 halves it. The same owner reported matching the displayed Climb Portal grade at gain 1 but using gain 0.5 on normal courses; these are setup-specific values, not universal targets. Check the [incline gain and offset guidance](treadmill-troubleshooting.md#zwift-incline-through-qz-feels-about-twice-as-steep-as-expected-what-should-i-change) and verify small changes safely. Separate [QZ profiles](profiles.md) can retain different gain settings if needed.
+
+## QZ finds my trainer but not Zwift Click V2. Can the timing of the Bluetooth scan matter?
+
+When QZ owns the controller rather than Zwift, enable **Zwift Click** under **Accessories > Zwift Device Options** and leave **Get Gears from Zwift** disabled. If the trainer connects but the Click is missing:
+
+1. Fully close QZ, Zwift, MyWhoosh and any Bluetooth scanner or other fitness app that could hold the controller.
+2. Keep one Click V2 close to the phone and wake it by pressing a button immediately before launching QZ. Leave the second controller asleep while testing one at a time.
+3. Open QZ immediately and continue pressing the Click buttons during the first **10–15 seconds** of device discovery.
+4. After the trainer connects, check whether QZ recognizes the Click and whether its local gear tile changes with button presses.
+
+A Wahoo KICKR CORE 2 owner on Android beta **2.22.0-internal.25** confirmed that this timing restored Click recognition and gear changes. The trainer's missing metrics had already been resolved separately by [removing the old Android pairing](bike-troubleshooting.md#my-wahoo-kickr-is-detected-but-will-not-connect-or-provide-metrics-could-an-old-bluetooth-pairing-be-involved). Long-session stability and external-app control were not yet established. If QZ cannot see the Click at all, an independent Bluetooth scan can help distinguish discovery from connection problems; disconnect the scanner before retrying QZ.
+
+## Can I keep the Gymstick Racer's physical resistance buttons working in Zwift without automatic hill resistance?
+
+Yes. On Zwift's Paired Devices screen, keep the **Gymstick Racer SB-RCR** paired as Power Source and Cadence, but disconnect it from the **Resistance / Controllable** role. A Gymstick owner confirmed this was sufficient to prevent Zwift overriding manual resistance changes, without using QZ.
+
+If you also want QZ to bridge the bike, QZ's FTMS driver recognizes the `FS-SB-RCR` model and preserves its native resistance levels (see [PR #5331](https://github.com/cagnulein/qdomyos-zwift/pull/5331), merged into master). Connect the physical bike to QZ, disable **Auto Resistance** in QZ, then pair QZ's virtual bike as Power Source and Cadence in Zwift, leaving Resistance disconnected. This is code-verified configuration guidance; the owner confirmed the direct Zwift workaround, not a separate QZ bridge test. Neither setup follows Zwift hill or ERG resistance targets automatically.

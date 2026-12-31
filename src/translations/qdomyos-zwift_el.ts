@@ -9,6 +9,32 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 λεπ.</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>τώρα</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Μέγεθος</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Αυτό το μέγεθος δείχνει μόνο την τιμή. Για ΜΕΣΗ, ΜΕΓ. ή γράφημα επιλέξτε μεγαλύτερο.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -41,12 +67,52 @@
 <context>
     <name>ConsoleTypeHint</name>
     <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>Το QZ βρήκε το %1, αλλά δεν το γνωρίζει. Τι είναι;</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Η επιλογή σας ανοίγει τη ρύθμιση που πρέπει να ενεργοποιηθεί. Το QZ δεν αλλάζει τίποτα μόνο του.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>Το %1 είναι συνδεδεμένο, αλλά δεν στέλνει δεδομένα. Αν γυμνάζεστε ήδη, τι είναι;</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>Το %1 λειτουργεί πλέον με το QZ. Αποστολή του αρχείου εντοπισμού σφαλμάτων, ώστε το QZ να το συνδέει μόνο του για όλους;</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Θα δείτε το email πριν σταλεί.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Αποστολή αρχείου</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Διάδρομος</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Κωπηλατικό</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Βοήθεια</translation>
+    </message>
+    <message>
         <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο ή ελλειπτικό, όχι διάδρομος. Ποιο από τα δύο είναι;</translation>
     </message>
     <message>
         <source>%1 says it is a bike, not a treadmill.</source>
         <translation>Η συσκευή %1 δηλώνει ότι είναι ποδήλατο, όχι διάδρομος.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>Η συσκευή %1 στέλνει δεδομένα ποδηλάτου, όχι διαδρόμου. Αν είναι ποδήλατο, επιλέξτε τη στο Ποδήλατο FTMS.</translation>
     </message>
     <message>
         <source>No data with Bike? Then try Toorx FTMS Bike.</source>
@@ -90,6 +156,264 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Ένα πολύ μεγάλο ευχαριστώ&lt;br&gt;σε όλους τους προγραμματιστές&lt;br&gt;(με αλφαβητική σειρά):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Τρέχουσα διαμόρφωση</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Όργανο γυμναστικής</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Αισθητήρες</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Εικονική συσκευή</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Συνδέσεις</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Το Bluetooth είναι απενεργοποιημένο</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Αναζήτηση συσκευής...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Η αναζήτηση σταμάτησε</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Κανένα όργανο</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Κανένας αισθητήρας</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Απευθείας σύνδεση Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Έγινε σύνδεση στον λογαριασμό</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Δεν έγινε σύνδεση στον λογαριασμό</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Καμία σύνδεση</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Ποδήλατο</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Διάδρομος</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ελλειπτικό</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Κωπηλατικό</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Stepper</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Σχοινάκι</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Συνδεδεμένη</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Μη συνδεδεμένη</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Προσομοίωση</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Άγνωστη κατάσταση σύνδεσης, τελευταία τιμή %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Άγνωστη κατάσταση σύνδεσης</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Καρδιακοί παλμοί</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Συχνότητα</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Ισχύς</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Ανεμιστήρας</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Αναμονή για το όργανο</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Ξεκινά όταν συνδεθεί όργανο γυμναστικής</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Δεν εκτελείται</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Μόνο μέσω Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>Εφαρμογή συνδεδεμένη μέσω Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Καμία εφαρμογή συνδεδεμένη μέσω Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Αποστέλλονται στα δεδομένα του οργάνου και ως ξεχωριστή υπηρεσία</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Αποστέλλονται στα δεδομένα του οργάνου· η ξεχωριστή υπηρεσία δεν ανακοινώνεται</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Αποστέλλονται μόνο στα δεδομένα του οργάνου</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Αποστέλλονται μόνο ως ξεχωριστή υπηρεσία</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Αποστέλλονται μόνο ως ξεχωριστή υπηρεσία, που δεν ανακοινώνεται</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Δεν αποστέλλονται</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Το ρολόι μπορεί να χρησιμοποιεί το QZ ως αισθητήρα βηματισμού</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Το ρολόι μπορεί να χρησιμοποιεί το QZ ως μετρητή ισχύος</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Το ρολόι δεν μπορεί να τον χρησιμοποιήσει: ενεργοποιήστε τη ρύθμιση %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Δεν χρησιμοποιείται από αυτήν την εικονική συσκευή</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Συνδέσεις εφαρμογών: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>Εφαρμογή συνδεδεμένη</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Καμία εφαρμογή συνδεδεμένη</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Τελευταία χρήση: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Αφαίρεση από τη λίστα</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Να αφαιρεθεί η συσκευή «%1» από τη λίστα; Θα εμφανιστεί ξανά όταν συνδεθεί.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Αφαίρεση</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Αφαίρεση %1 από τη λίστα</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>αναγνωρίστηκε ως ποδήλατο</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>αναγνωρίστηκε ως διάδρομος</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>αναγνωρίστηκε ως ελλειπτικό</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>αναγνωρίστηκε ως κωπηλατικό</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>αναγνωρίστηκε ως stepper</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>αναγνωρίστηκε ως σχοινάκι</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Όλες οι άλλες συσκευές Bluetooth που βρέθηκαν</translation>
     </message>
 </context>
 <context>
@@ -152,6 +476,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Βρέθηκαν αισθητήρες καρδιακών παλμών: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Χρήση από το όργανο</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -375,6 +703,10 @@ Would you like to enable the required services?</source>
         <translation>Το QZ δεν αλλάζει τώρα την αντίσταση. Εφαρμογή: τα επίπεδα από τα πλακίδια Αντίσταση, Στόχος αντίστασης και Προκαθορισμένη αντίσταση εφαρμόζονται ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>Το QZ δεν αλλάζει τώρα την ταχύτητα και την κλίση. Εφαρμογή: τα πλακίδια ταχύτητας και κλίσης, μαζί με τα προκαθορισμένα, λειτουργούν ενώ η αυτόματη αντίσταση παραμένει απενεργοποιημένη. Οι εντολές από εφαρμογές (π.χ. Zwift) εξακολουθούν να αγνοούνται.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Εφαρμογή</translation>
     </message>
@@ -389,6 +721,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>Το QZ έχει νέα εμφάνιση για την κύρια οθόνη, το πλευρικό μενού, τις ρυθμίσεις και τον οδηγό. Μπορείτε να επιστρέψετε ανά πάσα στιγμή στις Ρυθμίσεις &gt; Γενικές επιλογές διεπαφής.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Ημιτελής προπόνηση</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Συνέχεια</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Αποθήκευση στο ιστορικό</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Να συνεχιστεί;</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -421,6 +769,38 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>Αφαίρεση πλακιδίου: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Επιλογές πλακιδίου: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Στόχος απαιτούμενης ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Μέσος όρος στόχος (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Επιθυμητή μέση ταχύτητα</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Συνολική διάρκεια (λεπτά)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Συνολική διάρκεια σε λεπτά</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Μόνο για ενημέρωση. Δεν αλλάζει την ταχύτητα του διαδρόμου.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Επεξεργασία στόχου ταχύτητας</translation>
     </message>
 </context>
 <context>
@@ -1255,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Η υπηρεσία Bluetooth του διαδρόμου Kingsmith δεν είναι διαθέσιμη. Γίνεται νέα προσπάθεια σύνδεσης· αν το πρόβλημα επιμένει, επανεκκινήστε τον διάδρομο.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Αναζήτηση %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Το %1 δεν βρέθηκε. Βεβαιωθείτε ότι είναι ενεργοποιημένο και όχι σε αδράνεια.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1529,6 +1917,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation>Θύρα %1:</translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>πλάτος %1, ύψος %2</translation>
     </message>
 </context>
 <context>
@@ -2768,12 +3163,93 @@ Do you want to update QZ settings?</source>
         <translation>Σύρετε αριστερά ή δεξιά για εναλλαγή γραφημάτων</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Αυτόματη εναλλαγή γραφημάτων</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Διακοπή αυτόματης εναλλαγής γραφημάτων</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Συνολική υψομετρική άνοδος</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Δεν είναι δυνατό το άνοιγμα αυτής της σελίδας</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Αυτή η έκδοση του QZ δεν διαθέτει στοιχείο για την εμφάνιση ιστοσελίδων.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Τραβήξτε ένα στιγμιότυπο οθόνης αυτής της σελίδας. Έπειτα κλείστε εντελώς το QZ, ανοίξτε το ξανά και περιμένετε να συνδεθεί το όργανο γυμναστικής σας.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Κρατήστε το QZ στην οθόνη.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Συνδέστε το QZ και το %1 στο ίδιο δίκτυο.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Εκτελέστε το %1 σε άλλη συσκευή.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Στο %1, ενεργοποιήστε το %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Επιλέξτε το %1 δύο φορές: ως %2 και ως %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Στο %1, επιλέξτε το %2 ως πηγή ταχύτητας τρεξίματος.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Στο %1, επιλέξτε το %2 ως %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ ή το όνομα αυτής της συσκευής</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Το όνομα αυτής της συσκευής</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>Το %1 στο Android εμφανίζει άλλο όνομα: QZ ή το όνομα αυτής της συσκευής.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Στο %1, προσθέστε εξοπλισμό και επιλέξτε τη μάρκα %2, όχι τη μάρκα του οργάνου σας.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Επιλέξτε αυτήν τη συσκευή.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Στο %1, επιλέξτε αυτήν τη συσκευή, όχι το όργανό σας, ως %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Στο %1, επιλέξτε αυτήν τη συσκευή ως κωπηλατικό.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Καλώς ήρθατε στο QZ</translation>
@@ -2945,6 +3421,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation>Εδώ θα δείτε προσαρμοσμένες ρυθμίσεις για την επιλεγμένη λειτουργία.</translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Σύνδεση του %1 με το QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Στο %1, αναζητήστε</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3254,6 +3738,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Μεταφόρτωση στο Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Αναπαραγωγή προπόνησης</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3571,12 +4059,21 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Η σύνδεση με τον εξοπλισμό χάθηκε. Τα δεδομένα του δεν καταγράφονται μέχρι να αποκατασταθεί.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Δεν υπάρχουν ενεργοποιημένες μετρήσεις</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Ταχύτητα (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, κλίση</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -3589,6 +4086,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>Σμίκρυνση παραθύρου</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Ελαχιστοποίηση παραθύρου</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>Παράθυρο προπόνησης QZ, ελαχιστοποιημένο</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Ερώτηση Peloton σε αναμονή απάντησης</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Μετακίνηση στην άλλη πλευρά</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Κλείσιμο παραθύρου</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3695,7 +4212,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Ανεμιστήρας</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Έργο (kJ)</translation>
     </message>
     <message>
@@ -4023,7 +4540,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, μέγιστοι παλμοί </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, τζάουλ </translation>
     </message>
     <message>
@@ -4132,6 +4649,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Δεν ήταν δυνατή η κοινοποίηση του αρχείου FIT αυτής της προπόνησης</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Ολοκληρώστε πρώτα την προπόνηση που συνεχίζεται</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του αρχείου προπόνησης</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Για την αναπαραγωγή αυτής της προπόνησης, ενεργοποιήστε μόνο το «%1» από τις προσομοιωμένες συσκευές και επανεκκινήστε το QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Η αναπαραγωγή είναι έτοιμη: %1. Πατήστε Έναρξη</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Η αναπαραγωγή ξεκίνησε: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Η αναπαραγωγή τελείωσε, η προπόνηση είναι σε παύση</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Ισχύς</translation>
     </message>
@@ -4158,6 +4701,37 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation>Χωρίς δεδομένα προπόνησης: %1.</translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Η ημιτελής προπόνηση αποθηκεύτηκε στο ιστορικό.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Η προπόνηση της %1 διακόπηκε: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Διαδρομή: %1 από %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Πρόγραμμα προπόνησης: βήμα %1 από %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Πρόγραμμα προπόνησης: βήμα %1 από %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Πατήστε Έναρξη για να συνεχίσετε.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Η προπόνηση θα συνεχιστεί μόλις συνδεθεί ο εξοπλισμός.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
@@ -4242,6 +4816,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Το Android επιτρέπει 5 αναζητήσεις Bluetooth σε 30&#xa0;s, η επόμενη ξεκινά σε %1 s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (αισθητήρας παλμών): δεν υπάρχουν δεδομένα παλμών. Το όργανο στέλνει καρδιακούς παλμούς %2 bpm. Να χρησιμοποιηθούν αυτοί; Μπορείτε να επιλέξετε ξανά τον αισθητήρα στις «Επιλογές καρδιακών παλμών».</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>Ο αισθητήρας %1 δεν βρέθηκε. Το όργανο στέλνει καρδιακούς παλμούς %2 bpm. Να χρησιμοποιηθούν αυτοί; Μπορείτε να επιλέξετε ξανά τον αισθητήρα στις «Επιλογές καρδιακών παλμών».</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>σε παύση</translation>
@@ -4315,6 +4899,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation>διόρθ. </translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>Μ/Δ</translation>
     </message>
     <message>
         <source> /min</source>
@@ -4626,6 +5214,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Το QZ εκτελείται</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Επιτρέψτε «Συσκευές σε κοντινή απόσταση»
+και επανεκκινήστε το QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Το Bluetooth είναι απενεργοποιημένο</translation>
     </message>
@@ -4641,6 +5235,65 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>Το άθλημα αυτής της προπόνησης δεν ταιριάζει με τη συνδεδεμένη συσκευή.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>ΜΑΥΡΗ ΟΘΟΝΗ</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Επίπεδο ρυθμού</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Στροφή αριστερά</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Στροφή δεξιά</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Πλοήγ. αριστ.</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Πλοήγ. δεξ.</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Συχνότητα (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Στόχος ρυθμού κουπιού</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Απαιτ. ταχύτητα (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Απαιτ. ταχύτητα %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Ο χρόνος έληξε</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Μέσος όρος %1 / %2 λεπτά</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Συχνότητα (άλμ./λ)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Στόχος συχνότητας (άλμ./λ)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4655,6 +5308,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Το πρόγραμμα φορτώθηκε σωστά. Πατήστε Έναρξη για να ξεκινήσετε!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Η διαδρομή ξεκίνησε</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4817,6 +5474,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation>Είστε ήδη συνδεδεμένοι στο Intervals.icu. Θέλετε να αποσυνδεθείτε;</translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Για να δείτε τον χάρτη, συνδέστε τον εξοπλισμό σας και ανοίξτε μια διαδρομή GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5117,8 +5778,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">Κλείδωμα πλακιδίων</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Ξεκλείδωμα πλακιδίων</translation>
+        <source>Edit tiles</source>
+        <translation>Επεξεργασία πλακιδίων</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5127,6 +5788,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>Ενεργοποίηση αυτόματης αντίστασης</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>Περισσότερες επιλογές</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5189,12 +5854,28 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Κωπηλατικό</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>Τρέχουσα διαμόρφωση</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>Δοκιμάστε τη νέα διεπαφή</translation>
     </message>
     <message>
         <source>Done</source>
         <translation>Τέλος</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Έκδοση %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Έκδοση %1 UTC</translation>
     </message>
 </context>
 <context>
@@ -5312,6 +5993,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Η επικοινωνία μέσω του γενικού πρωτοκόλλου FitPro απέτυχε. Χρησιμοποιήστε το φυσικό κουμπί STOP του διαδρόμου.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>Ο απομακρυσμένος έλεγχος FitPro απορρίφθηκε. Χρησιμοποιήστε την κονσόλα του διαδρόμου.</translation>
     </message>
 </context>
 <context>
@@ -5445,6 +6130,34 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Καταλανικά</translation>
     </message>
     <message>
+        <source>Estonian</source>
+        <translation>Εσθονικά</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Λετονικά</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Λιθουανικά</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Κροατικά</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Σλοβενικά</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Σλοβακικά</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Βουλγαρικά</translation>
+    </message>
+    <message>
         <source>Search settings</source>
         <translation>Αναζήτηση</translation>
     </message>
@@ -5553,7 +6266,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Ανεμιστήρας</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Έργο (kJ)</translation>
     </message>
     <message>
@@ -6782,8 +7495,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Μόνο για Android και iOS: το QZ διαβάζει την κλίση σε πραγματικό χρόνο από την εφαρμογή Zwift και προσαρμόζει την κλίση του διαδρόμου σας. Δεν λειτουργεί στις προπονήσεις (workouts) του Zwift</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Μόνο για υπολογιστή, όταν το QZ εκτελείται στην ίδια συσκευή με το Zwift. Η ρύθμιση ενεργοποιεί την τεχνητή νοημοσύνη (AI) του QZ, η οποία διαβάζει την κλίση από την εφαρμογή Zwift και προσαρμόζει την κλίση του διαδρόμου σας. Θα εμφανιστεί ένα αναδυόμενο μήνυμα για την εγγραφή οθόνης που σας ενημερώνει γι&apos; αυτό.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Αυτόματη κλίση διαδρόμου από το Zwift (ανάγνωση οθόνης με AI)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Μόνο για Android και υπολογιστή, όταν το QZ εκτελείται στην ίδια συσκευή με το Zwift. Η ρύθμιση ενεργοποιεί την τεχνητή νοημοσύνη (AI) του QZ, η οποία διαβάζει την κλίση από την εφαρμογή Zwift και προσαρμόζει την κλίση του διαδρόμου σας. Θα εμφανιστεί ένα αναδυόμενο μήνυμα για την εγγραφή οθόνης που σας ενημερώνει γι&apos; αυτό.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7136,8 +7853,8 @@ Please enter it below:</source>
         <translation>Μέγιστη κλίση:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Αντικαθιστά τη μέγιστη τιμή κλίσης του διαδρόμου (για να περιοριστεί η κίνηση της κλίσης). Προεπιλογή: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Αντικαθιστά τη μέγιστη τιμή κλίσης του διαδρόμου (για να περιοριστεί η κίνηση της κλίσης). Προεπιλογή: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7185,7 +7902,7 @@ Please enter it below:</source>
         <translation>Διάδρομος FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Αν έχετε γενικό διάδρομο FTMS και τα πλακίδια δεν εμφανίζονται στην κύρια οθόνη του QZ, επιλέξτε εδώ το όνομα Bluetooth του διαδρόμου σας.</translation>
     </message>
     <message>
@@ -7465,8 +8182,8 @@ Please enter it below:</source>
         <translation>Κωπηλατικό FTMS:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Επιτρέπει να αναγκάσετε το QZ να συνδεθεί στο κωπηλατικό FTMS σας. Αν έχετε αμφιβολίες, αφήστε το απενεργοποιημένο και στείλτε email στην υποστήριξη του QZ. Προεπιλογή: απενεργοποιημένο.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Επιλέξτε εδώ το κωπηλατικό σας αν το QZ δεν συνδέεται ή δεν δείχνει δεδομένα, ενώ σε άλλες εφαρμογές λειτουργεί ως κωπηλατικό FTMS (για παράδειγμα στο Kinomap). Αν το QZ δείχνει ήδη τα δεδομένα σας, αφήστε το Απενεργοποιημένο. Προεπιλογή: Απενεργοποιημένο.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7653,6 +8370,14 @@ Please enter it below:</source>
         <translation>Android 16 και νεότερα: σε διάδρομο, το chip της γραμμής κατάστασης δείχνει αυτή τη μέτρηση αντί για «Μέτρηση Live Update (Android)». Προεπιλογή: συνολική απόσταση.</translation>
     </message>
     <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Αποθήκευση προπόνησης όταν σταματά ο διάδρομος</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Ολοκληρώνει και αποθηκεύει την προπόνηση του QZ όταν ένας συμβατός διάδρομος FTMS αναφέρει διακοπή (Stop) από την κονσόλα του. Η παύση δεν ολοκληρώνει την προπόνηση. Προεπιλογή: απενεργοποιημένο.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Ετικέτα διαδρόμου Strava</translation>
     </message>
@@ -7757,7 +8482,7 @@ IMPORTANT NOTES:
         <translation>Αποστολή πραγματικής κλίσης στην εικονική γέφυρα</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Από προεπιλογή, το QZ στέλνει στην εικονική γέφυρα Bluetooth/DIRCON την τρέχουσα κλίση του διαδρόμου. Αν το ενεργοποιήσετε, θα στέλνει αντί αυτής την κλίση χωρίς τον συντελεστή και τη διόρθωση κλίσης. Προεπιλογή: απενεργοποιημένο.</translation>
     </message>
     <message>
@@ -7793,7 +8518,7 @@ IMPORTANT NOTES:
         <translation>Καθυστέρηση κλίσης:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Επιβραδύνει τις αλλαγές κλίσης προσθέτοντας καθυστέρηση μεταξύ τους. Δεν εφαρμόζεται σε όλα τα μοντέλα διαδρόμων/ποδηλάτων. Προεπιλογή: 0.</translation>
     </message>
     <message>
@@ -8245,6 +8970,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Όταν είναι ενεργοποιημένο, το εικονικό κωπηλατικό χρησιμοποιεί το πρωτόκολλο Concept2 PM5 αντί για FTMS. Έτσι εξασφαλίζεται συμβατότητα με εφαρμογές όπως το MyWhoosh, που υποστηρίζουν μόνο κωπηλατικά PM5. Προεπιλογή: απενεργοποιημένο.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Δεν λειτουργεί όσο η επιλογή «%1» είναι ενεργοποιημένη.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Επιβολή εικονικού διαδρόμου</translation>
     </message>
@@ -8394,14 +9123,14 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Προσομοιωμένη συσκευή</translation>
+        <translation type="vanished">Προσομοιωμένη συσκευή</translation>
     </message>
     <message>
         <source>Fake Device (Bike)</source>
         <translation>Προσομοιωμένη συσκευή (ποδήλατο)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Προσομοιώνει τη σύνδεση του QZ με ποδήλατο. Όταν είναι ενεργοποιημένο, το QZ υπολογίζει τις kcal από τους καρδιακούς σας παλμούς. Πότε χρησιμοποιείται: ○ Για καταγραφή δεδομένων μαθημάτων Peloton χωρίς συνδεδεμένο εξοπλισμό (π.χ. προπόνηση δύναμης ή γιόγκα). ○ Για τακτοποίηση των πλακιδίων στην οθόνη του QZ χωρίς σύνδεση με τον εξοπλισμό σας. ○ Για χρήση της εφαρμογής QZ για Apple Watch χωρίς σύνδεση με τον εξοπλισμό σας.</translation>
     </message>
     <message>
@@ -8457,6 +9186,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Για κωπηλασία, ενεργοποιήστε το πλακίδιο Στόχος ισχύος στις Επιλογές πλακιδίων και πατήστε + στο πλακίδιο Στόχος ισχύος (W) της κύριας οθόνης.</translation>
     </message>
     <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Οι άλλες εφαρμογές βλέπουν το QZ ως ποδήλατο όσο η επιλογή «%1» είναι απενεργοποιημένη.</translation>
+    </message>
+    <message>
         <source>iOS Heart Caching</source>
         <translation>Προσωρινή αποθήκευση παλμών σε iOS</translation>
     </message>
@@ -8469,7 +9202,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Ειδοποίηση Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Μόνο Android: ενεργοποιήστε το, ώστε το Android να μην τερματίζει το QZ όταν εκτελείται στο παρασκήνιο</translation>
     </message>
     <message>
@@ -9426,6 +10159,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Στη σελίδα γραφημάτων, στο ζωντανό γράφημα της κύριας οθόνης και στα γραφήματα του email προπόνησης, οι γραμμές ισχύος, συχνότητας και ταχύτητας εμφανίζονται ως κινητός μέσος όρος του επιλεγμένου διαστήματος αντί των ακατέργαστων τιμών ανά δευτερόλεπτο. Στο ζωντανό γράφημα χρησιμοποιείται ο μέσος όρος των τελευταίων δευτερολέπτων έως κάθε σημείο. Αυτόματο: 3 δευτερόλεπτα κατά την προπόνηση· μετά τη Διακοπή, 3 δευτερόλεπτα συν 2 για κάθε πλήρη 30 λεπτά προπόνησης, έως 15. Οι μέσοι όροι, τα μέγιστα, οι ζώνες, η κατανομή ισχύος και το αρχείο FIT χρησιμοποιούν ακόμα τις ακατέργαστες τιμές. Προεπιλογή: ανενεργό.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Αυτόματη εναλλαγή γραφημάτων (δευτερόλεπτα):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Πόση ώρα μένει κάθε γράφημα σε πλήρη οθόνη πριν από το επόμενο, από 1 έως 60 δευτερόλεπτα. Για να ξεκινήσει η εναλλαγή, ανοίξτε ένα γράφημα σε πλήρη οθόνη και πατήστε το κουμπί αναπαραγωγής στην επάνω δεξιά γωνία. Προεπιλογή: 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>Προφίλ εικονικών ταχυτήτων</translation>
     </message>
@@ -9500,6 +10241,90 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
         <translation>Χρησιμοποιήστε το μοντέλο ACSM για εκτίμηση θερμίδων από την ισχύ και το σωματικό βάρος. Απενεργοποιήστε για χρήση του παλαιού τύπου. Οι θερμίδες του ποδηλάτου και οι θερμίδες βάσει καρδιακού ρυθμού, όταν ενεργοποιούνται, έχουν προτεραιότητα.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Εγγενής συνεδρία προπόνησης iOS (πειραματική)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Λάβετε καρδιακούς παλμούς από συμβατά AirPods ή άλλες πηγές HealthKit ακόμη και όταν η οθόνη του iPhone είναι σβηστή ή κλειδωμένη. Απαιτεί iOS 26 ή νεότερο. Αν σας ζητηθεί, επιτρέψτε την πρόσβαση στα δεδομένα προπόνησης όταν η συσκευή είναι κλειδωμένη. Απενεργοποιημένο από προεπιλογή. Επανεκκινήστε το QZ μετά την αλλαγή.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Επιλογές αισθητήρα ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Αισθητήρας ταχύτητας ως ποδήλατο</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Χρησιμοποιεί την ταχύτητα του τροχού ως κύρια ταχύτητα του ποδηλάτου και εκτιμά από αυτή την ισχύ σε watt. Ένας ξεχωριστός αισθητήρας ρυθμού πεταλαρίσματος μπορεί να παραμείνει συνδεδεμένος ως αξεσουάρ. Απενεργοποιημένο από προεπιλογή.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Αισθητήρας ταχύτητας:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Επιλέξτε τον αισθητήρα ταχύτητας Bluetooth CSC που είναι τοποθετημένος στον τροχό. Η περιφέρεια του τροχού λαμβάνεται από τις ρυθμίσεις σχέσεων μετάδοσης. Η ισχύς σε watt είναι εκτίμηση και πρέπει να επαληθευτεί στο προπονητήριο.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>Αντιστάθμιση απόκλισης ERG εξωτερικού μετρητή ισχύος</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>Για ποδήλατα με εγγενές ERG και εξωτερικό μετρητή ισχύος, αντισταθμίζει τη διαφορά μεταξύ των ενδείξεων του προπονητηρίου και του μετρητή ισχύος. Τα φίλτρα αύξησης και μείωσης των watt περιορίζουν τη διόρθωση προς κάθε κατεύθυνση. Απενεργοποιημένο από προεπιλογή (παλαιού τύπου αντιστάθμιση).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Επιλογές ποδηλάτου Volava USB</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC στην ελάχιστη αντίσταση:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC στη μέγιστη αντίσταση:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Μέγιστη σχέση μετάδοσης:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Μέγιστη επιτρεπόμενη τιμή σχέσης μετάδοσης. Η προεπιλογή είναι 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Ελάχιστη σχέση μετάδοσης:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Ελάχιστη επιτρεπόμενη τιμή σχέσης μετάδοσης. Η προεπιλογή είναι -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, πειραματικό)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα «Ποδήλατο FTMS» και «Κωπηλατικό FTMS» σε «Απενεργοποιημένο» και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Η ίδια αναζήτηση βρίσκει και τους επιλεγμένους αισθητήρες συχνότητας και ισχύος (και αισθητήρα παπουτσιού) που δεν έχουν συνδεθεί ακόμα.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Αν το QZ δεν βρει τον αισθητήρα κατά την εκκίνηση, πατήστε το πλακίδιο «Συχνότητα» ή «Βήματα» στην αρχική σελίδα για νέα αναζήτηση. Για αυτόματη αναζήτηση, ενεργοποιήστε το «Αναζήτηση αισθητήρα καρδιακών παλμών κατά την εκκίνηση» στο «Επιλογές καρδιακών παλμών».</translation>
     </message>
 </context>
 <context>
@@ -9660,8 +10485,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Ταχύτητα</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>αριθμός σειράς:</translation>
+        <source>Order index:</source>
+        <translation>Αριθμός σειράς:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -9804,7 +10629,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Ταχύτητα του ενσωματωμένου ανεμιστήρα του διαδρόμου (μόνο διάδρομοι)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Έργο (kJ)</translation>
     </message>
     <message>
@@ -10054,16 +10879,16 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Προκαθορισμένη αντίσταση 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>τιμή:</translation>
+        <source>Value:</source>
+        <translation>Τιμή:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>ετικέτα:</translation>
+        <source>Label:</source>
+        <translation>Ετικέτα:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>χρώμα:</translation>
+        <source>Color:</source>
+        <translation>Χρώμα:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10130,8 +10955,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Προκαθορισμένη ζώνη ισχύος 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>τιμή ζώνης:</translation>
+        <source>Zone value:</source>
+        <translation>Τιμή ζώνης:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10316,6 +11141,102 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>Επιλογές πλακιδίων</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Μαύρη οθόνη</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>Πλακίδιο-κουμπί που καλύπτει το QZ με ένα μαύρο επίπεδο κατά την προπόνηση, για οθόνες OLED. Κρατήστε πατημένο οπουδήποτε για 1.5 δευτερόλεπτα για να το αφαιρέσετε. Εξαφανίζεται επίσης με το Στοπ και στο τέλος ενός προγράμματος προπόνησης.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Προκαθορισμένη ταχύτητα 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Προκαθορισμένη ταχύτητα 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Προκαθορισμένη ταχύτητα 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Προκαθορισμένη ταχύτητα 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Προκαθορισμένη ταχύτητα 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Ρυθμός (ποδήλατο)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Τρέχων ρυθμός ανά μίλι ή χιλιόμετρο από την ταχύτητα του ποδηλάτου, με τον μέσο και τον μέγιστο ρυθμό στη δεύτερη γραμμή (ποδήλατο)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Στυλ γραφήματος:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Λεπτά που εμφανίζονται (όλα τα γραφήματα):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Τιμή και καμπύλη</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Γράφημα σε όλο το πλακίδιο</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Ανενεργό</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Επίπεδο ρυθμού κωπηλασίας Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Προσαρμόστε το επίπεδο ρυθμού κωπηλασίας Peloton κατά την προπόνηση.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Δείκτης ταξινόμησης:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Μεγάλα κουμπιά διεύθυνσης</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Εμφανίζει στον πίνακα κουμπιά στροφής αριστερά και δεξιά για συνδεδεμένες εφαρμογές. Επανεκκινήστε το QZ για να ενεργοποιήσετε την εικονική υπηρεσία διεύθυνσης Bluetooth για το Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Μεγάλα κουμπιά πλοήγησης</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Εμφανίζει κουμπιά πλοήγησης αριστερά και δεξιά για εφαρμογές OpenBikeControl όπως το MyWhoosh. Αυτά τα κουμπιά επιλέγουν την κατεύθυνση της διαδρομής αντί να στρίβουν το ποδήλατο.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Απαιτούμενη ταχύτητα (μέσος όρος στόχος)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Απαιτούμενη ταχύτητα %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Μόνο για διάδρομο. Εμφανίζει την ταχύτητα που απαιτείται για την επίτευξη του μέσου όρου στόχου στον επιλεγμένο χρόνο. Πατήστε το πλακίδιο για αλλαγή στόχων· δεν ελέγχει τον διάδρομο.</translation>
     </message>
 </context>
 <context>
@@ -10616,7 +11537,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Μέγιστοι παλμοί</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Έργο (kJ)</translation>
     </message>
     <message>

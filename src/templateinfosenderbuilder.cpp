@@ -895,6 +895,9 @@ void TemplateInfoSenderBuilder::onGetWorkoutPreview(TemplateInfoSender *tempSend
         outObj[QStringLiteral("cadence")] = cadence;
         outObj[QStringLiteral("deviceType")] = deviceType;
 
+        // The zones of the power tile, by the FTP of the settings: empty without an FTP
+        outObj[QStringLiteral("powerZones")] = QJsonArray::fromVariantList(hf->chartZones(QStringLiteral("watt")));
+
         // Add miles_unit setting
         QSettings settings;
         outObj[QStringLiteral("miles_unit")] = settings.value(QStringLiteral("miles_unit"), false).toBool();
@@ -1156,11 +1159,12 @@ void TemplateInfoSenderBuilder::onGetLatLon(TemplateInfoSender *tempSender) {
     if (!device)
         return;
     QJsonObject main;
-    main[QStringLiteral("content")] = QString::number(device->currentCordinate().latitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().longitude(), 'g', 18) + "," +
-                                      QString::number(device->currentCordinate().altitude(), 'g', 18) + "," +
-                                      QString::number(device->currentAzimuth(), 'g', 18) + "," +
-                                      QString::number(device->averageAzimuthNext300m());
+    const QGeoCoordinate position = device->mapCoordinate();
+    main[QStringLiteral("content")] = QString::number(position.latitude(), 'g', 18) + "," +
+                                      QString::number(position.longitude(), 'g', 18) + "," +
+                                      QString::number(position.altitude(), 'g', 18) + "," +
+                                      QString::number(device->mapAzimuth(), 'g', 18) + "," +
+                                      QString::number(device->mapAverageAzimuthNext300m());
     main[QStringLiteral("msg")] = QStringLiteral("R_getlatlon");
     QJsonDocument out(main);
     tempSender->send(out.toJson());
@@ -1992,11 +1996,13 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         obj.setProperty(QStringLiteral("peloton_offset"), pelotonOffset());
         obj.setProperty(QStringLiteral("peloton_ask_start"), pelotonAskStart());
         obj.setProperty(QStringLiteral("autoresistance"), homeform::singleton()->autoResistance());
-        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextRows->value());
+        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextStepText);
         if (homeform::singleton()->trainingProgram()) {
             trainprogram *program = homeform::singleton()->trainingProgram();
             const trainrow currentRow = program->getRowFromCurrent(0);
-            obj.setProperty(QStringLiteral("training_row_index"), program->currentRowIndex());
+            // homeform keeps a program object even without a loaded workout, so -1 is for the empty one too
+            obj.setProperty(QStringLiteral("training_row_index"),
+                            program->rows.isEmpty() ? -1 : program->currentRowIndex());
             obj.setProperty(QStringLiteral("training_row_elapsed"), program->currentRowElapsedSeconds());
             obj.setProperty(QStringLiteral("training_row_open_ended"), trainprogram::isBlockingTransitionRow(currentRow));
             obj.setProperty(QStringLiteral("training_row_wait_for_lap"), currentRow.waitForLap);
@@ -2131,8 +2137,25 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
                             (dep = ((elliptical *)device)->currentInclination()).value());
             obj.setProperty(QStringLiteral("inclination_avg"), dep.average());
         }
+        // as in the recorded workout: nothing from the last values of a lost connection. The tiles keep them, so the live
+        // charts, which draw this message, are told
+        const auto notRecorded = [&obj](const QString &name, bool yes) {
+            if (yes)
+                obj.setProperty(name, true);
+            else
+                obj.deleteProperty(name);
+        };
+        notRecorded(QStringLiteral("speed_not_recorded"), !device->recordsSpeed());
+        notRecorded(QStringLiteral("watts_not_recorded"), !device->recordsPower());
         if (!device->isPaused()) {
-            sessionArray.append(QJsonObject::fromVariantMap(obj.toVariant().toMap()));
+            QJsonObject point = QJsonObject::fromVariantMap(obj.toVariant().toMap());
+            if (!device->recordsSpeed())
+                point[QStringLiteral("speed")] = 0;
+            if (!device->recordsCadence())
+                point[QStringLiteral("cadence")] = 0;
+            if (!device->recordsPower())
+                point[QStringLiteral("watts")] = 0;
+            sessionArray.append(point);
         }
     }
 }
@@ -2140,6 +2163,54 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
 void TemplateInfoSenderBuilder::workoutEventStateChanged(bluetoothdevice::WORKOUT_EVENT_STATE state) {
     if (state == bluetoothdevice::STARTED) {
         clearSessionArray();
+    }
+}
+
+void TemplateInfoSenderBuilder::continueSession(const QList<SessionLine> &session) {
+    if (!device) {
+        return;
+    }
+    buildContext();
+    // The names, the averages and the fields this type of equipment has: as in the points of the live session
+    const QJsonObject now =
+        QJsonObject::fromVariantMap(engine->globalObject().property(QStringLiteral("workout")).toVariant().toMap());
+    sessionArray = QJsonArray();
+    for (const SessionLine &line : session) {
+        QJsonObject point = now;
+        const auto set = [&point](const QString &name, double value) {
+            const auto it = point.find(name);
+            if (it != point.end()) {
+                it.value() = value;
+            }
+        };
+        const int seconds = line.elapsedTime;
+        set(QStringLiteral("elapsed_s"), seconds % 60);
+        set(QStringLiteral("elapsed_m"), (seconds % 3600) / 60);
+        set(QStringLiteral("elapsed_h"), seconds / 3600);
+        set(QStringLiteral("speed"), line.speed);
+        set(QStringLiteral("calories"), line.calories);
+        set(QStringLiteral("distance"), line.distance);
+        set(QStringLiteral("heart"), line.heart);
+        set(QStringLiteral("elevation"), line.elevationGain);
+        set(QStringLiteral("watts"), line.watt);
+        set(QStringLiteral("cadence"), line.cadence);
+        set(QStringLiteral("resistance"), line.resistance);
+        set(QStringLiteral("peloton_resistance"), line.peloton_resistance);
+        set(QStringLiteral("inclination"), line.inclination);
+        set(QStringLiteral("stepCount"), line.stepCount);
+        set(QStringLiteral("strokescount"), line.totalStrokes);
+        set(QStringLiteral("strokeslength"), line.avgStrokesLength);
+        set(QStringLiteral("req_power"), line.target_watt);
+        set(QStringLiteral("req_cadence"), line.target_cadence);
+        set(QStringLiteral("req_resistance"), line.target_resistance);
+        set(QStringLiteral("target_inclination"), line.target_inclination);
+        // The charts under the tiles draw the plan of the training program from the first point with one of these:
+        // the program is not continued, a new one starts after these points
+        set(QStringLiteral("target_power"), 0);
+        set(QStringLiteral("target_speed"), -1);
+        // not kept in a line of the session
+        set(QStringLiteral("peloton_req_resistance"), 0);
+        sessionArray.append(point);
     }
 }
 

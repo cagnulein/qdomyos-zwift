@@ -108,18 +108,18 @@ inline uint32_t arithmeticShift(uint32_t value, unsigned n) {
     return (value >> n) | ((value & 0x80000000u) ? (~uint32_t(0) << (32 - n)) : 0u);
 }
 
-inline bool successfulReply(const Bytes &frame, uint8_t opcode, std::size_t minSize) {
+inline bool successfulReply(const Bytes &frame, uint8_t opcode, std::size_t minSize, uint8_t family = 0x04) {
     return frame.size() >= minSize && validFrame(frame) &&
-           frame[0] == 0x04 && frame[2] == opcode && frame[3] == 0x02;
+           frame[0] == family && frame[2] == opcode && frame[3] == 0x02;
 }
 
 // Candidate only: matching a known capture does not establish support for
 // other firmware. Never send this automatically from the legacy driver.
 inline Bytes computeUnlock(const Bytes &deviceInfo, const Bytes &systemInfo,
-                           const Bytes &versionInfo) {
-    if (!successfulReply(deviceInfo, 0x81, 11) ||
-        !successfulReply(systemInfo, 0x82, 16) ||
-        !successfulReply(versionInfo, 0x84, 6))
+                           const Bytes &versionInfo, uint8_t family = 0x04) {
+    if (!successfulReply(deviceInfo, 0x81, 11, family) ||
+        !successfulReply(systemInfo, 0x82, 16, family) ||
+        !successfulReply(versionInfo, 0x84, 6, family))
         return {};
 
     uint32_t mask = 0;
@@ -160,7 +160,57 @@ inline unsigned fieldSize(unsigned id) {
     }
 }
 inline FieldIds telemetryFields() { return {0,1,3,4,10,12,15,16,20,21,46,52,54,71,75,76,96}; }
+// Target speed, incline, workout mode and actual belt speed only.
+inline FieldIds requiredTelemetryFields() { return {0,1,12,16}; }
+inline FieldIds reducedPulseTelemetryFields() { return {0,1,10,12,16}; }
+// Experimental motor control is restricted to the discovery fingerprint
+// and bounds observed on the Power 545i, not every reduced-layout console.
+// Neither the firmware fingerprint nor a reported setpoint proves belt motion.
+inline bool power545iControlCandidate(const Bytes &deviceInfo, const Bytes &versionInfo,
+                                     double minSpeed, double maxSpeed, double minGrade, double maxGrade) {
+    return deviceInfo == Bytes{0x04,0x1b,0x81,0x02,0x4e,0x01,0x03,0x00,0x00,0x00,0x00,0x00,0x0d,0xdb,0xfe,0xfb,
+                              0xdb,0xfc,0xfb,0xfb,0x0c,0xe7,0x1f,0x38,0xc0,0x02,0xae} &&
+           versionInfo == Bytes{0x04,0x1c,0x84,0x02,0x4e,0xcf,0x00,0x30,0x2e,0x31,0x2e,0x30,0x38,0x31,
+                               0x37,0x32,0x30,0x31,0x36,0x2e,0x30,0x37,0x30,0x39,0x01,0x2a,0x03,0x45} &&
+           minSpeed==1.0 && maxSpeed==18.0 && minGrade==0.0 && maxGrade==10.0;
+}
+// EquipmentInfo (0x81) advertises a length-prefixed characteristic bitmap
+// after its fixed 12-byte inner header. The last byte is the checksum.
+inline bool advertisedField(const Bytes &info, unsigned id) {
+    if (!successfulReply(info,0x81,14) || info.size()!=14u+info[12] ||
+        id/8>=info[12]) return false;
+    return (info[13+id/8] & (1u<<(id%8)))!=0;
+}
+enum class ArmingSequence { Unsupported, StartThenLockout, LockoutOnly };
+inline ArmingSequence advertisedArmingSequence(const Bytes &info) {
+    for (unsigned id : {0u,1u,12u,95u})
+        if (!advertisedField(info,id)) return ArmingSequence::Unsupported;
+    return advertisedField(info,108) ? ArmingSequence::StartThenLockout : ArmingSequence::LockoutOnly;
+}
+// Explicit negative ACK observed on Power 545i, not a timeout or stale poll.
+inline bool explicitFieldWriteRejected(const Bytes &frame) {
+    return frame.size()==5 && validFrame(frame) && frame[0]==4 &&
+           frame[2]==2 && frame[3]==4;
+}
+inline bool reducedControlRunning(int mode, double target) {
+    return (mode==2 || mode==10) && target>0;
+}
+// This is console-reported idle, not physical proof of a motionless belt.
+inline bool reducedControlIdle(int mode, double target, double actual) {
+    return (mode==1 || mode==4) && target==0 && actual==0;
+}
+inline bool setpointsMatch(const Fields &expected, const Fields &observed) {
+    if (expected.empty()) return false;
+    for (const auto &f : expected) {
+        const auto it=observed.find(f.first);
+        if (it==observed.end() || it->second!=f.second) return false;
+    }
+    return true;
+}
 inline FieldIds limitFields() { return {12,27,28,30,31,34,35,36,46,69,70,71,100}; }
+// Retry only the fields needed for safe motion bounds if an older console
+// returns a different layout for optional fields in the extended query.
+inline FieldIds requiredLimitFields() { return {27,28,30,31}; }
 inline Bytes bitmap(const FieldIds &ids) {
     if (ids.empty()) return {0};
     if (ids.back() > 115) return {};
