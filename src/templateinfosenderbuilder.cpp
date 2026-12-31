@@ -953,7 +953,7 @@ void TemplateInfoSenderBuilder::onWorkoutEditorEnv(TemplateInfoSender *tempSende
     outObj[QStringLiteral("miles")] = miles;
     outObj[QStringLiteral("supportsPromptGeneration")] = true;
     outObj[QStringLiteral("dictationHint")] =
-        QStringLiteral("You can type or use your mobile keyboard dictation inside the prompt box.");    
+        QStringLiteral("You can type or use your mobile keyboard dictation inside the prompt box.");
     outObj[QStringLiteral("ftp")] = settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
     if (device) {
         outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(device->deviceType());

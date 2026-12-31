@@ -16,6 +16,13 @@
 #include "ios/ios_floating_metrics.h"
 #endif
 #include "localipaddress.h"
+#include "supportknowledge.h"
+#include <QFutureWatcher>
+#include <QNetworkReply>
+#include <QtConcurrent/QtConcurrentRun>
+#ifdef Q_OS_IOS
+#include "ios/workout_ai_bridge.h"
+#endif
 #include "devices/dircon/dirconmanager.h"
 #include "mqttpublisher.h"
 #include "virtualdevices/virtualbike.h"
@@ -3635,6 +3642,57 @@ bool homeform::supportMetricsActive() const {
     auto *device = bluetoothManager->device();
     // No single metric is universal: treadmills report speed, power meters report watts.
     return device->currentSpeed().value() > 0.01 || device->wattsMetric().value() > 0.5;
+}
+
+static QString localSupportText(const QString &prompt) {
+#ifdef Q_OS_IOS
+    char *raw = ios_local_model_generate(prompt.toUtf8().constData());
+    const QString text = QString::fromUtf8(raw);
+    ios_workout_ai_free_string(raw);
+    return text;
+#elif defined(Q_OS_ANDROID)
+    auto input = QAndroidJniObject::fromString(prompt);
+    auto output = QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/LocalModel", "generate",
+                                                          "(Ljava/lang/String;)Ljava/lang/String;",
+                                                          input.object<jstring>());
+    return output.isValid() ? output.toString() : QString();
+#else
+    Q_UNUSED(prompt)
+    return {};
+#endif
+}
+
+void homeform::askSupport(const QString &question) {
+    auto *watcher = new QFutureWatcher<SupportKnowledge::Answer>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {
+        const auto result = watcher->result();
+        watcher->deleteLater();
+        emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path, result.guide.passage);
+    });
+    watcher->setFuture(QtConcurrent::run([question]() {
+        return SupportKnowledge::answer(question, localSupportText);
+    }));
+}
+
+// Refresh only on explicit request. GitHub receives the public guide path, not the question.
+void homeform::refreshSupportGuide(const QString &path, const QString &title) {
+    if (path.contains("..") || !path.endsWith(".md") || !QFile::exists(":/support/" + path)) {
+        emit supportGuideUpdated(false);
+        return;
+    }
+    auto *manager = new QNetworkAccessManager(this);
+    QNetworkRequest request(QUrl("https://raw.githubusercontent.com/cagnulein/qdomyos-zwift/master/docs/" + path));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    auto *reply = manager->get(request);
+    reply->setReadBufferSize(256 * 1024 + 1);
+    QTimer::singleShot(12000, reply, &QNetworkReply::abort);
+    connect(reply, &QNetworkReply::finished, this, [this, manager, reply, path, title]() {
+        const auto data = reply->error() == QNetworkReply::NoError &&
+                          reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200
+                              ? reply->readAll() : QByteArray();
+        manager->deleteLater();
+        emit supportGuideUpdated(data.contains("\n## " + title.toUtf8() + "\n") && SupportKnowledge::cache(path, data));
+    });
 }
 
 bool homeform::composeSupportEmail(const QString &description, const QString &reason, bool includeLog) {

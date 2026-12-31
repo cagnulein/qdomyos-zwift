@@ -1381,6 +1381,7 @@
 		875F69B826342E8D0009FD78 /* spirittreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = spirittreadmill.cpp; path = ../src/devices/spirittreadmill/spirittreadmill.cpp; sourceTree = "<group>"; };
 		875F69BA26342E9A0009FD78 /* moc_spirittreadmill.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = moc_spirittreadmill.cpp; sourceTree = "<group>"; };
 		87614AE52F75488600C86961 /* workouttextprocessor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workouttextprocessor.h; path = ../src/workouttextprocessor.h; sourceTree = SOURCE_ROOT; };
+		DB426140C774466BABAD7711 /* supportknowledge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = supportknowledge.h; path = ../src/supportknowledge.h; sourceTree = SOURCE_ROOT; };
 		87614AE62F75488600C86961 /* workouttextprocessor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = workouttextprocessor.cpp; path = ../src/workouttextprocessor.cpp; sourceTree = SOURCE_ROOT; };
 		87614AE82F7548D500C86961 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk/System/Library/Frameworks/AVFoundation.framework; sourceTree = DEVELOPER_DIR; };
 		87614AEA2F75492000C86961 /* workout_ai_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workout_ai_bridge.h; path = ../src/ios/workout_ai_bridge.h; sourceTree = SOURCE_ROOT; };
@@ -2564,6 +2565,7 @@
 				87614AEC2F75492000C86961 /* WorkoutAIService.swift */,
 				87614AED2F75492000C86961 /* WorkoutAppIntents.swift */,
 				87614AE52F75488600C86961 /* workouttextprocessor.h */,
+				DB426140C774466BABAD7711 /* supportknowledge.h */,
 				87614AE62F75488600C86961 /* workouttextprocessor.cpp */,
 				8798FFD62F868E00003E969D /* mywhooshlink.h */,
 				8798FFD72F868E00003E969D /* mywhooshlink.cpp */,

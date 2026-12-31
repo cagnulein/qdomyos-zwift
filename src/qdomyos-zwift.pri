@@ -527,6 +527,7 @@ HEADERS += \
     $$PWD/workoutloaderworker.h \
     $$PWD/workoutmodel.h \
     $$PWD/workouttextprocessor.h \
+    $$PWD/supportknowledge.h \
 QTelnet.h \
 devices/bkoolbike/bkoolbike.h \
 devices/csafe/csafe.h \

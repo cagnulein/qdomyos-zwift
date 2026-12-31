@@ -1061,6 +1061,11 @@ class homeform : public QObject {
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
+    Q_INVOKABLE void askSupport(const QString &question);
+    Q_INVOKABLE void refreshSupportGuide(const QString &path, const QString &title);
+    Q_SIGNAL void supportAnswer(const QString &question, const QString &answer, const QString &title,
+                                const QString &source, const QString &path, const QString &passage);
+    Q_SIGNAL void supportGuideUpdated(bool success);
     Q_INVOKABLE bool composeSupportEmail(const QString &description, const QString &reason, bool includeLog);
 
 private:

@@ -3,6 +3,39 @@
         <file>HomeForm.ui.qml</file>
         <file>main.qml</file>
         <file>SupportHelpButton.qml</file>
+        <file alias="support/faq/android.md">../docs/faq/android.md</file>
+        <file alias="support/faq/bike-troubleshooting.md">../docs/faq/bike-troubleshooting.md</file>
+        <file alias="support/faq/device-compatibility.md">../docs/faq/device-compatibility.md</file>
+        <file alias="support/faq/heart-rate.md">../docs/faq/heart-rate.md</file>
+        <file alias="support/faq/integrations.md">../docs/faq/integrations.md</file>
+        <file alias="support/faq/ios.md">../docs/faq/ios.md</file>
+        <file alias="support/faq/mywhoosh.md">../docs/faq/mywhoosh.md</file>
+        <file alias="support/faq/nordictrack-ifit.md">../docs/faq/nordictrack-ifit.md</file>
+        <file alias="support/faq/peloton.md">../docs/faq/peloton.md</file>
+        <file alias="support/faq/profiles.md">../docs/faq/profiles.md</file>
+        <file alias="support/faq/rowing.md">../docs/faq/rowing.md</file>
+        <file alias="support/faq/settings.md">../docs/faq/settings.md</file>
+        <file alias="support/faq/training-programs.md">../docs/faq/training-programs.md</file>
+        <file alias="support/faq/treadmill-troubleshooting.md">../docs/faq/treadmill-troubleshooting.md</file>
+        <file alias="support/faq/zwift.md">../docs/faq/zwift.md</file>
+        <file alias="support/support-diagnostics/accessibility.md">../docs/support-diagnostics/accessibility.md</file>
+        <file alias="support/support-diagnostics/android-installation.md">../docs/support-diagnostics/android-installation.md</file>
+        <file alias="support/support-diagnostics/connection-and-discovery.md">../docs/support-diagnostics/connection-and-discovery.md</file>
+        <file alias="support/support-diagnostics/crashes.md">../docs/support-diagnostics/crashes.md</file>
+        <file alias="support/support-diagnostics/external-sensors.md">../docs/support-diagnostics/external-sensors.md</file>
+        <file alias="support/support-diagnostics/heart-rate.md">../docs/support-diagnostics/heart-rate.md</file>
+        <file alias="support/support-diagnostics/power-metrics.md">../docs/support-diagnostics/power-metrics.md</file>
+        <file alias="support/support-diagnostics/profiles.md">../docs/support-diagnostics/profiles.md</file>
+        <file alias="support/support-diagnostics/rower-telemetry.md">../docs/support-diagnostics/rower-telemetry.md</file>
+        <file alias="support/support-diagnostics/test-builds.md">../docs/support-diagnostics/test-builds.md</file>
+        <file alias="support/support-diagnostics/third-party-apps.md">../docs/support-diagnostics/third-party-apps.md</file>
+        <file alias="support/support-diagnostics/training-programs.md">../docs/support-diagnostics/training-programs.md</file>
+        <file alias="support/support-diagnostics/treadmill-controls.md">../docs/support-diagnostics/treadmill-controls.md</file>
+        <file alias="support/support-diagnostics/treadmill-runn-closed-loop.md">../docs/support-diagnostics/treadmill-runn-closed-loop.md</file>
+        <file alias="support/support-diagnostics/usb-serial.md">../docs/support-diagnostics/usb-serial.md</file>
+        <file alias="support/support-diagnostics/virtual-device-settings.md">../docs/support-diagnostics/virtual-device-settings.md</file>
+        <file alias="support/support-diagnostics/virtual-profile-intake.md">../docs/support-diagnostics/virtual-profile-intake.md</file>
+        <file alias="support/support-diagnostics/workout-recording.md">../docs/support-diagnostics/workout-recording.md</file>
         <file>EmailValidator.qml</file>
         <file>SettingsNumberField.qml</file>
         <file>SettingsFormatField.qml</file>

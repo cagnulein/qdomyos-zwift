@@ -22,7 +22,7 @@ fileprivate struct CanonicalWorkoutStep: Codable {
     let heartRateMin: Int?
     let heartRateMax: Int?
     let mets: Int?
-    
+
     private enum CodingKeys: String, CodingKey {
         case name
         case durationSeconds
@@ -115,11 +115,10 @@ fileprivate struct CanonicalWorkoutPayload: Codable {
                 - Prefer 3 to 12 steps.
                 """
 
-                let session = LanguageModelSession(model: model, instructions: instructions)
                 Task {
                     do {
-                        let response = try await session.respond(to: prompt)
-                        guard let jsonCandidate = self.extractJSONObject(from: response.content) else {
+                        let response = try await localText(model: model, instructions: instructions, prompt: prompt)
+                        guard let jsonCandidate = self.extractJSONObject(from: response) else {
                             completion(nil, "Model response did not contain a valid JSON object")
                             return
                         }
@@ -622,4 +621,43 @@ public func ios_workout_ai_generate_canonical_json(_ prompt: UnsafePointer<CChar
         outError.pointee = resultError.flatMap { strdup($0) }
     }
     return resultJson != nil
+}
+
+#if canImport(FoundationModels)
+@available(iOS 26.0, *)
+private func localText(model: SystemLanguageModel, instructions: String, prompt: String) async throws -> String {
+    let session = LanguageModelSession(model: model, instructions: instructions)
+    return try await session.respond(to: prompt).content
+}
+
+// Single producer. A timed-out caller never reads the value; the task retains
+// this object rather than a pointer to the caller's stack.
+private final class LocalTextResult: @unchecked Sendable {
+    let done = DispatchSemaphore(value: 0)
+    var text: String?
+}
+#endif
+
+@_cdecl("ios_local_model_generate")
+public func ios_local_model_generate(_ input: UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>? {
+#if canImport(FoundationModels)
+    if #available(iOS 26.0, *), let input = input, !Thread.isMainThread {
+        let model = SystemLanguageModel.default
+        guard case .available = model.availability else { return nil }
+        let prompt = String(cString: input)
+        let result = LocalTextResult()
+        let task = Task.detached {
+            result.text = try? await localText(model: model,
+                instructions: "Answer QZ support questions using only the supplied guide.",
+                prompt: prompt)
+            result.done.signal()
+        }
+        guard result.done.wait(timeout: .now() + .seconds(20)) == .success else {
+            task.cancel()
+            return nil
+        }
+        return result.text.flatMap { strdup($0) }
+    }
+#endif
+    return nil
 }

@@ -9,7 +9,7 @@
         lastSaved: '',
         sourceFit: false,
         loading: false,
-        dictationHint: ''
+        dictationHint: '',
         translations: {}
     };
 
@@ -447,8 +447,6 @@
             }
             state.miles = !!content.miles;
             state.dictationHint = content.dictationHint || '';
-            if (content.device) {
-                state.device = content.device;
             if (content.ftp !== undefined) {
                 state.ftp = Number(content.ftp);
             }
@@ -599,19 +597,16 @@
                 return;
             }
 
-            state.intervals = rows.map((row, idx) => convertRow(row, idx));
-            selectors.name.value = content.name || 'Prompt Workout';
+            applyLoadedRows(rows, content.name || 'Prompt Workout',
+                            content.warning || 'Workout generated from text', state.device);
             state.lastSaved = '';
-            renderIntervals();
-            updateChart();
-            updateStatus();
-            updateControls();
             closePromptDialog();
-            announce(content.warning || 'Workout generated from text');
         }).catch(err => {
             console.error(err);
             announce('Unable to generate workout from text', true);
         }).finally(() => setWorking(false));
+    }
+
     function applyLoadedRows(rows, name, message, deviceHint) {
         state.intervals = rows.map((row, idx) => convertRow(row, idx));
         // convertRow took the units the app gave last
