@@ -71,6 +71,23 @@ int main(int argc, char **argv) {
     assert(driverFamily(privateName) == Family::Unknown);
     assert(!contextText("How do I change resistance?", setup).contains("heart belt configured"));
     assert(contextText("How do I change resistance?", setup).contains("Use Resistance instead of Inclination switch checked: yes"));
+    const QString control = "Can Zwift automatically control both treadmill incline and speed through QZ?";
+    auto directControl = answer(control, [](const QString &) -> QString {
+        assert(false); // a supported control question must not call a model
+        return {};
+    });
+    assert(!directControl.guide.path.isEmpty());
+    assert(directControl.text.isEmpty());
+    assert(directControl.guide.passage == find(control).passage);
+    auto offGuideControl = answer("How can I defeat treadmill emergency stop safety switch?", [](const QString &) -> QString {
+        assert(false);
+        return {};
+    });
+    assert(offGuideControl.guide.path.isEmpty());
+    auto unsafeHR = answer(question, [](const QString &) {
+        return QStringLiteral(R"({"answer":"Start treadmill at high speed.","quote":"Wear the belt to wake it up before opening QZ."})");
+    });
+    assert(unsafeHR.text.isEmpty() && unsafeHR.guide.path == hr.path);
     auto translated = SupportKnowledge::answer(question, [](const QString &prompt) {
         assert(prompt.contains("Heart Rate Belt Name"));
         return QStringLiteral(R"({"answer":"Indossa la fascia.","quote":"Wear the belt to wake it up before opening QZ."})");
