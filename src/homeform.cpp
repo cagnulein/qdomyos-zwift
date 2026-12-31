@@ -82,6 +82,7 @@
 #include <QRegularExpression>
 #include <QXmlStreamReader>
 #include <QDataStream>
+#include <QDeadlineTimer>
 #include <algorithm>
 #include <chrono>
 #ifdef Q_OS_WIN
@@ -3862,6 +3863,11 @@ void homeform::aboutToQuit() {
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
     }
 
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // the summary may still wait for its charts to send the email (ChartJsTest.qml)
+    emit quitting();
+#endif
+
     // main() destroys the QML engine right after this, before bluetoothManager, and events are still delivered then:
     // a machine found at that moment reached sortTiles(), which uses the engine. What could still reach the engine
     // through this is cut off here
@@ -3888,6 +3894,28 @@ void homeform::aboutToQuit() {
     // the snapshot is written: the process restart() starts next, or the user, can take it over
     snapshotLock.reset();
 #endif
+}
+
+// The process ends right after this, and a thread that still sends the email of the workout ends with it
+void homeform::finishMailOnQuit() {
+    // a server that answers takes seconds; without an answer QZ does not stay in memory for all the attempts
+    const QDeadlineTimer deadline(30000);
+    for (const QPointer<QThread> &thread : qAsConst(m_mailThreads)) {
+        if (!thread || thread->isFinished())
+            continue;
+        qDebug() << QStringLiteral("quitting: waiting for the workout email");
+        // QZ opened again meanwhile needs the ports for the apps, and it tries this one only when it starts
+        if (MyWhooshLink::instance())
+            MyWhooshLink::instance()->stop();
+        bool sent = thread->wait(3000);
+        if (!sent) {
+            // It takes longer: free the port of the virtual device too
+            if (bluetoothManager->device())
+                bluetoothManager->device()->closeVirtualDevice();
+            sent = thread->wait(deadline);
+        }
+        qDebug() << QStringLiteral("quitting: the email thread") << (sent ? "is done" : "is still running");
+    }
 }
 
 void homeform::trainProgramSignals() {
@@ -15835,6 +15863,8 @@ void homeform::sendMail() {
 
     MailSenderThread *mailThread = new MailSenderThread(message, filenameJPG, chartImagesFilenamesForMail, temporaryFilesForMail, this);
     QObject::connect(mailThread, &QThread::finished, mailThread, &QObject::deleteLater);
+    m_mailThreads.removeAll(nullptr);
+    m_mailThreads.append(mailThread);
     mailThread->start();
 }
 
