@@ -3141,6 +3141,11 @@ Perbarui pengaturan QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Latar belakang peta memerlukan internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Aktuator PID detak jantung</translation>
