@@ -3772,32 +3772,13 @@ void homeform::askSupport(const QString &question) {
     connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {
         const auto result = watcher->result();
         watcher->deleteLater();
-        emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path, result.guide.passage);
+        emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path,
+                           result.guide.passage, result.current, result.hasLibrary);
     });
     watcher->setFuture(QtConcurrent::run([question, context]() {
-        return SupportKnowledge::answer(question, localSupportText, context);
+        const auto library = SupportKnowledge::liveLibrary();
+        return SupportKnowledge::answer(question, localSupportText, library, context);
     }));
-}
-
-// Refresh only on explicit request. GitHub receives the public guide path, not the question.
-void homeform::refreshSupportGuide(const QString &path, const QString &title) {
-    if (path.contains("..") || !path.endsWith(".md") || !QFile::exists(":/support/" + path)) {
-        emit supportGuideUpdated(false);
-        return;
-    }
-    auto *manager = new QNetworkAccessManager(this);
-    QNetworkRequest request(QUrl("https://raw.githubusercontent.com/cagnulein/qdomyos-zwift/master/docs/" + path));
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
-    auto *reply = manager->get(request);
-    reply->setReadBufferSize(256 * 1024 + 1);
-    QTimer::singleShot(12000, reply, &QNetworkReply::abort);
-    connect(reply, &QNetworkReply::finished, this, [this, manager, reply, path, title]() {
-        const auto data = reply->error() == QNetworkReply::NoError &&
-                          reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200
-                              ? reply->readAll() : QByteArray();
-        manager->deleteLater();
-        emit supportGuideUpdated(data.contains("\n## " + title.toUtf8() + "\n") && SupportKnowledge::cache(path, data));
-    });
 }
 
 bool homeform::composeSupportEmail(const QString &description, const QString &reason, bool includeLog) {

@@ -358,7 +358,6 @@ Item {
                     width: parent.width
                     cardSurface: supportDialog.card
                     property bool busy: false
-                    property bool refreshing: false
                     property string asked: ""
                     property string answer: ""
                     property string source: ""
@@ -367,8 +366,8 @@ Item {
                     property string passage: ""
                     property string notice: ""
                     readonly property bool current: supportDialog.aiAvailable && asked.length > 0 && asked === issueDescription.text.trim()
-                    enabled: !busy && !refreshing && issueDescription.text.trim().length > 0
-                    text: busy ? qsTr("Looking up guides...") : qsTr("Ask a question")
+                    enabled: !busy && issueDescription.text.trim().length > 0
+                    text: busy ? qsTr("Updating and searching guides...") : qsTr("Ask a question")
                     onClicked: {
                         Qt.inputMethod.hide()
                         busy = true
@@ -378,7 +377,7 @@ Item {
                     }
                     Connections {
                         target: window.rootReady ? rootItem : null
-                        function onSupportAnswer(question, answer, title, source, path, passage) {
+                        function onSupportAnswer(question, answer, title, source, path, passage, current, hasLibrary) {
                             if (!askButton.busy || askButton.asked !== question)
                                 return
                             askButton.busy = false
@@ -387,13 +386,9 @@ Item {
                             askButton.title = title
                             askButton.path = path
                             askButton.passage = passage
-                        }
-                        function onSupportGuideUpdated(success) {
-                            if (!askButton.refreshing)
-                                return
-                            askButton.refreshing = false
-                            askButton.notice = success ? qsTr("Guide updated. Ask again for the latest answer.")
-                                                       : qsTr("Update unavailable. Your saved guide is still available.")
+                            askButton.notice = current ? "" : hasLibrary
+                                ? qsTr("GitHub update unavailable. Showing the last saved guides.")
+                                : qsTr("The QZ guides could not be downloaded. Try again when online, or contact support.")
                         }
                     }
                 }
@@ -414,17 +409,6 @@ Item {
                     cardSurface: supportDialog.card
                     text: qsTr("View source on GitHub")
                     onClicked: Qt.openUrlExternally(askButton.source)
-                }
-                UiButton {
-                    visible: askButton.current && !askButton.busy && askButton.source.length > 0
-                    width: parent.width
-                    cardSurface: supportDialog.card
-                    enabled: !askButton.refreshing
-                    text: askButton.refreshing ? qsTr("Updating...") : qsTr("Update guide from GitHub")
-                    onClicked: {
-                        askButton.refreshing = true
-                        rootItem.refreshSupportGuide(askButton.path, askButton.title)
-                    }
                 }
                 Label {
                     visible: askButton.current && askButton.notice.length > 0

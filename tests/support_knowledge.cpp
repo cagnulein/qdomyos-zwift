@@ -1,7 +1,7 @@
 #include "../src/supportknowledge.h"
 #include <QCoreApplication>
 #include <QTemporaryDir>
-#include <QResource>
+#include <QDirIterator>
 #include <cassert>
 
 static QString capturedPrompt;
@@ -16,25 +16,61 @@ int main(int argc, char **argv) {
     assert(tmp.isValid());
     qputenv("XDG_CACHE_HOME", tmp.path().toUtf8());
     QCoreApplication app(argc, argv);
-    assert(argc == 2 && QResource::registerResource(QString::fromLocal8Bit(argv[1])));
-    const auto hr = SupportKnowledge::find("Come faccio ad aggiungere una fascia cardio?");
+    assert(argc == 2);
+    using namespace SupportKnowledge;
+    Library initial;
+    initial.revision = QString(40, '1');
+    initial.current = true;
+    const QString docs = QString::fromLocal8Bit(argv[1]);
+    QDirIterator entries(docs, QStringList{"*.md"}, QDir::Files, QDirIterator::Subdirectories);
+    while (entries.hasNext()) {
+        QFile f(entries.next());
+        const QString path = QDir(docs).relativeFilePath(f.fileName());
+        if (!validPath(path)) continue;
+        assert(f.open(QIODevice::ReadOnly));
+        const auto bytes = f.readAll();
+        initial.files[path] = {gitBlobSha(bytes), QString::fromUtf8(bytes)};
+    }
+    assert(initial.files.size() > 20);
+    const auto find = [&](const QString &question) { return SupportKnowledge::find(question, initial); };
+    const auto answer = [&](const QString &question, QString (*model)(const QString &), const Context &context = Context{}) {
+        return SupportKnowledge::answer(question, model, initial, context);
+    };
+    for (const QString &query : {QStringLiteral("sensore potenza"), QStringLiteral("come aggiungo un sensore di potenza?")}) {
+        const auto hit = find(query);
+        assert(hit.path == "faq/integrations.md");
+        assert(hit.passage.contains("Settings > Accessories > Power Sensor"));
+        assert(!hit.title.contains("ERG"));
+    }
+    // Master may predate the generic FAQ section added on the PR. Its diagnostics
+    // must independently cover the existing Italian HR question.
+    Library oldMaster = initial;
+    auto &hrDoc = oldMaster.files["faq/heart-rate.md"];
+    const int generic = hrDoc.text.indexOf("\n## How do I connect a Bluetooth heart rate belt to QZ?");
+    if (generic >= 0) {
+        const int next = hrDoc.text.indexOf("\n## ", generic + 4);
+        hrDoc.text.remove(generic, next - generic);
+        hrDoc.sha = gitBlobSha(hrDoc.text.toUtf8());
+    }
+    const auto masterHR = SupportKnowledge::find("Come faccio ad aggiungere una fascia cardio?", oldMaster);
+    assert(!masterHR.path.isEmpty() && masterHR.passage.contains("Heart Rate Belt Name"));
+    const auto hr = find("Come faccio ad aggiungere una fascia cardio?");
     assert(hr.path == "faq/heart-rate.md");
     assert(hr.passage.contains("Heart Rate Belt Name"));
-    assert(hr.source().endsWith("/master/docs/faq/heart-rate.md"));
-    assert(SupportKnowledge::find("Come collegare il sensore cardio?").title == hr.title);
-    assert(SupportKnowledge::find("How do I connect a Bluetooth heart rate belt to QZ?").title == hr.title);
-    assert(SupportKnowledge::find("Come si prepara la pizza?").source().isEmpty());
-    assert(SupportKnowledge::find("Bluetooth").source().isEmpty());
-    assert(SupportKnowledge::find("Heart rate cryptocurrency transaction upload insurance").source().isEmpty());
-    assert(SupportKnowledge::find("Machine connects but QZ metrics remain zero").path ==
+    assert(hr.source().endsWith("/docs/faq/heart-rate.md"));
+    assert(find("Come collegare il sensore cardio?").title == hr.title);
+    assert(find("How do I connect a Bluetooth heart rate belt to QZ?").title == hr.title);
+    assert(find("Come si prepara la pizza?").source().isEmpty());
+    assert(find("Bluetooth").source().isEmpty());
+    assert(find("Heart rate cryptocurrency transaction upload insurance").source().isEmpty());
+    assert(find("Machine connects but QZ metrics remain zero").path ==
            "support-diagnostics/connection-and-discovery.md");
-    const auto unknown = SupportKnowledge::answer("Where can I buy moon rocks?", [](const QString &) -> QString {
+    const auto unknown = answer("Where can I buy moon rocks?", [](const QString &) -> QString {
         assert(false); // no evidence: do not call the model
         return {};
     });
     assert(unknown.guide.path.isEmpty());
     const QString question = "Come aggiungere una fascia cardio?";
-    using namespace SupportKnowledge;
     Context setup;
     setup.device = DeviceType::Bike;
     setup.family = driverFamily("domyosbike");
@@ -95,21 +131,74 @@ int main(int argc, char **argv) {
         });
     assert(nonHeart.guide.path == "faq/settings.md");
     assert(nonHeart.text == "Choose App Language in QZ General Options.");
-    auto translated = SupportKnowledge::answer(question, [](const QString &prompt) {
+    auto translated = answer(question, [](const QString &prompt) {
         assert(prompt.contains("Heart Rate Belt Name"));
         return QStringLiteral(R"({"answer":"Indossa la fascia.","quote":"Wear the belt to wake it up before opening QZ."})");
     });
     assert(translated.text == "Indossa la fascia.");
-    auto invalid = SupportKnowledge::answer(question, [](const QString &) {
+    auto invalid = answer(question, [](const QString &) {
         return QStringLiteral(R"({"answer":"Wrong","quote":"Unsupported instructions that are not in the guide."})");
     });
     assert(invalid.text.isEmpty() && invalid.guide.path == hr.path);
-    auto refused = SupportKnowledge::answer(question, [](const QString &) { return QStringLiteral("UNKNOWN"); });
+    auto refused = answer(question, [](const QString &) { return QStringLiteral("UNKNOWN"); });
     assert(refused.guide.path.isEmpty());
-    assert(!SupportKnowledge::cache("../private", "# test\n## Anything\nreply"));
-    assert(!SupportKnowledge::cache(hr.path, "<html>Error</html>"));
-    assert(SupportKnowledge::cache(hr.path, "# Test\n## How do I connect a Bluetooth heart rate belt?\nNew content"));
-    assert(SupportKnowledge::find("Come collegare il sensore cardio?").passage == "New content");
-    assert(!SupportKnowledge::cache(hr.path, "malformed update"));
-    assert(SupportKnowledge::find("Come collegare il sensore cardio?").passage == "New content");
+    Library remote = initial;
+    remote.revision = QString(40, '2');
+    auto &newGuide = remote.files["faq/new-guide.md"];
+    newGuide.text = "# New\n## How do I enable satellite metrics?\nUpdated help.";
+    newGuide.sha = gitBlobSha(newGuide.text.toUtf8());
+    auto &changedGuide = remote.files["faq/settings.md"];
+    changedGuide.text += "\n## How do I enable test mode?\nTest settings update.";
+    changedGuide.sha = gitBlobSha(changedGuide.text.toUtf8());
+    bool fail = false, unchanged = false;
+    int rawRequests = 0, calls = 0;
+    Transport transport = [&](const QStringList &urls, const QByteArray &etag) {
+        ++calls;
+        QMap<QString,Reply> out;
+        for (const auto &url : urls) {
+            assert(!url.contains("satellite") && !url.contains("private") && !url.contains("sensore"));
+            if (url.endsWith("git/ref/heads/master")) {
+                if (unchanged) {
+                    assert(etag == "new");
+                    out[url] = {304, {}, "new"};
+                } else {
+                    out[url] = {200,QJsonDocument(QJsonObject{{"object",QJsonObject{{"sha",remote.revision}}}}).toJson(),"new"};
+                }
+            } else if (url.contains("/contents/docs/")) {
+                assert(url.endsWith(remote.revision));
+                const QString dir = url.section("/docs/",1).section('?',0,0);
+                QJsonArray array;
+                for (auto it = remote.files.constBegin(); it != remote.files.constEnd(); ++it)
+                    if (it.key().startsWith(dir + "/"))
+                        array.append(QJsonObject{{"type","file"},{"name",it.key().section('/',1)},
+                            {"sha",it.value().sha},{"size",it.value().text.toUtf8().size()}});
+                out[url] = {200,QJsonDocument(array).toJson(),{}};
+            } else {
+                ++rawRequests;
+                assert(url.contains(remote.revision));
+                if (!fail) out[url] = {200,remote.files.value(url.section("/docs/",1)).text.toUtf8(),{}};
+            }
+        }
+        return out;
+    };
+    fail = true;
+    auto failed = refreshLibrary(initial, transport);
+    assert(!failed.current && failed.revision == initial.revision && !failed.files.contains("faq/new-guide.md"));
+    fail = false;
+    rawRequests = calls = 0;
+    const auto updated = refreshLibrary(initial, transport);
+    assert(updated.current && updated.revision == remote.revision && rawRequests == 2 && calls == 3);
+    assert(SupportKnowledge::find("How do I enable satellite metrics?", updated).passage == "Updated help.");
+    assert(saveLibrary(cachePath(), updated));
+    const auto persisted = loadLibrary(cachePath());
+    assert(persisted.files.size() == updated.files.size() && persisted.revision == updated.revision);
+    const auto offline = refreshLibrary(persisted, [](const QStringList &, const QByteArray &) {
+        return QMap<QString,Reply>{};
+    });
+    assert(!offline.current && offline.revision == updated.revision);
+    assert(SupportKnowledge::find("How do I enable satellite metrics?", offline).passage == "Updated help.");
+    unchanged = true;
+    calls = rawRequests = 0;
+    assert(refreshLibrary(persisted, transport).current && calls == 1 && rawRequests == 0);
+    assert(!validPath("../private") && !validPath("faq/../private.md"));
 }

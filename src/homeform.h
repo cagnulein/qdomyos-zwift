@@ -1064,10 +1064,9 @@ class homeform : public QObject {
     Q_INVOKABLE void checkSupportAIAvailability();
     Q_SIGNAL void supportAIAvailability(bool available);
     Q_INVOKABLE void askSupport(const QString &question);
-    Q_INVOKABLE void refreshSupportGuide(const QString &path, const QString &title);
     Q_SIGNAL void supportAnswer(const QString &question, const QString &answer, const QString &title,
-                                const QString &source, const QString &path, const QString &passage);
-    Q_SIGNAL void supportGuideUpdated(bool success);
+                                const QString &source, const QString &path, const QString &passage,
+                                bool current, bool hasLibrary);
     Q_INVOKABLE bool composeSupportEmail(const QString &description, const QString &reason, bool includeLog);
 
 private:
