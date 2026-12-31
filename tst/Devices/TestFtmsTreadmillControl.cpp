@@ -433,3 +433,42 @@ TEST_F(SerializedFtmsTest, StationaryTargetsNeverStartAndConsoleStopCancels) {
     EXPECT_EQ(0, tick(3000, 3.1).size);
 }
 } // namespace
+
+// Regression: Rudi's 31 December TX80 capture, relative to 11:27:02.464.
+TEST(SerializedFtmsRecovery, LostInitialGrantRequiresFreshSessionAndFreshRequest) {
+    SerializedFtmsControl control;
+    control.telemetry(0, 0);
+    EXPECT_EQ(0, control.poll(0, -1, -100, true, false, false).bytes[0]);
+    EXPECT_EQ(0, control.poll(30, -1, -100, false, false, false).size); // ATT completion only
+    EXPECT_EQ(0, control.poll(2199, -1, -100, false, false, false).size);
+    ASSERT_TRUE(control.failed());
+    const uint8_t grant[] = {0x80, 0x00, 0x01};
+    EXPECT_FALSE(control.response(grant, 3, 2200)); // late grant cannot start belt
+    control.reset(); // production disconnect / rediscovery
+    EXPECT_FALSE(control.response(grant, 3, 2300));
+    control.telemetry(3.0, 37800); // started at the physical console
+    EXPECT_EQ(0, control.poll(37801, -1, -100, false, false, false).size);
+    auto frame = control.poll(37848, 3.1, -100, false, false, false);
+    ASSERT_EQ(1, frame.size);
+    EXPECT_EQ(0x00, frame.bytes[0]);
+    ASSERT_TRUE(control.response(grant, 3, 37900));
+    frame = control.poll(37901, -1, -100, false, false, false);
+    ASSERT_EQ(3, frame.size);
+    EXPECT_EQ(0x02, frame.bytes[0]);
+    EXPECT_EQ(0x36, frame.bytes[1]);
+    EXPECT_EQ(0x01, frame.bytes[2]);
+}
+
+TEST(SerializedFtmsRecovery, LostTargetReplyCannotReplayTargetAfterReconnect) {
+    SerializedFtmsControl control;
+    control.telemetry(3.2, 0);
+    control.poll(0, 3.3, 1, false, false, false);
+    const uint8_t grant[] = {0x80, 0x00, 0x01};
+    ASSERT_TRUE(control.response(grant, 3, 100));
+    ASSERT_EQ(2, control.poll(200, -1, -100, false, false, false).bytes[0]);
+    control.poll(2200, 3.1, 2, false, false, false);
+    ASSERT_TRUE(control.failed());
+    control.reset();
+    control.telemetry(3.2, 2300);
+    EXPECT_EQ(0, control.poll(2301, -1, -100, false, false, false).size);
+}

@@ -990,6 +990,9 @@ void horizontreadmill::updateSerializedTargets() {
         ftmsProcedure.reset();
         return;
     }
+    // Do not arm a procedure until the Control Point CCCD write has completed.
+    if (!ftmsIndicationsReady && !stop)
+        return;
     const bool failed = ftmsProcedure.failed();
     if (!autoResistanceEnable)
         ftmsProcedure.clearTargets();
@@ -997,8 +1000,16 @@ void horizontreadmill::updateSerializedTargets() {
         autoResistanceEnable && std::abs(speed - rawSpeed.value()) > 0.001 ? speed : -1,
         autoResistanceEnable && std::abs(grade - currentInclination().value()) > 0.001 ? grade : -100,
         start, stop, pause);
-    if (!failed && ftmsProcedure.failed())
-        emit debug(QStringLiteral("FTMS control timeout: targets suspended until reconnect"));
+    if (!failed && ftmsProcedure.failed()) {
+        // The TX80 log shows a lost grant before the first speed adjustment.
+        // A fresh BLE session removes ambiguous late responses. Never replay
+        // the Start or targets which caused this procedure after reconnecting.
+        emit debug(QStringLiteral("FTMS control timeout: discarding requests and reconnecting"));
+        clearMovementRequests();
+        ftmsIndicationsReady = false;
+        m_control->disconnectFromDevice();
+        return;
+    }
     if (!frame.size)
         return;
 
@@ -3000,6 +3011,11 @@ void horizontreadmill::ftmsCharacteristicChanged(const QLowEnergyCharacteristic 
 
 void horizontreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
+    if (serializedFtmsTargets && gattWriteCharControlPointId.isValid() &&
+        descriptor == gattWriteCharControlPointId.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration)) {
+        ftmsIndicationsReady = newValue == QByteArray::fromHex("0200");
+        emit debug(QStringLiteral("FTMS control indications ready: ") + QString::number(ftmsIndicationsReady));
+    }
 
     if (notificationSubscribed)
         notificationSubscribed--;
@@ -3360,8 +3376,17 @@ bool horizontreadmill::connected() {
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     if (serializedFtmsTargets && state == QLowEnergyController::UnconnectedState) {
         ftmsProcedure.reset();
+        ftmsIndicationsReady = false;
         clearMovementRequests();
         requestStop = requestPause = -1;
+        // Recreate services on rediscovery; stale objects must not subscribe
+        // again or deliver an old session's indication to the new procedure.
+        for (auto service : qAsConst(gattCommunicationChannelService)) {
+            service->disconnect(this);
+            service->deleteLater();
+        }
+        gattCommunicationChannelService.clear();
+        gattCustomService = nullptr;
         gattFTMSService = nullptr;
         gattWriteCharControlPointId = QLowEnergyCharacteristic();
     }

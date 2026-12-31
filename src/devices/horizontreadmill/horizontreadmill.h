@@ -62,6 +62,7 @@ class horizontreadmill : public treadmill {
 
   private:
     bool serializedFtmsTargets = false;
+    bool ftmsIndicationsReady = false;
     SerializedFtmsControl ftmsProcedure;
     QElapsedTimer ftmsClock;
     void updateSerializedTargets();
