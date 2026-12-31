@@ -38,6 +38,12 @@ class eslinkertreadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     double minStepSpeed() override;
 
+    // EsangLinker handshake replies, as the Gymax app builds them: every frame ends with the XOR of all
+    // previous bytes, the pairing reply is seeded by the byte before the checksum of the pairing request.
+    static uint8_t xorChecksum(const QByteArray &data);
+    static QByteArray handshakeReply(quint8 random);
+    static QByteArray pairReply(const QByteArray &pairFrame, int nextInt, int nextInt2);
+
   private:
     double GetSpeedFromPacket(const QByteArray &packet);
     double GetInclinationFromPacket(const QByteArray &packet);
@@ -49,7 +55,7 @@ class eslinkertreadmill : public treadmill {
     void btinit(bool startTape);
     void waitForPairPacket();
     void waitForHandshakePacket();
-    QByteArray cryptographicArray(quint8 b2);
+    static QByteArray cryptographicArray(quint8 b2, int nextInt, int nextInt2);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
