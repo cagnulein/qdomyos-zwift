@@ -1651,6 +1651,14 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Il servizio Bluetooth del tapis roulant Kingsmith non è disponibile. Nuovo tentativo di connessione in corso; se il problema persiste, riavvia il tapis roulant.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Ricerca di %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 non trovato. Verifica che sia acceso e attivo.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10417,6 +10425,14 @@ Predefinito: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Solo per il vecchio vogatore DKN TC174. Imposta «FTMS Bici» e «FTMS Vogatore» su «Disattivato» e riavvia QZ. Supporto diagnostico in sola lettura.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La stessa ricerca cerca anche i sensori di cadenza e di potenza scelti (anche un footpod) non ancora connessi.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Se QZ non trova il sensore all&apos;avvio, tocca il riquadro &quot;Cadenza&quot; o &quot;Conteggio passi&quot; nella pagina principale per cercare di nuovo. Per cercare automaticamente, attiva &quot;Cerca un sensore FC all&apos;avvio&quot; in &quot;Opzioni frequenza cardiaca&quot;.</translation>
     </message>
 </context>
 <context>

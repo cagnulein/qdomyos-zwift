@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>ไม่สามารถใช้​บริการ Bluetooth ของลู่วิ่ง Kingsmith ได้ กำลังลองเชื่อมต่อ​อีกครั้ง หากปัญหายังคงอยู่ ให้ปิดแล้วเปิดลู่วิ่ง​ใหม่</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>กำลังค้นหา %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>ไม่พบ %1 ตรวจสอบว่าเปิดอยู่​และไม่ได้อยู่ใน​โหมดพัก</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10309,6 +10317,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>สำหรับ​เครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า “จักรยาน FTMS” และ “เครื่องกรรเชียงบก FTMS” เป็น “ปิดใช้งาน” แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัย​แบบอ่านอย่างเดียว</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>การค้นหาเดียวกันนี้​จะค้นหาเซ็นเซอร์แคเดนซ์​และเซ็นเซอร์กำลัง​ที่เลือกไว้ (รวมถึงเซ็นเซอร์​ติดรองเท้า) ​ที่ยังไม่ได้เชื่อมต่อด้วย</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>หาก QZ ไม่พบเซ็นเซอร์​เมื่อเริ่มต้น ​ให้แตะไทล์ &quot;แคเดนซ์&quot; หรือ &quot;จำนวนก้าว&quot; ​ในหน้าหลัก​เพื่อค้นหาอีกครั้ง ​หากต้องการค้นหา​โดยอัตโนมัติ ให้เปิด &quot;ค้นหาเซ็นเซอร์วัดชีพจรเมื่อเริ่มต้น&quot; ใน &quot;ตัวเลือกอัตราการเต้นของหัวใจ&quot;</translation>
     </message>
 </context>
 <context>

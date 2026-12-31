@@ -1635,6 +1635,14 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjenesten på Kingsmith-løbebåndet er ikke tilgængelig. Forsøger at oprette forbindelse igen; genstart løbebåndet, hvis problemet fortsætter.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Søger efter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 blev ikke fundet. Sørg for, at den er tændt og vågen.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10377,6 +10385,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Kun til den ældre DKN TC174-romaskine. Indstil »FTMS-cykel« og »FTMS-romaskine« til »Deaktiveret«, og genstart QZ. Diagnostik med kun læseadgang.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Den samme søgning leder også efter de valgte kadence- og effektsensorer (også en fodsensor), som endnu ikke er forbundet.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Hvis QZ ikke finder sensoren ved start, skal du trykke på feltet &quot;Kadence&quot; eller &quot;Antal skridt&quot; på startsiden for at søge igen. Slå &quot;Søg efter en pulsmåler ved start&quot; til under &quot;Pulsindstillinger&quot; for at søge automatisk.</translation>
     </message>
 </context>
 <context>

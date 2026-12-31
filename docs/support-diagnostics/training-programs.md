@@ -206,6 +206,7 @@
 - In a ThinkRider XXPRO report, the owner confirmed manually toggling Watt Lock in a free ride, and the support analysis found externally requested downshifts and a negative simulated gradient after returning to simulation on a nearly flat road. A gear-induced grade correction can differ from course grade; it is not proof of autonomous shifts or a trainer firmware defect. The owner also reported instability at the same gear and non-finite calculated resistance values. Inspect whether those values are derived telemetry or inputs to actual outgoing commands before assigning causality; the mode-transition/root-cause investigation remained open.
 - In a follow-up XXPRO report, a negative gear offset produced a satisfactory steady free-ride segment without erratic resistance. It shifts the entire simulated-grade range, including the lowest gears; Watt Gain is a different target-power calibration. High gears, sprints and Watt Lock transitions were not checked in that comparison. The supported physical grade range and whether out-of-range commands explain the original instability remain unknown; do not infer them from signed simulated grade or non-finite display-only resistance.
 - In a further ThinkRider XXPRO Windows report, support found shifts arriving during the gap between the last external Watt Lock request and the first returning simulation request. QZ treated them as standalone ERG target adjustments and reportedly continued sending power and slope commands after the external app resumed simulation. Compare incoming command order and timing, mode ownership, the stale target and outgoing commands, not only the final gear. The next comparison was a recent MSVC 2019 nightly versus the older Qt 6/MSVC 2022 nightly; verify exact branch/build and preserve settings. A newer branch or a successful steady free ride is not yet confirmation of corrected transitions.
+- A new XXPRO Windows comparison reported a target-power ownership warning at the same time as gear alignment was lost. Support identified external upshifts classified as standalone ERG changes in the interval before simulation resumed, and proposed preserving external gear semantics during handover. Record the warning, origin of each shift and exact ERG-to-simulation sequence; changing gear gain/offset cannot correct mode ownership. The Qt 6 candidate passed reported regression checks, but the ride retest was still pending.
 
 ## A structured treadmill workout changes speed and incline, but a target is skipped or delayed
 
@@ -363,3 +364,19 @@
 
 - A reviewed Tacx Neo 2T Power Zone capture showed measured watts approaching changed QZ targets within several seconds, even though QZ's class transitions lagged the instructor by roughly 37 seconds. Both automatic-start options were off. The owner subsequently confirmed that enabling automatic start synchronized the workout. This confirms class alignment for that setup, not a change to trainer response latency.
 - The same owner reported that a regular Pop Ride remained too heavy despite the successful Power Zone test. QZ had sent simulated grade for Peloton resistance targets rather than direct watt targets. Successful ERG control is not evidence that the resistance conversion or comfortable physical effort is correct. A follow-up regular-class comparison found different measured power at the same outgoing simulated grade and comparable cadence when the physical bike gear changed. Keep the physical gear fixed when changing Conversion Gain, and compare the same class interval, target resistance, outgoing grade and measured power. In the reviewed Tacx conversion path, decreasing gain was suggested to increase load; the suggested next gain was not hardware-validated. The Power Zone follow-up independently confirmed synchronized playback and measured power matching several direct watt targets. Do not infer a universal gain from power-zone classification or change FTP to repair regular-class load conversion.
+
+## A GPX route loads and the Video menu appears, but playback is blank
+
+### Provide first
+
+- Platform/build, GPX and matching MP4 base names (redact private paths), whether the route starts, whether map view works and whether the Video action is offered. Record the video codec and whether a normal local media player can open the same file.
+- Distinguish a missing Video action from a blank video after selection. Report any trial-expiry message separately.
+
+### If still unclear
+
+- In a separate short playback-only comparison, use a small ordinary H.264/AVC MP4 with the same base name as a copy of the GPX, in the same supported GPX folder. Preserve the original pair and do not treat mismatched media as a real route workout.
+- If the Video action still fails, capture a debug log spanning route selection and the Video tap; compare the selected media path and player error, file access and screen state rather than changing treadmill controls or buying a license just for the test.
+
+### Why it matters
+
+- A RunnerT/Activio treadmill case confirmed live metrics, incline and GPX map view, but a paired AV1 MP4 did not display inside QZ despite playing in the system file player. The Video action was available, so pairing of the files and decoding are different stages. Support reported no separate license gate for video selection; the H.264 comparison and actual Qt multimedia decoder/path cause were not yet verified.

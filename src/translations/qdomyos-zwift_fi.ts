@@ -1635,6 +1635,14 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith-juoksumaton Bluetooth-palvelu ei ole käytettävissä. Yhteyttä yritetään muodostaa uudelleen. Jos ongelma jatkuu, käynnistä juoksumatto uudelleen.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Etsitään: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 ei löytynyt. Varmista, että se on päällä ja hereillä.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10309,6 +10317,14 @@ Oletus: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Vain vanhalle DKN TC174 -soutulaitteelle. Aseta ”FTMS-pyörä” ja ”FTMS-soutulaite” tilaan ”Pois käytöstä” ja käynnistä QZ uudelleen. Diagnostiikkatuki vain lukutilassa.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Sama haku etsii myös valitut kadenssi- ja tehosensorit (myös jalkasensorin), joita ei ole vielä yhdistetty.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Jos QZ ei löydä sensoria käynnistyksen yhteydessä, hae uudelleen napauttamalla aloitussivun ruutua ”Kadenssi” tai ”Askelmäärä”. Automaattista hakua varten ota käyttöön ”Etsi sykesensori käynnistyksen yhteydessä” kohdassa ”Sykeasetukset”.</translation>
     </message>
 </context>
 <context>

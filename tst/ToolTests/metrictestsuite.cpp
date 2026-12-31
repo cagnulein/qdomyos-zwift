@@ -161,7 +161,7 @@ TEST(CscBikeWheelSpeedTest, ReconnectAndLongIdleReestablishBaseline) {
 
 
  // Packet replays through the same parser as the real BLE notification callback.
- // Synthetic specification-based packets; not captured hardware traces.
+ // Synthetic specification-based packets, not captured hardware traces, unless the test names its log.
 class CscBikeReplayTest : public CscBikeSpeedPowerTest {
 protected:
     void SetUp() override {
@@ -184,6 +184,11 @@ protected:
 
     static void expireCadence(cscbike &sensor) {
         sensor.lastGoodCadence = QDateTime::currentDateTime().addMSecs(-3000);
+    }
+
+    static void silence(cscbike &sensor, int seconds) {
+        sensor.lastRevsChanged = sensor.lastRevsChanged.addSecs(-seconds);
+        expireCadence(sensor);
     }
 
     static uint16_t power(cscbike &sensor) { return sensor.watts(); }
@@ -222,6 +227,52 @@ TEST_F(CscBikeReplayTest, LegacyWheelOnlyRetainsCadenceFallback) {
     feed(sensor, 0x2a5b, "01010000000004");
     EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
     EXPECT_NEAR(sensor.currentSpeed().value(), 18.0, 0.001);
+}
+
+// #4693: the wheel stands, the sensor has counted 183 turns before. The first packets of the log
+TEST_F(CscBikeReplayTest, WheelOnlyFirstPacketIsNotAMovement) {
+    cscbike sensor(true, true, true);
+    for (int i = 0; i < 3; i++) {
+        feed(sensor, 0x2a5b, "01b7000000f2ce");
+        EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+        EXPECT_DOUBLE_EQ(sensor.currentSpeed().value(), 0.0);
+    }
+    feed(sensor, 0x2a5b, "01b8000000f2d2"); // one more turn, 1024 ticks
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+}
+
+// After a stand of 70 seconds, or 70 seconds without packets, the time of the sensor has only 6 seconds more
+TEST_F(CscBikeReplayTest, WheelOnlyStartsAgainAfterAMinute) {
+    cscbike sensor(true, true, true);
+    feed(sensor, 0x2a5b, "01000000000000");
+    feed(sensor, 0x2a5b, "01010000000004");
+    silence(sensor, 70); // the wheel stands, the sensor sends the same packet
+    feed(sensor, 0x2a5b, "01010000000004");
+    EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+    feed(sensor, 0x2a5b, "0102000000001c"); // only 6 seconds more in the packet
+    EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+    feed(sensor, 0x2a5b, "01030000000020");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+    silence(sensor, 70); // no packets
+    feed(sensor, 0x2a5b, "01760000000038");
+    EXPECT_DOUBLE_EQ(sensor.currentCadence().value(), 0.0);
+    feed(sensor, 0x2a5b, "0177000000003c");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+    silence(sensor, 10); // a short one: 10 turns in 10 seconds
+    feed(sensor, 0x2a5b, "01810000000064");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+}
+
+// The turns of the wheel are a 32 bit counter: 70000, then 70001
+TEST_F(CscBikeReplayTest, WheelOnlyCountsAbove65535) {
+    cscbike sensor(true, true, true);
+    feed(sensor, 0x2a5b, "01701101000000");
+    feed(sensor, 0x2a5b, "01711101000004");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
+    feed(sensor, 0x2a5b, "01010000000008"); // the sensor starts from 0 again
+    EXPECT_GE(sensor.currentCadence().value(), 0.0);
+    feed(sensor, 0x2a5b, "0102000000000c");
+    EXPECT_NEAR(sensor.currentCadence().value(), 60.0, 0.001);
 }
 
 TEST_F(CscBikeReplayTest, CyclingPowerCrankCadenceAndTimestampWrapRemainSupported) {

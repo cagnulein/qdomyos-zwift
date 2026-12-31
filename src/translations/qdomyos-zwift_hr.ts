@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth usluga trake Kingsmith nije dostupna. Ponovni pokušaj povezivanja; ako se problem nastavi, ponovno pokrenite traku.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Pretraživanje: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nije pronađen. Provjerite je li uključen i aktivan.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10301,6 +10309,14 @@ Zadano: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Isto pretraživanje traži i odabrane senzore kadence i snage (i senzor na tenisici) koji još nisu povezani.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ako QZ ne pronađe senzor pri pokretanju, dodirnite pločicu „Kadenca” ili „Broj koraka” na početnoj stranici za ponovno pretraživanje. Za automatsko pretraživanje uključite „Traži senzor pulsa pri pokretanju” u odjeljku „Mogućnosti pulsa”.</translation>
     </message>
 </context>
 <context>

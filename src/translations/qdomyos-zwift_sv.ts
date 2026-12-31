@@ -1635,6 +1635,14 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjänsten för Kingsmith-löpbandet är inte tillgänglig. Försöker ansluta igen. Starta om löpbandet om problemet kvarstår.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Söker efter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 hittades inte. Kontrollera att den är på och vaken.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -10377,6 +10385,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Samma sökning letar även efter de valda kadens- och effektsensorerna (även en fotsensor) som inte är anslutna ännu.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Om QZ inte hittar sensorn vid start trycker du på rutan ”Kadens” eller ”Antal steg” på startsidan för att söka igen. Slå på ”Sök efter en pulsmätare vid start” under ”Pulsalternativ” för att söka automatiskt.</translation>
     </message>
 </context>
 <context>
