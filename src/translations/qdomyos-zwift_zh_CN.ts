@@ -2411,12 +2411,19 @@ Do you want to update QZ settings?</source>
         <translation>渐变单位</translation>
     </message>
     <message>
-        <source>Ramp From</source>
-        <translation>渐变起点</translation>
+        <source>{name}, from</source>
+        <extracomment>Workout editor, caption of the first of two fields: the target (&quot;Speed&quot;, &quot;Incline&quot;...) changes from this value to another one during the interval. The second field is &quot;to&quot;.</extracomment>
+        <translation>{name}（起点）</translation>
     </message>
     <message>
-        <source>Ramp To</source>
-        <translation>渐变终点</translation>
+        <source>to</source>
+        <extracomment>Workout editor, caption of the second of two fields, after &quot;Speed, from&quot;: the value at the end of the interval. A unit follows: &quot;to (km/h)&quot;.</extracomment>
+        <translation>终点</translation>
+    </message>
+    <message>
+        <source>change gradually</source>
+        <extracomment>Workout editor, tooltip of a button next to a target, after its name: &quot;Speed: change gradually&quot; (from one value to another during the interval).</extracomment>
+        <translation>逐渐变化</translation>
     </message>
     <message>
         <source>Stroke Rate</source>
