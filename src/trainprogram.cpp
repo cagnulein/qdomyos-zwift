@@ -810,7 +810,10 @@ void trainprogram::scheduler() {
                                     if(bluetoothManager->device()->deviceType() == TREADMILL || 
                                         (bluetoothManager->device()->deviceType() == ELLIPTICAL && ((elliptical*)bluetoothManager->device())->inclinationAvailableByHardware())) {
                                         setErgMode(false);
-                                        bluetoothManager->device()->changeInclination(grade, grade);
+                                        if (bluetoothManager->device()->deviceType() == TREADMILL)
+                                            static_cast<treadmill *>(bluetoothManager->device())->changeInclinationAutomatic(grade, grade);
+                                        else
+                                            bluetoothManager->device()->changeInclination(grade, grade);
                                     }
                                     if (bluetoothManager->device()->deviceType() == ELLIPTICAL &&
                                             (!((elliptical*)bluetoothManager->device())->inclinationAvailableByHardware() ||
@@ -880,7 +883,10 @@ void trainprogram::scheduler() {
                                     ss[0] = ss[0].replace(" ", "");
                                     if (ss[0].toInt() < 15 && ss[0].toInt() > -15) {
                                         setErgMode(false);
-                                        bluetoothManager->device()->changeInclination(ss[0].toInt(), ss[0].toInt());
+                                        if (bluetoothManager->device()->deviceType() == TREADMILL)
+                                            static_cast<treadmill *>(bluetoothManager->device())->changeInclinationAutomatic(ss[0].toInt(), ss[0].toInt());
+                                        else
+                                            bluetoothManager->device()->changeInclination(ss[0].toInt(), ss[0].toInt());
                                     } else {
                                         qDebug() << "filtering" << ss[0].toInt();
                                     }

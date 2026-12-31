@@ -3898,11 +3898,11 @@ void homeform::trainProgramSignals() {
         disconnect(trainProgram, &trainprogram::lap, this, &homeform::Lap);
         disconnect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         disconnect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
-                   &treadmill::changeSpeed);
+                   &treadmill::changeSpeedAutomatic);
         disconnect(trainProgram, &trainprogram::changeSpeed, this,
                    &homeform::onTrainingProgramSpeedChanged);
         disconnect(trainProgram, &trainprogram::changeInclination, ((treadmill *)bluetoothManager->device()),
-                   &treadmill::changeInclination);
+                   &treadmill::changeInclinationAutomatic);
         disconnect(trainProgram, &trainprogram::changeNextInclination300Meters, bluetoothManager->device(),
                    &bluetoothdevice::changeNextInclination300Meters);
         disconnect(trainProgram, &trainprogram::changeInclination, ((bike *)bluetoothManager->device()),
@@ -3910,7 +3910,7 @@ void homeform::trainProgramSignals() {
         disconnect(trainProgram, &trainprogram::changeFanSpeed, ((treadmill *)bluetoothManager->device()),
                    &treadmill::changeFanSpeed);
         disconnect(trainProgram, &trainprogram::changeSpeedAndInclination, ((treadmill *)bluetoothManager->device()),
-                   &treadmill::changeSpeedAndInclination);
+                   &treadmill::changeSpeedAndInclinationAutomatic);
         disconnect(trainProgram, &trainprogram::changeResistance, ((bike *)bluetoothManager->device()),
                    &bike::changeResistance);
         disconnect(trainProgram, &trainprogram::changeRequestedPelotonResistance, ((bike *)bluetoothManager->device()),
@@ -3969,13 +3969,13 @@ void homeform::trainProgramSignals() {
                 &homeform::onTrainingProgramSpeedChanged);
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             connect(trainProgram, &trainprogram::changeSpeed, ((treadmill *)bluetoothManager->device()),
-                    &treadmill::changeSpeed);
+                    &treadmill::changeSpeedAutomatic);
             connect(trainProgram, &trainprogram::changeFanSpeed, ((treadmill *)bluetoothManager->device()),
                     &treadmill::changeFanSpeed);
             connect(trainProgram, &trainprogram::changeInclination, ((treadmill *)bluetoothManager->device()),
-                    &treadmill::changeInclination);
+                    &treadmill::changeInclinationAutomatic);
             connect(trainProgram, &trainprogram::changeSpeedAndInclination, ((treadmill *)bluetoothManager->device()),
-                    &treadmill::changeSpeedAndInclination);
+                    &treadmill::changeSpeedAndInclinationAutomatic);
             connect(trainProgram, &trainprogram::intervalTransitionApplied, ((treadmill *)bluetoothManager->device()),
                     &treadmill::onTrainingProgramTransition);
             connect(((treadmill *)bluetoothManager->device()), &treadmill::tapeStarted, trainProgram,
@@ -16101,7 +16101,7 @@ bool homeform::adjustTreadmillPidHeartRate(bool increaseLoad, double minSpeed, d
         }
         qDebug() << QStringLiteral("TREADMILL PID HR - actuator: inclination, reason:") << reason
                  << QStringLiteral("from") << currentInclination << QStringLiteral("to") << newInclination;
-        device->changeInclination(newInclination, newInclination);
+        device->changeInclinationAutomatic(newInclination, newInclination);
         return true;
     }
 
@@ -17002,7 +17002,10 @@ extern "C" {
                 deviceType == TREADMILL || 
                 deviceType == ELLIPTICAL) {
                 
-                homeform::singleton()->bluetoothManager->device()->changeInclination(inclination, inclination);
+                if (deviceType == TREADMILL)
+                    static_cast<treadmill *>(homeform::singleton()->bluetoothManager->device())->changeInclinationAutomatic(inclination, inclination);
+                else
+                    homeform::singleton()->bluetoothManager->device()->changeInclination(inclination, inclination);
                 qDebug() << "Applied ANT+ inclination change:" << inclination << "%";
             } else {
                 qDebug() << "Device type does not support inclination change";

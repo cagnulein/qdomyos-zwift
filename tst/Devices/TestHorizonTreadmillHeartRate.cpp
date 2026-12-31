@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <QBluetoothUuid>
+#include <QBluetoothAddress>
 #include <QByteArray>
 #include <QDateTime>
 #include <QFile>
@@ -27,6 +28,29 @@ class HorizonTreadmillHeartRateTestAccess {
     }
     // Moves the last treadmill heart rate back in time, instead of waiting for the 3 s window to expire.
     static void ageDeviceHeart(horizontreadmill &device, qint64 ms) { device.lastDeviceHeartMs -= ms; }
+};
+
+class Horizon74ControlTestAccess {
+  public:
+    static void setName(horizontreadmill &device, const QString &name) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("11:22:33:44:55:66")), name, 0);
+    }
+    static quint16 encodeSpeed(const horizontreadmill &device, double speedKmh) {
+        return device.proprietarySpeedCommandValue(speedKmh);
+    }
+    static void finishStop(horizontreadmill &device) { device.requestStop = -1; }
+    static bool stopped(const horizontreadmill &device) { return device.horizon74AutomaticStopped; }
+    static bool inclinationReported(const horizontreadmill &device) { return device.horizon74InclinationReported; }
+    static bool sendIncline(horizontreadmill &device, double target) { return device.shouldSendInclination(target); }
+    static bool allowPreamble(const horizontreadmill &device) { return device.allowFtmsStartPreamble(); }
+    static quint64 generation(const horizontreadmill &device) { return device.horizon74StopGeneration; }
+    static bool continueWrite(const horizontreadmill &device, bool guarded, quint64 generation) {
+        return device.continueFtmsWrite(guarded, generation);
+    }
+    static void syncStopped(horizontreadmill &device, bool stopped) { device.syncWorkoutStopState(stopped); }
+    static void feed(horizontreadmill &device, const QByteArray &packet) {
+        device.processCharacteristic(QBluetoothUuid((quint16)0x2ACD), packet);
+    }
 };
 
 namespace {
@@ -189,6 +213,193 @@ class HorizonTreadmillHeartRateCharacteristicTest : public HorizonTreadmillHeart
                                                     public ::testing::WithParamInterface<quint16> {};
 
 } // namespace
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietarySpeedUsesConfiguredUnits) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    QByteArray packet(71, char(0));
+    packet[0] = char(0x55);
+    packet[5] = char(0x12);
+    packet[6] = char(61);
+    // Recorded 7.4AT payload: 5000 and 10000 in the 0x12 speed field.
+    packet[61] = char(0x88);
+    packet[62] = char(0x13);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    feed(0xFFF4, packet);
+    EXPECT_NEAR(device.currentSpeed().value(), 5.0, 0.0001);
+    packet[61] = char(0x10);
+    packet[62] = char(0x27);
+    feed(0xFFF4, packet);
+    EXPECT_NEAR(device.currentSpeed().value(), 10.0, 0.0001);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, true);
+    feed(0xFFF4, packet);
+    EXPECT_NEAR(device.currentSpeed().value(), 16.0934, 0.0001);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.8AT 1234"));
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    feed(0xFFF4, packet);
+    EXPECT_NEAR(device.currentSpeed().value(), 16.0934, 0.0001);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietaryMetricSpeedRequestsUseConsoleUnits) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, false);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    // Five real requests from Roger's 1843 log. Before the fix they were encoded as 22, 16, 12, 9 and 6.
+    for (bool displayMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::miles_unit, displayMiles);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 35);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.5), 25);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.0), 20);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 1.5), 15);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 1.0), 10);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 0.0), 0);
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonProprietaryMilesSpeedRequestsPreserveLegacyEncoding) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, true);
+    for (bool displayMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::miles_unit, displayMiles);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 2.5), 16);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 10.0), 62);
+    }
+    settings.qsettings.remove(QZSettings::sole_treadmill_miles);
+    EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+    settings.qsettings.setValue(QZSettings::sole_treadmill_miles, false);
+    for (const QString &name : {QStringLiteral("HORIZON 7.8AT 1234"), QStringLiteral("HORIZON 7.4ATX 1AB4"),
+                                QStringLiteral("HORIZON 7.0AT 1234")}) {
+        Horizon74ControlTestAccess::setName(device, name);
+        EXPECT_EQ(Horizon74ControlTestAccess::encodeSpeed(device, 3.5), 22);
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, HorizonFtmsSpeedReadingIgnoresProprietaryUnits) {
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    for (bool protocolMiles : {false, true}) {
+        settings.qsettings.setValue(QZSettings::sole_treadmill_miles, protocolMiles);
+        feed(TreadmillData, QByteArray::fromHex("00005e01")); // 350 hundredths of km/h
+        EXPECT_NEAR(device.currentSpeed().value(), 3.5, 0.0001);
+    }
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74StopSuppressesAutomaticTargetsButAllowsManualTargets) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+    device.stop(false);
+    EXPECT_TRUE(Horizon74ControlTestAccess::stopped(device));
+    EXPECT_FALSE(Horizon74ControlTestAccess::allowPreamble(device));
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    device.changeInclinationAutomatic(4, 4);
+    device.changeSpeedAutomatic(8);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    EXPECT_DOUBLE_EQ(device.requestedSpeed(), -1);
+    device.changeInclination(2, 2);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2);
+    device.changeInclinationAutomatic(5, 5);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2);
+    Horizon74ControlTestAccess::finishStop(device);
+    device.start();
+    EXPECT_TRUE(Horizon74ControlTestAccess::allowPreamble(device));
+    device.changeInclinationAutomatic(1, 1);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 1);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74PauseAndOtherModelsKeepAutomaticControl) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    device.stop(true);
+    EXPECT_FALSE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(2, 2);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.8AT 1234"));
+    device.stop(false);
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74ProprietaryModeKeepsExistingStopBehavior) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, false);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    device.stop(false);
+    EXPECT_FALSE(Horizon74ControlTestAccess::stopped(device));
+    EXPECT_TRUE(Horizon74ControlTestAccess::allowPreamble(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, SimilarHorizonNameDoesNotEnableTheWorkaround) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4ATX 1AB4"));
+    device.stop(false);
+    EXPECT_FALSE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74StartDoesNotDiscardPendingStop) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    device.stop(false);
+    device.start();
+    EXPECT_TRUE(Horizon74ControlTestAccess::stopped(device));
+    EXPECT_FALSE(Horizon74ControlTestAccess::allowPreamble(device));
+    device.changeInclinationAutomatic(4, 4);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74StopCancelsAnInFlightPreambleEvenAfterResume) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    const quint64 beforeStop = Horizon74ControlTestAccess::generation(device);
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    device.stop(false);
+    EXPECT_FALSE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, false, beforeStop));
+    Horizon74ControlTestAccess::finishStop(device);
+    device.start();
+    EXPECT_FALSE(Horizon74ControlTestAccess::continueWrite(device, true, beforeStop));
+    EXPECT_TRUE(Horizon74ControlTestAccess::continueWrite(device, true, Horizon74ControlTestAccess::generation(device)));
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74RecreatedAfterStopKeepsAutomaticTargetsSuspended) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    Horizon74ControlTestAccess::syncStopped(device, true);
+    EXPECT_TRUE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    device.start();
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, RecreatedOtherModelIsNotSuspendedByHorizonWorkaround) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.8AT 1234"));
+    Horizon74ControlTestAccess::syncStopped(device, true);
+    EXPECT_FALSE(Horizon74ControlTestAccess::stopped(device));
+    device.changeInclinationAutomatic(3, 3);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 3);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, Horizon74DetectsWhenFtmsInclinationIsAbsent) {
+    settings.qsettings.setValue(QZSettings::horizon_treadmill_force_ftms, true);
+    Horizon74ControlTestAccess::setName(device, QStringLiteral("HORIZON 7.4AT 1AB4"));
+    Horizon74ControlTestAccess::feed(device, QByteArray::fromHex("840500000000000000000000000000"));
+    EXPECT_FALSE(Horizon74ControlTestAccess::inclinationReported(device));
+    EXPECT_TRUE(Horizon74ControlTestAccess::sendIncline(device, 0));
+    Horizon74ControlTestAccess::feed(device, QByteArray::fromHex("080000000000"));
+    EXPECT_TRUE(Horizon74ControlTestAccess::inclinationReported(device));
+    EXPECT_FALSE(Horizon74ControlTestAccess::sendIncline(device, 0));
+    EXPECT_TRUE(Horizon74ControlTestAccess::sendIncline(device, 0.5));
+    Horizon74ControlTestAccess::feed(device, QByteArray::fromHex("840500000000000000000000000000"));
+    EXPECT_FALSE(Horizon74ControlTestAccess::inclinationReported(device));
+    EXPECT_TRUE(Horizon74ControlTestAccess::sendIncline(device, 0));
+}
 
 // --- Treadmill heart rate in each FTMS characteristic ---
 

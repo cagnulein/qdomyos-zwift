@@ -47,6 +47,11 @@ class horizontreadmill : public treadmill {
 
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
+    void start() override;
+    void stop(bool pause) override;
+    void changeSpeedAutomatic(double speed) override;
+    void changeInclinationAutomatic(double grade, double percentage) override;
+    void changeSpeedAndInclinationAutomatic(double speed, double inclination) override;
 
     // homeform's console type hint for a device that sends only bike data (ConsoleTypeHint.qml); 1 and 2 are
     // trxappgateusbtreadmill::ConsoleTypeHint
@@ -70,11 +75,23 @@ class horizontreadmill : public treadmill {
     // The heart rate regression tests feed FTMS/RSC notifications by UUID: a QLowEnergyCharacteristic with a UUID
     // cannot be created without a controller.
     friend class HorizonTreadmillHeartRateTestAccess;
+    friend class Horizon74ControlTestAccess;
     friend class HorizonT20204TestAccess;
     friend class TreadmillCadenceTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     bool HORIZON_T202_04 = false;
+    bool horizon74AutomaticStopped = false;
+    bool horizon74InclinationReported = false;
+    quint64 horizon74StopGeneration = 0;
+    bool horizon74Model() const;
+    bool proprietarySpeedInMiles() const;
+    quint16 proprietarySpeedCommandValue(double speedKmh) const;
+    bool horizon74FtmsControl() const;
+    void syncWorkoutStopState(bool stopped);
+    bool shouldSendInclination(double target);
+    bool allowFtmsStartPreamble() const;
+    bool continueFtmsWrite(bool guarded, quint64 generation) const;
     QList<uint16_t> horizonT20204PendingAcks; // (type << 8) | cmd
     int8_t horizonT20204Metric = -1;          // console units: -1 unknown, 0 mph, 1 km/h
     QList<uint16_t> horizonT20204ImperialSpeeds;

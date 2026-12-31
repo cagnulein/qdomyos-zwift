@@ -119,7 +119,7 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 uint16_t uspeed = a + (((uint16_t)b) << 8);
                 double requestSpeed = (double)uspeed / 100.0;
                 if (dt == TREADMILL) {
-                    ((treadmill *)Bike)->changeSpeed(requestSpeed);
+                    ((treadmill *)Bike)->changeSpeedAutomatic(requestSpeed);
                 }
                 qDebug() << QStringLiteral("new requested speed ") + QString::number(requestSpeed);
             } else if ((char)data.at(0) == 0x03) // Set Target Inclination
@@ -131,7 +131,7 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 double requestIncline = (double)sincline / 10.0;
 
                 if (dt == TREADMILL)
-                    ((treadmill *)Bike)->changeInclination(requestIncline, requestIncline);
+                    ((treadmill *)Bike)->changeInclinationAutomatic(requestIncline, requestIncline);
                 // Resistance as incline on Sole E95s Elliptical #419
                 else if (dt == ELLIPTICAL) {
                     if(((elliptical *)Bike)->inclinationAvailableByHardware())

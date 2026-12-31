@@ -323,6 +323,7 @@ class homeform : public QObject {
 
   public:
     static homeform *singleton() { return m_singleton; }
+    bool workoutStopped() const { return stopped; }
     bluetooth *bluetoothManager;
     QQmlApplicationEngine *getEngine() { return engine; }
 

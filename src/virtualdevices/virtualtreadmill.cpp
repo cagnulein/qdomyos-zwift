@@ -660,13 +660,13 @@ void virtualtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 if (auto *treadmillDevice = qobject_cast<treadmill *>(treadMill)) {
                     const uint16_t rawSpeed =
                         (static_cast<uint8_t>(newValue.at(3)) << 8) | static_cast<uint8_t>(newValue.at(4));
-                    treadmillDevice->changeSpeed(static_cast<double>(rawSpeed) / 1000.0);
+                    treadmillDevice->changeSpeedAutomatic(static_cast<double>(rawSpeed) / 1000.0);
                 }
             } else if (command == 0xD2 && newValue.length() >= 5) {
                 // The Echelon app drives the Stride inclination: f0 d2 01 <inclination>.
                 if (auto *treadmillDevice = qobject_cast<treadmill *>(treadMill)) {
                     const double inclination = static_cast<uint8_t>(newValue.at(3));
-                    treadmillDevice->changeInclination(inclination, inclination);
+                    treadmillDevice->changeInclinationAutomatic(inclination, inclination);
                 }
             }
         }
@@ -1042,7 +1042,7 @@ void virtualtreadmill::treadmillProvider() {
             requestedSpeed > 0 && requestedSpeed != treadMill->currentSpeed().value()) {
             lastSpeedChanged = speedChanged;
             if (treadMill->deviceType() == TREADMILL) {
-                ((treadmill *)treadMill)->changeSpeed(requestedSpeed);
+                ((treadmill *)treadMill)->changeSpeedAutomatic(requestedSpeed);
                 qDebug() << "virtualtreadmill: Applied requested speed from FTMS:" << requestedSpeed;
             }
         } else if (speedChanged != 0 && speedChanged != lastSpeedChanged) {

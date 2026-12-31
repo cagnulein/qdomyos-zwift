@@ -76,6 +76,11 @@ class treadmill : public bluetoothdevice {
   public slots:
     virtual void changeSpeed(double speed);
     void changeInclination(double grade, double percentage) override;
+    virtual void changeSpeedAutomatic(double speed) { changeSpeed(speed); }
+    virtual void changeInclinationAutomatic(double grade, double percentage) { changeInclination(grade, percentage); }
+    virtual void changeSpeedAndInclinationAutomatic(double speed, double inclination) {
+        changeSpeedAndInclination(speed, inclination);
+    }
     void changePower(int32_t power) override;
     virtual void changeSpeedAndInclination(double speed, double inclination);
     void onTrainingProgramTransition();
