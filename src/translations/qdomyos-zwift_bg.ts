@@ -4414,6 +4414,13 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продължи</lengthvariant>
+            <lengthvariant>Напред</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>отместване </translation>
     </message>

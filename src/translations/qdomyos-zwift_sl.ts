@@ -4472,6 +4472,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Premor</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Nadaljuj</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>odmik </translation>
     </message>

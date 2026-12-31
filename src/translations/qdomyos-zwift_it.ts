@@ -4460,6 +4460,13 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Riprendi</lengthvariant>
+            <lengthvariant>Avanti</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>offset </translation>
     </message>

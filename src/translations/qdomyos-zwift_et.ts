@@ -4472,6 +4472,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Paus</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Jätka</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>nihe </translation>
     </message>

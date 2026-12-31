@@ -4460,6 +4460,13 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Reprendre</lengthvariant>
+            <lengthvariant>Reprise</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>décalage </translation>
     </message>

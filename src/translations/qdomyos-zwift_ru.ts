@@ -4494,6 +4494,13 @@ This may take a few moments on first startup.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продолжить</lengthvariant>
+            <lengthvariant>Далее</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>смещ. </translation>
     </message>
