@@ -8,18 +8,19 @@ milliseconds from the first packet: no names, addresses, dates, user ids or anyt
 heart rate in these packets is refused.
 
 A new driver needs its entry here and a test in TestLogReplay.cpp. Status packets that come in two parts, as on some
-Domyos consoles, are not supported.
+Domyos and Toorx consoles, are not supported: look at the length of the packets in the CSV.
 """
 
 import argparse
 import sys
 
-# driver: (start of the packets to keep, byte of the packet with the heart rate, {column: text before the number},
+# driver: (start of the packets to keep, {byte of the packet with the heart rate: what it is without one},
+#          {column: text before the number},
 #          the characteristics the driver can listen to: with more than one, the log says which one the machine has)
 DRIVERS = {
     "domyosbike": (
         "f0 bc",
-        18,
+        {18: "00"},
         {
             "speed": "Current speed: ",
             "cadence": "Current cadence: ",
@@ -28,10 +29,31 @@ DRIVERS = {
         },
         ("49535343-1e4d-4bd9-ba61-23c647249616",),
     ),
+    "domyoselliptical": (
+        "f0 bc",
+        {18: "00"},
+        {
+            "speed": "Current speed: ",
+            "cadence": "Current cadence: ",
+            "resistance": "Current resistance: ",
+            "inclination": "Current inclination: ",
+            "calories": "Current KCal: ",
+        },
+        ("49535343-1e4d-4bd9-ba61-23c647249616",),
+    ),
+    "domyostreadmill": (
+        "f0 bc",
+        {18: "00"},
+        {
+            "speed": "Current speed: ",
+            "inclination": "Current incline: ",
+        },
+        ("49535343-1e4d-4bd9-ba61-23c647249616",),
+    ),
     # 02 51 is the status. 02 52 01 is left out on purpose: it carries the id of the user
     "fitshowtreadmill": (
         "02 51",
-        13,
+        {13: "00"},
         {
             "speed": "Current speed: ",
             "inclination": "Current incline: ",
@@ -40,21 +62,45 @@ DRIVERS = {
         ("0000fff1-0000-1000-8000-00805f9b34fb", "0000ffe4-0000-1000-8000-00805f9b34fb",
          "0000ae02-0000-1000-8000-00805f9b34fb"),
     ),
+    "kingsmithr1protreadmill": (
+        "f8 a2",
+        {},
+        {
+            "speed": "Current speed: ",
+            "steps": "Current StepCount: ",
+        },
+        ("0000fe01-0000-1000-8000-00805f9b34fb",),
+    ),
+    # the consoles of the type TRXAPPGATE. The numbers of this console start from 01, not from 00
+    "trxappgateusbtreadmill": (
+        "f0 b2",
+        {10: "01", 11: "01"},
+        {
+            "speed": "Current speed: ",
+            "inclination": "Current incline: ",
+        },
+        ("0000fff1-0000-1000-8000-00805f9b34fb",),
+    ),
 }
 
 
 def packet_of(line):
-    """The bytes of a line like '... " << 17 02 51 03 ... 03"', or None."""
+    """The bytes of a line like '... " << 17 02 51 03 ... 03"', or None. Some drivers do not print the length: then the
+    first byte has to have a letter, like f0."""
     start = line.find('" << ')
     if start < 0:
         return None
     words = line[start + 5:].split('"')[0].split()
-    if len(words) < 2 or not words[0].isdigit() or int(words[0]) != len(words) - 1:
+    if len(words) < 2:
         return None
-    for word in words[1:]:
+    if words[0].isdigit():
+        if int(words[0]) != len(words) - 1:
+            return None
+        words = words[1:]
+    for word in words:
         if len(word) != 2 or any(c not in "0123456789abcdef" for c in word):
             return None
-    return " ".join(words[1:])
+    return " ".join(words)
 
 
 def time_of(line):
@@ -89,11 +135,11 @@ def rows_of(lines, driver):
 
 
 def has_heart_rate(rows, driver):
-    at = DRIVERS[driver][1]
     for row in rows:
         words = row["packet"].split()
-        if len(words) > at and words[at] != "00":
-            return True
+        for at, none in DRIVERS[driver][1].items():
+            if len(words) > at and words[at] != none:
+                return True
     return False
 
 

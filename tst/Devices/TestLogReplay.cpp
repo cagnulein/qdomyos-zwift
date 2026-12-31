@@ -6,8 +6,12 @@
 
 #include "Tools/testsettings.h"
 #include "devices/domyosbike/domyosbike.h"
+#include "devices/domyoselliptical/domyoselliptical.h"
+#include "devices/domyostreadmill/domyostreadmill.h"
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
+#include "devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h"
 #include "devices/strydrunpowersensor/strydrunpowersensor.h"
+#include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 #include "qzclock.h"
 
 // The packets of real machines, taken from the debug logs of the issues with tools/log_to_replay.py, go through the
@@ -17,7 +21,7 @@
 // The CSV has the milliseconds from the first packet, the characteristic, the packet and the numbers, no names,
 // addresses, dates or user ids. The characteristic is kept for later tests and not used yet.
 //
-// Each log can be played in two ways:
+// The log of a driver that uses QZClock can be played in two ways, the others only as IMMEDIATE:
 // - IMMEDIATE: the packets one after the other, with the real clock. Checks the numbers of each packet.
 // - RECORDED: also with the intervals of the log. The clock is simulated, so nothing waits. Checks what the driver adds
 //   up with the time too: distance, calories, elapsed time.
@@ -204,6 +208,39 @@ class LogReplayTest : public ::testing::Test {
             [&values, weight]() { return double(values.watts(weight)); });
         return device.totals();
     }
+
+    // Only the numbers of each packet: these drivers do not use QZClock, so their logs can only be played IMMEDIATE
+    template <class Driver> void replayTreadmill(const QString &name, int packets, const QString &deviceName) {
+        SimulatedClock clock(false);
+        Replayed<Driver> device;
+        device.connectAs(deviceName);
+        treadmill &values = device;
+        replay(
+            device, 0, name, packets, IMMEDIATE, clock,
+            [&values]() {
+                return QMap<QString, double>{{QStringLiteral("speed"), values.currentSpeed().value()},
+                                             {QStringLiteral("inclination"), values.currentInclination().value()},
+                                             {QStringLiteral("steps"), values.currentStepCount().value()}};
+            },
+            []() { return 0.0; });
+    }
+
+    void replayDomyosElliptical(const QString &name, int packets) {
+        SimulatedClock clock(false);
+        Replayed<domyoselliptical> device;
+        device.connectAs(QStringLiteral("Domyos-EL"));
+        elliptical &values = device;
+        replay(
+            device, 0, name, packets, IMMEDIATE, clock,
+            [&device, &values]() {
+                return QMap<QString, double>{{QStringLiteral("speed"), values.currentSpeed().value()},
+                                             {QStringLiteral("cadence"), values.currentCadence().value()},
+                                             {QStringLiteral("resistance"), values.currentResistance().value()},
+                                             {QStringLiteral("inclination"), values.currentInclination().value()},
+                                             {QStringLiteral("calories"), device.totals().calories}};
+            },
+            []() { return 0.0; });
+    }
 };
 } // namespace
 
@@ -228,6 +265,25 @@ TEST_F(LogReplayTest, FitShowWinfita) {
 // #1303
 TEST_F(LogReplayTest, FitShowNoblePro) {
     replayFitShowTreadmill(QStringLiteral("fitshow-noblepro.csv"), 737, IMMEDIATE);
+}
+
+// #6335
+TEST_F(LogReplayTest, DomyosTreadmillTC1316) {
+    replayTreadmill<domyostreadmill>(QStringLiteral("domyos-tc.csv"), 284, QStringLiteral("Domyos-TC"));
+}
+
+// #2011
+TEST_F(LogReplayTest, DomyosEllipticalEL0557) { replayDomyosElliptical(QStringLiteral("domyos-el.csv"), 552); }
+
+// #2304: the first packet, which QZ ignored in the log, is not in the file
+TEST_F(LogReplayTest, KingSmithWalkingPad) {
+    replayTreadmill<kingsmithr1protreadmill>(QStringLiteral("kingsmith-walkingpad.csv"), 319,
+                                             QStringLiteral("WalkingPad"));
+}
+
+// #1865
+TEST_F(LogReplayTest, ToorxTreadmill) {
+    replayTreadmill<trxappgateusbtreadmill>(QStringLiteral("toorx-treadmill.csv"), 1127, QStringLiteral("TOORX"));
 }
 
 // The distance and the calories are the last ones QZ printed in the log, when it counted them with the real clock. The

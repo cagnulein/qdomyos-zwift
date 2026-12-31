@@ -49,6 +49,14 @@ class LogToReplayTest(unittest.TestCase):
     def test_wrong_length_is_not_a_packet(self):
         self.assertIsNone(r.packet_of('" << 6 02 51 00 51 03"'))
         self.assertIsNone(r.packet_of('" << 2 02 5x"'))
+        self.assertIsNone(r.packet_of('" << f0 b2 0"'))
+
+    def test_packet_without_its_length(self):
+        rows = r.rows_of(log('" << f0 b2 01 d3 04 01 01 01 01 01 01 01 01 1f 01 03 02 03 aa"', '"Current speed: 3"',
+                             '"Current incline: 0"', '" << f0 b0 01 d3 74"'), "trxappgateusbtreadmill")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["packet"], "f0 b2 01 d3 04 01 01 01 01 01 01 01 01 1f 01 03 02 03 aa")
+        self.assertEqual((rows[0]["speed"], rows[0]["inclination"]), (3, 0))
 
     def test_heart_rate(self):
         fitshow = "02 51 03 0a fb 07 00 00 00 01 00 00 00 %s 00 a5 03"
@@ -60,6 +68,16 @@ class LogToReplayTest(unittest.TestCase):
         self.assertFalse(r.has_heart_rate([{"packet": domyos % "00"}], "domyosbike"))
         # the first part of a packet that comes in two
         self.assertTrue(r.has_heart_rate([{"packet": (domyos % "8c")[:59]}], "domyosbike"))
+
+    def test_heart_rate_of_two_bytes(self):
+        toorx = "f0 b2 01 d3 04 01 01 01 01 01 %s %s 01 1f 01 03 02 03 aa"
+        self.assertFalse(r.has_heart_rate([{"packet": toorx % ("01", "01")}], "trxappgateusbtreadmill"))
+        self.assertTrue(r.has_heart_rate([{"packet": toorx % ("01", "5a")}], "trxappgateusbtreadmill"))
+        self.assertTrue(r.has_heart_rate([{"packet": toorx % ("02", "01")}], "trxappgateusbtreadmill"))
+
+    def test_no_heart_rate_in_the_packets(self):
+        self.assertFalse(r.has_heart_rate([{"packet": "f8 a2 01 21 01 00 00 09 00 00 00 00 00 0e 32 00 00 00 0e fd"}],
+                                          "kingsmithr1protreadmill"))
 
     def test_fitshow_numbers(self):
         rows = [{"packet": "02 51 04 1b 00", "speed": 2.7, "inclination": 3.0, "steps": 238.0},
