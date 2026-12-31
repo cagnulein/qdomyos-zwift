@@ -127,7 +127,7 @@
     }
 
     /* The next step of the workout is a text, longer than the numbers of the other metrics: its cell is as wide as
-       the text. fitMetricsBar() puts it on two lines when they fit, else it wraps with no room for one */
+       the text. fitMetricsBar() puts it on two lines when the bar does not scroll more, else it wraps with no room for one */
     .horizontal-bar .metric.nextrow {
       flex: 0 1 auto;
     }
@@ -909,8 +909,8 @@
                         return !isNaN(parseFloat(words[1])) || words[0].indexOf('–') > 0 ? words : parts;
                       }
 
-                      // The next step on two lines when the whole bar fits with them: its cell is narrower, and the other metrics
-                      // get the room. Else (a large font of the system, many metrics) in one, which the cell wraps where it has to.
+                      // The next step on two lines when the bar does not scroll more with them than with one: its cell is narrower,
+                      // and the other metrics get the room. Else in one, which the cell wraps where it has to.
                       // The digits of the times are sized with the one line, so that their size does not change with the steps
                       function fitMetricsBar() {
                         var bar = document.getElementById('metrics-bar');
@@ -926,6 +926,11 @@
                         fitMetricIcons(['', '22px', '20px', '18px']);
                         var lines = text ? nextStepLines(text) : [];
                         if (lines.length < 2) return;
+                        // With a large font of the system the bar can be too high or too wide already without the two lines.
+                        // Measured with no scroll bar: one left from the fit of the times would wrap the text and add height
+                        bar.style.overflowY = 'hidden';
+                        var wide = bar.scrollWidth - bar.clientWidth;
+                        var high = bar.scrollHeight - bar.clientHeight;
 
                         var time = bar.querySelector('.elapsed-value, .rowremainingtime-value');
                         var size = time ? time.style.fontSize : '';
@@ -933,8 +938,8 @@
                         next.innerHTML = lines.join('<br>');
                         fitMetricIcons([size]);
                         // its own width too: a line wider than the cell would wrap to a third one, and the bar may have the height
-                        if (next.scrollWidth <= next.clientWidth && bar.scrollWidth <= bar.clientWidth &&
-                            bar.scrollHeight <= bar.clientHeight) return;
+                        if (next.scrollWidth <= next.clientWidth && bar.scrollWidth - bar.clientWidth <= wide &&
+                            bar.scrollHeight - bar.clientHeight <= high) return;
                         // The scroll bar of the two lines goes first: in the narrower bar one line could wrap and keep it
                         bar.style.overflowY = 'hidden';
                         next.style.whiteSpace = '';
