@@ -9,6 +9,32 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 דק׳</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>עכשיו</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>גודל</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>הצג AVG ו-MAX</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -39,6 +65,89 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ מצא את %1 אך אינו מכיר אותו. מה זה?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>הבחירה פותחת את ההגדרה שיש להפעיל. QZ אינו משנה דבר בעצמו.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 מחובר אך אינו שולח נתונים. אם כבר התחלת להתאמן, מה זה?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 עובד כעת עם QZ. לשלוח את יומן ניפוי הבאגים כדי ש-QZ יחבר אותו בעצמו אצל כולם?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>האימייל יוצג לפני השליחה.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>שליחת יומן</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>הליכון</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>עזרה</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 מדווח שזה אופניים או אליפטיקל, ולא הליכון. מה מהם?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 מדווח שאלה אופניים, ולא הליכון.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 שולח נתוני אופניים, לא נתוני הליכון. אם אלה אופניים, בחר אותו ב-FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>אין נתונים עם אופניים? נסה אז Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>נסה JLL IC400 Bike, ואז Toorx FTMS Bike.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>נסה JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>אופניים</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>אליפטיקל</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>פתח הגדרות</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>לא עכשיו</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>אל תשאל שוב</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -46,6 +155,263 @@
     </message>
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>התצורה הנוכחית</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>מכשיר אימון</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>חיישנים</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>מכשיר וירטואלי</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>חיבורים</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth כבוי</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>מחפש את המכשיר...</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>החיפוש הופסק</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>אין מכשיר אימון</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>אין חיישנים</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>חיבור ישיר של Wahoo</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>מחובר לחשבון</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>לא מחובר לחשבון</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>אין חיבורים</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>אופניים</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>הליכון</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>אליפטיקל</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>מכשיר חתירה</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>מכשיר מדרגות</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>חבל קפיצה</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>מחובר</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>לא מחובר</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>הדמיה</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>מצב החיבור לא ידוע, ערך אחרון %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>מצב החיבור לא ידוע</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>דופק</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>קדנס</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>הספק</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>מאוורר</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>ממתין למכשיר האימון</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>מופעל כשמכשיר אימון מחובר</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>לא פועל</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>רק דרך Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>אפליקציה מחוברת דרך Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>אין אפליקציה מחוברת דרך Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>נשלח בנתוני מכשיר האימון וכשירות נפרד</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>נשלח בנתוני מכשיר האימון, השירות הנפרד אינו מפורסם</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>נשלח רק בנתוני מכשיר האימון</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>נשלח רק כשירות נפרד</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>נשלח רק כשירות נפרד, שאינו מפורסם</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>לא נשלח</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>השעון יכול להשתמש ב-QZ כחיישן צעדים</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>השעון יכול להשתמש ב-QZ כמד הספק</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>השעון לא יכול להשתמש בו: יש להפעיל את %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>לא בשימוש במכשיר וירטואלי זה</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>חיבורי אפליקציות: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>אפליקציה מחוברת</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>אין אפליקציה מחוברת</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d בMMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <translation>d בMMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>שימוש אחרון: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>הסרה מהרשימה</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>להסיר את &quot;%1&quot; מהרשימה? המכשיר יחזור כשיתחבר שוב.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>הסרה</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>הסרת %1 מהרשימה</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -109,6 +475,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>נמצאו חיישני דופק: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>שימוש בדופק מהמכשיר</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -329,6 +699,10 @@ Would you like to enable the required services?</source>
         <translation>QZ אינו משנה כעת את ההתנגדות. החלה: הרמות מאריחי ההתנגדות, התנגדות היעד וההגדרות הקבועות יחולו בעוד ההתנגדות האוטומטית נשארת כבויה. פקודות מיישומים (למשל Zwift) עדיין יידחו.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ אינו משנה כעת את המהירות והשיפוע. החלה: אריחי המהירות והשיפוע, כולל ההגדרות הקבועות, יפעלו בעוד ההתנגדות האוטומטית נשארת כבויה. פקודות מיישומים (למשל Zwift) עדיין יידחו.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>החלה</translation>
     </message>
@@ -343,6 +717,22 @@ Would you like to enable the required services?</source>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>ל-QZ מראה חדש למסך הראשי, לתפריט הצד, להגדרות ולאשף. אפשר לחזור בכל עת דרך הגדרות &gt; אפשרויות ממשק כלליות.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>אימון שלא הסתיים</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>המשך</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>שמירה בהיסטוריה</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>להמשיך אותו?</translation>
     </message>
     <message>
         <source>Tile size</source>
@@ -375,6 +765,38 @@ Would you like to enable the required services?</source>
     <message>
         <source>Remove tile: %1</source>
         <translation>הסר אריח: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>אפשרויות אריח: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>יעד המהירות הנדרשת</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>ממוצע יעד (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>מהירות ממוצעת רצויה</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>משך כולל (דקות)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>משך כולל בדקות</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>למידע בלבד. אינו משנה את מהירות ההליכון.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>עריכת יעד המהירות</translation>
     </message>
 </context>
 <context>
@@ -1205,6 +1627,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>שירות ה-Bluetooth של הליכון Kingsmith אינו זמין. מתבצע ניסיון חיבור מחדש; אם הבעיה נמשכת, יש להפעיל מחדש את ההליכון.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>מחפש את %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 לא נמצא. ודא שהוא מופעל ואינו במצב שינה.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1479,6 +1909,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>%1 Port:</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>רוחב %1, גובה %2</translation>
     </message>
 </context>
 <context>
@@ -2696,6 +3133,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>לרקע המפה נדרש אינטרנט</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>מפעיל PID לדופק</translation>
@@ -2718,12 +3160,93 @@ Do you want to update QZ settings?</source>
         <translation>החליקו שמאלה או ימינה כדי להחליף תרשים</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>החלפת תרשימים אוטומטית</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>הפסקת ההחלפה האוטומטית של תרשימים</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>סה״כ עלייה מצטברת</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>לא ניתן לפתוח את הדף</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>בגרסה זו של QZ אין תצוגת אינטרנט להצגת הדף.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>צלמו את המסך עם הדף הזה. לאחר מכן סגרו את QZ לגמרי, פתחו אותו שוב והמתינו עד שמכשיר האימון יתחבר.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>השאירו את QZ על המסך.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>חברו את QZ ואת %1 לאותה רשת.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>הפעילו את %1 במכשיר אחר.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>ב-%1, הפעילו את %2.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>בחרו את %1 פעמיים: בתור %2 ובתור %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>ב-%1, בחרו את %2 כמקור מהירות הריצה.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>ב-%1, בחרו את %2 בתור %3.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ או השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>השם של המכשיר הזה</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>‏%1 ב-Android מציג שם אחר: QZ או השם של המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>ב-%1, הוסיפו ציוד ובחרו את המותג %2, לא את המותג של מכשיר האימון שלכם.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>בחרו את המכשיר הזה.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה, לא את מכשיר האימון שלכם, בתור %2.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>ב-%1, בחרו את המכשיר הזה כמכשיר חתירה.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation type="unfinished"></translation>
@@ -2887,6 +3410,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Here you will see custom configurations based on the selected feature.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect %1 to QZ</source>
+        <translation>חיבור %1 ל-QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>ב-%1, חפשו</translation>
     </message>
     <message>
         <source>Thank you for setting up QZ!</source>
@@ -3196,6 +3727,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>הפעלה חוזרת של האימון</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3513,12 +4048,21 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>החיבור למכשיר אבד. הנתונים שלו לא נרשמים עד שהחיבור יחזור.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>אין מדדים מופעלים</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, שיפוע</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -3531,6 +4075,26 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Smaller window</source>
         <translation>הקטנת החלון</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>מזעור החלון</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>חלון האימון של QZ, ממוזער</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>שאלה של Peloton ממתינה לתשובה</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>העברה לצד השני</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>סגירת החלון</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3637,7 +4201,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3965,7 +4529,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4074,6 +4638,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>סיימו קודם את האימון שנמשך</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>לא ניתן לקרוא את קובץ האימון</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>כדי להפעיל שוב את האימון, הפעילו רק את &quot;%1&quot; מבין המכשירים המדומים והפעילו מחדש את QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>ההפעלה החוזרת מוכנה: %1. לחצו על Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>ההפעלה החוזרת התחילה: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>ההפעלה החוזרת הסתיימה, האימון מושהה</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4100,6 +4690,37 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Without workout data: %1.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>האימון שלא הסתיים נשמר בהיסטוריה.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>האימון מתאריך %1 הופסק: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>מסלול: %1 מתוך %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>תוכנית אימון: שלב %1 מתוך %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>תוכנית אימון: שלב %1 מתוך %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>יש ללחוץ על Start כדי להמשיך.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>האימון יימשך כשהמכשיר יתחבר.</translation>
     </message>
     <message>
         <source>The workout file could not be opened.</source>
@@ -4184,6 +4805,16 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק): אין נתוני דופק. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (חיישן דופק) לא נמצא. המכשיר משדר דופק של %2 פעימות/דקה. להשתמש בו במקום? אפשר לבחור שוב את החיישן ב-&quot;Heart Rate Options&quot;.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>מושהה</translation>
@@ -4202,6 +4833,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>התנגדות %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4252,6 +4888,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>offset </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>N/A</source>
+        <translation>לא זמין</translation>
     </message>
     <message>
         <source> /min</source>
@@ -4563,6 +5203,12 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>QZ פועל</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>יש לאשר &quot;מכשירים בקרבת מקום&quot;
+ולהפעיל מחדש את QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth כבוי</translation>
     </message>
@@ -4578,6 +5224,65 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>This workout sport does not match the connected device.</source>
         <translation>סוג הספורט של אימון זה אינו תואם למכשיר המחובר.</translation>
     </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>מסך שחור</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>רמת קצב</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>היגוי שמאלה</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>היגוי ימינה</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>ניווט שמאלה</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>ניווט ימינה</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>קדנס (צעד/דק&apos;)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>קצב חתירה יעד</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>מהירות נדרשת (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>מהירות נדרשת %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>הזמן הסתיים</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>ממוצע %1 / %2 דקות</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>קדנס (קפיצות/דק&apos;)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>קדנס יעד (קפיצות/דק&apos;)</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -4592,6 +5297,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>המסלול התחיל</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4739,6 +5448,10 @@ No: QZ keeps it as a treadmill and won&apos;t ask again (a rower can still be se
     <message>
         <source>You are already connected to Intervals.icu. Do you want to log out?</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>כדי לראות את המפה, חבר את הציוד שלך ופתח מסלול GPX.</translation>
     </message>
     <message>
         <source>You can move the tiles!</source>
@@ -5018,8 +5731,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="vanished">נעל אריחים</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>בטל נעילת אריחים</translation>
+        <source>Edit tiles</source>
+        <translation>ערוך אריחים</translation>
     </message>
     <message>
         <source>Disable auto resistance</source>
@@ -5028,6 +5741,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Enable auto resistance</source>
         <translation>הפעל התנגדות אוטומטית</translation>
+    </message>
+    <message>
+        <source>More options</source>
+        <translation>אפשרויות נוספות</translation>
     </message>
     <message>
         <source>Disconnect from Strava</source>
@@ -5090,12 +5807,28 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>מכשיר חתירה</translation>
     </message>
     <message>
+        <source>Current setup</source>
+        <translation>התצורה הנוכחית</translation>
+    </message>
+    <message>
         <source>Try the new interface</source>
         <translation>נסו את הממשק החדש</translation>
     </message>
     <message>
         <source>Done</source>
         <translation>סיום</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>מסך שחור</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5213,6 +5946,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>התקשורת באמצעות פרוטוקול FitPro הכללי נכשלה. השתמשו בכפתור STOP הפיזי של ההליכון.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>השליטה מרחוק של FitPro נדחתה. השתמשו בקונסולה של ההליכון.</translation>
     </message>
 </context>
 <context>
@@ -5454,7 +6191,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>מאוורר</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>עבודה (kJ)</translation>
     </message>
     <message>
@@ -6681,7 +7418,11 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7034,7 +7775,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7083,7 +7824,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7363,8 +8104,8 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation type="unfinished"></translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>יש לבחור כאן את מכשיר החתירה אם QZ אינו מתחבר אליו או אינו מציג נתונים, אבל הוא פועל כמכשיר חתירה FTMS באפליקציות אחרות (למשל Kinomap). אם QZ כבר מציג נתונים, יש להשאיר מושבת. ברירת המחדל: מושבת.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7543,6 +8284,22 @@ Please enter it below:</source>
         <translation>Android בלבד: גובה החלון הצף ב-dp (פיקסלים שאינם תלויים בצפיפות). ברירת מחדל: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>מדד Live Update להליכון (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 ומעלה: בהליכון, השבב בשורת המצב מציג את המדד הזה במקום «מדד Live Update (Android)». ברירת המחדל: מרחק כולל.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>שמירת האימון כשההליכון נעצר</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>מסיים ושומר את האימון ב-QZ כאשר הליכון FTMS תואם מדווח על עצירה (Stop) מהקונסולה שלו. השהיה אינה מסיימת את האימון. ברירת מחדל: כבוי.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7641,7 +8398,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7677,7 +8434,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8119,6 +8876,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>לא פועל כל עוד ההגדרה &quot;%1&quot; מופעלת.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8267,15 +9028,11 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Fake Device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Fake Device (Bike)</source>
         <translation>Fake Device (אופניים)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8331,6 +9088,10 @@ Default: A = -0.96, B = 1.33</source>
         <translation>כדי לחתור, יש להפעיל את האריח הספק יעד באפשרויות אריחים וללחוץ + על האריח T.Power(W) במסך הראשי.</translation>
     </message>
     <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>אפליקציות אחרות רואות את QZ כאופניים כל עוד ההגדרה &quot;%1&quot; כבויה.</translation>
+    </message>
+    <message>
         <source>iOS Heart Caching</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8343,7 +9104,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8444,11 +9205,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Steer Left</source>
-        <translation type="unfinished"></translation>
+        <translation>היגוי שמאלה</translation>
     </message>
     <message>
         <source>Steer Right</source>
-        <translation type="unfinished"></translation>
+        <translation>היגוי ימינה</translation>
     </message>
     <message>
         <source>U-Turn</source>
@@ -8476,11 +9237,11 @@ Default: A = -0.96, B = 1.33</source>
     </message>
     <message>
         <source>Nav Left</source>
-        <translation type="unfinished"></translation>
+        <translation>ניווט שמאלה</translation>
     </message>
     <message>
         <source>Nav Right</source>
-        <translation type="unfinished"></translation>
+        <translation>ניווט ימינה</translation>
     </message>
     <message>
         <source>Select/Confirm</source>
@@ -9300,6 +10061,14 @@ Default: A = -0.96, B = 1.33</source>
         <translation>בעמוד התרשימים, בתרשים החי במסך הראשי ובתרשימים בדוא״ל האימון, הציגו את קווי ההספק, קצב הדיווש והמהירות כממוצע נע בחלון הזמן שנבחר במקום ערכים גולמיים בכל שנייה. בתרשים החי זהו ממוצע השניות האחרונות עד כל נקודה. אוטומטי: 3 שניות במהלך האימון; לאחר עצירה, 3 שניות ועוד 2 לכל 30 דקות מלאות של אימון, עד 15. ממוצעים, ערכי מקסימום, אזורים, התפלגות ההספק וקובץ FIT עדיין משתמשים בערכים הגולמיים. ברירת המחדל היא כבוי.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>החלפה אוטומטית של תרשימים (שניות):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>כמה זמן כל תרשים מוצג במסך מלא לפני המעבר לתרשים הבא, מ-1 עד 60 שניות. כדי להתחיל, פתחו תרשים במסך מלא והקישו על לחצן ההפעלה בפינה הימנית העליונה. ברירת המחדל היא 5.</translation>
+    </message>
+    <message>
         <source>Virtual Gearing Profile</source>
         <translation>פרופיל הילוכים וירטואליים</translation>
     </message>
@@ -9366,6 +10135,126 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>פרוטוקול BLE ניסיוני. הפעילו מחדש את QZ. בבדיקה הראשונה עמדו לצד רצועת ההליכון, חברו את מפתח הבטיחות והשתמשו בכפתור STOP הפיזי במקרה של כשל בתקשורת.</translation>
+    </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>קלוריות אופניים לפי מודל רכיבה</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>השתמשו במודל הרכיבה של ACSM להערכת קלוריות לפי הספק ומשקל הגוף. כבו כדי להשתמש בנוסחה הקודמת. קלוריות שמדווחות מהאופניים וקלוריות לפי דופק, כאשר האפשרות מופעלת, עדיין מקבלות עדיפות.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>אימון מקורי ב-iOS (ניסיוני)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>קבלת נתוני דופק מאוזניות AirPods נתמכות או ממקורות HealthKit אחרים, גם כאשר מסך ה-iPhone כבוי או נעול. נדרשת iOS 26 או גרסה חדשה יותר. אם מופיעה בקשה, יש לאפשר גישה לנתוני האימון כשהמכשיר נעול. כבוי כברירת מחדל. יש להפעיל מחדש את QZ לאחר שינוי ההגדרה.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>אפשרויות חיישן מהירות</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>חיישן מהירות כאופניים</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>השתמש במהירות הגלגל כמהירות הראשית של האופניים והערך לפיה את ההספק בוואט. חיישן קצב דיווש נפרד יכול להישאר מחובר כאביזר. כבוי כברירת מחדל.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>חיישן מהירות:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>בחר את חיישן המהירות Bluetooth CSC המותקן על הגלגל. היקף הגלגל נלקח מהגדרות ההילוכים. ההספק בוואט הוא הערכה ויש לאמת אותו על מתקן האימון.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>בולגרית</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>סלובקית</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>סלובנית</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>אסטונית</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>לטבית</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>ליטאית</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>קרואטית</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>הילוך מרבי:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>ערך ההילוך המרבי המותר. ברירת המחדל היא 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>הילוך מזערי:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>ערך ההילוך המזערי המותר. ברירת המחדל היא -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, ניסיוני)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>רק למכשיר החתירה הישן DKN TC174. הגדירו את FTMS Bike ואת FTMS Rower למושבת והפעילו מחדש את QZ. תמיכה באבחון לקריאה בלבד.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>אותו חיפוש מחפש גם את חיישני הקדנס וההספק שנבחרו (גם חיישן נעל) שעדיין לא התחברו.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>אם QZ לא מוצא את החיישן בהתחלה, הקש על האריח &quot;Cadence / קדנס&quot; או &quot;Step Count&quot; בדף הבית כדי לחפש שוב. לחיפוש אוטומטי, הפעל את &quot;חפש חיישן דופק בתחילת האימון&quot; תחת &quot;Heart Rate Options&quot;.</translation>
     </message>
 </context>
 <context>
@@ -9526,8 +10415,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished">מהירות</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation type="unfinished"></translation>
+        <source>Order index:</source>
+        <translation>אינדקס מיון:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -9670,7 +10559,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation type="unfinished">עבודה (kJ)</translation>
     </message>
     <message>
@@ -9920,15 +10809,15 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>value:</source>
+        <source>Value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>label:</source>
+        <source>Label:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>color:</source>
+        <source>Color:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9996,7 +10885,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>zone value:</source>
+        <source>Zone value:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10182,6 +11071,102 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Tiles Options</source>
         <translation>אפשרויות אריחים</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>מסך שחור</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>אריח כפתור שמכסה את QZ בשכבה שחורה במהלך האימון, למסכי OLED. לחיצה ארוכה בכל מקום למשך 1.5 שניות מסירה אותה; היא נעלמת גם בלחיצה על עצור ובסוף תוכנית אימון.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>קצב (אופניים)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>הקצב הנוכחי למייל או לקילומטר לפי מהירות האופניים, עם הקצב הממוצע והמרבי בשורה השנייה (אופניים)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>סגנון התרשים:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>דקות מוצגות (כל התרשימים):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>ערך ועקומה</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>תרשים על כל האריח</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>כבוי</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>רמת קצב חתירה של Peloton</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>התאמת רמת קצב החתירה של Peloton במהלך אימון.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">אינדקס מיון:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>כפתורי היגוי גדולים</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>מציג בלוח המחוונים כפתורי היגוי שמאלה וימינה עבור יישומים מחוברים. הפעילו מחדש את QZ כדי להפעיל את שירות ההיגוי הווירטואלי באמצעות Bluetooth עבור Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>כפתורי ניווט גדולים</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>מציג כפתורי ניווט שמאלה וימינה עבור יישומי OpenBikeControl כגון MyWhoosh. כפתורים אלה בוחרים את כיוון המסלול ואינם משמשים להיגוי האופניים.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>מהירות נדרשת (ממוצע יעד)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>מהירות נדרשת %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>להליכון בלבד. מציג את המהירות הנדרשת להשגת ממוצע היעד במשך הזמן שנבחר. יש להקיש על האריח כדי לשנות יעדים; הוא אינו שולט בהליכון.</translation>
     </message>
 </context>
 <context>
@@ -10482,7 +11467,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

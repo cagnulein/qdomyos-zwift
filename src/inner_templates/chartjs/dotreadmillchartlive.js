@@ -347,13 +347,13 @@ function process_arr(arr) {
                     title: {
                         display: false
                     },
+                    afterBuildTicks: timeAxisTicks, // globals.js
                     ticks: {
                         callback: function(value) {
-                            return value !== 0 ?
-                                Math.floor(value / 3600).toString().padStart(2, "0") + ":" +
-                                Math.floor((value / 60) - (Math.floor(value / 3600) * 60)).toString().padStart(2, "0") :
-                                "";
+                            return timeAxisLabel(value, this);
                         },
+                        // a long label (hh:mm:ss) is skipped, not turned and cut at the bottom
+                        maxRotation: 0,
                         padding: -20,
                         align: "end",
                     },
@@ -452,7 +452,8 @@ function process_workout(arr) {
     syncTrainingProgramTimeline(arr, workoutElapsed);
 
     // Update speed data (actual)
-    pushSpeedPoint({x: workoutElapsed, y: arr.speed * miles});
+    // 0 when the connection to the equipment is lost: arr.speed is the last one received
+    pushSpeedPoint({x: workoutElapsed, y: arr.speed_not_recorded ? 0 : arr.speed * miles});
     if (speed_max < arr.speed * miles) {
         speed_max = Math.ceil(arr.speed * miles * 1.1);
         treadmillChart.options.scales['y-speed'].max = speed_max;

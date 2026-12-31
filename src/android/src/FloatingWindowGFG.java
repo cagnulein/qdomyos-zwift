@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -41,6 +42,7 @@ import org.cagnulen.qdomyoszwift.QLog;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.webkit.JavascriptInterface;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -59,6 +61,9 @@ public class FloatingWindowGFG extends Service {
 	 private boolean isDraggingEnabled = false;
 	 private boolean isExpanded = false;
 	 private int expandedExtra = 0;
+	 // The Peloton question of the page while it waits for an answer: its height in dp, 0 with no question.
+	 // The window is at least that high, or its Yes and No are cut (setQuestionHeight)
+	 private int questionHeightDp = 0;
 	 // the screen size the window was last fitted to (onCreate, onConfigurationChanged)
 	 private int screenWidthPx = 0;
 	 private int screenHeightPx = 0;
@@ -70,12 +75,18 @@ public class FloatingWindowGFG extends Service {
 	 // Modern look (ui_modern): the window has rounded corners, Material 3 Corner Large
 	 private boolean modernLook = false;
 	 private static final int MODERN_CORNER_DP = 16;
-	 private int currentMarginDp = 0;
-	 // While the drag margins are shown the horizontal window is moved up by this much, so the bar stays
-	 // where it was. The position at rest (saved, bounds) is y + marginShiftPx. Always 0 for the classic one.
-	 private int marginShiftPx = 0;
+	 // The window at rest: without the drag margins. Its place, as saved in the preferences; its size is
+	 // currentWidth() x currentHeight(). The drag margins are added around it (placeWindow), so the page keeps its
+	 // place and size: a button that moved away under the finger did not get the tap.
+	 private int restX = 0;
+	 private int restY = 0;
+	 // the drag margin below the page now, in px (placeMinimizeButton)
+	 private int extraBottom = 0;
+	 // A finger is on the page: the margins it asks for show when the finger is up, not under it
+	 private boolean pageTouched = false;
+	 private boolean marginsWanted = false;
 	 private WebView webView;
-	 private int originalMargin = 20; // in dp, matching the XML layout
+	 private int originalMargin = 20; // in dp, matching the XML layout: while the window can be dragged
 	 private int reducedMargin = 2;   // minimal margin when not dragging
 	 // Resize by the bottom right corner: a handle shown with the drag margins (Material 3 drag handle: a 4dp
 	 // stroke, 6dp while dragged, a 48dp touch area). The size goes to floating_width_v2/floating_height_v2.
@@ -91,6 +102,19 @@ public class FloatingWindowGFG extends Service {
 
 	 // the new size in dp, when a resize ends: QZ saves it (homeform.cpp)
 	 private static native void nativeOnFloatingResized(int widthDp, int heightDp);
+
+	 // Minimized (FloatingHandler._minimized): the window is transparent, its page stays connected, and the bubble
+	 // shows instead. The button for it is in the top left corner, with the drag margins as the resize handle: the top
+	 // right one has the buttons of the horizontal page.
+	 private FloatingBubble bubble;
+	 private MinimizeButtonView minimizeButton;
+	 // The second tap of a double tap on the bubble must not press a button of the page that opens under the
+	 // finger: the "+" of the treadmill speed, the Yes of a Peloton question
+	 private long expandedAt = 0;
+	 private View.OnTouchListener dragListener;
+
+	 // the bubble was closed: QZ closes the window, as with the Close of the page (homeform.cpp)
+	 private static native void nativeOnFloatingClosed();
 
          // Retrieve the user preference node for the package com.mycompany
          SharedPreferences sharedPreferences;
@@ -182,8 +206,6 @@ public class FloatingWindowGFG extends Service {
                   settings.setDomStorageEnabled(true);
                   QLog.d("QZ","loadurl");
                   
-                  // Initially set reduced margin for normal operation
-                  setWebViewMargin(reducedMargin);
 
 
 		  // WindowManager.LayoutParams takes a lot of parameters to set the
@@ -191,12 +213,13 @@ public class FloatingWindowGFG extends Service {
 		  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			   // If API Level is more than 26, we need TYPE_APPLICATION_OVERLAY
 				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+				} else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.N_MR1) {
+				// Android 7.1.1 refuses a TYPE_TOAST window of an app with targetSdk over 25: addView() throws a
+				// BadTokenException and QZ closes. TYPE_PHONE needs the overlay permission, which FloatingHandler
+				// has already checked
+				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_PHONE;
 				} else {
-				// If API Level is lesser than 26, then we can
-				// use TYPE_SYSTEM_ERROR,
-				// TYPE_SYSTEM_OVERLAY, TYPE_PHONE, TYPE_PRIORITY_PHONE.
-				// But these are all
-				// deprecated in API 26 and later. Here TYPE_TOAST works best.
+				// API 21-24: TYPE_TOAST works best
 				LAYOUT_TYPE = WindowManager.LayoutParams.TYPE_TOAST;
 				}
 
@@ -221,17 +244,19 @@ public class FloatingWindowGFG extends Service {
 		  // The Gravity of the Floating Window is set.
 		  // Use TOP | LEFT for free positioning without constraints
 		  floatWindowLayoutParam.gravity = Gravity.TOP | Gravity.LEFT;
+		  withoutMoveAnimation(floatWindowLayoutParam);
 
 		  // X and Y value of the window is set
 		  floatWindowLayoutParam.x = 0;
 		  floatWindowLayoutParam.y = 0;
 
                   sharedPreferences = getSharedPreferences("FloatingWindowGFG",MODE_PRIVATE);
-                  floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, floatWindowLayoutParam.x);
-                  floatWindowLayoutParam.y = sharedPreferences.getInt(PREF_NAME_Y, floatWindowLayoutParam.y);
+                  restX = sharedPreferences.getInt(PREF_NAME_X, 0);
+                  restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
                   // The window can be taller than when its position was saved, or the screen smaller (rotated,
                   // folded): kept inside it, without saving the position, so it goes back there when it fits
                   keepInsideScreen();
+                  placeWindow();
                   screenWidthPx = getResources().getDisplayMetrics().widthPixels;
                   screenHeightPx = getResources().getDisplayMetrics().heightPixels;
                   screenDensityDpi = getResources().getDisplayMetrics().densityDpi;
@@ -240,12 +265,36 @@ public class FloatingWindowGFG extends Service {
 		  // added to the WindowManager with all the parameters
 		  windowManager.addView(floatView, floatWindowLayoutParam);
 		  addResizeHandle();
+		  addMinimizeButton();
+		  bubble = new FloatingBubble(this, windowManager, sharedPreferences, LAYOUT_TYPE);
+		  if (FloatingHandler._minimized) {
+		      // opened again by a change of theme while it was minimized (homeform::floatingRestyle)
+		      minimize();
+		  }
+		  webView.setOnTouchListener(new View.OnTouchListener() {
+			   @Override
+			   public boolean onTouch(View v, MotionEvent event) {
+				    int action = event.getActionMasked();
+				    if (action == MotionEvent.ACTION_DOWN) {
+				        pageTouched = true;
+				        // margins shown before stay until the finger is up
+				        if (paddingTimeoutRunnable != null) {
+				            handler.removeCallbacks(paddingTimeoutRunnable);
+				        }
+				    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+				        pageTouched = false;
+				        if (marginsWanted || isDraggingEnabled) {
+				            enableDraggingTemporarily();
+				        }
+				    }
+				    return event.getDownTime() - expandedAt < ViewConfiguration.getDoubleTapTimeout();
+				}
+		  });
 
 
 		  // Another feature of the floating window is, the window is movable.
 		  // The window can be moved at any position on the screen.
-		  floatView.setOnTouchListener(new View.OnTouchListener() {
-			   final WindowManager.LayoutParams floatWindowLayoutUpdateParam = floatWindowLayoutParam;
+		  dragListener = new View.OnTouchListener() {
 				int initialX;
 				int initialY;
 				float initialTouchX;
@@ -261,9 +310,8 @@ public class FloatingWindowGFG extends Service {
 					 switch (event.getAction()) {
 						  case MotionEvent.ACTION_DOWN:
 						      // Store initial positions
-						      initialX = floatWindowLayoutUpdateParam.x;
-								// at rest: the drag margins shown by this touch move the horizontal window up
-								initialY = floatWindowLayoutUpdateParam.y + marginShiftPx;
+						      initialX = restX;
+								initialY = restY;
 								initialTouchX = event.getRawX();
 								initialTouchY = event.getRawY();
 								isDragging = false;
@@ -289,36 +337,19 @@ public class FloatingWindowGFG extends Service {
 								    int screenWidth = displayMetrics.widthPixels;
 								    int screenHeight = displayMetrics.heightPixels;
 								    
-								    // Calculate new position
-								    int newX = initialX + (int) deltaX;
-								    int newY;
-								    
-								    // Apply boundary constraints
-								    // Keep window within screen bounds
-								    // (the horizontal window: as it is at rest, without the drag margins)
-								    int windowWidth = floatWindowLayoutUpdateParam.width;
-								    int windowHeight = horizontalLayout ? horizontalHeight(reducedMargin) : floatWindowLayoutUpdateParam.height;
-								    int restY = initialY + (int) deltaY;
-								    
-								    if (newX < 0) newX = 0;
-								    if (restY < 0) restY = 0;
-								    if (newX + windowWidth > screenWidth) newX = screenWidth - windowWidth;
-								    if (restY + windowHeight > screenHeight) restY = screenHeight - windowHeight;
-								    if (marginShiftPx > restY) marginShiftPx = Math.max(restY, 0);
-								    newY = restY - marginShiftPx;
-								    
-								    // Update position
-								    floatWindowLayoutUpdateParam.x = newX;
-								    floatWindowLayoutUpdateParam.y = newY;
+								    // Keep the window within the screen, as it is at rest, without the drag margins
+								    int newX = Math.min(initialX + (int) deltaX, screenWidth - currentWidth());
+								    int newY = Math.min(initialY + (int) deltaY, screenHeight - currentHeight());
+								    restX = Math.max(newX, 0);
+								    restY = Math.max(newY, 0);
 
                                                                     // Save position to preferences
                                                                     SharedPreferences.Editor myEdit = sharedPreferences.edit();
-                                                                    myEdit.putInt(PREF_NAME_X, floatWindowLayoutUpdateParam.x);
-                                                                    myEdit.putInt(PREF_NAME_Y, floatWindowLayoutUpdateParam.y + marginShiftPx);
+                                                                    myEdit.putInt(PREF_NAME_X, restX);
+                                                                    myEdit.putInt(PREF_NAME_Y, restY);
                                                                     myEdit.apply(); // Use apply() instead of commit() for better performance
 
-								    // Apply updated parameter to the WindowManager
-								    windowManager.updateViewLayout(floatView, floatWindowLayoutUpdateParam);
+								    placeWindow();
 								}
 								break;
 
@@ -332,7 +363,8 @@ public class FloatingWindowGFG extends Service {
 								}
 							return isDragging && isDraggingEnabled; // Consume the event only if we're dragging and dragging is enabled
 					}
-			});
+			};
+		  floatView.setOnTouchListener(dragListener);
 	 }
 
     // It is called when stopService()
@@ -343,6 +375,7 @@ public class FloatingWindowGFG extends Service {
 		  stopSelf();
 		  // Window is removed from the screen
 		  windowManager.removeView(floatView);
+		  bubble.hide();
 		  // and its page with it: otherwise the page stays alive (its timers, its connection to QZ) after the
 		  // window is gone, and a change of theme closes and opens the window again (homeform::floatingRestyle);
 		  // first the delayed tasks of the window (paddingTimeoutRunnable sets the margins of the WebView 5 s
@@ -355,10 +388,16 @@ public class FloatingWindowGFG extends Service {
 	 
 	 // Method to enable dragging temporarily for 5 seconds
 	 private void enableDraggingTemporarily() {
-	     isDraggingEnabled = true;
-	     
-	     // Increase margin for better dragging experience
-	     setWebViewMargin(originalMargin);
+	     if (FloatingHandler._minimized) {
+	         return;  // asked by the page for the tap on the answer that has just minimized the window
+	     }
+	     if (pageTouched) {
+	         marginsWanted = true;
+	         return;
+	     }
+	     marginsWanted = false;
+	     // the margins to drag the window by
+	     showMargins(true);
 	     
 	     // Cancel any existing timeout
 	     if (paddingTimeoutRunnable != null) {
@@ -369,9 +408,7 @@ public class FloatingWindowGFG extends Service {
 	     paddingTimeoutRunnable = new Runnable() {
 	         @Override
 	         public void run() {
-	             isDraggingEnabled = false;
-	             // Restore reduced margin for normal operation
-	             setWebViewMargin(reducedMargin);
+	             showMargins(false);
 	             QLog.d("QZ", "Dragging disabled after timeout, margin restored");
 	         }
 	     };
@@ -385,9 +422,8 @@ public class FloatingWindowGFG extends Service {
 	     if (!isExpanded) {
 	         isExpanded = true;
 	         expandedExtra = additionalHeight;
-	         floatWindowLayoutParam.height = currentHeight();
 	         keepInsideScreen();
-	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	         placeWindow();
 	         QLog.d("QZ", "Window expanded to height: " + floatWindowLayoutParam.height);
 	     }
 	 }
@@ -396,33 +432,100 @@ public class FloatingWindowGFG extends Service {
 	 private void restoreWindow() {
 	     if (isExpanded) {
 	         isExpanded = false;
-	         floatWindowLayoutParam.height = currentHeight();
-	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	         // a panel opened at the bottom of the screen has moved the window up
+	         moveToSavedY();
+	         keepInsideScreen();
+	         placeWindow();
 	         QLog.d("QZ", "Window restored to height: " + floatWindowLayoutParam.height);
 	     }
 	 }
 
-	 // The horizontal page measures its open panel again when its width changes (the drag margins narrow it
-	 // and the labels wrap): keep the window as high as the panel. Another panel opened from this one keeps
+	 // The horizontal page measures its open panel again when its width changes (the resize handle, a
+	 // rotation: the labels wrap): keep the window as high as the panel. Another panel opened from this one keeps
 	 // the height, as before (expandWindow does nothing while expanded).
 	 private void resizeExpandedWindow(int additionalHeight) {
 	     if (!horizontalLayout || !isExpanded || additionalHeight == expandedExtra
 	             || floatView == null || !floatView.isAttachedToWindow()) {
 	         return;
 	     }
-	     expandedExtra = additionalHeight;
 	     // keep the bottom of the window, so the bar under the panel stays in place
-	     int oldHeight = floatWindowLayoutParam.height;
-	     floatWindowLayoutParam.height = currentHeight();
-	     floatWindowLayoutParam.y += oldHeight - floatWindowLayoutParam.height;
-	     if (floatWindowLayoutParam.y < 0) {
-	         floatWindowLayoutParam.y = 0;
-	     }
+	     int oldHeight = currentHeight();
+	     expandedExtra = additionalHeight;
+	     restY = Math.max(restY + oldHeight - currentHeight(), 0);
 	     keepInsideScreen();
-	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     placeWindow();
 	     QLog.d("QZ", "Expanded window resized to height: " + floatWindowLayoutParam.height);
 	 }
 	 
+	 // The page shows or closes its Peloton question (0), or the question wraps to another height. The window
+	 // grows from where the user dragged it to, up from the bottom of the screen if needed, and goes back
+	 // there. A window that is high enough already stays as it is.
+	 private void fitToQuestion(int heightDp) {
+	     if (heightDp == questionHeightDp || floatView == null || !floatView.isAttachedToWindow()) {
+	         return;
+	     }
+	     int oldHeight = currentHeight();
+	     questionHeightDp = heightDp;
+	     // while minimized the window does not open by itself: the bubble shows that a question waits
+	     bubble.setQuestion(heightDp > 0);
+	     if (currentHeight() != oldHeight) {
+	         moveToSavedY();
+	         keepInsideScreen();
+	         placeWindow();
+	         QLog.d("QZ", "Window for a question of " + heightDp + " dp: height " + floatWindowLayoutParam.height);
+	     }
+	     if (heightDp == 0 && FloatingHandler._minimizeAfterAnswer) {
+	         minimize();
+	     }
+	 }
+
+	 // The window gives its place to the bubble. It stays there, transparent and without touches: its page keeps
+	 // running, so its numbers are current when the window comes back, and it still tells when a Peloton question
+	 // comes. In a window that is not visible Chromium freezes the page after a while.
+	 private void minimize() {
+	     FloatingHandler._minimized = true;
+	     FloatingHandler._minimizeAfterAnswer = false;
+	     // the drag margins end now, not when their 5 s are over
+	     if (paddingTimeoutRunnable != null) {
+	         handler.removeCallbacks(paddingTimeoutRunnable);
+	     }
+	     pageTouched = false;
+	     marginsWanted = false;
+	     showMargins(false);
+	     showWindow(false);
+	     bubble.show(restY, questionHeightDp > 0);
+	     QLog.d("QZ", "Floating window minimized");
+	 }
+
+	 private void showWindow(boolean show) {
+	     floatWindowLayoutParam.alpha = show ? 1 : 0;
+	     if (show) {
+	         floatWindowLayoutParam.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+	     } else {
+	         floatWindowLayoutParam.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+	     }
+	     floatView.setImportantForAccessibility(show ? View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+	             : View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	 }
+
+	 // A tap on the bubble: the window comes back at its place and size
+	 void expandFromBubble() {
+	     FloatingHandler._minimized = false;
+	     FloatingHandler._minimizeAfterAnswer = questionHeightDp > 0;
+	     expandedAt = SystemClock.uptimeMillis();
+	     showWindow(true);
+	     bubble.hide();
+	     QLog.d("QZ", "Floating window expanded");
+	 }
+
+	 // The bubble was dropped on the "x", or closed by TalkBack
+	 void closeFromBubble() {
+	     bubble.hide();
+	     QLog.d("QZ", "Floating window closed from its bubble");
+	     nativeOnFloatingClosed();
+	 }
+
 	 private int dpToPx(int dp) {
 	     return Math.round(dp * getResources().getDisplayMetrics().density);
 	 }
@@ -433,46 +536,76 @@ public class FloatingWindowGFG extends Service {
 	     return Math.min(dpToPx(FloatingHandler._width), getResources().getDisplayMetrics().widthPixels);
 	 }
 
-	 // Window height in pixels. The classic layout uses the height the user chose (dp), no taller than the
-	 // screen, and adds the panel height asked by the page as pixels. The horizontal layout is the bar plus
-	 // the WebView margins plus the panel height asked by the page, all in dp (CSS px of the page), so the
-	 // window fits the bar on any density.
+	 // Window height in pixels at rest. The classic layout uses the height the user chose (dp), no taller than the
+	 // screen, and adds the panel height asked by the page as pixels. The horizontal layout is the bar plus the
+	 // panel height asked by the page, in dp (CSS px of the page), so the window fits the bar on any density; it is
+	 // rounded up so a fractional density does not cut its last row. Both are at least as high as the Peloton
+	 // question of the page, and have the WebView margins around.
 	 private int currentHeight() {
-	     if (!horizontalLayout) {
-	         return Math.min(dpToPx(FloatingHandler._height) + (isExpanded ? expandedExtra : 0),
-	                 getResources().getDisplayMetrics().heightPixels);
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     int margins = 2 * (int) (reducedMargin * displayMetrics.density);
+	     int question = (int) Math.ceil(questionHeightDp * displayMetrics.density) + margins;
+	     int height;
+	     if (horizontalLayout) {
+	         height = (int) Math.ceil((horizontalBarDp + (isExpanded ? expandedExtra : 0)) * displayMetrics.density) + margins;
+	     } else {
+	         height = dpToPx(FloatingHandler._height) + (isExpanded ? expandedExtra : 0);
 	     }
-	     return horizontalHeight(currentMarginDp);
+	     if (questionHeightDp > 0) {
+	         height = Math.max(height, question);
+	     }
+	     return Math.min(height, displayMetrics.heightPixels);
 	 }
 
-	 // Height of the horizontal window with the given WebView margin; no taller than the screen (landscape
-	 // with the full controls panel). The bar is rounded up so a fractional density does not cut its last row.
-	 private int horizontalHeight(int marginDp) {
-	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-	     int extra = isExpanded ? expandedExtra : 0;
-	     int height = (int) Math.ceil((horizontalBarDp + extra) * displayMetrics.density)
-	             + 2 * (int) (marginDp * displayMetrics.density);
-	     return Math.min(height, displayMetrics.heightPixels);
+	 // Back to the y saved by the last drag; keepInsideScreen() goes after it. Not the x: a resize by the handle
+	 // can move the window left without saving it, and a change of height has no reason to undo that.
+	 private void moveToSavedY() {
+	     restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
 	 }
 
 	 // Adjust the position to keep the window within screen bounds
 	 private void keepInsideScreen() {
 	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
-	     // the horizontal window at rest, without its extra drag margins, fits the screen (while the margins
-	     // show at the bottom edge Android keeps the bigger window on the screen and the bar goes up)
-	     int screenHeight = displayMetrics.heightPixels + marginShiftPx;
+	     restX = Math.max(Math.min(restX, displayMetrics.widthPixels - currentWidth()), 0);
+	     restY = Math.max(Math.min(restY, displayMetrics.heightPixels - currentHeight()), 0);
+	 }
 
-	     if (floatWindowLayoutParam.y + floatWindowLayoutParam.height > screenHeight) {
-	         floatWindowLayoutParam.y = screenHeight - floatWindowLayoutParam.height;
-	         if (floatWindowLayoutParam.y < 0) {
-	             floatWindowLayoutParam.y = 0;
-	         }
+	 // Puts the window where it is at rest, bigger by the drag margins while they show: the page inside stays where
+	 // it was. At an edge of the screen the margin of that side is as wide as the room there.
+	 private void placeWindow() {
+	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+	     int width = currentWidth();
+	     int height = currentHeight();
+	     int rest = (int) (reducedMargin * displayMetrics.density);
+	     int extra = isDraggingEnabled ? (int) (originalMargin * displayMetrics.density) - rest : 0;
+	     int areaWidth = displayMetrics.widthPixels;
+	     int areaHeight = displayMetrics.heightPixels;
+	     if (floatView.isAttachedToWindow()) {
+	         // without the system bars, which the display metrics can include
+	         Rect area = new Rect();
+	         floatView.getWindowVisibleDisplayFrame(area);
+	         areaWidth = Math.min(areaWidth, area.width());
+	         areaHeight = Math.min(areaHeight, area.height());
 	     }
-	     if (floatWindowLayoutParam.x + floatWindowLayoutParam.width > displayMetrics.widthPixels) {
-	         floatWindowLayoutParam.x = displayMetrics.widthPixels - floatWindowLayoutParam.width;
+	     // a window almost as big as the screen has no room for them even away from the edge
+	     int left = Math.max(Math.min(extra, Math.min(restX, areaWidth - width)), 0);
+	     int top = Math.max(Math.min(extra, Math.min(restY, areaHeight - height)), 0);
+	     int right = Math.max(Math.min(extra, areaWidth - restX - width), 0);
+	     int bottom = Math.max(Math.min(extra, areaHeight - restY - height), 0);
+	     extraBottom = bottom;
+
+	     ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) webView.getLayoutParams();
+	     params.setMargins(rest + left, rest + top, rest + right, rest + bottom);
+	     webView.setLayoutParams(params);
+	     floatWindowLayoutParam.x = restX - left;
+	     floatWindowLayoutParam.y = restY - top;
+	     floatWindowLayoutParam.width = width + left + right;
+	     floatWindowLayoutParam.height = height + top + bottom;
+	     if (floatView.isAttachedToWindow()) {
+	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
 	     }
-	     if (floatWindowLayoutParam.x < 0) {
-	         floatWindowLayoutParam.x = 0;
+	     if (minimizeButton != null) {
+	         placeMinimizeButton();
 	     }
 	 }
 
@@ -497,36 +630,22 @@ public class FloatingWindowGFG extends Service {
 	     screenHeightPx = displayMetrics.heightPixels;
 	     screenDensityDpi = displayMetrics.densityDpi;
 	     if (newDensity) {
-	         // the sizes in px that the window keeps (the WebView margins, the shift of the drag margins, the
-	         // rounded corners) were set for the old density
-	         ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) webView.getLayoutParams();
-	         int marginPx = (int) (currentMarginDp * displayMetrics.density);
-	         params.setMargins(marginPx, marginPx, marginPx, marginPx);
-	         webView.setLayoutParams(params);
-	         if (marginShiftPx > 0) {
-	             marginShiftPx = Math.max((int) (currentMarginDp * displayMetrics.density)
-	                     - (int) (reducedMargin * displayMetrics.density), 0);
-	         }
+	         // the sizes in px that the window keeps (the rounded corners, the handle) were set for the old density;
+	         // the WebView margins are counted again in placeWindow()
 	         if (modernLook && floatView.getBackground() instanceof GradientDrawable) {
 	             ((GradientDrawable) floatView.getBackground()).setCornerRadius(MODERN_CORNER_DP * displayMetrics.density);
 	         }
 	         sizeResizeHandle();
 	     }
+	     bubble.screenChanged();
 	     // a drag of the handle goes on from the new screen
 	     if (resizeHandle != null) {
 	         resizeHandle.restartFromHere();
 	     }
-	     floatWindowLayoutParam.x = sharedPreferences.getInt(PREF_NAME_X, 0);
-	     // the saved y is the horizontal window at rest; while the drag margins show it stays moved up by them
-	     int restY = sharedPreferences.getInt(PREF_NAME_Y, 0);
-	     if (marginShiftPx > restY) {
-	         marginShiftPx = Math.max(restY, 0);
-	     }
-	     floatWindowLayoutParam.y = restY - marginShiftPx;
-	     floatWindowLayoutParam.width = currentWidth();
-	     floatWindowLayoutParam.height = currentHeight();
+	     restX = sharedPreferences.getInt(PREF_NAME_X, 0);
+	     moveToSavedY();
 	     keepInsideScreen();
-	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     placeWindow();
 	     QLog.d("QZ", "Floating window fitted to the screen: " + floatWindowLayoutParam.width + "x"
 	             + floatWindowLayoutParam.height + " at " + floatWindowLayoutParam.x + "," + floatWindowLayoutParam.y);
 	 }
@@ -592,6 +711,94 @@ public class FloatingWindowGFG extends Service {
 	     resizeSizeLabel.setLayoutParams(labelParams);
 	 }
 
+	 private void addMinimizeButton() {
+	     minimizeButton = new MinimizeButtonView(this);
+	     ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(0, 0);
+	     params.leftToLeft = ConstraintLayout.LayoutParams.PARENT_ID;
+	     floatView.addView(minimizeButton, params);
+	     placeMinimizeButton();
+	 }
+
+	 // In the top left corner of the window. An open panel of the horizontal page has its Start/Pause there: the
+	 // button is on the bar under the panel then.
+	 private void placeMinimizeButton() {
+	     ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) minimizeButton.getLayoutParams();
+	     boolean onBar = horizontalLayout && isExpanded;
+	     params.topToTop = onBar ? ConstraintLayout.LayoutParams.UNSET : ConstraintLayout.LayoutParams.PARENT_ID;
+	     params.bottomToBottom = onBar ? ConstraintLayout.LayoutParams.PARENT_ID : ConstraintLayout.LayoutParams.UNSET;
+	     params.bottomMargin = onBar ? extraBottom + dpToPx(reducedMargin + horizontalBarDp - RESIZE_HANDLE_DP) : 0;
+	     params.width = dpToPx(RESIZE_HANDLE_DP);
+	     params.height = dpToPx(RESIZE_HANDLE_DP);
+	     minimizeButton.setLayoutParams(params);
+	 }
+
+	 // The button that minimizes the window to the bubble: drawn and touched only with the drag margins, at rest
+	 // the corner of the page works as before. A drag that starts on it moves the window, as on the margin around.
+	 private class MinimizeButtonView extends View {
+	     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+	     private final int touchSlop;
+	     private float downRawX;
+	     private float downRawY;
+	     private boolean moved;
+
+	     MinimizeButtonView(Context context) {
+	         super(context);
+	         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+	         setContentDescription(FloatingHandler._minimizeLabel);
+	         setClickable(true);
+	         setOnClickListener(new OnClickListener() {
+	             @Override
+	             public void onClick(View v) {
+	                 minimize();
+	             }
+	         });
+	     }
+
+	     @Override
+	     protected void onDraw(Canvas canvas) {
+	         if (!isDraggingEnabled) {
+	             return;
+	         }
+	         float density = getResources().getDisplayMetrics().density;
+	         float center = 20 * density;
+	         paint.setStyle(Paint.Style.FILL);
+	         paint.setColor(0xFF202124);
+	         canvas.drawCircle(center, center, 14 * density, paint);
+	         paint.setStyle(Paint.Style.STROKE);
+	         paint.setStrokeWidth(2 * density);
+	         paint.setColor(handleColor);
+	         canvas.drawCircle(center, center, 14 * density, paint);
+	         paint.setStrokeCap(Paint.Cap.ROUND);
+	         paint.setStrokeWidth(2.5f * density);
+	         canvas.drawLine(center - 6 * density, center, center + 6 * density, center, paint);
+	     }
+
+	     @Override
+	     public boolean onTouchEvent(MotionEvent event) {
+	         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+	             if (!isDraggingEnabled) {
+	                 return false;
+	             }
+	             moved = false;
+	             downRawX = event.getRawX();
+	             downRawY = event.getRawY();
+	         } else if (Math.abs(event.getRawX() - downRawX) > touchSlop
+	                 || Math.abs(event.getRawY() - downRawY) > touchSlop) {
+	             moved = true;
+	         }
+	         dragListener.onTouch(floatView, event);
+	         if (event.getActionMasked() == MotionEvent.ACTION_UP && !moved) {
+	             performClick();
+	         }
+	         return true;
+	     }
+
+	     @Override
+	     public CharSequence getAccessibilityClassName() {
+	         return Button.class.getName();
+	     }
+	 }
+
 	 // The screen in dp: the largest size the window can take
 	 private int screenWidthDp() {
 	     DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
@@ -610,10 +817,8 @@ public class FloatingWindowGFG extends Service {
 	     if (!horizontalLayout) {
 	         FloatingHandler._height = Math.max(MIN_SIZE_DP, Math.min(heightDp, screenHeightDp()));
 	     }
-	     floatWindowLayoutParam.width = currentWidth();
-	     floatWindowLayoutParam.height = currentHeight();
 	     keepInsideScreen();
-	     windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
+	     placeWindow();
 	     updateSizeLabel(FloatingHandler._width, FloatingHandler._height);
 	 }
 
@@ -837,37 +1042,30 @@ public class FloatingWindowGFG extends Service {
 	     nativeOnFloatingResized(FloatingHandler._width, FloatingHandler._height);
 	 }
 
-	 // Method to set WebView margin dynamically
-	 private void setWebViewMargin(int marginDp) {
-	     currentMarginDp = marginDp;
-	     if (webView != null) {
-	         ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) webView.getLayoutParams();
-	         int marginPx = (int) (marginDp * getResources().getDisplayMetrics().density);
-	         params.setMargins(marginPx, marginPx, marginPx, marginPx);
-	         webView.setLayoutParams(params);
-	         QLog.d("QZ", "WebView margin set to: " + marginDp + "dp (" + marginPx + "px)");
+	 // Android slides a window to its new place. The margins move the corner of the window and not the page, so with
+	 // that animation the rows jumped by the margin and slid back each time the margins showed or went away.
+	 private static void withoutMoveAnimation(WindowManager.LayoutParams params) {
+	     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+	         params.setCanPlayMoveAnimation(false);
+	         return;
 	     }
-	     // The horizontal window grows with the drag margins instead of shrinking the bar inside it.
-	     // The first call comes before the window is added (its height is set when it is created); the drag
-	     // timeout can come after the window is removed.
-	     if (horizontalLayout && floatView != null && floatView.isAttachedToWindow()) {
-	         // Keep the bar in place: move the window up by the extra top margin, and back when it shrinks
-	         float density = getResources().getDisplayMetrics().density;
-	         int restY = floatWindowLayoutParam.y + marginShiftPx;
-	         int shift = (int) (marginDp * density) - (int) (reducedMargin * density);
-	         if (shift < 0) shift = 0;
-	         if (shift > restY) shift = Math.max(restY, 0);
-	         marginShiftPx = shift;
-	         floatWindowLayoutParam.y = restY - shift;
-	         floatWindowLayoutParam.height = currentHeight();
-	         windowManager.updateViewLayout(floatView, floatWindowLayoutParam);
-	     }
-	     // the handle shows with the drag margins only
-	     if (resizeHandle != null) {
-	         resizeHandle.invalidate();
+	     try {
+	         // the same before Android 14: PRIVATE_FLAG_NO_MOVE_ANIMATION, not in the SDK
+	         java.lang.reflect.Field flags = WindowManager.LayoutParams.class.getField("privateFlags");
+	         flags.setInt(params, flags.getInt(params) | 0x00000040);
+	     } catch (ReflectiveOperationException | RuntimeException e) {
+	         QLog.d("QZ", "Floating window: its move animation stays: " + e);
 	     }
 	 }
-	 
+
+	 // The drag margins around the page, with the resize handle and the minimize button
+	 private void showMargins(boolean show) {
+	     isDraggingEnabled = show;
+	     placeWindow();
+	     resizeHandle.invalidate();
+	     minimizeButton.invalidate();
+	 }
+
 	 // JavaScript interface class
 	 public class WebAppInterface {
 	     @JavascriptInterface
@@ -886,6 +1084,17 @@ public class FloatingWindowGFG extends Service {
 	             @Override
 	             public void run() {
 	                 resizeExpandedWindow(additionalHeight);
+	             }
+	         });
+	     }
+
+	     // The Peloton question of the page: its height in dp (CSS px), 0 when it is closed
+	     @JavascriptInterface
+	     public void setQuestionHeight(int heightDp) {
+	         handler.post(new Runnable() {
+	             @Override
+	             public void run() {
+	                 fitToQuestion(heightDp);
 	             }
 	         });
 	     }

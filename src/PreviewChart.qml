@@ -24,7 +24,8 @@ ColumnLayout {
     // hiding takes the view out of the window (QAndroidPlatformForeignWindow::setVisible destroys
     // its surface), the page was laid out for a wrong width and opened zoomed in
     property bool pageShown: !window.ui.modern
-    readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
+    // Off the screen too while a QML popup is open over it (main.qml, popupsOverNativeViews)
+    readonly property real offScreen: pageShown && window.nativeViewOffset === 0 ? 0 : Screen.width + Screen.height
     // A chart spread over the page (chartjs/chartfullscreen.js): the page tells it to QZ in a
     // message. The app header folds away then (main.qml, headerToolbar.folded), as on the charts page
     property bool chartFullscreen: false
@@ -106,8 +107,18 @@ ColumnLayout {
     BusyIndicator {
         parent: column1.parent
         anchors.centerIn: parent
-        running: !column1.pageShown && column1.visible
+        running: !column1.pageShown && !webNotice.missing && column1.visible
         visible: running
+    }
+
+    // On the item that holds the page, as the busy indicator
+    WebViewNotice {
+        id: webNotice
+        parent: column1.parent
+        page: column1
+        view: webView
+        // the classic look has the Close button below
+        showBack: window.ui.modern
     }
 
     Timer {
@@ -142,5 +153,6 @@ ColumnLayout {
          sentTheme = JSON.stringify(pageTheme)
          webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/previewchart/chart.htm" +
                        window.ui.webThemeFragment()
+         webNotice.check()
      }
 }

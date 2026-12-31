@@ -31,6 +31,7 @@ private slots:
     void onFontDownloadFinished();
 
 private:
+    static void useEmojiFontInAllScripts();
     void loadLocalEmojiFont();
     void downloadEmojiFont();
     QString getCacheFilePath() const;
