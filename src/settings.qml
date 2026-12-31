@@ -2220,7 +2220,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
             // from version 2.12.5
             property bool domyos_elliptical_inclination: true
-            property bool domyos_elliptical_direct_levels: false
             property bool gpx_loop: false
 
             // from version 2.12.6
@@ -3228,6 +3227,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property bool domyos_elliptical_direct_levels: false
 
         }
 
