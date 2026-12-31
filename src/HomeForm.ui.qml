@@ -65,9 +65,10 @@ Page {
 
         // Modern controls. They forward to the classic buttons below, which Home.qml listens to:
         // Bluetooth, Start/Pause, Stop and Lap, as the classic row. The state of the workout picks them:
-        // stopped - one wide Start, running - Pause, Stop and Lap, paused - Resume and Stop. The row is as
-        // wide in every state, so Bluetooth stays where it is. Until the first equipment connects there is
-        // nothing to control: Bluetooth alone
+        // stopped - one wide Start and Lap, running - Pause, Stop and Lap, paused - Resume and Stop. While the
+        // belt of a treadmill moves with the workout stopped, Stop stays: homeform::Stop() then still asks the
+        // driver (stopWhenIdle()). The row is as wide in every state, so Bluetooth stays where it is. Until the
+        // first equipment connects there is nothing to control: Bluetooth alone
         Loader {
             id: modernRow
             // Made only in the modern look: the classic look creates none of it
@@ -84,9 +85,10 @@ Page {
                 spacing: 8
 
                 readonly property bool ready: window.rootReady && rootItem.workoutButtonsReady
-                readonly property bool running: window.rootReady && rootItem.workoutRunning
-                readonly property bool paired: window.rootReady && rootItem.workoutPaused
-                readonly property int workoutState: running ? 0 : (paired ? 1 : 2)
+                readonly property bool resumable: window.rootReady && rootItem.workoutPaused
+                readonly property bool moving: window.rootReady && !resumable
+                                               && (rootItem.workoutRunning || rootItem.beltMoving)
+                readonly property int workoutState: moving ? 0 : (resumable ? 1 : 2)
                 // A new set of buttons fades in and ignores a tap that begins in its first 300 ms (the double
                 // tap time of Android): the second tap of a double tap would otherwise land on another button
                 // under the finger. Both the clock and the fade: Qt 5.15 moves an animation 1/60 s a frame on
@@ -110,14 +112,14 @@ Page {
                 }
                 // Longer when the workout starts: Stop comes under the right end of Start and Resume, and a second
                 // tap "it did not take the first" would end the workout
-                onWorkoutStateChanged: arrive(running ? 600 : 300)
+                onWorkoutStateChanged: arrive(moving ? 600 : 300)
                 // Longer here: a button comes where Bluetooth was, and a finger may be on its way to it
                 onReadyChanged: if (ready) arrive(1000)
                 NumberAnimation {
                     id: appear
                     target: buttons
                     property: "shown"
-                    from: 0
+                    from: 0.01 // at 0 a screen reader does not see the buttons
                     to: 1
                     duration: 300
                     easing.type: Easing.OutCubic
@@ -183,7 +185,7 @@ Page {
                     id: modernStart
                     visible: buttons.ready
                     // alone it takes the place of two buttons and the gap between them
-                    width: buttons.running ? 120 : (buttons.paired ? 180 : 248)
+                    width: buttons.moving ? 120 : (buttons.resumable ? 180 : 248)
                     height: 56
                     opacity: buttons.shown
                     onPressed: buttons.taken = buttons.settled()
@@ -212,8 +214,8 @@ Page {
                                 // At most what the pill has left beside the icon: with the elide on, a
                                 // label with a long and a short variant ("Resume" in ru, de, cs ...)
                                 // shows the first that fits, like the classic button
-                                // (12 for both ends in the pair: more of the word at a larger text)
-                                width: Math.min(implicitWidth, modernStart.width - (buttons.paired ? 12 : 24) - 26 - 6)
+                                // (12 for both ends while paused: more of the word at a larger text)
+                                width: Math.min(implicitWidth, modernStart.width - (buttons.resumable ? 12 : 24) - 26 - 6)
                                 elide: Text.ElideRight
                                 text: rootItem.startText
                                 color: window.ui.accentInk
@@ -236,9 +238,9 @@ Page {
 
                 AbstractButton {
                     id: modernStop
-                    visible: buttons.ready && (buttons.running || buttons.paired)
-                    // narrower than Resume, the main button of the pair
-                    width: buttons.paired ? 116 : 120
+                    visible: buttons.ready && (buttons.moving || buttons.resumable)
+                    // narrower than Resume, the main button while paused
+                    width: buttons.resumable ? 116 : 120
                     height: 56
                     opacity: buttons.shown
                     onPressed: buttons.taken = buttons.settled()
@@ -283,7 +285,7 @@ Page {
                 // hidden while paused: Resume and Stop take its place
                 AbstractButton {
                     id: modernLap
-                    visible: buttons.ready && !buttons.paired
+                    visible: buttons.ready && !buttons.resumable
                     width: 48
                     height: 56
                     enabled: rootItem.lap

@@ -202,6 +202,8 @@ class homeform : public QObject {
     // the state of the workout, for the buttons of the modern look; neither of them: stopped or not started
     Q_PROPERTY(bool workoutRunning READ workoutRunning NOTIFY workoutStateChanged)
     Q_PROPERTY(bool workoutPaused READ workoutPaused NOTIFY workoutStateChanged)
+    // the belt of a treadmill moves, whatever the workout does: it must be possible to stop it
+    Q_PROPERTY(bool beltMoving READ beltMoving NOTIFY workoutStateChanged)
     // false until the first equipment connects, then true to the end, also when the connection is lost
     Q_PROPERTY(bool workoutButtonsReady READ workoutButtonsReady NOTIFY workoutStateChanged)
     Q_PROPERTY(QString stopIcon READ stopIcon NOTIFY stopIconChanged)
@@ -819,6 +821,7 @@ class homeform : public QObject {
     // paused with stopped set ("Pause when App Starts" before the first start) is a stopped workout
     bool workoutPaused() { return paused && !stopped && !nothingToResume(); }
     bool workoutButtonsReady() { return m_workoutButtonsReady; }
+    bool beltMoving();
     // a pause before any workout, see startText()
     bool nothingToResume();
     QString stopIcon();

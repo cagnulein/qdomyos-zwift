@@ -9877,6 +9877,11 @@ bool homeform::nothingToResume() {
     return !m_sessionHasData && (!device || device->elapsedTime() == QTime(0, 0, 0, 0));
 }
 
+bool homeform::beltMoving() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return device && device->deviceType() == TREADMILL && device->currentSpeed().value() > 0;
+}
+
 QString homeform::startIcon() {
 
     QSettings settings;
@@ -10166,7 +10171,7 @@ void homeform::update() {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
         emit stopColorChanged(stopColor());
-        // nothingToResume() changes without a press
+        // nothingToResume() and beltMoving() change without a press
         emit workoutStateChanged();
     }
 
