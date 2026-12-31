@@ -34,6 +34,7 @@
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
+#include <QTimer>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -458,6 +459,9 @@ class homeform : public QObject {
     static constexpr int ftmsNoDataSeconds = 60;
     // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
     static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
+    // A Peloton class takes the place of the training program without a question: the setting is on, the class has just
+    // started, and the program is not the one of an unfinished workout that goes on
+    static bool pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram);
     // console_type_hint_dismissed: the names separated by ","
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
@@ -1608,6 +1612,10 @@ public:
 
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    QPointer<trainprogram> m_resumedProgram; // the program of the unfinished workout
+    bool resumedProgramGoesOn() const {
+        return m_resumedProgram && m_resumedProgram == trainProgram && !trainProgram->rows.isEmpty() && !stopped;
+    }
     // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
     QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
@@ -1786,6 +1794,7 @@ public:
     bool m_qzFolderRestorable = false;
     WorkoutModel *workoutModel = nullptr;
     int m_pelotonLoginState = -1;
+    QTimer m_pelotonAutoStart; // a class that starts by itself after its intro
     int m_pzpLoginState = -1;
     int m_zwiftLoginState = -1;
     QString stravaPelotonActivityName;

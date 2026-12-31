@@ -1353,6 +1353,24 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     emit tile_orderChanged(tile_order()); // NOTE: clazy-incorrecrt-emit
 
     pelotonHandler = new peloton(bl);
+    m_pelotonAutoStart.setSingleShot(true);
+    connect(&m_pelotonAutoStart, &QTimer::timeout, this, [this]() {
+        if (resumedProgramGoesOn()) {
+            // an unfinished workout goes on since the class was found: ask first
+            m_pelotonAskStart = true;
+            emit changePelotonAskStart(pelotonAskStart());
+            return;
+        }
+        if (paused) {
+            qDebug() << "starting due to peloton auto start";
+            Start_inner(true);
+        }
+        peloton_start_workout();
+    });
+    connect(this, &homeform::userProfileChanged, this, [this]() {
+        m_pelotonLoginState = -1; // until the login of this profile
+        emit pelotonLoginChanged(m_pelotonLoginState);
+    });
     connect(pelotonHandler, &peloton::workoutStarted, this, &homeform::pelotonWorkoutStarted);
     connect(pelotonHandler, &peloton::workoutChanged, this, &homeform::pelotonWorkoutChanged);
     connect(pelotonHandler, &peloton::loginState, this, &homeform::pelotonLoginState);
@@ -2152,6 +2170,10 @@ void homeform::zwiftLoginState(bool ok) {
 }
 
 
+bool homeform::pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram) {
+    return autoStart && qAbs(classStart - now) < 180 && !resumedProgram;
+}
+
 void homeform::pelotonWorkoutStarted(const QString &name, const QString &instructor) {
     pelotonAskedName = name;
     pelotonAskedInstructor = instructor;
@@ -2185,7 +2207,10 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
     QSettings settings;
     bool peloton_auto_start_with_intro = settings.value(QZSettings::peloton_auto_start_with_intro, QZSettings::default_peloton_auto_start_with_intro).toBool();
     bool peloton_auto_start_without_intro = settings.value(QZSettings::peloton_auto_start_without_intro, QZSettings::default_peloton_auto_start_without_intro).toBool();
-    if(qAbs(pelotonHandler->start_time - QDateTime::currentSecsSinceEpoch()) < 180 && (peloton_auto_start_with_intro || peloton_auto_start_without_intro)) {
+    m_pelotonAutoStart.stop();
+    if (pelotonStartsByItself(peloton_auto_start_with_intro || peloton_auto_start_without_intro,
+                              pelotonHandler->start_time, QDateTime::currentSecsSinceEpoch(),
+                              resumedProgramGoesOn())) {
         // auto start is possible!        
         int timer = 0;        
 
@@ -2203,13 +2228,8 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
             }
             peloton_start_workout();
         } else {
-            QTimer::singleShot(timer * 1000, this, [this]() {
-                if(paused) {
-                    qDebug() << "starting due to peloton auto start";
-                    Start_inner(true);
-                }
-                peloton_start_workout();
-            });
+            // one start for all the classes found meanwhile
+            m_pelotonAutoStart.start(timer * 1000);
         }
     } else {
         m_pelotonAskStart = true;
@@ -2601,6 +2621,7 @@ void homeform::resumeTrainingProgram() {
     delete trainProgram;
     trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
     trainProgram->resume(program);
+    m_resumedProgram = trainProgram;
     if (program.isRoute()) {
         QString route = m_unfinishedWorkout.routeFile;
         if (!route.isEmpty() && !QFile::exists(route)) {
@@ -9860,8 +9881,20 @@ QString homeform::startText() {
 
     QSettings settings;
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
+        if (stopped) {
             return tr("Start");
+        } else if (paused) {
+            // A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause
+            // works before the equipment connects: there is nothing to resume yet. m_sessionHasData also covers
+            // equipment connected again during a pause: its own time starts from zero, the workout goes on.
+            // update() sends the label again every second.
+            bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+            const bool timeRuns = device && device->elapsedTime() != QTime(0, 0, 0, 0);
+            if (!m_sessionHasData && !timeRuns) {
+                return tr("Start");
+            }
+            // pressing it now continues the same workout, nothing is reset (see Start_inner)
+            return tr("Resume");
         } else {
             return tr("Pause");
         }
@@ -15305,6 +15338,8 @@ void homeform::peloton_logout() {
     qDebug() << "Peloton logout requested";
     if (pelotonHandler) {
         pelotonHandler->peloton_logout();
+        m_pelotonLoginState = -1; // as before a login
+        emit pelotonLoginChanged(m_pelotonLoginState);
     }
     clearWebViewCache();
 }
