@@ -23,9 +23,11 @@
 
 #include <QStringList>
 
-#include <QPointer>
+#include <QMap>
 #include <QTimer>
 #include <QUrlQuery>
+
+#include <functional>
 
 #include "filedownloader.h"
 #include "homefitnessbuddy.h"
@@ -50,7 +52,9 @@ class peloton : public QObject {
 
     Q_OBJECT
   public:
-    explicit peloton(bluetooth *bl, QObject *parent = nullptr);
+    // network makes the managers of the requests: a test gives its own, without the internet
+    typedef std::function<QNetworkAccessManager *(QObject *parent)> networkFactory;
+    explicit peloton(bluetooth *bl, QObject *parent = nullptr, const networkFactory &network = networkFactory());
     QList<trainrow> trainrows;
     static int rowingLevelStep(int level, int delta);
     static void applyRowingPace(trainrow &row, double slowSpeed, double fastSpeed);
@@ -137,9 +141,18 @@ class peloton : public QObject {
     QTcpServer *pelotonDesktopRelayServer = nullptr;
     QOAuth2AuthorizationCodeFlow *peloton_connect();
     void peloton_refreshtoken();
-    void refreshtoken_onfinish(QNetworkReply *reply, const QString &userId);
+    void refreshtoken_onfinish(QNetworkReply *reply, const QString &userId, const QString &sentRefreshToken);
     void startWithSavedToken();
-    QPointer<QNetworkReply> refreshReply;
+    void startLogin();
+    void cancelRequests();
+    QNetworkAccessManager *newNetwork();
+    networkFactory network;
+    // The refreshes on their way, by user: a user has one at a time, the token of a refresh is good for one request
+    QMap<QString, QNetworkReply *> refreshReplies;
+    // The one the login waits for. The others only save the new tokens of their user
+    QNetworkReply *loginRefresh = nullptr;
+    // From the class found in the workout list to workoutStarted()
+    bool loadingWorkout = false;
     QNetworkReply *replyPeloton;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);

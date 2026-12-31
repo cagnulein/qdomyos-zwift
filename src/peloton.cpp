@@ -54,11 +54,11 @@ QStringList peloton::spotifyTracksFromRide(const QJsonObject &ride) {
 
 #define RAWHEADER request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("qdomyos-zwift/") + QCoreApplication::applicationVersion());request.setRawHeader(QByteArray("Authorization"), QByteArray("Bearer ") + (tempAccessToken.isEmpty() ?  getPelotonTokenForUser(QZSettings::peloton_accesstoken, userId, QZSettings::default_peloton_accesstoken).toString().toUtf8() : tempAccessToken.toUtf8()));
 
-peloton::peloton(bluetooth *bl, QObject *parent) : QObject(parent) {
+peloton::peloton(bluetooth *bl, QObject *parent, const networkFactory &network) : QObject(parent), network(network) {
 
     QSettings settings;
     bluetoothManager = bl;
-    mgr = new QNetworkAccessManager(this);
+    mgr = newNetwork();
     timer = new QTimer(this);
 
     // only for test purpose
@@ -845,12 +845,31 @@ peloton::peloton(bluetooth *bl, QObject *parent) : QObject(parent) {
     connect(PZP, &powerzonepack::loginState, this, &peloton::pzp_loginState);
     connect(HFB, &homefitnessbuddy::workoutStarted, this, &peloton::hfb_trainrows);
 
-    // Connect signal for user profile changes
-    connect(homeform::singleton(), &homeform::userProfileChanged, 
-            this, &peloton::onUserProfileChanged, Qt::QueuedConnection);
+    connect(this, &peloton::workoutStarted, this, [this]() { loadingWorkout = false; });
+
+    // Connect signal for user profile changes. Not queued: a reply for the user before could come first
+    if (homeform::singleton()) {
+        connect(homeform::singleton(), &homeform::userProfileChanged, this, &peloton::onUserProfileChanged);
+    }
 
     // homeform creates this object while the app starts: the login goes on when the reply is here
     peloton_refreshtoken();
+}
+
+QNetworkAccessManager *peloton::newNetwork() { return network ? network(this) : new QNetworkAccessManager(this); }
+
+// Drops the login, the polling and the class on their way: what comes back later is of the user or of the login before
+void peloton::cancelRequests() {
+    timer->stop();
+    needsReauth = false;
+    mgr->disconnect(this);
+    mgr->deleteLater(); // with its replies and the retries that wait for it
+    mgr = newNetwork();
+    if (loadingWorkout) {
+        // not given to homeform yet: the next workout list finds it again
+        loadingWorkout = false;
+        current_workout_status.clear();
+    }
 }
 
 void peloton::startWithSavedToken() {
@@ -869,6 +888,9 @@ void peloton::startWithSavedToken() {
 void peloton::pzp_loginState(bool ok) { emit pzpLoginState(ok); }
 
 void peloton::hfb_trainrows(QList<trainrow> *list) {
+    if (!loadingWorkout) {
+        return;
+    }
     trainrows.clear();
     for (const trainrow r : qAsConst(*list)) {
 
@@ -882,6 +904,9 @@ void peloton::hfb_trainrows(QList<trainrow> *list) {
 }
 
 void peloton::pzp_trainrows(QList<trainrow> *list) {
+    if (!loadingWorkout) {
+        return;
+    }
 
     trainrows.clear();
     for (const trainrow &r : qAsConst(*list)) {
@@ -902,7 +927,7 @@ void peloton::startEngine() {
 
     QSettings settings;
     QString userId = settings.value(QZSettings::peloton_current_user_id).toString();
-    timer->stop();
+    cancelRequests(); // one login at a time
     connect(mgr, &QNetworkAccessManager::finished, this, &peloton::login_onfinish);
         
     QUrl url(QStringLiteral("https://api-3p.onepeloton.com/api/v1/me"));
@@ -950,7 +975,7 @@ void peloton::login_onfinish(QNetworkReply *reply) {
     // Check if document is empty, and if so, retry after 5 seconds
     if (document.isEmpty()) {
         qDebug() << QStringLiteral("login_onfinish: Empty document received, retrying in 5 seconds");
-        QTimer::singleShot(5000, this, &peloton::startEngine);
+        QTimer::singleShot(5000, mgr, [this]() { startEngine(); });
         return;
     }
 
@@ -958,7 +983,9 @@ void peloton::login_onfinish(QNetworkReply *reply) {
 
         peloton_credentials_wrong = true;
         qDebug() << QStringLiteral("invalid peloton credentials during login ") << status;
-        homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
+        }
         emit loginState(false);
         return;
     }
@@ -1031,6 +1058,7 @@ void peloton::workoutlist_onfinish(QNetworkReply *reply) {
         qDebug() << QStringLiteral("peloton::workoutlist_onfinish workoutlist_onfinish IN PROGRESS!");
 
         if ((bluetoothManager && bluetoothManager->device()) || testMode) {
+            loadingWorkout = true;
             getSummary(id);
             timer->start(1min); // timeout request
             current_workout_status = status;
@@ -1127,7 +1155,7 @@ void peloton::workout_onfinish(QNetworkReply *reply) {
     if (workout.isNull() && workout_retry_count < 3) {
         workout_retry_count++;
         qDebug() << "Empty JSON document received, retry attempt" << workout_retry_count;
-        QTimer::singleShot(2000, this, [this]() {
+        QTimer::singleShot(2000, mgr, [this]() {
             getWorkout(current_workout_id);
         });
         return;
@@ -2589,15 +2617,25 @@ void peloton::onPelotonGranted() {
     
     if(homeform::singleton())
         homeform::singleton()->setPelotonPopupVisible(true);
-    if(!timer->isActive()) {
-        peloton_credentials_wrong = false;
-        startEngine();
-    }
+    startLogin();
+}
+
+// With the tokens the user has just got: a refresh on its way does not go on with the login any more
+void peloton::startLogin() {
+    loginRefresh = nullptr;
+    peloton_credentials_wrong = false;
+    startEngine();
 }
 
 void peloton::onUserProfileChanged() {
-    qDebug() << "User profile changed, scheduling re-authentication";
-    needsReauth = true;
+    qDebug() << "User profile changed, logging in again";
+    cancelRequests();
+    // of the user before
+    tempAccessToken.clear();
+    tempRefreshToken.clear();
+    peloton_credentials_wrong = false;
+    // the access token saved with the profile may have expired
+    peloton_refreshtoken();
 }
 
 void peloton::onPelotonAuthorizeWithBrowser(const QUrl &url) {
@@ -2816,12 +2854,9 @@ void peloton::peloton_logout() {
         settings.remove(getPelotonSettingKey(QZSettings::peloton_expires, userId));
     }
     settings.setValue(QZSettings::peloton_current_user_id, QStringLiteral(""));
-    // The reply of the refresh still on its way would bring the tokens back
-    if (refreshReply) {
-        refreshReply->disconnect(this);
-        refreshReply->abort();
-        refreshReply->deleteLater();
-    }
+    // A refresh on its way finds that its token is not the saved one any more and saves nothing
+    loginRefresh = nullptr;
+    cancelRequests();
     // Clear in-memory tokens
     tempAccessToken.clear();
     tempRefreshToken.clear();
@@ -2840,7 +2875,8 @@ void peloton::peloton_logout() {
 }
 
 void peloton::peloton_connect_clicked() {
-    timer->stop();
+    loginRefresh = nullptr;
+    cancelRequests();
 
     QLoggingCategory::setFilterRules(QStringLiteral("qt.networkauth.*=true"));
 
@@ -2890,7 +2926,7 @@ bool peloton::exchangeAuthorizationCode(const QString &code) {
         delete manager;
         manager = nullptr;
     }
-    manager = new QNetworkAccessManager(this);
+    manager = newNetwork();
     QNetworkReply *reply = manager->post(request, body.toString(QUrl::FullyEncoded).toUtf8());
 
     QEventLoop loop;
@@ -2951,10 +2987,7 @@ void peloton::completeOAuthLogin() {
         homeform::singleton()->setToastRequested(QObject::tr("Peloton Login OK!"));
     }
 
-    if(!timer->isActive()) {
-        peloton_credentials_wrong = false;
-        startEngine();
-    }
+    startLogin();
 }
 
 #if !defined(Q_OS_ANDROID)
@@ -3087,10 +3120,18 @@ void peloton::peloton_refreshtoken() {
 
     QString userId = settings.value(QZSettings::peloton_current_user_id).toString();
 
+    // Back to a user whose refresh is still on its way: the login goes on with it
+    loginRefresh = refreshReplies.value(userId);
+    if (loginRefresh) {
+        return;
+    }
+
     // If no user is logged in yet, just use the regular method
     if (userId.isEmpty()) {
         if (settings.value(QZSettings::peloton_refreshtoken).toString().isEmpty()) {
-            peloton_connect();
+            if (!pelotonOAuth) {
+                peloton_connect();
+            }
             startWithSavedToken();
             return;
         }
@@ -3102,40 +3143,48 @@ void peloton::peloton_refreshtoken() {
     request.setTransferTimeout(30000);
 
     // set params
+    const QString refreshToken = getPelotonTokenForUser(QZSettings::peloton_refreshtoken, userId).toString();
     QUrlQuery body;
     body.addQueryItem(QStringLiteral("client_id"), QStringLiteral(PELOTON_CLIENT_ID_S));
-    body.addQueryItem(QStringLiteral("refresh_token"),
-                      tempRefreshToken.isEmpty() ? getPelotonTokenForUser(QZSettings::peloton_refreshtoken, userId).toString()
-                                                 : tempRefreshToken);
+    body.addQueryItem(QStringLiteral("refresh_token"), refreshToken);
     body.addQueryItem(QStringLiteral("grant_type"), QStringLiteral("refresh_token"));
     
-    // make request
-    if (manager) {
-
-        delete manager;
-        manager = nullptr;
-    }
-    manager = new QNetworkAccessManager(this);
-    refreshReply = manager->post(request, body.toString(QUrl::FullyEncoded).toUtf8());
-    connect(refreshReply, &QNetworkReply::finished, this, [this, userId]() {
-        QNetworkReply *reply = refreshReply;
-        refreshReply = nullptr;
-        reply->deleteLater();
-        refreshtoken_onfinish(reply, userId);
-        startWithSavedToken();
+    // With a manager of its own: a manual login and the refresh of another user do not drop this request, the server
+    // may have changed the token already
+    QNetworkAccessManager *refreshManager = newNetwork();
+    QNetworkReply *reply = refreshManager->post(request, body.toString(QUrl::FullyEncoded).toUtf8());
+    refreshReplies.insert(userId, reply);
+    loginRefresh = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, refreshManager, reply, userId, refreshToken]() {
+        refreshReplies.remove(userId);
+        refreshManager->deleteLater();
+        refreshtoken_onfinish(reply, userId, refreshToken);
     });
 }
 
-void peloton::refreshtoken_onfinish(QNetworkReply *reply, const QString &userId) {
+void peloton::refreshtoken_onfinish(QNetworkReply *reply, const QString &userId, const QString &sentRefreshToken) {
+    const bool forTheLogin = reply == loginRefresh;
+    const bool current = getPelotonTokenForUser(QZSettings::peloton_refreshtoken, userId).toString() == sentRefreshToken;
+    if (forTheLogin) {
+        loginRefresh = nullptr;
+        if (!current) {
+            // a login by hand came first and the user is chosen again: its new token now
+            peloton_refreshtoken();
+            return;
+        }
+    }
     int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     qDebug() << QStringLiteral("HTTP response code: ") << statusCode;
 
     // oops, no dice
     if (reply->error() != 0) {
-        if (homeform::singleton()) {
-            homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
-        }
         qDebug() << QStringLiteral("Got error") << qUtf8Printable(reply->errorString());
+        if (forTheLogin) {
+            if (homeform::singleton()) {
+                homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
+            }
+            startWithSavedToken();
+        }
         return;
     }
 
@@ -3155,24 +3204,26 @@ void peloton::refreshtoken_onfinish(QNetworkReply *reply, const QString &userId)
     QString access_token = document[QStringLiteral("access_token")].toString();
     QString refresh_token = document[QStringLiteral("refresh_token")].toString();
 
-    // The profile was changed while the reply was on its way: the tokens are of the user before, not of the one
-    // chosen now
-    if (userId != QSettings().value(QZSettings::peloton_current_user_id).toString()) {
-        if (!userId.isEmpty() && !access_token.isEmpty() && !refresh_token.isEmpty()) {
-            savePelotonTokenForUser(QZSettings::peloton_accesstoken, access_token, userId);
-            savePelotonTokenForUser(QZSettings::peloton_refreshtoken, refresh_token, userId);
-            savePelotonTokenForUser(QZSettings::peloton_expires, QDateTime::currentDateTime(), userId);
-        }
+    // Saved at once and for the user who asked, whoever is chosen now: the old token does not work any more. Not over
+    // a logout or a new login that came first
+    const bool refreshed = current && !access_token.isEmpty() && !refresh_token.isEmpty();
+    if (refreshed) {
+        savePelotonTokenForUser(QZSettings::peloton_accesstoken, access_token, userId);
+        savePelotonTokenForUser(QZSettings::peloton_refreshtoken, refresh_token, userId);
+        savePelotonTokenForUser(QZSettings::peloton_expires, QDateTime::currentDateTime(), userId);
+    }
+    if (!forTheLogin) {
         return;
     }
-
-    tempAccessToken = access_token;
-    tempRefreshToken = refresh_token;
-    tempExpiresAt = QDateTime::currentDateTime();
-
-    if (homeform::singleton()) {
-        homeform::singleton()->setToastRequested(QObject::tr("Peloton Login OK!"));
+    if (refreshed) {
+        tempAccessToken = access_token;
+        tempRefreshToken = refresh_token;
+        tempExpiresAt = QDateTime::currentDateTime();
+        if (homeform::singleton()) {
+            homeform::singleton()->setToastRequested(QObject::tr("Peloton Login OK!"));
+        }
     }
+    startWithSavedToken();
 }
 
 QString peloton::getPelotonWorkoutUrl() {
