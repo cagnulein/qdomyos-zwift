@@ -91,7 +91,7 @@ TEST(NextStepTile, HeartRateAndPelotonResistance) {
     row.zoneHR = -1;
     row.HRmin = 120;
     row.HRmax = 139;
-    const QString range = QStringLiteral("120") + QChar(0x2013) + QStringLiteral("139");
+    const QString range = QStringLiteral("120-139");
     expectTile(homeform::nextStepTile(row, trainrow(), ftp, false), range,
                line(QStringLiteral("bpm"), QStringLiteral("05:00")), range + QStringLiteral(" bpm"));
 

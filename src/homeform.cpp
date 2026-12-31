@@ -222,7 +222,7 @@ StepTarget stepTarget(const trainrow &row, double ftp, bool miles) {
         target.label = QCoreApplication::translate("WebTranslations", "HR Zone");
         target.text = homeform::tr("HR Zone %1").arg(target.number);
     } else if (row.HRmin != -1 && row.HRmax != -1) {
-        target.number = QString::number(row.HRmin) + QChar(0x2013) + QString::number(row.HRmax);
+        target.number = QString::number(row.HRmin) + QLatin1Char('-') + QString::number(row.HRmax);
         target.label = QCoreApplication::translate("WebTranslations", "bpm");
         target.text = homeform::tr("%1 bpm").arg(target.number);
     } else if (row.speed != -1 || row.inclination != -200) {
