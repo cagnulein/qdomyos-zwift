@@ -3215,6 +3215,11 @@ Do you want to update QZ settings?</source>
         <translation>Интервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>За фона на картата е нужен интернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Общо изкачване</translation>
     </message>
@@ -4111,6 +4116,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Скорост (%1/ч)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
     </message>
     <message>
         <source>Resize window</source>

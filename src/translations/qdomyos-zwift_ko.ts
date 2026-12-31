@@ -3243,6 +3243,11 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>인터벌 {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>지도 배경에는 인터넷이 필요합니다</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>누적 상승 고도</translation>
     </message>
@@ -4149,6 +4154,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, 경사도</translation>
     </message>
     <message>
         <source>Resize window</source>

@@ -3243,6 +3243,11 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <translation>Intervallo {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Lo sfondo della mappa richiede Internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Dislivello positivo totale</translation>
     </message>
@@ -4149,6 +4154,11 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Velocità (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, inclinazione</translation>
     </message>
     <message>
         <source>Resize window</source>

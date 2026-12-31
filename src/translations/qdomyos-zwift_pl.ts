@@ -3243,6 +3243,11 @@ Zaktualizować ustawienia QZ?</translation>
         <translation>Interwał {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Tło mapy wymaga internetu</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Suma przewyższeń</translation>
     </message>
@@ -4149,6 +4154,11 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Prędkość (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nachylenie</translation>
     </message>
     <message>
         <source>Resize window</source>
