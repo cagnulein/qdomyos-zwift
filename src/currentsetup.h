@@ -89,9 +89,15 @@ class CurrentSetup {
     };
     // Puts the device first in the list, once. False: the list already had exactly this
     static bool addDevice(QList<Device> &devices, const Device &device);
-    // The settings pages by kind of machine (MachineFilter.qml): "bike", "treadmill", "rower" or "elliptical" of the
-    // trainer in use, or without one (UNKNOWN) of the last one. Empty: none yet, or a kind without settings of its own
-    static QString machineKind(BLUETOOTH_TYPE inUse, const QList<Device> &previous);
+    // The settings pages by kind of machine (MachineFilter.qml): "bike", "treadmill", "rower" or "elliptical".
+    // Empty: not a trainer yet (UNKNOWN), or a kind without settings of its own
+    static QString machineKind(BLUETOOTH_TYPE type);
+    // The kind of the trainer in use; without one, the last one used: saved by itself (lastUsed), because the list above
+    // is not in the order of use within a day and has no trainers without a Bluetooth name (USB, ANT+, native iOS).
+    // Nothing saved yet - the first trainer of that list
+    static QString lastMachine(BLUETOOTH_TYPE inUse, const QString &lastUsed, const QList<Device> &previous);
+    // What to save as lastUsed for a trainer with this connection, empty - nothing: it is only found, not used
+    static QString machineToSave(BLUETOOTH_TYPE inUse, Link link, const QString &lastUsed);
     static QByteArray devicesToJson(const QList<Device> &devices);
     static QList<Device> devicesFromJson(const QByteArray &json);
 

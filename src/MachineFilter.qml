@@ -15,7 +15,8 @@ QtObject {
     readonly property var choice: settings.settings_machine.split("/")
     readonly property string saved: choice.length === 2 && choice[1] === own
                                     && (choice[0] === "all" || MachineTypes.kinds.indexOf(choice[0]) >= 0) ? choice[0] : ""
-    // The search opened a setting of another machine: everything is shown until the page is left, the choice stays saved
+    // The search opened a setting of another machine: everything is shown until the next search or another page, the
+    // choice stays saved
     property bool everything: false
     // "Show settings for other machines" at the end of the page
     property bool othersShown: false
@@ -33,6 +34,12 @@ QtObject {
         everything = false
         othersShown = false
         settings.settings_machine = kind === own ? "" : kind + "/" + own
+    }
+
+    // A setting that stands in the section of other machines, but works with this kind too: shown in the section of
+    // this kind while its own one is hidden. home: the machines of its own section
+    function lends(kind, home) {
+        return current === kind && !fits(home) && !othersShown
     }
 
     // machines: kinds separated by a space, empty - for any machine

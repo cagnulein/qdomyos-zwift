@@ -164,12 +164,7 @@ bool CurrentSetup::addDevice(QList<Device> &devices, const Device &device) {
     return true;
 }
 
-QString CurrentSetup::machineKind(BLUETOOTH_TYPE inUse, const QList<Device> &previous) {
-    BLUETOOTH_TYPE type = inUse;
-    for (int i = 0; type == UNKNOWN && i < previous.size(); i++) {
-        if (previous.at(i).isTrainer)
-            type = previous.at(i).trainerType;
-    }
+QString CurrentSetup::machineKind(BLUETOOTH_TYPE type) {
     switch (type) {
     case BIKE:
         return QStringLiteral("bike");
@@ -182,6 +177,28 @@ QString CurrentSetup::machineKind(BLUETOOTH_TYPE inUse, const QList<Device> &pre
     default:
         return QString();
     }
+}
+
+// A jump rope or a stair climber was the last one: the settings are shown for all the machines
+static const QString otherMachine = QStringLiteral("other");
+
+QString CurrentSetup::lastMachine(BLUETOOTH_TYPE inUse, const QString &lastUsed, const QList<Device> &previous) {
+    if (inUse != UNKNOWN)
+        return machineKind(inUse);
+    if (!lastUsed.isEmpty())
+        return lastUsed == otherMachine ? QString() : lastUsed;
+    for (const Device &device : previous) {
+        if (device.isTrainer)
+            return machineKind(device.trainerType);
+    }
+    return QString();
+}
+
+QString CurrentSetup::machineToSave(BLUETOOTH_TYPE inUse, Link link, const QString &lastUsed) {
+    if (inUse == UNKNOWN || (link != Connected && link != Unknown))
+        return QString();
+    const QString kind = machineKind(inUse).isEmpty() ? otherMachine : machineKind(inUse);
+    return kind == lastUsed ? QString() : kind;
 }
 
 QByteArray CurrentSetup::devicesToJson(const QList<Device> &devices) {

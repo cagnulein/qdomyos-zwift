@@ -435,7 +435,7 @@ class homeform : public QObject {
     Q_INVOKABLE void removePreviousDevice(const QString &id);
 
     QVariantMap consoleTypeHint() const { return m_consoleTypeHint; }
-    // See CurrentSetup::machineKind()
+    // See CurrentSetup::lastMachine()
     Q_INVOKABLE QString lastMachine() const;
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
@@ -1699,6 +1699,8 @@ public:
     void savePreviousDevices();
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
     QSet<QString> m_savedDevices; // already there with the date of today
+    static QString loadLastMachine();
+    QString m_lastMachine = loadLastMachine(); // see CurrentSetup::lastMachine()
     void saveConnectedDevices();
     QSet<QString> m_ftmsHintsClosed; // names: closed with Not now, the search would offer them again
     QTimer m_ftmsNoDataTimer;

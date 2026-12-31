@@ -80,6 +80,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         // qmlcachegen on Linux loses the mark of a readonly property that starts with an object
         // (QTBUG-99545): the page did not open at all, "machineFilter" is a read-only property
         property var machineFilter: MachineFilter { settings: settings }
+        // The results are on the screen, a new search or the one back brought up: a setting of another machine opened
+        // before is done with
+        onSettingsSearchActiveChanged: if (settingsSearchActive) machineFilter.everything = false
         // Modern look: the search bar stays on top of the page; once it has scrolled off the top
         // the toolbar shows its search button, which brings the bar back (main.qml). The bottom of
         // the drawn box of the field, not of the row or of the field item: both end with an empty
@@ -373,6 +376,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             // Opened from outside (openSetting): back leaves the page, there is no search to bring up
             searchReturn = entry.fromOutside ? null : kept
 
+            // The setting of the jump before may have been one of another machine (openSetting() twice)
+            if (page.machineFilter)
+                page.machineFilter.everything = false
             var container = page.contentItem
             var switchedOff = null
             var opened = []
@@ -493,6 +499,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         // it. At the start of the transition - deactivated comes only at its end
         StackView.onDeactivating: pendingJump = null
         StackView.onDeactivated: {
+            machineFilter.everything = false
             if (searchReturn && !searchReturn.viaPush)
                 searchReturn = null
         }
@@ -717,6 +724,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         }
 
         function hideSettingsSearch() {
+            machineFilter.everything = false
             // Classic look: the search closed is done with, back no longer brings its results up, a result
             // tapped before the index came no longer opens
             searchReturn = null
@@ -7805,6 +7813,22 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: Material.backgroundColor
                         accordionContent: ColumnLayout {
                             spacing: 0
+                            // Read by the bikes too, see MachineFilter.lends(). settings["..."]: the search finds
+                            // the setting at its own place, settings-index-worker.js does not read this form
+                            IndicatorOnlySwitch {
+                                visible: settingsPane.machineFilter.lends("bike", "treadmill rower elliptical")
+                                text: qsTr("Distance on Console")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings["domyos_treadmill_distance_display"]
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: settings["domyos_treadmill_distance_display"] = checked
+                            }
                             RowLayout {
                                 spacing: 10
                                 Label {
@@ -7941,6 +7965,22 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
                         accordionContent: ColumnLayout {
+                            // Read by the bikes too, see MachineFilter.lends(). settings["..."]: the search finds
+                            // the setting at its own place, settings-index-worker.js does not read this form
+                            IndicatorOnlySwitch {
+                                visible: settingsPane.machineFilter.lends("bike", "elliptical")
+                                text: qsTr("Proform Hybrid Trainer PFEL03815")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings["proform_hybrid_trainer_PFEL03815"]
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings["proform_hybrid_trainer_PFEL03815"] = checked; window.settings_restart_to_apply = true; }
+                            }
                             RowLayout {
                                 spacing: 10
                                 Label {
@@ -16586,6 +16626,32 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    // Domyos Elliptical Options: read by the Domyos rowers too, see MachineFilter.lends()
+                    RowLayout {
+                        visible: settingsPane.machineFilter.lends("rower", "elliptical")
+                        spacing: 10
+                        Label {
+                            text: "Domyos - " + qsTr("Speed Ratio:")
+                            wrapMode: window.labelWrap
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: domyosRowerSpeedRatioTextField
+                            savedText: settings["domyos_elliptical_speed_ratio"]
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            onAccepted: settings["domyos_elliptical_speed_ratio"] = value
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: domyosRowerSpeedRatioTextField.valid && domyosRowerSpeedRatioTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings["domyos_elliptical_speed_ratio"] = domyosRowerSpeedRatioTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
                     IndicatorOnlySwitch {
                         text: qsTr("DKN H2O AR (TC174, experimental)")
                         checked: settings.dkn_h2o_ar_tc174
