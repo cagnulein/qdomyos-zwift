@@ -1,6 +1,6 @@
 # QDomyos-Zwift Translations
 
-This folder contains translation files for 30 languages.
+This folder contains translation files for 37 languages.
 
 ## Supported Languages
 
@@ -36,6 +36,18 @@ This folder contains translation files for 30 languages.
 | Danish | qdomyos-zwift_da.ts | da |
 | Hebrew | qdomyos-zwift_he.ts | he |
 | Catalan | qdomyos-zwift_ca.ts | ca |
+| Bulgarian | qdomyos-zwift_bg.ts | bg |
+| Slovak | qdomyos-zwift_sk.ts | sk |
+| Slovenian | qdomyos-zwift_sl.ts | sl |
+| Estonian | qdomyos-zwift_et.ts | et |
+| Latvian | qdomyos-zwift_lv.ts | lv |
+| Lithuanian | qdomyos-zwift_lt.ts | lt |
+| Croatian | qdomyos-zwift_hr.ts | hr |
+
+Every language in this table has a file here, translated or not. The App Language list in the settings
+offers one once at least 50% of its strings are translated: a translation shows up there by itself, with
+no change to the code. A regional language with an empty file shows its base language, if it has one
+(`pt_BR` -> `pt`).
 
 ## How to Contribute Translations
 
@@ -79,7 +91,9 @@ Add your translation:
   <translation>&lt;b&gt;Geschwindigkeit&lt;/b&gt;</translation>
   ```
 
-- **Don't translate units:** km/h, bpm, etc. stay the same
+- **Units:** keep km/h, bpm, etc. as they are, unless your language writes them differently
+  (for example `U/min` in German, `ppm` in Spanish, `км/ч` in Russian). Then use your
+  language's symbols consistently in the whole file.
   ```xml
   <source>Heart rate (bpm)</source>
   <translation>Herzfrequenz (bpm)</translation>

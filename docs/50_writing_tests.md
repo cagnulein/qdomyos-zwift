@@ -28,7 +28,7 @@ You need to provide the following:
 
 ### TestSettings
 
-The detection of many devices depends on settings that are accessed programmatically using the QSettings class and the constants in the QZSettings namespace. The TestSettings class stores a QSettings object with what is intended to be a unique application and organisation name, to keep the configuration it represents seperate from others in the system. It also makes the stored QSettings object the default by setting the QCoreApplication's organisation and application names to those of the QSettings object. The original values are restored by calling the deactivate() function or on object destruction.
+The detection of many devices depends on settings that are accessed programmatically using the QSettings class and the constants in the QZSettings namespace. The TestSettings class stores a QSettings object with what is intended to be a unique application and organisation name, to keep the configuration it represents separate from others in the system. It also makes the stored QSettings object the default by setting the QCoreApplication's organisation and application names to those of the QSettings object. The original values are restored by calling the deactivate() function or on object destruction.
 
 i.e. a test will 
 * apply a configuration from a TestSettings object
@@ -93,6 +93,19 @@ RegisterNewDeviceTestData(DeviceIndex::DomyosBike)
 ```
 
 This set of instructions adds a valid device name, and an invalid one. Various overloads of these methods, other methods, and other members of the comparison enumeration provide other capabilities for specifying test data. If you add a valid device name that says the name should start with a value, additional names will be added automatically to the valid list with additional characters to test that it is in fact a "starts with" relationship. Also, valid and invalid names will be generated based on whether the comparison is case sensitive or not.
+
+For example, the CSC as bike scenario contains this condition:
+
+```
+(b.name().toUpper().startsWith(QStringLiteral("BGYM")) && b.name().length() == 8))
+```
+for this you can specify 
+```
+	...
+	->acceptDeviceName("BGYM",DeviceNameComparison::StartsWithIgnoreCase, 8)
+	... 
+```
+to specify that the name should start with "BGYM" (ignoring case) and be 8 characters long, instructing the test framework to also generate tests against invalid lengths.
 
 ### Configuration Settings
 

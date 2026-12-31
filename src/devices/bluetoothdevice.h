@@ -6,11 +6,13 @@
 #include "metric.h"
 #include "qzsettings.h"
 #include "ergtable.h"
+#include "workoutreplay.h"
 
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QBluetoothDeviceInfo>
 #include <QDateTime>
 #include <QGeoCoordinate>
+#include <QMap>
 #include <QObject>
 #include <QTimer>
 
@@ -58,10 +60,25 @@ class bluetoothdevice : public QObject {
 
     ~bluetoothdevice() override;
 
+    struct VirtualTreadmillControl {
+        bool enabled = false;
+        QByteArray speedRange;
+        QByteArray inclineRange;
+    };
+    // Opt-in FTMS forwarding and six-byte FTMS range values; disabled for existing drivers.
+    virtual VirtualTreadmillControl virtualTreadmillControl() const { return {}; }
+
     /**
      * @brief currentHeart Gets a metric object for getting and setting the current heart rate. Units: beats per minute
      */
     virtual metric currentHeart();
+
+    /**
+     * @brief unusedDeviceHeart The last heart rate the device sent while a heart rate belt is selected, so it was not
+     * used; 0 when it sent none within withinMs, or with heart_ignore_builtin on. Offered when the belt is not found
+     * or sends nothing (homeform::offerMachineHeartRate()). Unit: beats per minute
+     */
+    int unusedDeviceHeart(qint64 withinMs = 3000) const;
 
     /**
      * @brief currentSpeed Gets a metric object for getting and setting the speed. Units: km/h
@@ -165,6 +182,34 @@ class bluetoothdevice : public QObject {
      */
     virtual bool connected();
 
+    enum ConnectionChange { ConnectionUnchanged, ConnectionLost, ConnectionBack };
+
+    /**
+     * @brief trackConnection Tells when the connection is lost during a workout, called once a second. The metrics
+     * keep their last values: the drivers send the current speed together with a new incline, so a zero here could
+     * stop the belt when the connection is back. Only what is counted and recorded from them stops.
+     * @param connected The device is connected now.
+     * @param workoutRunning The workout is neither paused nor stopped.
+     * @param nowMs The time in milliseconds.
+     */
+    ConnectionChange trackConnection(bool connected, bool workoutRunning, qint64 nowMs);
+
+    /**
+     * @brief connectionLost True from ConnectionLost to ConnectionBack: the metrics are the last ones received.
+     */
+    bool connectionLost() const { return m_connectionLost; }
+
+    /**
+     * @brief setLiveSensors Tells which metrics come from a sensor that is connected on its own: they are recorded
+     * also while the connection to the machine is lost. To be called before trackConnection().
+     */
+    void setLiveSensors(bool speed, bool cadence, bool power);
+    bool recordsSpeed() const { return !m_connectionLost || m_liveSpeed; }
+    bool recordsCadence() const { return !m_connectionLost || m_liveCadence; }
+    bool recordsPower() const { return !m_connectionLost || m_livePower; }
+
+    static constexpr qint64 CONNECTION_LOST_MS = 10000;
+
     /**
      * @brief currentResistance Gets a metric object to get or set the currently requested resistance.
      * Expected range: 0 to maxResistance()
@@ -204,6 +249,33 @@ class bluetoothdevice : public QObject {
     virtual double averageAzimuthNext300m() { return azimuthAvgNext300m; }
 
     /**
+     * @brief setMapStart Sets the position shown on the map until the training program sends the first one, which it
+     * does only when the equipment moves, unless continuous_moving is on. The map only: the video, the FIT file,
+     * MQTT, OSC and the workout message of the templates keep reading currentCordinate(). An invalid position
+     * removes it.
+     * @param p The coordinates.
+     * @param azimuth The azimuth. Units: degrees (? = North)
+     * @param avgAzimuthNext300Meters The average azimuth for the next 300m. Units: degrees (? = North)
+     */
+    void setMapStart(QGeoCoordinate p, double azimuth, double avgAzimuthNext300Meters);
+
+    /**
+     * @brief mapCoordinate Gets the position for the map: the one of setMapStart(), or currentCordinate() without it.
+     */
+    QGeoCoordinate mapCoordinate();
+
+    /**
+     * @brief mapAzimuth Gets the azimuth that goes with mapCoordinate(). Units: degrees (? = North)
+     */
+    double mapAzimuth();
+
+    /**
+     * @brief mapAverageAzimuthNext300m Gets the average azimuth for the next 300m that goes with mapCoordinate().
+     * Units: degrees (? = North)
+     */
+    double mapAverageAzimuthNext300m();
+
+    /**
      * @brief setAverageAzimuthNext300m Sets the average azimuth for the next 300m.
      * @param azimuth The azimuth. Units: degrees (? = North)
      */
@@ -232,11 +304,16 @@ class bluetoothdevice : public QObject {
 
     /**
      * @brief wattsMetricforUi Show the wattage applying averaging in case the user requested this.  Units: watts
+     * While paused it returns 0 unless instant_power_on_pause is enabled: update_metrics() zeroes m_watt on pause,
+     * but drivers that read the power from the device packets write it back on every packet, so the raw value
+     * alternates between 0 and the real power.
      */
     double wattsMetricforUI() {
         QSettings settings;
-        if (paused && settings.value(QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause).toBool()) {
-            return wattsMetric().value();
+        if (paused) {
+            if (settings.value(QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause).toBool())
+                return wattsMetric().value();
+            return 0;
         }
         bool power3s = settings.value(QZSettings::power_avg_3s, QZSettings::default_power_avg_3s).toBool();
         bool power5s = settings.value(QZSettings::power_avg_5s, QZSettings::default_power_avg_5s).toBool();
@@ -268,6 +345,40 @@ class bluetoothdevice : public QObject {
      * @brief clearStats Clear the statistics.
      */
     virtual void clearStats();
+
+    /**
+     * @brief workoutState The totals and averages of the workout, by name, to continue it after a restart of QZ.
+     */
+    virtual QMap<QString, metric::State> workoutState();
+
+    /**
+     * @brief workoutCounters The raw values of the totals now: the baseline for resumeWorkout().
+     */
+    QMap<QString, double> workoutCounters();
+
+    /**
+     * @brief resumeWorkout Adds the totals and averages of an interrupted workout to the one under way.
+     * @param state workoutState() of the interrupted workout.
+     * @param baseline workoutCounters() at the start of the one under way.
+     */
+    void resumeWorkout(const QMap<QString, metric::State> &state, const QMap<QString, double> &baseline);
+
+    /**
+     * @brief dropResumedWorkout Takes the interrupted workout out of the totals and averages: called before
+     * clearStats() when the next workout starts, clearStats() of some equipment keeps a few of them.
+     */
+    void dropResumedWorkout();
+
+    /**
+     * @brief isContinuedWorkout resumeWorkout() was called for the workout under way.
+     */
+    bool isContinuedWorkout() const { return continuesWorkout; }
+
+    /**
+     * @brief holdResumedWorkout Keeps the totals at those of the interrupted workout: called until it is started,
+     * the console may send its own totals meanwhile.
+     */
+    void holdResumedWorkout(const QMap<QString, metric::State> &state);
 
     /**
      * @brief bluetoothDevice The bluetooth device information.
@@ -496,6 +607,7 @@ class bluetoothdevice : public QObject {
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F
     metric HeatStrainIndex;      // Heat Strain Index (0-25.4, scaled by 10)
+    bool CoreTemperatureCelsius = true; // Unit of the two temperatures above, as the CORE sensor reports it
 
     /**
      * @brief HRV Heart Rate Variability metric (RMSSD). Unit: milliseconds
@@ -523,6 +635,7 @@ class bluetoothdevice : public QObject {
     virtual void coreBodyTemperature(double coreBodyTemperature);
     virtual void skinTemperature(double skinTemperature);
     virtual void heatStrainIndex(double heatStrainIndex);
+    virtual void coreTemperatureCelsius(bool celsius);
     virtual void inclinationSensor(double grade, double inclination);
     virtual void changeResistance(resistance_t res);
     virtual void changePower(int32_t power);
@@ -546,6 +659,14 @@ class bluetoothdevice : public QObject {
     void verticalOscillationChanged(double verticalOscillation);
 
   protected:
+    /**
+     * @brief replayWorkout For the fake devices: the next elapsedMs of the workout replayed from the history.
+     * Sets power, cadence, speed and heart rate from its file; a pause and the end of the replay set zeros.
+     * @param sample The second of the file, a field that is not in the file is negative.
+     * @return INACTIVE: there is no replay, nothing was set.
+     */
+    WorkoutReplay::State replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample);
+
     /**
      * @brief Mode of operation for the virtual device with the bluetoothdevice object.
      */
@@ -573,6 +694,42 @@ class bluetoothdevice : public QObject {
     bool hasVirtualDevice();
 
     QLowEnergyController *m_control = nullptr;
+
+    /**
+     * @brief connectBackLater Reconnects m_control 1 s later, if it is still unconnected then.
+     * Called from the UnconnectedState handler instead of m_control->connectToDevice(): with the phone's
+     * Bluetooth off, Android refuses the connection inside connectToDevice() itself, the handler runs
+     * again from there, and the nested retries overflowed the stack (StackOverflowError in
+     * QtBluetoothLE.connect). Retrying every second also reconnects once Bluetooth is back on.
+     */
+    void connectBackLater();
+
+    struct WorkoutMetric {
+        metric *m;
+        metric::ResumeKind kind;
+    };
+    /**
+     * @brief workoutMetrics The metrics a workout is continued with, by the name they have in the snapshot file.
+     * Not here: the values calculated from these (calories from the heart rate, active calories, weight loss).
+     */
+    virtual QMap<QString, WorkoutMetric> workoutMetrics();
+
+    /**
+     * @brief workoutResumed The metrics have just taken in the interrupted workout: for what is kept beside them.
+     */
+    virtual void workoutResumed(const QMap<QString, metric::State> &state) { Q_UNUSED(state); }
+
+    bool continuesWorkout = false;
+    // the average heart rate of the interrupted workout, 0 without one: for the part of hrKCal that is its own
+    double interruptedHeartRate = 0;
+
+    // activeKCal, and its part of the interrupted workout, from the total calories shown
+    void setActiveCalories(metric &total, double seconds);
+
+    // adds to the elapsed time; motion: see motionCounts()
+    void addElapsed(double seconds, bool motion);
+    // the elapsed time in which KCal has been counted too
+    double countedSeconds() { return elapsed.counted(); }
 
     /**
      * @brief elapsed A metric object to get and set the elapsed time for the session. Units: seconds
@@ -617,6 +774,7 @@ class bluetoothdevice : public QObject {
      */
     metric Heart;
     bool heartRateFromHealthKit = false;
+    quint64 healthKitHeartUpdateSequence = 0;
 
     /**
      * @brief HRV Heart Rate Variability (RMSSD). Unit: milliseconds
@@ -740,6 +898,13 @@ class bluetoothdevice : public QObject {
     quint64 coordinateTS = 0;
 
     /**
+     * @brief mapStart, mapStartAzimuth, mapStartAzimuthAvgNext300m See setMapStart(). Invalid when not in use.
+     */
+    QGeoCoordinate mapStart;
+    double mapStartAzimuth = 0;
+    double mapStartAzimuthAvgNext300m = 0;
+
+    /**
      * @brief coordinateOdometer ???. Unit: ???
      */
     double coordinateOdometer = 0;
@@ -837,13 +1002,28 @@ class bluetoothdevice : public QObject {
 
     /**
      * @brief update_hr_from_external Updates heart rate from Garmin Companion App or Apple Watch
+     * @param updateHeart false keeps the current heart rate (the device sent a recent one): on iOS the workout values
+     * are still sent to the watch, nothing else is done.
+     * Virtual only so that the regression tests can stand in for the platform sources (Wear OS, Apple Watch, Garmin),
+     * which are not built on Linux.
      */
-    void update_hr_from_external();
+    virtual void update_hr_from_external(bool updateHeart = true);
+
+    /**
+     * @brief updateHeartFromDeviceOrExternal Sets the heart rate at the end of a notification when no BLE heart rate
+     * belt is selected: the device value, or the external one (update_hr_from_external()).
+     * Devices that send their heart rate only in some packets call it on every packet: a packet without it (0) keeps
+     * a device value received in the last 3 seconds instead of replacing it with the external one (a watch, or 0
+     * when there is no watch). With Ignore built-in HR the external source is always used.
+     * @param deviceHeart The heart rate in this packet, 0 when the packet has none. Unit: beats per minute
+     */
+    void updateHeartFromDeviceOrExternal(double deviceHeart);
 
     /**
      * @brief update_ios_live_activity Updates iOS Live Activity with throttling (max 1 update per second)
      */
     void update_ios_live_activity();
+    bool heartRateIsFromHealthKit();
 
     /**
      * @brief calculateMETS Calculate the METS (Metabolic Equivalent of Tasks)
@@ -872,9 +1052,42 @@ class bluetoothdevice : public QObject {
     VIRTUAL_DEVICE_MODE virtualDeviceMode = VIRTUAL_DEVICE_MODE::NONE;
     virtualdevice *virtualDevice = nullptr;
 
+    // see trackConnection()
+    bool m_wasConnected = false;
+    bool m_connectionLost = false;
+    bool m_connectionBack = false;
+    bool m_idleWhileLost = false; // paused or stopped since the machine is missing
+    bool m_workoutRan = false;    // at the last trackConnection()
+    qint64 m_notConnectedSince = -1;
+    bool m_liveSpeed = false;
+    bool m_liveCadence = false;
+    bool m_livePower = false;
+
+  protected:
+    virtual void holdCounters(bool on);
+    // a sensor counts for the machine that is lost
+    bool liveSpeed() const { return m_liveSpeed && !m_idleWhileLost; }
+    bool liveCadence() const { return m_liveCadence && !m_idleWhileLost; }
+    // False while the connection is lost, and once after it is back: many drivers don't call update_metrics() without
+    // a connection, so the first call after it covers the whole interruption.
+    bool motionCounts();
+
+  private:
+    // a connectBackLater() retry is already scheduled
+    bool connectBackPending = false;
+
   protected:
     // useful to understand if a power sensor device for treadmill, it's a real one like the stryd or it's a dumb one like the runpod from Zwift
     bool powerReceivedFromPowerSensor = false;
+
+    // Keeps a device heart rate dropped because a belt is selected, for unusedDeviceHeart(); 0 or 0xFF (no heart
+    // rate in the packet) changes nothing. Heart itself is not touched.
+    void rememberUnusedDeviceHeart(double deviceHeart);
+    double lastUnusedDeviceHeart = 0;
+    qint64 lastUnusedDeviceHeartMs = 0;
+
+    // Time (ms) of the last non-zero device heart rate set by updateHeartFromDeviceOrExternal().
+    qint64 lastDeviceHeartRateMs = 0;
 };
 
 #endif // BLUETOOTHDEVICE_H

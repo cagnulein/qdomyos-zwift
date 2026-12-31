@@ -8,6 +8,7 @@
 #include <QDateTime>
 #include <QMap>
 #include <algorithm>
+#include "qzclock.h"
 #include "qzsettings.h"
 
 struct ergDataPoint {
@@ -86,15 +87,16 @@ class ergTable : public QObject {
         loadSettings();
     }
 
-    ~ergTable() {
-        saveSettings();
-    }
+    // No save here: every change is already saved when it happens. Every bluetoothdevice owns an
+    // ergTable (heart rate belts and sensors too), so saving in the destructor let a copy loaded at
+    // startup overwrite the points the bike learned during the session.
+    ~ergTable() {}
 
     void reset() {
         wattageData.clear();
         consolidatedData.clear();
         lastResistanceValue = 0xFFFF;
-        lastResistanceTime = QDateTime::currentDateTime();
+        lastResistanceTime = QZClock::currentDateTime();
 
         // Clear the settings completely
         QSettings settings;
@@ -105,11 +107,11 @@ class ergTable : public QObject {
     void collectData(uint16_t cadence, uint16_t wattage, uint16_t resistance, bool ignoreResistanceTiming = false) {
         if (resistance != lastResistanceValue) {
             qDebug() << "resistance changed";
-            lastResistanceTime = QDateTime::currentDateTime();
+            lastResistanceTime = QZClock::currentDateTime();
             lastResistanceValue = resistance;
         }
 
-        if (lastResistanceTime.msecsTo(QDateTime::currentDateTime()) < 1000 && !ignoreResistanceTiming) {
+        if (lastResistanceTime.msecsTo(QZClock::currentDateTime()) < 1000 && !ignoreResistanceTiming) {
             qDebug() << "skipping collecting data due to resistance changing too fast";
             return;
         }
@@ -272,7 +274,7 @@ class ergTable : public QObject {
     QList<ergDataPoint> consolidatedData;
     uint16_t lastResistanceValue = 0xFFFF;
     uint16_t cadenceResistanceBandStep = 0;
-    QDateTime lastResistanceTime = QDateTime::currentDateTime();
+    QDateTime lastResistanceTime = QZClock::currentDateTime();
 
     void updateDataTable(const CadenceResistancePair& pair) {
         uint16_t medianWattage = wattageData[pair].getMedian();
@@ -281,6 +283,11 @@ class ergTable : public QObject {
         for (int i = consolidatedData.size() - 1; i >= 0; --i) {
             if (consolidatedData[i].cadence == pair.cadence &&
                 consolidatedData[i].resistance == pair.resistance) {
+                // This runs on every metrics update once a pair has enough samples; when the median
+                // did not move there is nothing to update, and rewriting the settings file would
+                // only cost I/O on the main thread.
+                if (consolidatedData[i].wattage == medianWattage)
+                    return;
                 consolidatedData.removeAt(i);
                 break;
             }
@@ -288,6 +295,7 @@ class ergTable : public QObject {
 
         // Add new point
         consolidatedData.append(ergDataPoint(pair.cadence, medianWattage, pair.resistance));
+
         qDebug() << "Added/Updated point:"
                  << "C:" << pair.cadence
                  << "W:" << medianWattage

@@ -125,6 +125,12 @@ void chronobike::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+double chronobike::cadenceFromPacket(const QByteArray &packet) {
+    if (packet.length() < 10)
+        return 0.0;
+    return ((uint16_t)((uint8_t)packet.at(8)) + ((uint16_t)((uint8_t)packet.at(9)) << 8)) / 10.0;
+}
+
 void chronobike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -147,7 +153,7 @@ void chronobike::characteristicChanged(const QLowEnergyCharacteristic &character
     if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
             .toString()
             .startsWith(QStringLiteral("Disabled"))) {
-        Cadence = ((uint8_t)newValue.at(8)) / 2;
+        Cadence = cadenceFromPacket(newValue);
     }
     if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = ((double)((uint16_t)((uint8_t)newValue.at(6)) + ((uint16_t)((uint8_t)newValue.at(7)) << 8))) / 100.0;
@@ -158,12 +164,9 @@ void chronobike::characteristicChanged(const QLowEnergyCharacteristic &character
     }
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -391,6 +394,6 @@ void chronobike::controllerStateChanged(QLowEnergyController::ControllerState st
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         // initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }

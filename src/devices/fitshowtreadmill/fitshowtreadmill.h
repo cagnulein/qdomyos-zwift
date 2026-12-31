@@ -26,6 +26,11 @@
 #include <QDateTime>
 #include <QObject>
 
+#include <cmath>
+
+#include "fitshowadvertisement.h"
+#include "fitshowstartspeedgate.h"
+#include "fitshowstopcommand.h"
 #include "treadmill.h"
 #include "virtualdevices/virtualtreadmill.h"
 
@@ -44,8 +49,6 @@
 #define FITSHOW_CONTROL_TARGET_OR_RUN 2
 #define FITSHOW_CONTROL_READY_OR_START 1
 #define FITSHOW_CONTROL_USER 0
-#define FITSHOW_CONTROL_STOP 3
-#define FITSHOW_CONTROL_PAUSE 6
 #define FITSHOW_DATE_NOT_SUPPORT ""
 #define FITSHOW_TREADMILL_SPORT_ID 0
 #define FITSHOW_INFO_MODEL 0
@@ -69,7 +72,6 @@
 #define FITSHOW_STATUS_ERROR 5
 #define FITSHOW_STATUS_SAFETY 6
 #define FITSHOW_STATUS_STUDY 7
-#define FITSHOW_STATUS_PAUSED 10
 #define FITSHOW_DATA_SPORT 0
 #define FITSHOW_DATA_INFO 1
 #define FITSHOW_DATA_SPEED 2
@@ -83,13 +85,28 @@ class fitshowtreadmill : public treadmill {
                      double forceInitSpeed = 0.0, double forceInitInclination = 0.0);
     virtual ~fitshowtreadmill();
     bool connected() override;
+    void stop(bool pause) override;
+    void changeSpeed(double speed) override;
     bool autoPauseWhenSpeedIsZero() override;
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     double minStepInclination() override;
 
   private:
+    friend class FitShowTreadmillFeedbackTest;
+    friend class ConnectionLostTestAccess;
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
-    void forceSpeedOrIncline(double requestSpeed, double requestIncline);
+    void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
+    void cancelPendingStartTarget(const QString &reason);
+    bool supportsFsPauseV11() const;
+    bool useFsResumeV11() const;
+    void queueStartCommand(bool resumeV11);
+    void startTape();
+    void expireFsResumeStart(qint64 now);
+    void discardQueuedFsControl(uint8_t command);
+    void queueStopOrPause(bool pauseRequested);
+    void clearFsResume();
+    void expireFsPause(qint64 now);
+    bool prepareFsResume();
     void btinit(bool startTape);
     void writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     bool writePayload(const uint8_t *data, uint8_t data_len, const QString &info = QString());
@@ -97,22 +114,29 @@ class fitshowtreadmill : public treadmill {
     void startDiscover();
     void sendSportData();
     void removeFromBuffer();
+    void askFitshowBikeQuestion(const QString &reason);
+    void askFitshowRowerQuestion();
     QBluetoothUuid serviceId;
     int retrySend = 0;
+    bool pauseFallbackAllowed = false;
     bool noHeartService = false;
     bool anyrun = false;
     bool truetimer = false;
     uint32_t pollDeviceTime = 200;
     bool searchStopped = false;
     uint8_t firstInit = 0;
-    double DistanceCalculated = 0;
     QByteArray lastPacket;
+    // Time (ms) of the last non-zero cadence from the RSC characteristic. It arrives in its own packet, so the cadence
+    // estimated from speed in the FitShow packet must not overwrite it while it is recent.
+    qint64 lastRscCadenceMs = 0;
     QDateTime lastTimeCharacteristicChanged;
     bool firstCharacteristicChanged = true;
     int MAX_INCLINE = 30;
     int COUNTDOWN_VALUE = 0;
     int MAX_SPEED = 300;
     int MIN_INCLINE = 0;
+    bool inclineRangeKnown = false;
+    bool inclineIgnored = false; // the last one was outside the range: the real inclination is not known
     int MIN_SPEED = 0;
     int UNIT = -100;
     int SPORT_ID;
@@ -126,6 +150,49 @@ class fitshowtreadmill : public treadmill {
     bool IS_STATUS_ERRO = false;
     bool IS_STATUS_SAFETY = false;
     bool IS_RUNNING = false;
+    FitShowStartSpeedGate m_startSpeedGate;
+    // Only restore after pause confirmation, a resume status and fresh belt motion.
+    class PhysicalResumeSpeed {
+    public:
+        void pauseRequested(double motorSpeed) {
+            cancel();
+            if (std::isfinite(motorSpeed) && motorSpeed > 0.0 && motorSpeed <= 22.0) {
+                saved = motorSpeed;
+                state = AwaitPause;
+            }
+        }
+        void statusPause() { if (state == AwaitPause) state = Paused; }
+        void statusResume(qint64 now) {
+            if (state == Paused) { state = AwaitMotion; started = now; }
+        }
+        double motion(double motorSpeed, qint64 now, bool canControl, bool otherRequest) {
+            if (state != AwaitMotion) return -1;
+            if (!canControl || otherRequest || now < started || now - started > 15000) { cancel(); return -1; }
+            if (!std::isfinite(motorSpeed) || motorSpeed <= 0.0) return -1;
+            const double result = saved;
+            cancel();
+            return result;
+        }
+        void cancel() { state = Idle; saved = -1; started = -1; }
+        bool pending() const { return state != Idle; }
+        bool awaitingMotion() const { return state == AwaitMotion; }
+    private:
+        enum State { Idle, AwaitPause, Paused, AwaitMotion } state = Idle;
+        double saved = -1;
+        qint64 started = -1;
+    };
+    PhysicalResumeSpeed m_fsResume;
+    QZElapsedTimer m_fsResumeClock;
+    qint64 m_fsPauseAt = -1;
+    bool m_fsSawStopping = false;
+    bool m_fsHadPause = false;
+    bool m_fsAppResume = false;
+    bool m_fsAwaitingResumeStart = false;
+    bool m_fsResumeStartObserved = false;
+    qint64 m_fsResumeStartAt = -1;
+    qint64 m_fsV11EndResumeAt = -1;
+    qint64 m_fsRestoreSpeedAt = -1;
+    double m_fsRestoreSpeed = -1;
     int ERRNO = -1;
     int SYS_CONTROL_CMD = 0;
     int CURRENT_STATUS = 0;
@@ -142,10 +209,13 @@ class fitshowtreadmill : public treadmill {
 
     QLowEnergyService *gattCommunicationChannelService = nullptr;
     QLowEnergyService *gattCommunicationRSCService = nullptr;
+    QLowEnergyService *gattFTMSProbeService = nullptr;
+    bool fitshowBikeQuestionAsked = false;
+    bool fitshowRowerQuestionAsked = false;
     QLowEnergyCharacteristic gattWriteCharacteristic;
     QLowEnergyCharacteristic gattNotifyCharacteristic;
 
-    QDateTime lastChangedStepCount = QDateTime::currentDateTime();
+    QDateTime lastChangedStepCount = QZClock::currentDateTime();
 
     bool initDone = false;
     bool initRequest = false;
@@ -154,6 +224,9 @@ class fitshowtreadmill : public treadmill {
     bool noblepro_connected = false;
     bool fs_connected = false;
     bool tunturi_t80_connected = false;
+    bool merach_t12_connected = false;
+    QLowEnergyService *gattMerachUnlockService = nullptr;
+    QLowEnergyCharacteristic gattMerachUnlockCharacteristic;
 
     metric rawInclination;
 

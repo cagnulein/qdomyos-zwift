@@ -184,10 +184,9 @@ void ultrasportbike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     m_watt = GetWattFromPacket(newValue);
 
-    /*if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
+    if (!settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool()) {
         Speed = GetSpeedFromPacket(newValue);
-    } else*/
-    {
+    } else {
         Speed = metric::calculateSpeedFromPower(
             watts(), Inclination.value(), Speed.value(),
             fabs(now.msecsTo(Speed.lastChanged()) / 1000.0), this->speedLimit());
@@ -195,12 +194,9 @@ void ultrasportbike::characteristicChanged(const QLowEnergyCharacteristic &chara
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -256,10 +252,19 @@ void ultrasportbike::characteristicChanged(const QLowEnergyCharacteristic &chara
     }
 }
 
+// Bytes 5-6 are the console speed in 0.1 km/h (Fitness Data app); the frame has no power field,
+// so the raw value is still used as power, as before.
 double ultrasportbike::GetWattFromPacket(const QByteArray &packet) {
-    uint16_t convertedData = (packet.at(5) << 8) | packet.at(6);
+    if (packet.length() < 7) {
+        return 0.0;
+    }
+    uint16_t convertedData = ((uint8_t)packet.at(5) << 8) | (uint8_t)packet.at(6);
     double data = ((double)convertedData);
     return data;
+}
+
+double ultrasportbike::GetSpeedFromPacket(const QByteArray &packet) {
+    return GetWattFromPacket(packet) / 10.0;
 }
 
 void ultrasportbike::btinit() {
@@ -456,6 +461,6 @@ void ultrasportbike::controllerStateChanged(QLowEnergyController::ControllerStat
         lastResistanceBeforeDisconnection = Resistance.value();
         qDebug() << QStringLiteral("trying to connect back again...");
         initDone = false;
-        m_control->connectToDevice();
+        connectBackLater();
     }
 }

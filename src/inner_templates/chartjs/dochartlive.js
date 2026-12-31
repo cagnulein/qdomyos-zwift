@@ -34,9 +34,17 @@ var heartZones = [];
 var miles = 1;
 var powerChart = null;
 var watts_max = 0;
+// the raw power points of the line; the line itself is them or their trailing average
+// (Smooth Chart Lines, livesmooth.js), see pushPowerPoint
+var rawWatts = [];
+var smoothSeconds = 0;
 
 function t(key, fallback) {
     return window.qzTranslate ? window.qzTranslate(key, fallback) : fallback;
+}
+
+function powerZoneLabel(number) {
+    return t('chart.powerZoneShort', 'power z{number}').replace('{number}', number);
 }
 
 var firstElapsedTargetPower = 0;
@@ -319,6 +327,7 @@ function process_arr(arr) {
         }
     }
 
+    rawWatts = watts;
     const powerChartTop = (watts_max > ftpZones[3] * 2 ? watts_max + 10 : ftpZones[3] * 2);
     const powerZoneLabelPositions = [
         Math.round(ftpZones[0] / 2),
@@ -351,7 +360,7 @@ function process_arr(arr) {
                 backgroundColor: window.chartColors.red,
                 borderColor: window.chartColors.red,
                 cubicInterpolationMode: 'monotone',
-                data: watts,
+                data: smoothTrailing(watts, smoothSeconds),
                 fill: false,
                 pointRadius: 0,
                 borderWidth: 2,
@@ -475,11 +484,13 @@ function process_arr(arr) {
                         display: false,
                         text: 'Time'
                     },
+                    afterBuildTicks: timeAxisTicks, // globals.js
                     ticks: {
-                        // Include a dollar sign in the ticks
                         callback: function(value, index, values) {
-                            return value !== 0 ? Math.floor(value / 3600).toString().padStart(2, "0") + ":" + Math.floor((value / 60) - (Math.floor(value / 3600) * 60)).toString().padStart(2, "0")  : "";
+                            return timeAxisLabel(value, this);
                         },
+                        // a long label (hh:mm:ss of the zoom) is skipped, not turned and cut at the bottom
+                        maxRotation: 0,
                         padding: -20,
                         //stepSize: 300,
                         align: "end",
@@ -498,13 +509,13 @@ function process_arr(arr) {
                         stepSize: 1,
                         autoSkip: false,
                         callback: value => powerZoneLabelPositions.includes(value) ?
-                            value === powerZoneLabelPositions[0] ? 'power z1' :
-                            value === powerZoneLabelPositions[1] ? 'power z2' :
-                            value === powerZoneLabelPositions[2] ? 'power z3' :
-                            value === powerZoneLabelPositions[3] ? 'power z4' :
-                            value === powerZoneLabelPositions[4] ? 'power z5' :
-                            value === powerZoneLabelPositions[5] ? 'power z6' :
-                            value === powerZoneLabelPositions[6] ? 'power z7' : undefined : undefined,
+                            value === powerZoneLabelPositions[0] ? powerZoneLabel(1) :
+                            value === powerZoneLabelPositions[1] ? powerZoneLabel(2) :
+                            value === powerZoneLabelPositions[2] ? powerZoneLabel(3) :
+                            value === powerZoneLabelPositions[3] ? powerZoneLabel(4) :
+                            value === powerZoneLabelPositions[4] ? powerZoneLabel(5) :
+                            value === powerZoneLabelPositions[5] ? powerZoneLabel(6) :
+                            value === powerZoneLabelPositions[6] ? powerZoneLabel(7) : undefined : undefined,
                         color: 'black',
                         padding: -70,
                         align: 'end',
@@ -623,8 +634,8 @@ function updateZoomRange(chartType) {
         // Update chart scale with proper tick configuration for zoom
         powerChart.options.scales.x.min = zoomStart;
         powerChart.options.scales.x.max = zoomEnd;
-        powerChart.options.scales.x.ticks.stepSize = 30; // 30 second intervals in zoom mode
-        powerChart.options.scales.x.ticks.maxTicksLimit = 6; // Limit number of ticks
+        // the ticks: timeAxisTicks of globals.js (30 s on this range); no maxTicksLimit, so that
+        // Chart.js can skip labels that do not fit (hh:mm:ss after an hour)
         powerChart.update('none');
     } else if (chartType === 'heart' && window.heartChart && window.heartChart.data.datasets[0] && window.heartChart.data.datasets[0].data) {
         // Get the latest data point time (current time)
@@ -640,8 +651,7 @@ function updateZoomRange(chartType) {
         // Update chart scale with proper tick configuration for zoom
         window.heartChart.options.scales.x.min = zoomStart;
         window.heartChart.options.scales.x.max = zoomEnd;
-        window.heartChart.options.scales.x.ticks.stepSize = 30; // 30 second intervals in zoom mode
-        window.heartChart.options.scales.x.ticks.maxTicksLimit = 6; // Limit number of ticks
+        // the ticks: timeAxisTicks of globals.js, as for the power chart above
         window.heartChart.update('none');
     }
 }
@@ -661,12 +671,21 @@ function refresh() {
     });    
 }
 
+// A new power point: to rawWatts, and to the line as it is (the line is rawWatts itself when the
+// smoothing is off) or as the trailing average with the points before it
+function pushPowerPoint(point) {
+    rawWatts.push(point);
+    if (powerChart.data.datasets[0].data !== rawWatts)
+        powerChart.data.datasets[0].data.push({x: point.x, y: trailingAverage(rawWatts, rawWatts.length - 1, smoothSeconds)});
+}
+
 function process_workout(arr) {    
     let elapsed = arr.elapsed_s + (arr.elapsed_m * 60) + (arr.elapsed_h * 3600);
     if(arr.target_power > 0) { // in order to add only metrics of the training program
         if(firstElapsedTargetPower === 0) {
             firstElapsedTargetPower = elapsed;
-            powerChart.data.datasets[0].data = [];
+            rawWatts = [];
+            powerChart.data.datasets[0].data = smoothTrailing(rawWatts, smoothSeconds);
         }
     }
 
@@ -674,21 +693,25 @@ function process_workout(arr) {
     if (arr.target_power > 0) {
         syncTrainingProgramTimeline(arr, workoutElapsed);
     }
-    powerChart.data.datasets[0].data.push({x: workoutElapsed, y: arr.watts});
+    // the connection to the equipment is lost: these are the last watts received
+    const watts = arr.watts_not_recorded ? 0 : arr.watts;
+    pushPowerPoint({x: workoutElapsed, y: watts});
     if (normalXScales.power.max !== undefined && workoutElapsed > normalXScales.power.max) {
         setNormalXScale('power', normalXScales.power.min, workoutElapsed);
         if (!isZoomedPower) {
             powerChart.options.scales.x.max = workoutElapsed;
         }
     }
-    if(watts_max < arr.watts)
-        watts_max = arr.watts;
+    if(watts_max < watts)
+        watts_max = watts;
     powerChart.update();
     refresh();
 }
 
 function dochart_init() {
-    keys_arr = ['ftp', 'miles_unit', 'age', 'heart_rate_zone1', 'heart_rate_zone2', 'heart_rate_zone3', 'heart_rate_zone4', 'heart_max_override_enable', 'heart_max_override_value']
+    // own list: dochartliveheart.js on the same page sets a global keys_arr of its own before the
+    // answer comes, and chart_smooth_lines is not in it
+    const keys_arr = ['ftp', 'miles_unit', 'age', 'heart_rate_zone1', 'heart_rate_zone2', 'heart_rate_zone3', 'heart_rate_zone4', 'heart_max_override_enable', 'heart_max_override_value', 'chart_smooth_lines']
 
     function load_training_program() {
         let el = new MainWSQueueElement({
@@ -768,6 +791,8 @@ function dochart_init() {
                     } else if (key === 'miles_unit') {
                         if(msg.content[key] === true || msg.content[key] === 'true')
                             miles = 0.621371;
+                    } else if (key === 'chart_smooth_lines') {
+                        smoothSeconds = liveSmoothWindow(msg.content[key]);
                     }
                 }
                 if(heart_max_override_enable) {
