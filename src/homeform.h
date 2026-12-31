@@ -341,6 +341,9 @@ class homeform : public QObject {
     Q_INVOKABLE void accessibilityFocus(QObject *item);
     // The children of this item have another order: VoiceOver reads them anew. iOS only, nothing elsewhere
     Q_INVOKABLE void accessibilityOrderChanged(QObject *item);
+    // For an item drawn over its sibling (z): VoiceOver takes it for the upper one too, and reads it first. iOS only,
+    // nothing elsewhere
+    Q_INVOKABLE void accessibilityStackBefore(QObject *item, QObject *sibling);
     // Rows of this ListView were moved: VoiceOver goes over them in the order of the model. iOS only, nothing elsewhere
     Q_INVOKABLE void accessibilityRowsMoved(QObject *listView);
     // Tap on the Bluetooth icon: search right away, or when Android allows it again (with a toast saying when)

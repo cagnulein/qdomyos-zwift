@@ -4244,6 +4244,27 @@ void homeform::accessibilityOrderChanged(QObject *item) {
 #endif
 }
 
+// The order of the elements in the list of the iOS plugin is apparently their z-order for iOS as well, the first one on
+// top (the message of qtbase 095604c9af), and Qt makes the list in the order of the children, without their z. With the
+// page before the panel that is drawn over it, VoiceOver left the panel after a double tap on some of its controls, for
+// an element of the page. What is drawn does not change as long as the item differs in z from the siblings it passes
+void homeform::accessibilityStackBefore(QObject *item, QObject *sibling) {
+#ifdef Q_OS_IOS
+    QQuickItem *upper = qobject_cast<QQuickItem *>(item);
+    QQuickItem *lower = qobject_cast<QQuickItem *>(sibling);
+    QQuickItem *parent = upper ? upper->parentItem() : nullptr;
+    if (!parent || !lower || lower->parentItem() != parent)
+        return;
+    const QList<QQuickItem *> before = parent->childItems();
+    upper->stackBefore(lower);
+    if (parent->childItems() != before)
+        accessibilityOrderChanged(upper);
+#else
+    Q_UNUSED(item)
+    Q_UNUSED(sibling)
+#endif
+}
+
 // A ListView keeps the item of a row that its model moves (qquicklistview.cpp v5.15.2:3585, 3626) and leaves it at its
 // old place among the children of contentItem, the order VoiceOver goes in. Qt 6.12 calls stackAfter() for the rows, but
 // only in a list with sections (qtdeclarative b9e11d14c1); other lists wait for QTBUG-140463 and QTBUG-87073. An item
