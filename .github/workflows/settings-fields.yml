@@ -18,6 +18,7 @@ on:
       - 'src/NewPageElement.qml'
       - 'src/IndicatorOnlySwitch.qml'
       - 'src/currentsetup.*'
+      - 'src/*.qrc'
       - 'src/Ui*.qml'
       - 'tools/check_settings_fields.py'
       - 'tools/check_machine_tiles.py'
@@ -56,17 +57,28 @@ jobs:
           runner=$(command -v qmltestrunner || echo /usr/lib/qt5/bin/qmltestrunner)
           "$runner" -input tst/qml
 
-      - name: Install what the settings pages are built with
+  settings-pages:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt
         run: |
+          sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends g++ make qt5-qmake qtbase5-dev qtdeclarative5-dev \
-            qtquickcontrols2-5-dev qml-module-qt-labs-settings qml-module-qt-labs-platform \
-            qml-module-qt-labs-folderlistmodel qml-module-qtquick-dialogs qml-module-qtqml
+            qtdeclarative5-dev-tools qtquickcontrols2-5-dev qml-module-qttest qml-module-qtqml qml-module-qtquick2 \
+            qml-module-qtquick-controls qml-module-qtquick-controls2 qml-module-qtquick-templates2 \
+            qml-module-qtquick-window2 qml-module-qtquick-layouts qml-module-qtquick-dialogs \
+            qml-module-qtgraphicaleffects qml-module-qt-labs-settings qml-module-qt-labs-platform \
+            qml-module-qt-labs-folderlistmodel
 
       - name: Build the test of the settings pages
         run: |
           mkdir build-pages
           cd build-pages
-          qmake ../tst/pages/pages.pro
+          $(command -v qmake || echo /usr/lib/qt5/bin/qmake) ../tst/pages/pages.pro
           make -j"$(nproc)"
 
       - name: Test the settings pages

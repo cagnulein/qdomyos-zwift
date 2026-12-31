@@ -29,11 +29,13 @@ Item {
         // The settings a driver reads for a machine whose section they do not stand in, and where they are shown for it
         readonly property var shared: [
             { key: "domyos_treadmill_distance_display", label: "Distance on Console", machine: "bike",
-              path: ["Bike Options", "Domyos Bike Options"] },
+              path: ["Bike Options", "Domyos Bike Options"],
+              home: ["Treadmill Options", "Domyos Treadmill Options"] },
             { key: "proform_hybrid_trainer_PFEL03815", label: "Proform Hybrid Trainer PFEL03815", machine: "bike",
-              path: ["Bike Options", "Proform/Norditrack Options"] },
+              path: ["Bike Options", "Proform/Norditrack Options"],
+              home: ["Elliptical Options", "Proform/Nordictrack Elliptical Options"] },
             { key: "domyos_elliptical_speed_ratio", label: "Domyos - Speed Ratio:", machine: "rower",
-              path: ["Rower Options"] }
+              path: ["Rower Options"], home: ["Elliptical Options", "Domyos Elliptical Options"], homeLabel: "Speed Ratio:" }
         ]
         // Values of the user in every group of settings a chip hides, none of them the default
         readonly property var stored: ({
@@ -80,7 +82,7 @@ Item {
         function openTiles() {
             var row = find(host.stack.currentItem, function (item) { return item.accordionContent === "settings-tiles.qml" })
             verify(row, "the row of the tiles page")
-            host.openTiles(row.pageSettings)
+            host.openPage(row)
             return settled()
         }
         function reopen() {
@@ -191,6 +193,18 @@ Item {
             tryCompare(page, "settingsSearchPending", false, 10000)
             verify(page.settingsSearchActive)
             verify(page.filteredSettings.length > 0, text)
+        }
+        // As the user does: Clear in the classic look; in the modern one the search bar stays, with a cross in the field
+        function finishSearch(page) {
+            if (!host.ui.modern) {
+                page.hideSettingsSearch()
+                return
+            }
+            if (!page.settingsSearchActive)
+                host.navigateBack()
+            verify(page.settingsSearchActive)
+            find(page, function (item) { return item.placeholderText !== undefined && item.displayText !== undefined }).clear()
+            verify(!page.settingsSearchActive)
         }
         function openResult(page, key) {
             tryVerify(function () { return page.settingsIndex !== null }, 20000)
@@ -350,11 +364,34 @@ Item {
             }
             compareValues(values(page), before, "after a change of " + setting.key)
 
-            // Its own section is on the page: not a second time
+            // Its own section is on the page: once, there, with the same value
+            var homeLabel = setting.homeLabel || setting.label
             tap(page, othersButton(page))
-            compare(shownRows(page, setting.label).length, 0)
+            openPath(page, setting.home)
+            compare(shownRows(page, homeLabel).length, 1, "in its own section")
+            if (homeLabel !== setting.label)
+                compare(shownRows(page, setting.label).length, 0)
+            var homeRow = shownRows(page, homeLabel)[0]
+            if (typeof stored[setting.key] === "boolean") {
+                compare(homeRow.checked, before[setting.key])
+                // Changed here and there by turns: each row follows the other
+                for (var turn = 0; turn < 2; turn++) {
+                    tap(page, homeRow, 25)
+                    before[setting.key] = !before[setting.key]
+                    compareValues(values(page), before, "after a change in its own section")
+                    tap(page, othersButton(page))
+                    row = shownRows(page, setting.label)[0]
+                    compare(row.checked, before[setting.key])
+                    tap(page, row, 25)
+                    before[setting.key] = !before[setting.key]
+                    tap(page, othersButton(page))
+                    compare(homeRow.checked, before[setting.key])
+                }
+            } else {
+                compare(find(homeRow.parent, function (item) { return item.savedText !== undefined }).value, before[setting.key])
+            }
             tapChip(page, "all")
-            compare(shownRows(page, setting.label).length, 0)
+            compare(shownRows(page, homeLabel).length, 1, "with All")
         }
 
         // ---- the search
@@ -388,8 +425,7 @@ Item {
             openResult(page, "ftms_rower")
             compare(filter.current, "rower")
 
-            // The search finished
-            page.hideSettingsSearch()
+            finishSearch(page)
             compare(filter.current, "rower")
             compare(filter.settings.settings_machine, saved)
         }
@@ -401,9 +437,33 @@ Item {
             search(page, "PFEL03815")
             openResult(page, "proform_hybrid_trainer_PFEL03815")
             compare(page.machineFilter.current, "all")
-            page.hideSettingsSearch()
+            finishSearch(page)
             compare(page.machineFilter.current, "bike")
             compare(page.machineFilter.settings.settings_machine, "")
+        }
+
+        // A page opened from the section of the result: back from it the section is still there
+        function test_page_over_result_data() { return looks() }
+        function test_page_over_result(data) {
+            start(data, "bike")
+            var page = openSettings()
+            search(page, "treadmill_incline_max")
+            openResult(page, "treadmill_incline_max")
+            wait(400) // revealTimer
+            var treadmill = section(page, "Treadmill Options")
+            verify(treadmill.visible)
+            var row = find(treadmill, function (item) {
+                return item.accordionContent === "settings-treadmill-inclination-override.qml"
+            })
+            host.openPage(row)
+            verify(settled() !== page)
+            host.navigateBack()
+            compare(settled(), page)
+            verify(treadmill.visible)
+            verify(page.contentItem.contentY > 0)
+            compare(page.machineFilter.settings.settings_machine, "")
+            // The next visit starts with the chip of before
+            compare(reopen().machineFilter.current, "bike")
         }
 
         function test_opened_from_outside_data() { return looks() }
@@ -437,7 +497,7 @@ Item {
             compare(settled(), page)
             verify(page.settingsSearchActive, "back brings the results")
             compare(page.machineFilter.current, "bike")
-            page.hideSettingsSearch()
+            finishSearch(page)
             compare(openTiles().machineFilter.current, "bike", "the tiles page opened by itself")
             compare(page.machineFilter.settings.settings_machine, "")
         }

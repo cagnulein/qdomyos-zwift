@@ -15,8 +15,8 @@ QtObject {
     readonly property var choice: settings.settings_machine.split("/")
     readonly property string saved: choice.length === 2 && choice[1] === own
                                     && (choice[0] === "all" || MachineTypes.kinds.indexOf(choice[0]) >= 0) ? choice[0] : ""
-    // The search opened a setting of another machine: everything is shown until the next search or another page, the
-    // choice stays saved
+    // The search opened a setting of another machine: everything is shown until back, the next search or the next visit,
+    // the choice stays saved. Not until another page opens over this one: back from it the section is still there
     property bool everything: false
     // "Show settings for other machines" at the end of the page
     property bool othersShown: false

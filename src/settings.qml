@@ -499,7 +499,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         // it. At the start of the transition - deactivated comes only at its end
         StackView.onDeactivating: pendingJump = null
         StackView.onDeactivated: {
-            machineFilter.everything = false
             if (searchReturn && !searchReturn.viaPush)
                 searchReturn = null
         }
@@ -7827,7 +7826,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings["domyos_treadmill_distance_display"]
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: settings["domyos_treadmill_distance_display"] = checked
+                                // The setting has two rows on the page, and a tap takes the binding off: put back, so
+                                // that each of them follows the other
+                                onClicked: { settings["domyos_treadmill_distance_display"] = checked; checked = Qt.binding(function () { return settings["domyos_treadmill_distance_display"] }) }
                             }
                             RowLayout {
                                 spacing: 10
@@ -7979,7 +7980,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings["proform_hybrid_trainer_PFEL03815"]
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings["proform_hybrid_trainer_PFEL03815"] = checked; window.settings_restart_to_apply = true; }
+                                onClicked: { settings["proform_hybrid_trainer_PFEL03815"] = checked; checked = Qt.binding(function () { return settings["proform_hybrid_trainer_PFEL03815"] }); window.settings_restart_to_apply = true; }
                             }
                             RowLayout {
                                 spacing: 10
@@ -15506,7 +15507,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.domyos_treadmill_distance_display
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: settings.domyos_treadmill_distance_display = checked
+                                // Shown in Domyos Bike Options too: see there
+                                onClicked: { settings.domyos_treadmill_distance_display = checked; checked = Qt.binding(function () { return settings.domyos_treadmill_distance_display }) }
                             }
 
                             IndicatorOnlySwitch {
@@ -17149,7 +17151,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.proform_hybrid_trainer_PFEL03815
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                onClicked: { settings.proform_hybrid_trainer_PFEL03815 = checked; window.settings_restart_to_apply = true; }
+                                // Shown in the Proform/Norditrack Options of the bikes too: see there
+                                onClicked: { settings.proform_hybrid_trainer_PFEL03815 = checked; checked = Qt.binding(function () { return settings.proform_hybrid_trainer_PFEL03815 }); window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
                                 text: "Nordictrack C7.5"

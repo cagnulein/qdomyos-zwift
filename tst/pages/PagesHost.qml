@@ -133,8 +133,8 @@ Item {
 
     // As the drawer and the hint of an iConsole console do
     function openSettings() { return stackView.push("settings.qml") }
-    // As its row on the settings page does (NewPageElement.qml)
-    function openTiles(settings) { return stackView.push("settings-tiles.qml", { settings: settings }) }
+    // As the row of a page on the settings page does (NewPageElement.qml)
+    function openPage(row) { return stackView.push(row.accordionContent, { settings: row.pageSettings }) }
 
     // navigateBack() of main.qml: the reminder to save the profile is asked for before the page is gone
     property bool reminded: false
