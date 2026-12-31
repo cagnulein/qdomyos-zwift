@@ -51,6 +51,15 @@ class trxappgateusbtreadmill : public treadmill {
     static FlowFitnessMetrics flowFitnessMetricsFromPacket(const QByteArray &packet);
     static bool isFlowFitnessDeviceName(const QString &deviceName);
 
+    // What an iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) says it is in its answer F0 B0 <client> <meter> <sum>
+    // to the first F0 A0. The iConsole+ app picks the type only from this meter ID and can't tell a bike from an
+    // elliptical either. Only the answers seen in the logs of the issues give a hint: 01 (bikes and ellipticals)
+    // and C8 (bikes); D3 is a treadmill, anything else is left alone
+    enum ConsoleTypeHint { NoConsoleTypeHint = 0, BikeOrEllipticalConsole = 1, BikeConsole = 2 };
+    static ConsoleTypeHint consoleTypeHint(const QByteArray &frame, const QString &deviceName);
+    // Toorx FTMS Bike takes only TOORX and ICONSOLE+ names: an I-CONSOLE+ console doesn't connect with it
+    static bool consoleTypeHintOffersFtms(const QString &deviceName);
+
   private:
     static double GetSpeedFromPacket(const QByteArray &packet);
     static double GetInclinationFromPacket(const QByteArray &packet);
@@ -82,6 +91,7 @@ class trxappgateusbtreadmill : public treadmill {
     bool initDone = false;
     bool initRequest = false;
     bool readyToStart = false;
+    bool consoleTypeHintSent = false;
 
     typedef enum TYPE { TRXAPPGATE = 0, IRUNNING = 1, REEBOK = 2, DKN = 3, DKN_2 = 4, IRUNNING_2 = 5, ADIDAS = 6, REEBOK_2 = 7, DKN_3 = 8, FLOW_FITNESS = 9 } TYPE;
     TYPE treadmill_type = TRXAPPGATE;
@@ -90,6 +100,8 @@ class trxappgateusbtreadmill : public treadmill {
     void disconnected();
     void debug(QString string);
     void packetReceived();
+    // once, for a hint that QZ connected a bike or an elliptical as a treadmill
+    void consoleTypeHintFound(int hint, const QString &deviceName);
 
   public slots:
     void deviceDiscovered(const QBluetoothDeviceInfo &device);

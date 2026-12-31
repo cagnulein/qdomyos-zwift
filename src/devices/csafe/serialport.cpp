@@ -36,8 +36,11 @@ bool Serialport::isOpen() const {
 
 int Serialport::closePort() {
 #ifdef WIN32
-    if(devicePort != INVALID_HANDLE_VALUE)
-        return (int)!CloseHandle(devicePort);
+    if (devicePort == INVALID_HANDLE_VALUE)
+        return 0; // not open yet: CsafeRunnerThread::run() closes the port before it opens it for the first time
+    const int rc = (int)!CloseHandle(devicePort);
+    devicePort = INVALID_HANDLE_VALUE;
+    return rc;
 #elif defined(Q_OS_ANDROID)
     bufRX.clear();
     androidPortOpen = false;
@@ -214,7 +217,7 @@ int Serialport::openPort() {
     deviceSettings.fOutxCtsFlow = FALSE; // TRUE;
 
     if (SetCommState(devicePort, &deviceSettings) == false) {
-        CloseHandle(devicePort);
+        closePort();
         return -1;
     }
 

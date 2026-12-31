@@ -76,6 +76,34 @@ let forwardedTreadmillFTMSFeatures = Data([0x0d, 0x14, 0x00, 0x00, 0x03, 0x00, 0
     }
 }
 
+let wahooRunServiceUUID = CBUUID(string: "A026EE0E-0A7D-4AB3-97FA-F1500F9FEB8B")
+let wahooRunNotifyUUID = CBUUID(string: "A026E03D-0A7D-4AB3-97FA-F1500F9FEB8B")
+let wahooRunWriteUUID = CBUUID(string: "A026E03E-0A7D-4AB3-97FA-F1500F9FEB8B")
+
+// Wahoo Run grade is a signed little-endian value in hundredths of a percent.
+func wahooRunGrade(_ data: Data) -> Int16? {
+    let bytes = Array(data)
+    guard bytes.count >= 3, bytes[0] == 0x11 else { return nil }
+    return Int16(bitPattern: UInt16(bytes[1]) | (UInt16(bytes[2]) << 8))
+}
+
+// The forwarding queue already serializes FTMS simulation commands with Stop.
+func wahooRunSimulationCommand(_ grade: Int16) -> Data {
+    let bits = UInt16(bitPattern: grade)
+    return Data([0x11, 0, 0, UInt8(bits & 0xff), UInt8(bits >> 8), 0, 0])
+}
+
+func makeWahooRunService() -> CBMutableService {
+    let service = CBMutableService(type: wahooRunServiceUUID, primary: true)
+    let notify = CBMutableCharacteristic(type: wahooRunNotifyUUID,
+        properties: [.read, .writeWithoutResponse, .notify], value: nil,
+        permissions: [.readable, .writeable])
+    let write = CBMutableCharacteristic(type: wahooRunWriteUUID,
+        properties: [.writeWithoutResponse, .indicate], value: nil, permissions: [.writeable])
+    service.characteristics = [notify, write]
+    return service
+}
+
 // Used only when a physical treadmill opts into raw FTMS forwarding.
 final class TreadmillControlPointWriteQueue {
   private var writes: [Data] = []
@@ -265,6 +293,9 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
             self.peripheralManager.add(FitnessMachineService)
         }
         
+        // Keep the existing advertisement unchanged; clients discover this service after pairing.
+        self.peripheralManager.add(makeWahooRunService())
+
         self.rscService = CBMutableService(type: RSCServiceUuid, primary: true)
         
         let rscFeatureProperties: CBCharacteristicProperties = [.read]
@@ -340,6 +371,30 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
   }
   
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        if let request = requests.first, request.characteristic.uuid == wahooRunWriteUUID {
+            // Do not apply a partial batch of physical control writes.
+            guard requests.count == 1, request.offset == 0, let data = request.value else {
+                peripheral.respond(to: request, withResult: .invalidAttributeValueLength)
+                return
+            }
+            guard let grade = wahooRunGrade(data) else {
+                peripheral.respond(to: request, withResult: data.count < 3 ? .invalidAttributeValueLength : .requestNotSupported)
+                SwiftDebug.qtDebug("virtualtreadmill_zwift: Wahoo Run rejected malformed write")
+                return
+            }
+            if forwardControlPointWrites {
+                let result = controlPointWrites.enqueue(wahooRunSimulationCommand(grade))
+                peripheral.respond(to: request, withResult: result)
+                guard result == .success else { return }
+            } else {
+                CurrentSlope = Double(grade)
+                lastCurrentSlope = UInt64(Date().timeIntervalSince1970)
+                peripheral.respond(to: request, withResult: .success)
+            }
+            connected = true
+            SwiftDebug.qtDebug("virtualtreadmill_zwift: Wahoo Run received grade \(Double(grade) / 100.0)%")
+            return
+        }
         if forwardControlPointWrites {
             for request in requests {
                 guard request.characteristic == FitnessMachineControlPointCharacteristic,
@@ -410,6 +465,11 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
     }
     
   func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
+    if request.characteristic.uuid == wahooRunNotifyUUID {
+      request.value = Data()
+      peripheral.respond(to: request, withResult: .success)
+      return
+    }
     if request.characteristic == self.heartRateCharacteristic {
       request.value = self.calculateHeartRate()
       self.peripheralManager.respond(to: request, withResult: .success)
