@@ -164,6 +164,7 @@ class ftmsbike : public bike {
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
     friend class FtmsBikeSimulationReplayTestAccess;
+    friend class FirstCrankPacketTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
     StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
                                                                bool replayAllowed, double &grade);
@@ -374,7 +375,9 @@ class ftmsbike : public bike {
     QTimer *writeTimeoutTimer = nullptr;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
 
 #ifdef Q_OS_IOS

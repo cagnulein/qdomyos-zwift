@@ -2,6 +2,8 @@
 
 #include "Tools/testsettings.h"
 #include "devices/cycleopsphantombike/cycleopsphantombike.h"
+#include "devices/ftmsbike/ftmsbike.h"
+#include "devices/npecablebike/npecablebike.h"
 #include "devices/wahookickrsnapbike/wahookickrsnapbike.h"
 
 // A trainer counts the turns of the crank from the moment it is switched on. The first packet after the connection has
@@ -15,6 +17,13 @@ class FirstCrankPacketTestAccess {
     }
     static void receive(cycleopsphantombike &device, const char *hex) {
         device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::CyclingPowerMeasurement), QByteArray::fromHex(hex));
+    }
+    static void receive(ftmsbike &device, const char *hex) {
+        device.THINK_X = true;
+        device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::CyclingPowerMeasurement), QByteArray::fromHex(hex));
+    }
+    static void receive(npecablebike &device, const char *hex) {
+        device.processCharacteristic(QBluetoothUuid(quint16(0x2A5B)), QByteArray::fromHex(hex));
     }
     template <class Device> static void silence(Device &device, int seconds) {
         device.lastRevsChanged = device.lastRevsChanged.addSecs(-seconds);
@@ -45,7 +54,7 @@ class FirstCrankPacketTest : public ::testing::Test {
         EXPECT_NEAR(device.currentSpeed().value(), cadence * 0.33, 0.001) << what;
     }
 
-    // the same turns for both: 7380 at 3276 ticks
+    // the turns of the first packet, then the same steps for all the drivers
     template <class Device> void ride(Device &device, const char *(&packets)[7]) {
         expect(device, packets[0], 0, "first packet");
         expect(device, packets[0], 0, "the same again");
@@ -78,6 +87,29 @@ TEST_F(FirstCrankPacketTest, CycleOpsPhantom) {
     const char *packets[] = {"20000000d41ccc0c", "20000000d51ccc10", "20000000d61cccb0",
                              "20000000d71cccb4", "20000000d81ccccc", "20000000d91cccd0", "200000003d1dcce8"};
     ride(device, packets);
+}
+
+// ftmsbike takes the cadence of the THINK X from the power packet
+TEST_F(FirstCrankPacketTest, ThinkX) {
+    ftmsbike device(false, false, 4, 1.0);
+    const char *packets[] = {"20000000d41ccc0c", "20000000d51ccc10", "20000000d61cccb0",
+                             "20000000d71cccb4", "20000000d81ccccc", "20000000d91cccd0", "200000003d1dcce8"};
+    ride(device, packets);
+}
+
+// #5867, an ICG IC6: the first packet is the one of the log, QZ had 726 rpm and 240 km/h. The others count on
+TEST_F(FirstCrankPacketTest, NpeCable) {
+    npecablebike device(false, false);
+    const char *packets[] = {"029c008d33", "029d008d37", "029e008dd7", "029f008ddb",
+                             "02a0008df3", "02a1008df7", "0205018d0f"};
+    ride(device, packets);
+}
+
+// A sensor of the wheel for the cadence: 32 bits
+TEST_F(FirstCrankPacketTest, NpeCableOnlyTheWheel) {
+    npecablebike device(false, false);
+    expect(device, "01701101000004", 0, "70000 turns: the first packet");
+    expect(device, "01711101000008", 60, "a turn in 1024 ticks");
 }
 
 // The other packet of the crank (2A5B), used only with a power above 0
