@@ -2800,12 +2800,7 @@ void peloton::handleOAuthCallbackUrl(const QUrl &url) {
     QVariantMap values;
     values.insert(QZSettings::peloton_code, code);
     callbackReceived(values);
-    if (!exchangeAuthorizationCode(code)) {
-        return;
-    }
-
-    pelotonPendingState.clear();
-    completeOAuthLogin();
+    exchangeAuthorizationCode(code);
 }
 
 QOAuth2AuthorizationCodeFlow *peloton::peloton_connect() {
@@ -2854,6 +2849,8 @@ void peloton::peloton_logout() {
         settings.remove(getPelotonSettingKey(QZSettings::peloton_expires, userId));
     }
     settings.setValue(QZSettings::peloton_current_user_id, QStringLiteral(""));
+    // A login by hand on its way does not come after the logout
+    delete codeReply;
     // A refresh on its way finds that its token is not the saved one any more and saves nothing
     loginRefresh = nullptr;
     cancelRequests();
@@ -2912,9 +2909,11 @@ QAbstractOAuth::ModifyParametersFunction peloton::buildModifyParametersFunction(
     };
 }
 
-bool peloton::exchangeAuthorizationCode(const QString &code) {
+void peloton::exchangeAuthorizationCode(const QString &code) {
     QNetworkRequest request(QUrl(QStringLiteral("https://auth.onepeloton.com/oauth/token?")));
     request.setRawHeader("Content-Type", "application/x-www-form-urlencoded");
+    // As for the refresh: Qt itself waits without a limit for a server that does not answer
+    request.setTransferTimeout(30000);
 
     QUrlQuery body;
     body.addQueryItem(QStringLiteral("client_id"), QStringLiteral(PELOTON_CLIENT_ID_S));
@@ -2928,24 +2927,27 @@ bool peloton::exchangeAuthorizationCode(const QString &code) {
     }
     manager = newNetwork();
     QNetworkReply *reply = manager->post(request, body.toString(QUrl::FullyEncoded).toUtf8());
+    codeReply = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { authorizationCode_onfinish(reply); });
+}
 
-    QEventLoop loop;
-    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
+void peloton::authorizationCode_onfinish(QNetworkReply *reply) {
+    codeReply.clear();
+    reply->deleteLater();
 
     if (reply->error() != QNetworkReply::NoError) {
         if (homeform::singleton()) {
             homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
         }
         qDebug() << QStringLiteral("Got error") << qUtf8Printable(reply->errorString());
-        return false;
+        return;
     }
 
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(reply->readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError) {
         qDebug() << tr("JSON parser error") << parseError.errorString();
-        return false;
+        return;
     }
 
     tempAccessToken = document[QStringLiteral("access_token")].toString();
@@ -2956,10 +2958,11 @@ bool peloton::exchangeAuthorizationCode(const QString &code) {
         if (homeform::singleton()) {
             homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
         }
-        return false;
+        return;
     }
 
-    return true;
+    pelotonPendingState.clear();
+    completeOAuthLogin();
 }
 
 bool peloton::isAcceptedCallbackUrl(const QUrl &url) const {

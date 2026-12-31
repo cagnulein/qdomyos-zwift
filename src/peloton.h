@@ -16,6 +16,7 @@
 #include <QOAuth2AuthorizationCodeFlow>
 #include <QOAuthHttpServerReplyHandler>
 #include <QObject>
+#include <QPointer>
 #include <QTcpServer>
 #include <QTcpSocket>
 
@@ -156,7 +157,10 @@ class peloton : public QObject {
     QNetworkReply *replyPeloton;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
-    bool exchangeAuthorizationCode(const QString &code);
+    void exchangeAuthorizationCode(const QString &code);
+    void authorizationCode_onfinish(QNetworkReply *reply);
+    // The login by hand that waits for its tokens. Deleted with manager when another one starts
+    QPointer<QNetworkReply> codeReply;
     bool isAcceptedCallbackUrl(const QUrl &url) const;
     void completeOAuthLogin();
 #if !defined(Q_OS_ANDROID)
