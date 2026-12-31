@@ -4109,6 +4109,11 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1、傾斜</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>ウィンドウのサイズを変更</translation>
     </message>

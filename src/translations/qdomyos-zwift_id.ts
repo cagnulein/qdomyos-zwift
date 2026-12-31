@@ -4071,6 +4071,11 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Kecepatan (%1/jam)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, kemiringan</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Ubah ukuran jendela</translation>
     </message>

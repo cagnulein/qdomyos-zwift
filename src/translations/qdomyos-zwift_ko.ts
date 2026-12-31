@@ -4109,6 +4109,11 @@ This may take a few moments on first startup.</source>
         <translation>속도 (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, 경사도</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>창 크기 조절</translation>
     </message>

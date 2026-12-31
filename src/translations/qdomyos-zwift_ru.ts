@@ -4109,6 +4109,11 @@ This may take a few moments on first startup.</source>
         <translation>Скорость (%1/ч)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Изменить размер окна</translation>
     </message>
@@ -4271,7 +4276,7 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>След. строки</translation>
+        <translation>След. интервалы</translation>
     </message>
     <message>
         <source>METS</source>
@@ -4530,7 +4535,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation>Мощность</translation>
+        <translation>Быстрый</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -10871,7 +10876,7 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>След. строки</translation>
+        <translation>След. интервалы</translation>
     </message>
     <message>
         <source>Displays the next Peloton interval with duration and FTP Zone (in Power Zone classes) or Peloton Resistance (non–Power Zone classes).</source>

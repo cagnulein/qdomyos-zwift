@@ -158,6 +158,99 @@ QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, con
     return line;
 }
 
+// The parts of the Next Rows tile, e.g. "km/h" and "00:40", with a middle dot between them
+QString joinStepParts(const QString &first, const QString &second) {
+    if (first.isEmpty() || second.isEmpty()) {
+        return first + second;
+    }
+    return first + QLatin1Char(' ') + QChar(0x00B7) + QLatin1Char(' ') + second;
+}
+
+bool hasStepEnd(const trainrow &row) {
+    return row.duration > QTime(0, 0, 0) || row.distance != -1 || trainprogram::isBlockingTransitionRow(row);
+}
+
+// What ends a step of the training program: a distance, the Lap button, a heart rate or a time
+QString stepEnd(const trainrow &row, bool miles) {
+    if (row.distance != -1) {
+        const QString distance = QString::number(miles ? row.distance * 0.621371 : row.distance, 'f', 2);
+        return miles ? homeform::tr("%1 mi").arg(distance) : homeform::tr("%1 km").arg(distance);
+    }
+    if (row.waitForLap) {
+        return QCoreApplication::translate("settings-shortcuts", "Lap");
+    }
+    if (row.HRabove > 0) {
+        return homeform::tr("%1 bpm").arg(QLatin1Char('>') + QString::number(row.HRabove));
+    }
+    if (row.HRbelow > 0) {
+        return homeform::tr("%1 bpm").arg(QLatin1Char('<') + QString::number(row.HRbelow));
+    }
+    return row.duration.toString(row.duration.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
+}
+
+int powerZoneOf(int32_t power, double ftp) {
+    const double ftpPerc = (power / ftp) * 100.0;
+    const int upper[] = {56, 76, 91, 106, 121, 151};
+    int zone = 1;
+    for (int limit : upper) {
+        if (ftpPerc < limit) {
+            break;
+        }
+        zone++;
+    }
+    return zone;
+}
+
+// The target of a step: number and label for the tile (large and small), text for both in one line
+struct StepTarget {
+    QString number;
+    QString label;
+    QString text;
+};
+
+StepTarget stepTarget(const trainrow &row, double ftp, bool miles) {
+    StepTarget target;
+    if (row.requested_peloton_resistance != -1) {
+        target.number = QString::number(row.requested_peloton_resistance);
+        target.label = QStringLiteral("Peloton");
+        target.text = target.label + QLatin1Char(' ') + target.number;
+    } else if (row.resistance != -1) {
+        target.number = QString::number(row.resistance);
+        target.label = QCoreApplication::translate("settings-tiles", "Resistance");
+        target.text = homeform::tr("Res. %1").arg(target.number);
+    } else if (row.zoneHR != -1) {
+        target.number = QString::number(row.zoneHR);
+        target.label = QCoreApplication::translate("WebTranslations", "HR Zone");
+        target.text = homeform::tr("HR Zone %1").arg(target.number);
+    } else if (row.HRmin != -1 && row.HRmax != -1) {
+        target.number = QString::number(row.HRmin) + QLatin1Char('-') + QString::number(row.HRmax);
+        target.label = QCoreApplication::translate("WebTranslations", "bpm");
+        target.text = homeform::tr("%1 bpm").arg(target.number);
+    } else if (row.speed != -1 || row.inclination != -200) {
+        const QString incline =
+            row.inclination != -200 ? QString::number(row.inclination, 'f', 1) + QLatin1Char('%') : QString();
+        if (row.speed != -1) {
+            // the speed of a training program is always in km/h
+            const QString speed = QString::number(miles ? row.speed * 0.621371 : row.speed, 'f', 1);
+            const QString unit = miles ? QCoreApplication::translate("settings-tiles", "mph")
+                                       : QCoreApplication::translate("settings-tiles", "km/h");
+            target.number = joinStepParts(speed, incline);
+            //: Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)
+            target.label = incline.isEmpty() ? unit : homeform::tr("%1, incline").arg(unit);
+            target.text = joinStepParts(speed + QLatin1Char(' ') + unit, incline);
+        } else {
+            target.number = incline;
+            target.label = QCoreApplication::translate("settings-tiles", "Inclination");
+            target.text = target.label + QLatin1Char(' ') + incline;
+        }
+    } else if (row.power != -1) {
+        const int zone = powerZoneOf(row.power, ftp);
+        target.number = QLatin1Char('Z') + QString::number(zone);
+        target.text = homeform::tr("Zone %1").arg(zone);
+    }
+    return target;
+}
+
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
     switch (sport) {
     case FIT_SPORT_RUNNING:
@@ -5043,6 +5136,28 @@ QString homeform::resistancePresetTileLabel(const QString &label, const QString 
     return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
+homeform::NextStepTile homeform::nextStepTile(const trainrow &next, const trainrow &following, double ftp,
+                                              bool miles) {
+    const QString noValue = QString(QChar(0x2013));
+    if (!hasStepEnd(next)) {
+        return {noValue, QString(), noValue};
+    }
+    const QString end = stepEnd(next, miles);
+    const StepTarget target = stepTarget(next, ftp, miles);
+    if (target.number.isEmpty()) {
+        // a step without a target
+        return {end, QString(), end};
+    }
+    if (target.label.isEmpty()) {
+        // a power zone: the zone and its end are short enough for one line, the second line has the step after it
+        const QString after =
+            hasStepEnd(following) ? joinStepParts(stepTarget(following, ftp, miles).text, stepEnd(following, miles))
+                                  : noValue;
+        return {target.number + QLatin1Char(' ') + end, after, joinStepParts(target.text, end)};
+    }
+    return {target.number, joinStepParts(target.label, end), target.text};
+}
+
 double homeform::targetSpeedKmh(bluetoothdevice *device) {
     switch (device->deviceType()) {
     case TREADMILL:
@@ -5099,8 +5214,11 @@ void homeform::updateFloatingMetrics() {
     QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
-            metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty()) {
+            // The window has no second line, and without it the value of Next Rows does not say what it is
+            const QString value = tile == nextRows ? nextStepText : tile->value();
+            metrics.append(iosFloatingMetrics::Metric{tile->name(), value, tile->valueFontColor()});
+        }
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
 #endif
@@ -10280,106 +10398,11 @@ void homeform::update() {
             } else {
                 targetMets->setValue(noValue);
             }
-            trainrow next = trainProgram->getRowFromCurrent(1);
-            trainrow next_1 = trainProgram->getRowFromCurrent(2);
-            if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
-                next.distance != -1 || next.waitForLap || next.HRabove > 0 || next.HRbelow > 0) {
-                QString duration = next.duration.toString(QStringLiteral("mm:ss"));
-                if(next.distance != -1) {
-                    duration = QString::number(next.distance, 'f' , 1);
-                } else if (next.waitForLap) {
-                    duration = QStringLiteral("Lap");
-                } else if (next.HRabove > 0) {
-                    duration = QStringLiteral(">") + QString::number(next.HRabove) + QStringLiteral(" bpm");
-                } else if (next.HRbelow > 0) {
-                    duration = QStringLiteral("<") + QString::number(next.HRbelow) + QStringLiteral(" bpm");
-                }
-                if (next.requested_peloton_resistance != -1) {
-                    nextRows->setValue(QStringLiteral("PR") + QString::number(next.requested_peloton_resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.resistance != -1) {
-                    nextRows->setValue(QStringLiteral("R") + QString::number(next.resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.zoneHR != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.zoneHR));
-                    nextRows->setSecondLine(duration);
-                } else if (next.HRmin != -1 && next.HRmax != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.HRmin) + QStringLiteral("-") +
-                                       QString::number(next.HRmax));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1 && next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1) + QStringLiteral("I") +
-                                       QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("I") + QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.power != -1) {
-                    double ftpPerc = (next.power / ftpSetting) * 100.0;
-                    uint8_t ftpZone = 1;
-                    if (ftpPerc < 56) {
-                        ftpZone = 1;
-                    } else if (ftpPerc < 76) {
-                        ftpZone = 2;
-                    } else if (ftpPerc < 91) {
-                        ftpZone = 3;
-                    } else if (ftpPerc < 106) {
-                        ftpZone = 4;
-                    } else if (ftpPerc < 121) {
-                        ftpZone = 5;
-                    } else if (ftpPerc < 151) {
-                        ftpZone = 6;
-                    } else {
-                        ftpZone = 7;
-                    }
-                    nextRows->setValue(QStringLiteral("Z") + QString::number(ftpZone) + QStringLiteral(" ") +
-                                       duration);
-                    if (next_1.duration.second() != 0 || next_1.duration.minute() != 0 || next_1.duration.hour() != 0 || next_1.distance != -1) {
-                        QString duration_1 = next_1.duration.toString(QStringLiteral("mm:ss"));
-                        if(next_1.distance != -1) {
-                            duration_1 = QString::number(next_1.distance, 'f' , 1);
-                        }
-                        if (next_1.requested_peloton_resistance != -1)
-                            nextRows->setSecondLine(
-                                QStringLiteral("PR") + QString::number(next_1.requested_peloton_resistance) +
-                                QStringLiteral(" ") + duration_1);
-                        else if (next_1.resistance != -1)
-                            nextRows->setSecondLine(QStringLiteral("R") + QString::number(next_1.resistance) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        else if (next_1.power != -1) {
-                            double ftpPerc = (next_1.power / ftpSetting) * 100.0;
-                            uint8_t ftpZone = 1;
-                            if (ftpPerc < 56) {
-                                ftpZone = 1;
-                            } else if (ftpPerc < 76) {
-                                ftpZone = 2;
-                            } else if (ftpPerc < 91) {
-                                ftpZone = 3;
-                            } else if (ftpPerc < 106) {
-                                ftpZone = 4;
-                            } else if (ftpPerc < 121) {
-                                ftpZone = 5;
-                            } else if (ftpPerc < 151) {
-                                ftpZone = 6;
-                            } else {
-                                ftpZone = 7;
-                            }
-                            nextRows->setSecondLine(QStringLiteral("Z") + QString::number(ftpZone) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        }
-                    } else {
-                        nextRows->setSecondLine(noValue);
-                    }
-                }
-            } else {
-                nextRows->setValue(noValue);
-                nextRows->setSecondLine(QString());
-            }
+            const NextStepTile nextStep = nextStepTile(trainProgram->getRowFromCurrent(1),
+                                                       trainProgram->getRowFromCurrent(2), ftpSetting, miles);
+            nextRows->setValue(nextStep.value);
+            nextRows->setSecondLine(nextStep.secondLine);
+            nextStepText = nextStep.text;
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
         mets->setAverages(QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1),
