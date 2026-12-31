@@ -126,7 +126,7 @@
 - In a reviewed support log, the network trainer appeared in the receiving app but pairing failed while DIRCON was disabled, making the option value a high-value first check.
 - Device discovery, pairing acceptance, and metric streaming are separate stages. See the [integration FAQ](../faq/integrations.md) for supported DIRCON use cases.
 - In a reviewed Android test after Bluetooth recovery, trainer and HR appeared to reconnect, external-power recovery was uncertain, and MyWhoosh showed no power until QZ was restarted; it did not need re-pairing afterward. The reported analysis identified recreation of the DIRCON server during BLE recovery. A candidate change preserves that server across the rebuild; uninterrupted client recovery and recovery of all sensors still require hardware validation. A stable advertised address alone is not proof of continuous metric streaming.
-
+- For a same-iPad ROUVY report, support found live physical-bike telemetry and virtual ELITE AVANTI startup but no receiving-app connection; the capture stopped around QZ background suspension. Test with QZ open and visible on one device and ROUVY on another on the same LAN before changing the physical driver or resetting settings. Record whether advertising continues during the scan, whether ROUVY discovers the trainer, and whether a client actually connects. A separate-device retest was not confirmed; the virtual trainer starting alone does not establish reachability.
 
 ## Physical treadmill disconnects shortly after enabling QZ's virtual treadmill on iOS
 
@@ -175,6 +175,7 @@
 - A confirmed watch-pairing timeout was resolved by temporarily disconnecting the watch's phone link while leaving the iPhone's Bluetooth on. This comparison helps distinguish competing phone connectivity from a missing virtual RSC advertisement, without assuming the same cause for every Garmin model.
 - Garmin's Bluetooth running sensor is different from its cycling power sensor and from uploading a completed FIT activity. See the [Garmin integration FAQ](../faq/integrations.md) for supported setup guidance.
 - A Forerunner 970 owner reported that an iOS Fake Treadmill initially paired as a footpod but did not provide speed/distance to the watch; after forgetting it, pairing timed out even with the watch-phone link disconnected. Confirm simulated speed changes in QZ, then independently scan the virtual RSC service, measurement notifications and watch pairing. A FIT file containing only zero samples is not the Bluetooth pairing trace. The real treadmill was not yet tested and no successful recovery was confirmed.
+- In the Forerunner 970 follow-up, the owner reported an independent nRF Connect connection to QZ's Fake Treadmill, discovery of Running Speed and Cadence service (`0x1814`), successful subscription to its Measurement characteristic (`0x2A53`) and changing speed/distance data. After disconnecting the scanner, the watch still discovered QZ but could not pair. This distinguishes working service/notification delivery to an independent client from the watch-specific connection failure. It does not establish a watch firmware bug or successful pairing with the actual treadmill. Keep the scanner disconnected during the watch retest.
 
 ## A watch cannot discover or use QZ's virtual sensor despite working machine telemetry
 
