@@ -2368,7 +2368,7 @@ HomeForm {
                     tall: id1.cell.h > 1
                 }
             }
-            readonly property bool classicChart: chartMetric !== "" && chartMetric !== "goal"
+            readonly property bool hasClassicChart: chartMetric !== "" && chartMetric !== "goal"
 
             // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
             // for it (bluetoothSearchNow(), nothing with one connected), and it looks for the heart rate sensor
@@ -3152,7 +3152,7 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 10
                 font.bold: true
-                visible: !largeButton && !id1.classicChart
+                visible: !largeButton && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3175,7 +3175,7 @@ HomeForm {
                 minimumPointSize: 7
                 font.bold: false
                 // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                visible: !largeButton && !targetPowerRelease.visible && !id1.classicChart
+                visible: !largeButton && !targetPowerRelease.visible && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3184,7 +3184,7 @@ HomeForm {
                 id: classicChart
                 width: rect.width
                 height: rect.height
-                active: id1.classicChart
+                active: id1.hasClassicChart
                 sourceComponent: chartTileComponent
             }
             // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance

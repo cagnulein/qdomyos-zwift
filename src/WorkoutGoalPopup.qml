@@ -8,7 +8,7 @@ UiPopup {
     id: goalPopup
     objectName: "workoutGoalPopup"
 
-    // homeform::workoutGoalOptions() when it opened: on, type, distance, minutes, unit, distances, times
+    // homeform::workoutGoalOptions() when it opened
     property var options: ({})
     property string type: "distance"
     readonly property bool timed: type === "time"
@@ -22,7 +22,7 @@ UiPopup {
     // as homeform::setWorkoutGoal(), which takes the same limits
     readonly property bool valid: amountField.text.trim() !== "" && isFinite(amount)
                                   && (timed ? amount >= 1 && amount <= 1439 && Math.floor(amount) === amount
-                                            : amount >= 0.1 && amount <= (options.maximum || 1000))
+                                            : amount >= 0.1 && amount <= 1000)
 
     function openGoal() {
         options = rootItem.workoutGoalOptions()
@@ -47,9 +47,7 @@ UiPopup {
         var size = timed ? 5 : 1
         var from = isFinite(amount) ? amount : 0
         var next = way > 0 ? Math.floor(from / size + 1e-6) * size + size : Math.ceil(from / size - 1e-6) * size - size
-        if (next < size)
-            next = way > 0 ? size : Math.min(from > 0 ? from : size, size)
-        amountField.text = String(Math.min(next, timed ? 1439 : options.maximum || 1000))
+        amountField.text = String(Math.min(next, timed ? 1439 : 1000))
     }
 
     parent: Overlay.overlay
@@ -80,7 +78,7 @@ UiPopup {
 
             Label {
                 width: parent.width
-                text: qsTr("Workout goal")
+                text: qsTr("Workout Goal")
                 font.pixelSize: goalPopup.modern ? window.ui.fontTitle : window.fontPx(18)
                 font.weight: Font.DemiBold
                 color: window.ui.ink(Material.foreground)
@@ -112,15 +110,16 @@ UiPopup {
                     objectName: "workoutGoalField"
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignRight
-                    font.pixelSize: window.ui.fontHeadline
+                    font.pixelSize: window.ui.fontTitle
                     font.weight: Font.DemiBold
                     inputMethodHints: goalPopup.timed ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
                     selectByMouse: true
+                    invalid: text.trim() !== "" && !goalPopup.valid
                     Accessible.name: (goalPopup.timed ? qsTr("Time") : qsTr("Distance")) + ", " + text + " " + goalPopup.unit
                 }
                 Label {
                     text: goalPopup.unit
-                    font.pixelSize: window.ui.fontTitle
+                    font.pixelSize: window.ui.fontBody
                     color: window.ui.ink(Material.foreground)
                     Accessible.ignored: true
                 }

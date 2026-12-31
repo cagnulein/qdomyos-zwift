@@ -2686,6 +2686,7 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
     const double odometerBefore = dev->odometer();
     dev->resumeWorkout(m_unfinishedWorkout.metricsFor(equipmentName),
                        underWay ? m_sessionBaseline : dev->workoutCounters());
+    m_goalText.clear(); // a goal reached before the restart is not reached again
     const LineTotals after = lineTotals(dev);
     if (trainProgram) {
         trainProgram->odometerJumped(dev->odometer() - odometerBefore);
@@ -8107,6 +8108,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
             // connected again before Start as a new object, with no totals
             if (dev->deviceType() == m_unfinishedWorkout.deviceType) {
                 dev->resumeWorkout(m_unfinishedWorkout.metricsFor(b.name()), dev->workoutCounters());
+                m_goalText.clear();
                 dev->setPaused(true);
                 m_resumedDevice = dev;
             } else {
@@ -10140,8 +10142,8 @@ void homeform::configureRequiredSpeedTarget3(double averageSpeedKmh, int duratio
     refreshRequiredSpeedTile();
 }
 
-// "5", "42.2": the goal as it was typed, a distance in miles is stored in kilometres
-static double roundedDistance(double distance) { return qRound(distance * 100) / 100.0; }
+// "5", "42.2": the goal as it is shown, a distance in miles is stored in kilometres
+static double roundedDistance(double distance) { return qRound(distance * 10) / 10.0; }
 
 QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
                                      const QString &look) {
@@ -10248,17 +10250,20 @@ QVariantMap homeform::workoutGoalOptions() const {
     const QVariantList distances = kind == BIKE     ? QVariantList{5, 10, 20, 30}
                                    : kind == ROWING ? QVariantList{2, 5, 10, 15}
                                                     : QVariantList{3, 5, 10, 15};
+    // a jump rope counts no distance
+    const QString type = kind == JUMPROPE
+                             ? QStringLiteral("time")
+                             : settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString();
     return QVariantMap{
         {QStringLiteral("on"),
          settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()},
-        {QStringLiteral("type"), settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString()},
+        {QStringLiteral("type"), type},
         {QStringLiteral("distance"),
          roundedDistance(settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() *
                          conversion)},
         {QStringLiteral("minutes"),
          settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt()},
         {QStringLiteral("unit"), miles ? tr("mi") : tr("km")},
-        {QStringLiteral("maximum"), workoutgoal::maximumDistance},
         {QStringLiteral("distances"), distances},
         {QStringLiteral("times"), QVariantList{20, 30, 45, 60}}};
 }
@@ -10281,6 +10286,9 @@ void homeform::setWorkoutGoal(const QString &type, double amount) {
     // queued, as in setTileEnabled(): the call may come from a tile of the model being replaced
     if (!dataList.contains(workoutGoalTile))
         QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
+    // the page has no tiles yet
+    if (!bluetoothManager || !bluetoothManager->device())
+        setToastRequested(tr("The goal is saved. Its tile appears once the equipment is connected."));
 }
 
 void homeform::clearWorkoutGoal() {

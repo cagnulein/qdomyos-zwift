@@ -41,10 +41,13 @@ Item {
     // What the buttons of the edit mode take in the lower corners: they stop shrinking at 75 %
     readonly property real side: Math.max(14, badges ? 38 * Math.min(1, Math.max(zoom, 0.75)) / zoom : 0)
     readonly property bool narrow: tall && !wide
+    readonly property bool small: !tall && !wide
 
     // The ring: the middle and the radius
     readonly property real ringRadius: wide && tall ? 62 : narrow ? 48 : 32
-    readonly property real ringX: narrow ? cardWidth / 2 : side + ringRadius + 4
+    // on a small tile in the edit mode alone, between the buttons
+    readonly property bool ringAlone: ringed && small && badges
+    readonly property real ringX: narrow || ringAlone ? cardWidth / 2 : side + ringRadius + 4
     readonly property real ringY: narrow ? 98 : wide && tall ? 138 : 78
 
     // The value and its line: beside the ring, in the middle, or on the left of a wide tile
@@ -54,6 +57,7 @@ Item {
 
     Text {
         id: valueText
+        visible: !goalItem.ringAlone
         x: goalItem.textX * goalItem.zoom
         y: (goalItem.narrow ? (goalItem.ringed ? 154 : 60) : goalItem.tall ? (goalItem.ringed ? 70 : 48) : 32) * goalItem.zoom
         width: Math.max(1, goalItem.textWidth * goalItem.zoom)
@@ -71,9 +75,13 @@ Item {
     }
     GoalLine {
         id: lineText
-        x: valueText.x
+        visible: valueText.visible
+        // over the buttons of the edit mode, which reach the line of a tile one cell high
+        readonly property real inset: goalItem.badges && !goalItem.tall && !goalItem.ringed
+                                      ? Math.max(0, goalItem.side - goalItem.textX) * goalItem.zoom : 0
+        x: valueText.x + inset
         anchors.top: valueText.bottom
-        width: valueText.width
+        width: Math.max(1, valueText.width - (goalItem.wide ? 1 : 2) * inset)
         zoom: goalItem.zoom
         size: goalItem.tall && goalItem.wide ? 20 : 14
         text: goalItem.loaded ? goalItem.goal.line : ""

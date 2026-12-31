@@ -50,10 +50,9 @@ inline int minutesToGo(const Progress &progress, int seconds) {
     return minutes > maximumMinutes ? -1 : qMax(1, qRound(minutes));
 }
 
-// The goal was reached in this very second. Not when it is there from the start: a goal set below what is done already, or a
-// workout continued after a restart of QZ, whose time jumps from 0
+// The goal was reached since the last look. Not with the first numbers of a machine, which may have counted before QZ came
 inline bool justReached(bool before, bool now, int secondsBefore, int seconds) {
-    return now && !before && seconds >= secondsBefore && seconds - secondsBefore <= 5;
+    return now && !before && secondsBefore > 0 && seconds >= secondsBefore;
 }
 
 } // namespace workoutgoal

@@ -72,7 +72,9 @@ TEST(WorkoutGoal, IsReachedOnce) {
     EXPECT_TRUE(justReached(false, true, 1799, 1800));
     EXPECT_FALSE(justReached(true, true, 1800, 1801));
     EXPECT_FALSE(justReached(false, false, 1700, 1701));
-    // a continued workout: the time jumps from 0
+    // the time without a connection comes all at once with the first packet after it
+    EXPECT_TRUE(justReached(false, true, 1790, 1820));
+    // a machine that has counted for a while when QZ connects
     EXPECT_FALSE(justReached(false, true, 0, 1900));
     // a new workout
     EXPECT_FALSE(justReached(false, true, 1900, 0));
@@ -91,9 +93,9 @@ TEST(WorkoutGoal, TextsOfADistance) {
     EXPECT_EQ("6.4 km left", text(done, "more"));
 
     // the two numbers add up to the goal, also when both are rounded
-    const QVariantMap near = distanceGoal(5, 4.655);
-    EXPECT_EQ("0.35", text(near, "value"));
-    EXPECT_EQ("4.65 of 5 km", text(near, "more"));
+    const QVariantMap almost = distanceGoal(5, 4.655);
+    EXPECT_EQ("0.35", text(almost, "value"));
+    EXPECT_EQ("4.65 of 5 km", text(almost, "more"));
     EXPECT_EQ("42.2", text(distanceGoal(42.2, 0), "value"));
     EXPECT_EQ("0.0 of 42.2 km", text(distanceGoal(42.2, 0), "more"));
 }

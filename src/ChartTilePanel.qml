@@ -145,7 +145,7 @@ Item {
             x: 16
             width: panel.width - 32
             // To the bottom of the last chips: they are 8 above the end of their touch area
-            height: panel.isGoal ? Math.max(goalLooks.y + goalLooks.height, sizes.y + sizes.height)
+            height: goalLooks.visible ? Math.max(goalLooks.y + goalLooks.height, sizes.y + sizes.height)
                                     : !panel.hasChart ? sizes.y + sizes.height
                                     : Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
 
@@ -227,9 +227,8 @@ Item {
             }
             Column {
                 id: goalLooks
-                visible: panel.isGoal
-                enabled: !panel.half
-                opacity: enabled ? 1 : 0.38
+                // half a row shows only the value
+                visible: panel.isGoal && !panel.half
                 x: panel.twoColumns ? sizes.width + 24 : 0
                 y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
                 width: sizes.width
@@ -254,8 +253,14 @@ Item {
                 Row {
                     spacing: 8
                     Repeater {
-                        //: Look of the Goal tile: what is left of the goal of the workout, what is done, a ring
-                        model: [["left", qsTr("Left")], ["done", qsTr("Done")], ["ring", qsTr("Ring")]]
+                        model: [
+                            //: Look of the Goal tile: the large number is what is left of the distance or the time
+                            ["left", qsTr("Left")],
+                            //: Look of the Goal tile: the large number is the distance or the time done so far, not "finished"
+                            ["done", qsTr("Done")],
+                            //: Look of the Goal tile: a ring that fills up
+                            ["ring", qsTr("Ring")]
+                        ]
                         GoalLookCard {
                             width: (goalLooks.width - 16) / 3
                             look: modelData[0]
