@@ -27,6 +27,9 @@ class RunPodTestAccess {
     static void speedPacket(strydrunpowersensor &device, const char *hex) {
         device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::RSCMeasurement), QByteArray::fromHex(hex));
     }
+    static void turnsPacket(strydrunpowersensor &device, const char *hex) {
+        device.processCharacteristic(QBluetoothUuid(QBluetoothUuid::CSCMeasurement), QByteArray::fromHex(hex));
+    }
     static void hold(strydrunpowersensor &device, bool on) { device.holdCounters(on); }
 };
 
@@ -381,6 +384,57 @@ TEST_F(LogReplayTest, ZwiftRunPodMissingPacketsWithTime) {
     clock.at(60000);
     RunPodTestAccess::speedPacket(pod, "0714035bca0065000000");
     EXPECT_NEAR(pod.totals().distance, 11.0813 / 60, 0.0001);
+}
+
+// A wheel sensor on the belt as the treadmill (Cadence Sensor as Treadmill). The first packet is the one of #4693, the
+// belt stands: 183 turns counted before
+TEST_F(LogReplayTest, WheelSensorTreadmillWithTime) {
+    settings.qsettings.setValue(QZSettings::cadence_sensor_as_treadmill, true);
+    settings.qsettings.setValue(QZSettings::cadence_sensor_speed_ratio, 0.1);
+    struct Step {
+        qint64 ms;
+        const char *packet;
+        double cadence;
+        const char *what;
+    };
+    const Step steps[] = {
+        {0, "01b7000000f2ce", 0, "first packet"},
+        {1000, "01b7000000f2ce", 0, "standing"},
+        {2000, "01b8000000f2d2", 60, "a turn in 1024 ticks"},
+        {3000, "01b9000000f2d6", 60, "the next one"},
+        {5500, "01b9000000f2d6", 0, "standing"},
+        {43000, "01ba000000f276", 1.5, "a turn after 40 s: 40960 ticks do not fit in 15 bits"},
+        {44000, "01bb000000f27a", 60, "moving again"},
+        {45000, "0101000000f27e", 60, "the sensor starts from 0 again, the value stays"},
+        {46000, "0102000000f282", 60, "and counts on"},
+        {116000, "0177000000f29a", 0, "no packets for 70 s, 117 turns: the time of the sensor has only 6 s more"},
+        {117000, "0178000000f29e", 60, "counts on"},
+        {150000, "0178000000f29e", 0, "standing, the packets go on"},
+        {186000, "0178000000f29e", 0, "still standing"},
+        {187000, "0179000000f2b6", 0, "a turn after a stand of 70 s: again only 6 s more in the packet"},
+        {188000, "017a000000f2ba", 60, "moving again"},
+    };
+    SimulatedClock clock(true);
+    Replayed<strydrunpowersensor> sensor(false, false, true);
+    sensor.connectAs(QStringLiteral("CAD-SIM"));
+    treadmill &values = sensor;
+    for (const Step &step : steps) {
+        clock.at(step.ms);
+        RunPodTestAccess::turnsPacket(sensor, step.packet);
+        EXPECT_NEAR(values.currentCadence().value(), step.cadence, 0.001) << step.what;
+        EXPECT_NEAR(values.currentSpeed().value(), step.cadence * 0.1, 0.001) << step.what;
+    }
+}
+
+// The turns of the wheel are a 32 bit counter: 70000, then 70001
+TEST_F(LogReplayTest, WheelSensorTreadmillAbove65535Turns) {
+    settings.qsettings.setValue(QZSettings::cadence_sensor_as_treadmill, true);
+    Replayed<strydrunpowersensor> sensor(false, false, true);
+    sensor.connectAs(QStringLiteral("CAD-SIM"));
+    treadmill &values = sensor;
+    RunPodTestAccess::turnsPacket(sensor, "01701101000000");
+    RunPodTestAccess::turnsPacket(sensor, "01711101000004");
+    EXPECT_NEAR(values.currentCadence().value(), 60, 0.001);
 }
 
 TEST(QZClockTest, IsTheRealTimeUnlessATestSimulatesIt) {

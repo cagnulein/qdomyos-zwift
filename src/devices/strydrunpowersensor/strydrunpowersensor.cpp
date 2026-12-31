@@ -559,16 +559,21 @@ void strydrunpowersensor::processCharacteristic(const QBluetoothUuid &uuid, cons
             LastCrankEventTime = _LastCrankEventTime;
         }
 
-        int16_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
+        int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
         if (deltaT < 0) {
-            deltaT = LastCrankEventTime + 65535 - oldLastCrankEventTime;
+            deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
         }
 
-        if (CrankRevs != oldCrankRevs && deltaT) {
+        // The first packet has the turns counted before: only a start to count from. The same for the first turn after a
+        // minute, because the time of the sensor starts again every 64 seconds
+        const bool revsKnown = lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000;
+        if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+            lastRevsChanged = now;
+        if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
             double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
 
             if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) ||
-                (!CrankPresent && WheelPresent))
+                (cadence >= 0 && !CrankPresent && WheelPresent))
                 Cadence = cadence;
             lastGoodCadence = now;
         } else if (lastGoodCadence.msecsTo(now) > 2000) {

@@ -507,7 +507,12 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
             deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
         }
 
-        if (CrankRevs != oldCrankRevs && deltaT) {
+        // The first packet has the turns counted before: only a start to count from. The same for the first turn after a
+        // minute, because the time of the sensor starts again every 64 seconds
+        const bool revsKnown = lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000;
+        if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+            lastRevsChanged = now;
+        if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
             double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
 
             // Cadence Validation Logic
@@ -523,9 +528,11 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
             // Part 1: (cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent)
             //         - For real crank data: applies 256 RPM limit
             //         - For wheel fallback: no limit when _CrankRevs == 0
-            // Part 2: (!CrankPresent && WheelPresent)
+            // Part 2: (cadence >= 0 && !CrankPresent && WheelPresent)
             //         - Pure speed sensors with no crank capability
-            if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) || (!CrankPresent && WheelPresent))
+            //         - The count can go back: the sensor starts from 0 again, or the wheel turns backwards
+            if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) ||
+                (cadence >= 0 && !CrankPresent && WheelPresent))
                 Cadence = cadence;
             lastGoodCadence = now;
         } else if (lastGoodCadence.msecsTo(now) > 2000) {
