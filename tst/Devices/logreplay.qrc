@@ -7,6 +7,9 @@
         <file alias="fitshow-trinfit-t15.csv">data/replay-fitshow-trinfit-t15.csv</file>
         <file alias="fitshow-tunturi-t80.csv">data/replay-fitshow-tunturi-t80.csv</file>
         <file alias="fitshow-winfita.csv">data/replay-fitshow-winfita.csv</file>
+        <file alias="ftms-bike-b94.csv">data/replay-ftms-bike-b94.csv</file>
+        <file alias="ftms-bike-kickr.csv">data/replay-ftms-bike-kickr.csv</file>
+        <file alias="ftms-bike-rave.csv">data/replay-ftms-bike-rave.csv</file>
         <file alias="kingsmith-walkingpad.csv">data/replay-kingsmith-walkingpad.csv</file>
         <file alias="toorx-treadmill.csv">data/replay-toorx-treadmill.csv</file>
         <file alias="horizon-74at-ftms.csv">data/replay-horizon-74at-ftms.csv</file>

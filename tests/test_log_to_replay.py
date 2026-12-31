@@ -94,6 +94,43 @@ class LogToReplayTest(unittest.TestCase):
         self.assertEqual((rows[1]["speed"], rows[1]["inclination"]), (1, -5))
         self.assertEqual((rows[2]["speed"], rows[2]["inclination"]), (0, 0))
 
+    def test_ftms_bike(self):
+        data, other = "00002ad2-0000-1000-8000-00805f9b34fb", "00002ada-0000-1000-8000-00805f9b34fb"
+        lines = log('"{%s}" 8 " << " "44 00 e4 0c 78 00 4d 00"' % data, '"Current Speed: 33"', '"Current Cadence: 60"',
+                    '"Current Resistance: 12"', '"Current Watt: 77"', '"{%s}" 2 " << " "04 01"' % other,
+                    '"Current Watt: 5"')
+        rows = r.rows_of(lines, "ftmsbike")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["characteristic"], rows[0]["packet"]), (data, "44 00 e4 0c 78 00 4d 00"))
+        r.ftms_bike_numbers(rows, lines)
+        self.assertEqual({k: rows[0].get(k) for k in ("speed", "cadence", "resistance", "watts")},
+                         {"speed": 33, "cadence": 60, "resistance": None, "watts": 77})
+        r.ftms_bike_numbers(rows, log('"speed_power_based" QVariant(bool, true)'))
+        self.assertNotIn("speed", rows[0])
+
+    def test_ftms_bike_with_two_packets(self):
+        rows = [{"packet": "01 08 00 00"},
+                {"packet": "44 00 e4 0c 78 00 4d 00", "speed": 33.0, "cadence": 60.0, "watts": 77.0},
+                {"packet": "01 08 54 00", "resistance": 12.0}]
+        r.ftms_bike_numbers(rows, [])
+        self.assertEqual(rows[0], {"packet": "01 08 00 00"})
+        self.assertEqual(rows[2], {"packet": "01 08 54 00", "speed": 33, "cadence": 60, "watts": 77})
+
+    def test_ftms_bike_that_nobody_pedals(self):
+        rows = [{"packet": "44 00 2c 02 00 00 67 00", "cadence": 0.0, "watts": 103.0}]
+        r.ftms_bike_numbers(rows, [])
+        self.assertEqual((rows[0]["cadence"], rows[0]["watts"]), (0, 0))
+
+    def test_ftms_bike_fields(self):
+        packet = "fe 1f c0 08 e8 08 78 00 7a 00 b7 04 00 08 00 4f 00 50 00 1d 00 26 02 09 %s 4f bf 00 00 00"
+        self.assertEqual(r.ftms_bike_fields(packet % "00"),
+                         {"speed": 2, "average speed": 4, "cadence": 6, "average cadence": 8, "distance": 10,
+                          "resistance": 13, "watts": 15, "average watts": 17, "energy": 19, "heart": 24})
+        self.assertFalse(r.has_heart_rate([{"packet": packet % "00"}], "ftmsbike"))
+        self.assertTrue(r.has_heart_rate([{"packet": packet % "5a"}], "ftmsbike"))
+        # the second packet of a bike that sends its data in two: no speed, and none of these fields
+        self.assertEqual(r.ftms_bike_fields("01 08 54 00 52 00"), {})
+
 
 if __name__ == "__main__":
     unittest.main()
