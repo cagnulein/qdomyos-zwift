@@ -5371,6 +5371,7 @@ ja käynnistä QZ uudelleen</translation>
     </message>
     <message>
         <source>%1 left</source>
+        <comment>goal of the workout</comment>
         <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
         <translation>%1 jäljellä</translation>
     </message>

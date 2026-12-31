@@ -10163,7 +10163,7 @@ QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double do
     //: Goal tile: the goal of the workout after what is done, "of 20 km", "of 30:00"
     const QString ofGoal = tr("of %1").arg(whole);
     //: Goal tile: the unit under what is left of the goal, "km left", or the number with it, "6.4 km left"
-    const QString leftPattern = tr("%1 left");
+    const QString leftPattern = tr("%1 left", "goal of the workout");
     const bool showDone = progress.reached || look == QLatin1String("done");
     const int minutes = timed ? -1 : workoutgoal::minutesToGo(progress, seconds);
     QString line, more;
