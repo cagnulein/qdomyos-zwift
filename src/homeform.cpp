@@ -10250,14 +10250,11 @@ QVariantMap homeform::workoutGoalOptions() const {
     const QVariantList distances = kind == BIKE     ? QVariantList{5, 10, 20, 30}
                                    : kind == ROWING ? QVariantList{2, 5, 10, 15}
                                                     : QVariantList{3, 5, 10, 15};
-    // a jump rope counts no distance
-    const QString type = kind == JUMPROPE
-                             ? QStringLiteral("time")
-                             : settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString();
     return QVariantMap{
         {QStringLiteral("on"),
          settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()},
-        {QStringLiteral("type"), type},
+        {QStringLiteral("type"),
+         settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString()},
         {QStringLiteral("distance"),
          roundedDistance(settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() *
                          conversion)},

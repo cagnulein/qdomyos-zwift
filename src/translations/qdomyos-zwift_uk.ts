@@ -5423,7 +5423,7 @@ and restart QZ</source>
     <message>
         <source>Goal reached</source>
         <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
-        <translation>Мети досягнуто</translation>
+        <translation>Ціль досягнуто</translation>
     </message>
     <message>
         <source>left</source>
@@ -5457,7 +5457,7 @@ and restart QZ</source>
     <message>
         <source>Goal reached: %1</source>
         <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
-        <translation>Мети досягнуто: %1</translation>
+        <translation>Ціль досягнуто: %1</translation>
     </message>
     <message>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>

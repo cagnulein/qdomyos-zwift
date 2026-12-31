@@ -45,7 +45,7 @@
     <message>
         <source>Done</source>
         <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
-        <translation>Prejdené</translation>
+        <translation>Hotovo</translation>
     </message>
     <message>
         <source>Ring</source>
