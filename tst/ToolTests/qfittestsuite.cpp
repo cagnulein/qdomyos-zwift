@@ -436,6 +436,133 @@ void QFitTestSuite::test_databaseReadability() {
     qDebug() << "✓ Database readability test passed";
 }
 
+namespace {
+// As a Garmin device writes it: no calories in the records, the speed only as enhanced_speed. With gaps
+// some records have no distance, heart rate, cadence and power either. recordCalories: in the first records only
+void writeGarminFit(const QString &filename, bool gaps, int recordCalories = -1) {
+    std::fstream file(filename.toStdString(), std::ios::in | std::ios::out | std::ios::trunc | std::ios::binary);
+    ASSERT_TRUE(file.is_open());
+    fit::Encode encoder(fit::ProtocolVersion::V20);
+    encoder.Open(file);
+    const FIT_DATE_TIME timestamp = 1100000000;
+    fit::FileIdMesg id;
+    id.SetType(FIT_FILE_ACTIVITY);
+    id.SetTimeCreated(timestamp);
+    encoder.Write(id);
+    for (int i = 0; i < 120; ++i) {
+        fit::RecordMesg record;
+        record.SetTimestamp(timestamp + i);
+        record.SetEnhancedSpeed(3.5);
+        if (!gaps || (i > 10 && i < 100)) {
+            record.SetDistance(i * 3.5);
+            record.SetHeartRate(150);
+            record.SetCadence(22);
+            record.SetPower(140);
+        }
+        if (recordCalories >= 0 && i < 60)
+            record.SetCalories(recordCalories);
+        encoder.Write(record);
+    }
+    fit::SessionMesg summary;
+    summary.SetTimestamp(timestamp + 119);
+    summary.SetStartTime(timestamp);
+    summary.SetSport(FIT_SPORT_ROWING);
+    summary.SetTotalCalories(274);
+    encoder.Write(summary);
+    ASSERT_TRUE(encoder.Close());
+}
+} // namespace
+
+TEST(QFitImport, MissingFieldsAreNotNumbers) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    const QString path = tempDir.filePath("garmin_gaps.fit");
+    writeGarminFit(path, true);
+    QList<SessionLine> decoded;
+    FIT_SPORT sport = FIT_SPORT_INVALID;
+    qfit::open(path, &decoded, &sport);
+    ASSERT_EQ(decoded.size(), 120);
+    for (const int i : {0, 119}) {
+        EXPECT_EQ(decoded.at(i).heart, 0);
+        EXPECT_EQ(decoded.at(i).cadence, 0);
+        EXPECT_EQ(decoded.at(i).watt, 0);
+        EXPECT_EQ(decoded.at(i).resistance, 0);
+        EXPECT_NEAR(decoded.at(i).speed, 12.6, 0.01);
+    }
+    EXPECT_EQ(decoded.at(50).heart, 150);
+    EXPECT_EQ(decoded.at(50).cadence, 22);
+    EXPECT_EQ(decoded.at(50).watt, 140);
+    EXPECT_DOUBLE_EQ(decoded.first().distance, 0);
+    EXPECT_NEAR(decoded.last().distance, 99 * 3.5 / 1000, 0.0001);
+    EXPECT_DOUBLE_EQ(decoded.at(118).calories, 0);
+    EXPECT_DOUBLE_EQ(decoded.last().calories, 274);
+
+    // the calories of the records win over the summary, and a gap keeps them
+    const QString withCalories = tempDir.filePath("with_calories.fit");
+    writeGarminFit(withCalories, false, 90);
+    decoded.clear();
+    qfit::open(withCalories, &decoded, &sport);
+    ASSERT_EQ(decoded.size(), 120);
+    EXPECT_DOUBLE_EQ(decoded.last().calories, 90);
+}
+
+TEST(QFitImport, HistoryReadsAgainWorkoutsStoredWithMissingValues) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    ASSERT_TRUE(QDir(tempDir.path()).mkdir("fit"));
+    const QString root = QDir(tempDir.path()).canonicalPath();
+    const QString fitDir = root + "/fit";
+    writeGarminFit(fitDir + "/garmin.fit", false);
+    writeGarminFit(fitDir + "/other.fit", true);
+    const QString dbPath = root + "/history.sqlite";
+
+    // The pass QZ makes at its start, without its thread: that one deletes the processor when it stops
+    const QString previousDir = QDir::currentPath();
+    const auto scan = [&]() {
+        FitDatabaseProcessor processor(dbPath);
+        ASSERT_TRUE(QDir::setCurrent(fitDir)); // no processDirectory(): the folder is the current one
+        EXPECT_TRUE(QMetaObject::invokeMethod(&processor, "doWork", Qt::DirectConnection));
+        QDir::setCurrent(previousDir);
+    };
+    const auto sql = [&](const QString &text) {
+        QList<QVariantList> rows;
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "missing_values_test");
+            db.setDatabaseName(dbPath);
+            EXPECT_TRUE(db.open());
+            QSqlQuery query(db);
+            EXPECT_TRUE(query.exec(text)) << qPrintable(text);
+            while (query.next())
+                rows << QVariantList{query.value(0), query.value(1), query.value(2)};
+        }
+        QSqlDatabase::removeDatabase("missing_values_test");
+        return rows;
+    };
+
+    scan();
+    // as the versions before stored it; a workout without its file, or with another file in its place, must stay
+    sql("UPDATE workouts SET total_calories = 65535, avg_speed = 0");
+    sql("INSERT INTO workouts (file_hash, file_path, total_calories) VALUES ('gone', 'fit/gone.fit', 65535)");
+    sql("UPDATE workouts SET file_hash = 'replaced' WHERE file_path = 'fit/other.fit'");
+    scan();
+
+    const QString all = "SELECT file_path, total_calories, avg_speed FROM workouts ORDER BY file_path, id";
+    const QList<QVariantList> rows = sql(all);
+    ASSERT_EQ(rows.size(), 4); // other.fit twice: the old workout and the file there is now
+    EXPECT_EQ(rows[0][0].toString(), QString("fit/garmin.fit"));
+    EXPECT_EQ(rows[0][1].toInt(), 274);
+    EXPECT_NEAR(rows[0][2].toDouble(), 12.6, 0.01);
+    EXPECT_EQ(rows[1][0].toString(), QString("fit/gone.fit"));
+    EXPECT_EQ(rows[2][1].toInt(), 65535);
+    EXPECT_EQ(rows[3][1].toInt(), 274);
+
+    // read again once, not at every start
+    const QString ids = "SELECT id, file_path, file_hash FROM workouts ORDER BY id";
+    const QList<QVariantList> before = sql(ids);
+    scan();
+    EXPECT_EQ(sql(ids), before);
+}
+
 TEST(QFitExport, HalfCadenceSessionStatistics) {
     QTemporaryDir tempDir;
     ASSERT_TRUE(tempDir.isValid());
