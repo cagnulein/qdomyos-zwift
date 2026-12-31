@@ -9,6 +9,7 @@
 #include "devices/proformtreadmill/proformtreadmill.h"
 #include "devices/ypootreadmill/ypootreadmill.h"
 #include "qzsettings.h"
+#include "trainprogram.h"
 
 // Regression tests for the cadence sources of the treadmill drivers that estimate the cadence from speed. An external
 // cadence sensor calls treadmill::cadenceSensor() between the packets of the treadmill: the estimate (and, in
@@ -66,6 +67,21 @@ class TreadmillCadenceTestAccess {
         device.lastRefreshCharacteristicChanged = QDateTime::currentDateTime().addMSecs(-1000);
         device.characteristicChanged(QLowEnergyCharacteristic(), packet);
     }
+    enum class LegacySpeedProfile { CommercialLe, X7i, S25i, Freemotion, DefaultLegacy, T65s };
+    static void selectSpeedProfile(proformtreadmill &device, LegacySpeedProfile profile) {
+        device.nordictrack_treadmill_commercial_le = profile == LegacySpeedProfile::CommercialLe;
+        device.nordictrack_incline_trainer_x7i_ntl15010_0 = profile == LegacySpeedProfile::X7i;
+        device.norditrack_s25i_treadmill = profile == LegacySpeedProfile::S25i;
+        device.freemotion_t10_9b_hci = profile == LegacySpeedProfile::Freemotion;
+        device.nordictrack_t65s_treadmill = profile == LegacySpeedProfile::T65s;
+    }
+    static QByteArray speedPacket(const proformtreadmill &device, double speed) {
+        const auto packet = device.speedCommand(speed);
+        return QByteArray(reinterpret_cast<const char *>(packet.data()), packet.size());
+    }
+    static QByteArray pendingSpeedPacket(const proformtreadmill &device) {
+        return speedPacket(device, device.requestSpeed);
+    }
     static void feedRsc(horizontreadmill &device, uint8_t cadence) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2A53),
                                      QByteArray::fromHex("00aa01") + QByteArray(1, char(cadence)));
@@ -108,6 +124,7 @@ using Drivers = ::testing::Types<Horizon, Ypoo, Proform, ProformGeneric>;
 TYPED_TEST_SUITE(TreadmillCadenceTest, Drivers);
 
 class ProformLeTelemetryTest : public TreadmillCadenceTest<Proform> {};
+class ProformLegacySpeedCommandTest : public TreadmillCadenceTest<Proform> {};
 
 class HorizonRscCadenceTest : public TreadmillCadenceTest<Horizon> {
   protected:
@@ -228,4 +245,60 @@ TEST_F(ProformLeTelemetryTest, UltraLeRetainsExistingOutOfRangePowerFilter) {
     EXPECT_DOUBLE_EQ(device.currentSpeed().value(), 15.0);
     EXPECT_DOUBLE_EQ(device.currentInclination().value(), 1.0);
     EXPECT_DOUBLE_EQ(device.currentDistance().value(), beforeThreshold);
+}
+
+TEST_F(ProformLegacySpeedCommandTest, ManualSpeedStepRoundsToNearestHundredth) {
+    proformtreadmill device(false, false);
+    Access::selectSpeedProfile(device, Access::LegacySpeedProfile::CommercialLe);
+    // The Speed tile sends a decimal km/h value through treadmill::changeSpeed.
+    device.changeSpeed(10.1 + device.minStepSpeed());
+    EXPECT_EQ(Access::pendingSpeedPacket(device),
+              QByteArray::fromHex("ff0d020402090409020101fc0300100000000000"));
+}
+
+TEST_F(ProformLegacySpeedCommandTest, TrainingProgramSpeedSignalUsesTheSameRoundedPacket) {
+    proformtreadmill device(false, false);
+    Access::selectSpeedProfile(device, Access::LegacySpeedProfile::CommercialLe);
+    // The workout scheduler emits changeSpeed(double), connected to the same
+    // treadmill entry point as the manual tile.
+    trainprogram program(QList<trainrow>{}, nullptr);
+    QObject::connect(&program, &trainprogram::changeSpeed, &device, &treadmill::changeSpeed);
+    program.changeSpeed(10.2);
+    EXPECT_EQ(Access::pendingSpeedPacket(device),
+              QByteArray::fromHex("ff0d020402090409020101fc0300100000000000"));
+}
+
+TEST_F(ProformLegacySpeedCommandTest, AllLegacyChecksumBranchesUseRoundedBytes) {
+    proformtreadmill device(false, false);
+    using Profile = Access::LegacySpeedProfile;
+    const struct { Profile profile; const char *packet; } cases[] = {
+        {Profile::CommercialLe, "ff0d020402090409020101fc0300100000000000"},
+        {Profile::X7i,          "ff0d020402090509020101fc0300110000000000"},
+        {Profile::S25i,         "ff0d020402090409020101fc0300100000000000"},
+        {Profile::Freemotion,   "ff0d020402090409020101fc0300100000000000"},
+        {Profile::DefaultLegacy,"ff0d020402090409020101fc0300100000000000"},
+        {Profile::T65s,         "ff0d020402090409020101fc03000e0000000000"},
+    };
+    for (const auto &test : cases) {
+        SCOPED_TRACE(static_cast<int>(test.profile));
+        Access::selectSpeedProfile(device, test.profile);
+        EXPECT_EQ(Access::speedPacket(device, 10.2), QByteArray::fromHex(test.packet));
+    }
+}
+
+TEST_F(ProformLegacySpeedCommandTest, ExactHundredthsAndFractionalRequests) {
+    proformtreadmill device(false, false);
+    Access::selectSpeedProfile(device, Access::LegacySpeedProfile::CommercialLe);
+    const struct { double speed; uint16_t hundredths; } cases[] = {
+        {0.0, 0}, {0.1, 10}, {3.5, 350}, {10.20, 1020}, {10.234, 1023},
+        {10.236, 1024}, {10.25, 1025}, {22.0, 2200},
+    };
+    for (const auto &test : cases) {
+        SCOPED_TRACE(test.speed);
+        const QByteArray packet = Access::speedPacket(device, test.speed);
+        const uint8_t lo = static_cast<uint8_t>(packet.at(11));
+        const uint8_t hi = static_cast<uint8_t>(packet.at(12));
+        EXPECT_EQ(static_cast<uint16_t>(lo | (uint16_t(hi) << 8)), test.hundredths);
+        EXPECT_EQ(static_cast<uint8_t>(packet.at(14)), static_cast<uint8_t>(lo + hi + 0x11));
+    }
 }
