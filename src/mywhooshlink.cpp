@@ -183,6 +183,7 @@ void MyWhooshLink::start() {
 
 void MyWhooshLink::stop() {
     for (QTcpSocket *client : clients) {
+        disconnect(client, nullptr, this, nullptr);
         client->disconnectFromHost();
         client->deleteLater();
     }

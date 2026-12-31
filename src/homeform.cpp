@@ -3904,9 +3904,12 @@ void homeform::finishMailOnQuit() {
         if (!thread || thread->isFinished())
             continue;
         qDebug() << QStringLiteral("quitting: waiting for the workout email");
+        // QZ opened again meanwhile needs the ports for the apps, and it tries this one only when it starts
+        if (MyWhooshLink::instance())
+            MyWhooshLink::instance()->stop();
         bool sent = thread->wait(3000);
         if (!sent) {
-            // It takes longer: QZ opened again meanwhile needs the port of the virtual device for the apps
+            // It takes longer: free the port of the virtual device too
             if (bluetoothManager->device())
                 bluetoothManager->device()->closeVirtualDevice();
             sent = thread->wait(deadline);
