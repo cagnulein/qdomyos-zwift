@@ -24,12 +24,14 @@ TEST(FitshowRowerParser, ParsesIdleAndRunningMetrics) {
   ASSERT_TRUE(first.valid);
   EXPECT_EQ(first.cadence, 13);
   EXPECT_DOUBLE_EQ(first.power, 11.0);
+  EXPECT_DOUBLE_EQ(11.0, fitshowrower::nativePower(QStringLiteral("FS-442900"), first));
 
   const auto second = fitshowrower::parsePacket(
       QByteArray::fromHex("024202ca00001b0000fa0000006b03"));
   ASSERT_TRUE(second.valid);
   EXPECT_EQ(second.cadence, 27);
   EXPECT_DOUBLE_EQ(second.power, 25.0);
+  EXPECT_DOUBLE_EQ(25.0, fitshowrower::nativePower(QStringLiteral("FS-442900"), second));
 }
 
 TEST(FitshowRowerParser, ParsesCumulativeMetricsAndDistanceScaling) {
@@ -144,4 +146,33 @@ TEST(FitshowRowerStrokeTracker, WorkoutPauseCounterResetAndReconnect) {
     tracker.reconnect();
     EXPECT_EQ(tracker.update(100, 20000, true), 0u);
     EXPECT_EQ(tracker.update(101, 23000, true), 1u);
+}
+
+TEST(FitshowRowerParser, ReplaysConsoleResetBeforeFirstStroke) {
+    // FS-4B6400: stale total on connect, reset, then the first strokes.
+    fitshowrower::StrokeTracker strokes;
+    fitshowrower::DistanceTracker distance;
+    int total = 0;
+    int meters = 0;
+    const struct { qint64 ms; const char *hex; int count; } frames[] = {
+        {0, "024301f10011805e0147003a03", 0},
+        {2589, "0243010100008000000000c303", 0},
+        {3639, "0243010200008000000000c003", 0},
+        {4510, "0243010300008000000100c003", 1},
+        {7511, "024301060000800a000200cc03", 2},
+    };
+    for (const auto &frame : frames) {
+        const auto packet = fitshowrower::parsePacket(QByteArray::fromHex(frame.hex));
+        ASSERT_TRUE(packet.valid);
+        total += strokes.update(packet.strokeCount, frame.ms, true);
+        meters += distance.update(packet.distanceMeters, frame.ms, true);
+        EXPECT_EQ(frame.count, total);
+        EXPECT_EQ(0, meters);
+    }
+    EXPECT_NEAR(20.0, strokes.cadence(7511), 0.01);
+    const auto sample = fitshowrower::parsePacket(QByteArray::fromHex("0242029d0000150000be0000007603"));
+    ASSERT_TRUE(sample.valid);
+    EXPECT_EQ(21, sample.cadence);
+    EXPECT_DOUBLE_EQ(19, sample.power);
+    EXPECT_DOUBLE_EQ(0, fitshowrower::nativePower(QStringLiteral("FS-4B6400"), sample));
 }

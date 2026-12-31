@@ -231,12 +231,10 @@ public class WaterRowerBridge {
         QLog.d(TAG, "requestUsbPermissionIfNeeded: requesting USB permission for " + describeDevice(device));
 
         final CountDownLatch latch = new CountDownLatch(1);
-        final boolean[] granted = {false};
         String action = "org.cagnulen.qdomyoszwift.WATERROWER_USB_PERMISSION";
         BroadcastReceiver usbReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context ctx, Intent intent) {
-                granted[0] = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
                 latch.countDown();
             }
         };
@@ -255,8 +253,11 @@ public class WaterRowerBridge {
             context.unregisterReceiver(usbReceiver);
         }
 
-        QLog.d(TAG, "requestUsbPermissionIfNeeded: permission granted=" + granted[0]);
-        return granted[0];
+        // Ask the manager: Android can not add EXTRA_PERMISSION_GRANTED to an immutable
+        // PendingIntent, so the broadcast itself always reads as a denial.
+        boolean granted = manager.hasPermission(device);
+        QLog.d(TAG, "requestUsbPermissionIfNeeded: permission granted=" + granted);
+        return granted;
     }
 
     public static String connect(Context context, String devicePath) {

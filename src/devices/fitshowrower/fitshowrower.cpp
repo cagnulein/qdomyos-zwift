@@ -129,10 +129,12 @@ void fitshowrower::applyPacket(const Packet &packet) {
         elapsed = packet.elapsedSeconds;
         const quint32 delta = distanceTracker.update(packet.distanceMeters, now, !paused);
         // Keep a monotonic raw total; rower::clearStats() establishes the next workout's offset.
-        Distance += delta / 1000.0;
+        Distance.addMeasured(delta / 1000.0);
         const quint32 strokes = strokeTracker.update(packet.strokeCount, now, !paused);
         if (strokes) {
-            StrokesCount += strokes;
+            // These are measured increments, not elapsed-time estimates. Keep
+            // the first real stroke after a hold, just as for measured distance.
+            StrokesCount.addMeasured(strokes);
             lastStroke = QDateTime::currentDateTime();
         }
         updateRowingMetrics(now);

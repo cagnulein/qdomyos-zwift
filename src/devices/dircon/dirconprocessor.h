@@ -113,6 +113,10 @@ class DirconProcessor : public QObject {
     bool sendCharacteristicNotification(quint16 uuid, const QByteArray &data);
     bool init();
     bool hasClients() const { return !clientsMap.isEmpty(); }
+    int clientsCount() const { return clientsMap.size(); }
+    bool isListening() const { return server && server->isListening(); }
+    const QString &name() const { return serverName; }
+    const QString &serialNumber() const { return serialN; }
   private slots:
     void tcpDataAvailable();
     void tcpDisconnected();

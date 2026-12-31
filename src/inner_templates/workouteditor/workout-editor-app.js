@@ -407,6 +407,8 @@
     // the "off" values (-1) stay
     function convertIntervalUnits(factor) {
         state.intervals.forEach(interval => {
+            // a typed pace is per km or per mile; in the other units it is read from the speed again
+            delete interval.__pace;
             FIELD_DEFS.forEach(def => {
                 if (def.unitKey !== 'distance' && def.unitKey !== 'speed') {
                     return;
@@ -1067,7 +1069,7 @@
                         if (row.__bad_pace !== undefined) {
                             input.value = row.__bad_pace;
                         } else {
-                            input.value = speedValue ? speedToPace(speedValue) : '';
+                            input.value = speedValue ? shownPace(row, speedValue) : '';
                         }
                         input.placeholder = 'mm:ss';
                     } else if (field.type === 'text') {
@@ -1251,6 +1253,7 @@
             target.value = formatted;
             // Convert pace to speed and update speed field
             const speed = paceToSpeed(formatted);
+            state.intervals[index].__pace = formatted;
             if (speed > 0) {
                 // Find the syncWith field (should be 'speed')
                 const field = FIELD_DEFS.find(f => f.key === key);
@@ -1322,6 +1325,7 @@
             const newPace = minutes + ':' + seconds.toString().padStart(2, '0');
             input.value = newPace;
             delete state.intervals[index].__bad_pace;
+            state.intervals[index].__pace = newPace;
 
             // Convert to speed and update
             const speed = paceToSpeed(newPace);
@@ -1975,10 +1979,22 @@
         if (!speed || speed <= 0) {
             return '';
         }
-        const minutesPerUnit = 60 / speed; // minutes per km or mile
-        const minutes = Math.floor(minutesPerUnit);
-        const seconds = Math.round((minutesPerUnit - minutes) * 60);
+        // whole seconds first: rounding the seconds apart from the minutes turned 12.01 km/h
+        // (4.9958 min) into "4:60" instead of "5:00"
+        const totalSeconds = Math.round(3600 / speed); // seconds per km or mile
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
         return minutes + ':' + seconds.toString().padStart(2, '0');
+    }
+
+    // The pace the user typed or stepped to, while the speed is still the one made from it:
+    // the speed keeps one decimal, so the pace read back from it moved ("7:00" became "6:59",
+    // and +/- went by 3 or 4 seconds instead of 5)
+    function shownPace(row, speed) {
+        if (row.__pace !== undefined && paceToSpeed(row.__pace) === Number(speed)) {
+            return row.__pace;
+        }
+        return speedToPace(speed);
     }
 
     function paceToSpeed(paceStr) {
