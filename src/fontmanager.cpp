@@ -60,7 +60,8 @@ void FontManager::initializeEmojiFont()
 
 // Noto Color Emoji, the one of the system and the downloaded one, declares Latin only, so Qt does not take it as a
 // fallback in a text of another script: an emoji next to Cyrillic letters is an empty box. A substitution is asked for
-// in every script. It comes after the font of the letters, which do not change
+// in every script. It comes after the font of the letters, which do not change.
+// QTBUG-111801: Qt 6.9 finds the emoji of a text by itself
 void FontManager::useEmojiFontInAllScripts()
 {
     const QString emojiFamily = "Noto Color Emoji";
