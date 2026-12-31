@@ -104,6 +104,84 @@ public class ContentHelper {
         }
     }
 
+    // importContentToAppDir() copies the picked document next to the old file first, as
+    // .qz-import_<name>.part; .qz-import_<name>.ok next to it marks that copy as checked against
+    // the picked document, so an import that stopped half way leaves a complete copy to recover
+    private static final String IMPORT_PREFIX = ".qz-import_";
+    private static final String IMPORT_PART = ".part";
+    private static final String IMPORT_MARK = ".ok";
+
+    // Renames copy to target; when the rename fails, copies the bytes and keeps copy unless target
+    // holds the same bytes (as moveRestoreCopy() in CustomQtActivity). false: copy is still in
+    // place and target does not exist, or copy is gone (then target is left as it is).
+    private static boolean moveImportCopy(Context context, File copy, File target) {
+        if (copy.renameTo(target)) {
+            return true;
+        }
+        // target is removed below only when this call has just written it
+        if (!copy.isFile()) {
+            return false;
+        }
+        if (copyContentToFile(context, Uri.fromFile(copy), target.getAbsolutePath())
+            && sameContent(copy, target)) {
+            copy.delete();
+            return true;
+        }
+        target.delete();
+        return false;
+    }
+
+    // For each marker in dir, close to recoverRestoreCopies() in CustomQtActivity: the real name is
+    // free – the marked copy takes it; taken by a readable file with the same bytes – the copy is
+    // dropped; otherwise (other bytes: a newer file or one cut short; a file of a previous install,
+    // which an import, unlike the restore, does not copy again) the copy goes under the first free
+    // <name>_N, so neither is lost. When the move fails, the copy
+    // and the marker stay for the next import. A copy without a marker can be cut short: it is
+    // never used, the import removes it.
+    private static void recoverImportCopies(Context context, File dir) {
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File marker : files) {
+            String name = marker.getName();
+            if (!marker.isFile() || !name.startsWith(IMPORT_PREFIX) || !name.endsWith(IMPORT_MARK)
+                || name.length() <= IMPORT_PREFIX.length() + IMPORT_MARK.length()) {
+                continue;
+            }
+            String realName = name.substring(IMPORT_PREFIX.length(), name.length() - IMPORT_MARK.length());
+            File copy = new File(dir, IMPORT_PREFIX + realName + IMPORT_PART);
+            File target = new File(dir, realName);
+            File result = null;
+            if (!copy.isFile()) {
+                marker.delete();
+                continue;
+            }
+            if (!target.exists()) {
+                result = moveImportCopy(context, copy, target) ? target : null;
+            } else if (isReadable(target) && sameContent(copy, target)) {
+                copy.delete();
+                marker.delete();
+                continue;
+            } else {
+                int dot = realName.lastIndexOf('.');
+                String base = dot > 0 ? realName.substring(0, dot) : realName;
+                String extension = dot > 0 ? realName.substring(dot) : "";
+                for (int attempt = 1; attempt < 100 && result == null; attempt++) {
+                    File candidate = new File(dir, base + "_" + attempt + extension);
+                    if (!candidate.exists()) {
+                        result = moveImportCopy(context, copy, candidate) ? candidate : null;
+                        break;
+                    }
+                }
+            }
+            QLog.d("ContentHelper", "importContentToAppDir recovered " + copy.getAbsolutePath() + " -> " + result);
+            if (result != null) {
+                marker.delete();
+            }
+        }
+    }
+
     public static String importContentToAppDir(Context context, Uri uri, String destinationDirPath) {
         if (context == null || uri == null || destinationDirPath == null || destinationDirPath.isEmpty()) {
             return "";
@@ -120,8 +198,104 @@ public class ContentHelper {
             return "";
         }
 
+        // a copy an earlier import kept as the only complete one takes its real name first
+        recoverImportCopies(context, destinationDir);
         File destinationFile = new File(destinationDir, fileName);
-        if (destinationFile.exists() && !destinationFile.delete()) {
+        // the picked document can be this very file (picked from the QZ folder itself): deleting it
+        // would delete the source of the copy, so a file with the same content is kept and opened
+        if (destinationFile.exists() && sameContent(context, uri, destinationFile)) {
+            return destinationFile.getAbsolutePath();
+        }
+        // copies left in this folder by an earlier import (cut short, or under a free name) are
+        // removed first, so they do not pile up; a marked copy that could not be recovered stays
+        File[] leftovers = destinationDir.listFiles();
+        if (leftovers != null) {
+            for (File leftover : leftovers) {
+                String name = leftover.getName();
+                if (leftover.isFile() && name.startsWith(IMPORT_PREFIX) && name.endsWith(IMPORT_PART)
+                    && !new File(destinationDir,
+                        name.substring(0, name.length() - IMPORT_PART.length()) + IMPORT_MARK).exists()) {
+                    leftover.delete();
+                }
+            }
+        }
+        // copied next to it first (hidden, not *.qzs, so the lists do not show it): when the copy
+        // fails, the old file is still there
+        File partFile = new File(destinationDir, IMPORT_PREFIX + fileName + IMPORT_PART);
+        File marker = new File(destinationDir, IMPORT_PREFIX + fileName + IMPORT_MARK);
+        boolean fixedName = !marker.exists();
+        if (!fixedName || (partFile.exists() && !partFile.delete())
+            || !copyContentToFile(context, uri, partFile.getAbsolutePath())) {
+            // the fixed name cannot be used (a marked copy kept there, a copy left by a previous
+            // install, a name too long with the prefix): one more try under a free name next to it
+            if (fixedName) {
+                partFile.delete();
+            }
+            fixedName = false;
+            try {
+                partFile = File.createTempFile(".qz-import_", ".part", destinationDir);
+            } catch (Exception e) {
+                QLog.d("ContentHelper", "importContentToAppDir could not create a file in " + destinationDirPath + " " + e);
+                return "";
+            }
+            if (!copyContentToFile(context, uri, partFile.getAbsolutePath())) {
+                partFile.delete();
+                return "";
+            }
+        }
+        // the copy replaces the old file below, so it is checked against the picked document first
+        if (!sameContent(context, uri, partFile)) {
+            QLog.d("ContentHelper", "importContentToAppDir: the copy differs from the picked document, old file kept");
+            partFile.delete();
+            return "";
+        }
+        // the copy is complete: from here on the marker lets the next import recover it
+        // (recoverImportCopies()) if this one stops half way or ends with the copy kept. A copy
+        // under a free name gets no marker: its real name cannot be told from its own
+        boolean marked = false;
+        if (fixedName) {
+            try {
+                marked = marker.createNewFile();
+            } catch (Exception e) {
+                QLog.d("ContentHelper", "importContentToAppDir could not create " + marker.getAbsolutePath() + " " + e);
+            }
+        }
+        // rename() replaces the old file in one step; where it cannot, the complete copy is written
+        // over the old file without deleting it first (as moveRestoreCopy() in CustomQtActivity)
+        if (partFile.renameTo(destinationFile)) {
+            if (marked) {
+                marker.delete();
+            }
+            return destinationFile.getAbsolutePath();
+        }
+        if (copyContentToFile(context, Uri.fromFile(partFile), destinationFile.getAbsolutePath())
+            && sameContent(partFile, destinationFile)) {
+            partFile.delete();
+            if (marked) {
+                marker.delete();
+            }
+            return destinationFile.getAbsolutePath();
+        }
+        // the write failed. If it opened the old file, the old file is already cut short: it goes,
+        // and the complete copy takes its name. If it could not open it (a file of a previous
+        // install), it goes too when it can be deleted; otherwise it stays as it was
+        if (destinationFile.exists() && destinationFile.delete()) {
+            if (partFile.renameTo(destinationFile)) {
+                if (marked) {
+                    marker.delete();
+                }
+                return destinationFile.getAbsolutePath();
+            }
+            QLog.d("ContentHelper", "importContentToAppDir could not move the copy to " + destinationFile.getAbsolutePath()
+                + ", the copy is kept as " + partFile.getAbsolutePath()
+                + (marked ? " and takes that name at the next import" : " until the next import"));
+            return "";
+        }
+        if (marked) {
+            marker.delete();
+        }
+        partFile.delete();
+        if (destinationFile.exists()) {
             // after a reinstall a file of the previous install keeps its name in the folder, but
             // this install can neither replace nor read it: the picked file goes under a free name,
             // and picking it again reuses that copy. Size -1: a copy is reused only when its content
@@ -130,15 +304,8 @@ public class ContentHelper {
                 + ", importing under another name");
             return importContentToAppDirKeepExisting(context, uri, fileName, -1, destinationDirPath);
         }
-
-        if (!copyContentToFile(context, uri, destinationFile.getAbsolutePath())) {
-            if (destinationFile.exists()) {
-                destinationFile.delete();
-            }
-            return "";
-        }
-
-        return destinationFile.getAbsolutePath();
+        QLog.d("ContentHelper", "importContentToAppDir could not move the copy to " + destinationFile.getAbsolutePath());
+        return "";
     }
 
     // Copies a workout program picked with "Other folders" into the training folder without

@@ -99,7 +99,9 @@ ColumnLayout {
                 title: qsTr("Please choose a file")
                 folder: shortcuts.home
                 nameFilters: [qsTr("Training programs") + " (*.xml *.zwo *.mrc *.erg *.json *.xsr *.fit *.FIT)", qsTr("All files (*)")]
-                visible: true
+                // Not "visible: true": this is the FileDialog of Qt.labs.platform (the later import), which then
+                // opens before the title and the filters above are set: Windows would show every file
+                Component.onCompleted: open()
                 onAccepted: {
                     var chosenFile = fileDialog.fileUrl || fileDialog.file || (fileDialog.fileUrls && fileDialog.fileUrls.length > 0 ? fileDialog.fileUrls[0] : "")
                     console.log("You chose: " + chosenFile)
@@ -845,13 +847,26 @@ ColumnLayout {
                             // QML item, so it hides while the card-styled delete question is open
                             BusyIndicator {
                                 anchors.centerIn: parent
-                                visible: window.ui.modern && !previewWebView.pageLoaded
+                                visible: window.ui.modern && !previewWebView.pageLoaded && !webNotice.missing
                                 running: visible
+                            }
+
+                            // Only the reason: the rest of the page works without the preview
+                            WebViewNotice {
+                                id: webNotice
+                                view: previewWebView
+                                showTitle: false
+                                showBack: false
                             }
 
                             WebView {
                                 id: previewWebView
                                 anchors.fill: parent
+                                // Off the screen while a QML popup is open over it (main.qml,
+                                // popupsOverNativeViews). Moved, not hidden: a hidden native view
+                                // loses its surface (see ChartJsTest.qml)
+                                anchors.leftMargin: -window.nativeViewOffset
+                                anchors.rightMargin: window.nativeViewOffset
                                 visible: !window.ui.modern || (pageLoaded && !deleteDialog.visible)
                                 // modern look: the page in the app theme (qz-theme-bridge.js), so the frame
                                 // merges with the page; the classic look keeps the dark frame of the page.
@@ -861,6 +876,7 @@ ColumnLayout {
                                 // which asks for its program itself (below)
                                 url: "http://localhost:" + settings.value("template_inner_QZWS_port") + "/workoutpreview/preview.html"
                                     + window.ui.webThemeFragment()
+                                Component.onCompleted: webNotice.check()
                                 property bool pageLoaded: false
                                 // null (the modern look switched off) takes the theme off the page
                                 readonly property var pageTheme: window.ui.webTheme

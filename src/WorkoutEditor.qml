@@ -75,12 +75,17 @@ Item {
             }
             root.requestedPage = page
             webView.url = page + window.ui.webThemeFragment()
+            webNotice.check()
         }
     }
 
     WebView {
         id: webView
         anchors.fill: parent
+        // Off the screen while a QML popup is open over it (main.qml, popupsOverNativeViews).
+        // Moved, not hidden: a hidden native view loses its surface (see ChartJsTest.qml)
+        anchors.leftMargin: -window.nativeViewOffset
+        anchors.rightMargin: window.nativeViewOffset
         visible: root.pageLoaded
         onLoadingChanged: {
             if (loadRequest.status === WebView.LoadSucceededStatus) {
@@ -130,8 +135,13 @@ Item {
     BusyIndicator {
         id: busy
         anchors.centerIn: parent
-        visible: !root.pageLoaded
-        running: !root.pageLoaded
+        visible: !root.pageLoaded && !webNotice.missing
+        running: !root.pageLoaded && !webNotice.missing
+    }
+
+    WebViewNotice {
+        id: webNotice
+        view: webView
     }
 
     Component.onCompleted: portPoller.start()

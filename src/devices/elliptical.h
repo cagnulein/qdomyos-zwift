@@ -47,6 +47,7 @@ class elliptical : public bluetoothdevice {
     void bikeStarted();
 
   protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
     metric RequestedResistance;
     metric RequestedCadence;
     metric RequestedSpeed;
