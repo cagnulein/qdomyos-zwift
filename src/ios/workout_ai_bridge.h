@@ -7,7 +7,7 @@ extern "C" {
 
 char *ios_local_model_generate(const char *prompt);
 bool ios_workout_ai_generate_canonical_json(const char *prompt, const char *device, char **outJson, char **outError);
-bool ios_workout_ai_queue_canonical_workout(const char *canonicalJson, bool autoStart, char **outError);
+bool ios_workout_ai_queue_canonical_workout(const char *canonicalJson, char **outError);
 void ios_workout_ai_consume_pending_request_if_needed(void);
 void ios_workout_ai_free_string(char *value);
 

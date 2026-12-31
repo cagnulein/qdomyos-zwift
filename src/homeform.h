@@ -1130,6 +1130,20 @@ public:
     static QString safeFileName(const QString &name, const QString &fallback);
     Q_INVOKABLE static QString getProfileDir();
     Q_INVOKABLE static void clearFiles();
+    Q_SIGNAL void generatedWorkoutPreviewAvailable(const QUrl &file);
+    Q_INVOKABLE bool isGeneratedWorkoutPreview(const QUrl &file) const {
+        return file.fileName().startsWith(QStringLiteral("AI_Preview_"));
+    }
+    Q_INVOKABLE bool canStartGeneratedWorkout(const QUrl &file) {
+        if (!isGeneratedWorkoutPreview(file))
+            return true;
+        const auto required = trainprogram::xmlDeviceType(file.toLocalFile());
+        auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+        if (required != UNKNOWN && device && device->connected() && device->deviceType() == required)
+            return true;
+        setToastRequested(tr("Connect the equipment matching this workout before starting."));
+        return false;
+    }
     Q_INVOKABLE bool startTrainingProgramFromFile(const QString &filePath);
     Q_INVOKABLE void openAndroidDocumentPicker(const QString &kind);
     // Workout history import: one .fit file picked by the user (iOS and desktop; Android goes

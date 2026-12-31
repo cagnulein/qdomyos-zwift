@@ -1055,7 +1055,7 @@ void TemplateInfoSenderBuilder::onWorkoutEditorStart(const QJsonValue &msgConten
     bool ok = false;
     if (homeform::singleton()) {
         // Check if file exists
-        if (QFile::exists(fullPath)) {
+        if (QFile::exists(fullPath) && homeform::singleton()->canStartGeneratedWorkout(QUrl::fromLocalFile(fullPath))) {
             // Use the same approach as workoutmodel.cpp - create QUrl from local file
             QUrl fileUrl = QUrl::fromLocalFile(fullPath);
             homeform::singleton()->trainprogram_open_clicked(fileUrl);

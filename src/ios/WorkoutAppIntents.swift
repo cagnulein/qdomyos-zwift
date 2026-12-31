@@ -3,18 +3,16 @@ import AppIntents
 
 @_silgen_name("ios_workout_ai_queue_canonical_workout")
 private func ios_workout_ai_queue_canonical_workout(_ canonicalJson: UnsafePointer<CChar>?,
-                                                    _ autoStart: Bool,
                                                     _ outError: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Bool
 
 @_silgen_name("ios_workout_ai_free_string")
 private func ios_workout_ai_free_string(_ value: UnsafeMutablePointer<CChar>?)
 
 @available(iOS 16.0, *)
-private func queueCanonicalWorkoutFromIntent(_ canonicalJson: String,
-                                             autoStart: Bool) throws {
+private func queueCanonicalWorkoutFromIntent(_ canonicalJson: String) throws {
     var errorPointer: UnsafeMutablePointer<CChar>?
     let queued = canonicalJson.withCString { jsonPointer in
-        ios_workout_ai_queue_canonical_workout(jsonPointer, autoStart, &errorPointer)
+        ios_workout_ai_queue_canonical_workout(jsonPointer, &errorPointer)
     }
 
     let errorMessage: String? = {
@@ -64,8 +62,8 @@ enum WorkoutShortcutIntensity: String, AppEnum {
 
 @available(iOS 16.0, *)
 struct StartQuickWorkoutIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start Quick Workout"
-    static var description = IntentDescription("Create a structured workout and optionally start it in QZ.")
+    static var title: LocalizedStringResource = "Preview Quick Workout"
+    static var description = IntentDescription("Create a structured workout for review in QZ.")
     static var openAppWhenRun = true
 
     @Parameter(title: "Duration Minutes", default: 45)
@@ -77,30 +75,21 @@ struct StartQuickWorkoutIntent: AppIntent {
     @Parameter(title: "Intensity", default: .moderate)
     var intensity: WorkoutShortcutIntensity
 
-    @Parameter(title: "Start Immediately", default: true)
-    var startImmediately: Bool
-
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let service = WorkoutAIService()
         let canonicalJson = service.buildQuickWorkoutCanonicalJson(durationMinutes: durationMinutes,
                                                                   device: device.rawValue,
                                                                   intensity: intensity.rawValue)
-        try queueCanonicalWorkoutFromIntent(canonicalJson, autoStart: startImmediately)
+        try queueCanonicalWorkoutFromIntent(canonicalJson)
 
-        let message: String
-        if startImmediately {
-            message = "Starting a \(durationMinutes)-minute \(intensity.rawValue) \(device.rawValue) workout in QZ."
-        } else {
-            message = "Created a \(durationMinutes)-minute \(intensity.rawValue) \(device.rawValue) workout in QZ."
-        }
-        return .result(dialog: IntentDialog(stringLiteral: message))
+        return .result(dialog: "Workout prepared for preview in Training Programs. Review the intervals and connected equipment in QZ before starting manually.")
     }
 }
 
 @available(iOS 16.0, *)
 struct GenerateCustomWorkoutIntent: AppIntent {
     static var title: LocalizedStringResource = "Generate Custom Workout"
-    static var description = IntentDescription("Use Apple on-device AI to generate a workout and optionally start it in QZ.")
+    static var description = IntentDescription("Generate an on-device workout for review in QZ.")
     static var openAppWhenRun = true
 
     @Parameter(title: "Request")
@@ -108,9 +97,6 @@ struct GenerateCustomWorkoutIntent: AppIntent {
 
     @Parameter(title: "Device", default: .bike)
     var device: WorkoutShortcutDevice
-
-    @Parameter(title: "Start Immediately", default: true)
-    var startImmediately: Bool
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let service = WorkoutAIService()
@@ -127,16 +113,14 @@ struct GenerateCustomWorkoutIntent: AppIntent {
         }
 
         do {
-            try queueCanonicalWorkoutFromIntent(canonicalJson, autoStart: startImmediately)
+            try queueCanonicalWorkoutFromIntent(canonicalJson)
         } catch {
             throw NSError(domain: "QZWorkoutIntent",
                           code: 3,
                           userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
         }
 
-        let message = startImmediately ? "Generating and starting your custom workout in QZ."
-                                       : "Generating your custom workout in QZ."
-        return .result(dialog: IntentDialog(stringLiteral: message))
+        return .result(dialog: "Custom workout prepared for preview in Training Programs. Review the intervals and connected equipment in QZ before starting manually.")
     }
 }
 
@@ -146,7 +130,7 @@ struct QZWorkoutShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: StartQuickWorkoutIntent(),
             phrases: [
-                "Start a workout in \(.applicationName)",
+                "Preview a workout in \(.applicationName)",
                 "Create a workout in \(.applicationName)"
             ],
             shortTitle: "Quick Workout",

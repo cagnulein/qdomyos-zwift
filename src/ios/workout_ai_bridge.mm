@@ -7,6 +7,10 @@
 #include "../workouttextprocessor.h"
 #include <QDir>
 #include <QMetaObject>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QUuid>
+#include <QUrl>
 #include <QRegularExpression>
 
 namespace {
@@ -20,13 +24,19 @@ QString sanitizeWorkoutName(const QString &input) {
     return trimmed;
 }
 
-NSString *pendingRequestPath() {
+NSString *pendingRequestPath(BOOL legacy = NO) {
     NSArray<NSString *> *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
     NSString *documents = [paths firstObject];
-    return [documents stringByAppendingPathComponent:@"pending_workout_ai.json"];
+    return [documents stringByAppendingPathComponent:legacy ? @"pending_workout_ai.json" : @"pending_workout_ai_preview.json"];
 }
 
-bool saveAndMaybeStartWorkoutJson(const QString &canonicalJson, bool autoStart, QString *errorOut) {
+bool saveWorkoutPreviewJson(const QString &canonicalJson, QString *errorOut) {
+    const auto doc = QJsonDocument::fromJson(canonicalJson.toUtf8());
+    const auto deviceType = trainprogram::deviceTypeFromXmlKey(doc.object().value(QStringLiteral("device")).toString());
+    if (deviceType == UNKNOWN) {
+        if (errorOut) *errorOut = QStringLiteral("Unknown workout device");
+        return false;
+    }
     WorkoutTextProcessor::Result result = WorkoutTextProcessor::fromCanonicalJson(canonicalJson);
     if (result.rows.isEmpty()) {
         if (errorOut) {
@@ -36,7 +46,8 @@ bool saveAndMaybeStartWorkoutJson(const QString &canonicalJson, bool autoStart, 
         return false;
     }
 
-    const QString workoutName = sanitizeWorkoutName(result.title);
+    const QString workoutName = QStringLiteral("AI_Preview_") + sanitizeWorkoutName(result.title).left(80) +
+                                QStringLiteral("_") + QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QString trainingDir = homeform::getWritableAppDir() + QStringLiteral("training/");
     QDir dir(trainingDir);
     if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
@@ -47,26 +58,20 @@ bool saveAndMaybeStartWorkoutJson(const QString &canonicalJson, bool autoStart, 
     }
 
     const QString filePath = trainingDir + workoutName + QStringLiteral(".xml");
-    if (!trainprogram::saveXML(filePath, result.rows)) {
+    if (!trainprogram::saveXML(filePath, result.rows, deviceType)) {
         if (errorOut) {
             *errorOut = QStringLiteral("Unable to save generated workout");
         }
         return false;
     }
 
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "startTrainingProgramFromFile", Qt::QueuedConnection,
-                                  Q_ARG(QString, filePath));
-        if (autoStart) {
-            QMetaObject::invokeMethod(homeform::singleton(), "trainprogram_autostart_requested",
-                                      Qt::QueuedConnection);
-        }
-    }
-
+    // Preview only: never load the active training program or issue equipment commands.
+    if (auto *form = homeform::singleton())
+        emit form->generatedWorkoutPreviewAvailable(QUrl::fromLocalFile(filePath));
     return true;
 }
 
-bool queueOrProcessCanonicalWorkout(NSString *canonicalJson, bool autoStart, NSString **errorOut) {
+bool queueCanonicalPreview(NSString *canonicalJson, NSString **errorOut) {
     if (!canonicalJson || canonicalJson.length == 0) {
         if (errorOut) {
             *errorOut = @"Canonical workout JSON is empty";
@@ -74,17 +79,7 @@ bool queueOrProcessCanonicalWorkout(NSString *canonicalJson, bool autoStart, NSS
         return false;
     }
 
-    QString errorText;
-    if (homeform::singleton() && saveAndMaybeStartWorkoutJson(QString::fromUtf8(canonicalJson.UTF8String), autoStart,
-                                                              &errorText)) {
-        [[NSFileManager defaultManager] removeItemAtPath:pendingRequestPath() error:nil];
-        return true;
-    }
-
-    NSDictionary *payload = @{
-        @"canonicalJson": canonicalJson,
-        @"autoStart": [NSNumber numberWithBool:autoStart]
-    };
+    NSDictionary *payload = @{ @"canonicalJson": canonicalJson };
     NSError *writeError = nil;
     NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:0 error:&writeError];
     if (!data || writeError) {
@@ -120,11 +115,19 @@ static char *dupNSString(NSString *value) {
     return buffer;
 }
 
-bool ios_workout_ai_queue_canonical_workout(const char *canonicalJson, bool autoStart, char **outError) {
+bool ios_workout_ai_queue_canonical_workout(const char *canonicalJson, char **outError) {
     @autoreleasepool {
         NSString *canonicalWorkout = [NSString stringWithUTF8String:canonicalJson ?: ""];
         NSString *error = nil;
-        BOOL ok = queueOrProcessCanonicalWorkout(canonicalWorkout, autoStart, &error);
+        BOOL ok;
+        @synchronized (@"QZWorkoutPreviewQueue") {
+            ok = queueCanonicalPreview(canonicalWorkout, &error);
+        }
+        if (ok) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                ios_workout_ai_consume_pending_request_if_needed();
+            });
+        }
         if (outError) {
             *outError = dupNSString(error);
         }
@@ -134,22 +137,28 @@ bool ios_workout_ai_queue_canonical_workout(const char *canonicalJson, bool auto
 
 void ios_workout_ai_consume_pending_request_if_needed(void) {
     @autoreleasepool {
-        NSError *readError = nil;
-        NSData *data = [NSData dataWithContentsOfFile:pendingRequestPath() options:0 error:&readError];
-        if (!data || readError || !homeform::singleton()) {
-            return;
-        }
-
-        NSDictionary *payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:&readError];
-        if (![payload isKindOfClass:[NSDictionary class]] || readError) {
-            return;
-        }
-
-        NSString *canonicalJson = payload[@"canonicalJson"];
-        BOOL autoStart = [payload[@"autoStart"] boolValue];
-        QString errorText;
-        if (saveAndMaybeStartWorkoutJson(QString::fromUtf8(canonicalJson.UTF8String), autoStart, &errorText)) {
-            [[NSFileManager defaultManager] removeItemAtPath:pendingRequestPath() error:nil];
+        @synchronized (@"QZWorkoutPreviewQueue") {
+            NSFileManager *manager = [NSFileManager defaultManager];
+            // Drop old requests, including any previously persisted automatic start.
+            [manager removeItemAtPath:pendingRequestPath(YES) error:nil];
+            if (!homeform::singleton())
+                return;
+            NSData *data = [NSData dataWithContentsOfFile:pendingRequestPath()];
+            if (!data)
+                return;
+            // Consume once before processing: repeated activation cannot replay it.
+            if (![manager removeItemAtPath:pendingRequestPath() error:nil])
+                return;
+            NSError *readError = nil;
+            NSDictionary *payload = [NSJSONSerialization JSONObjectWithData:data options:0 error:&readError];
+            if (![payload isKindOfClass:[NSDictionary class]] || readError)
+                return;
+            NSString *canonicalJson = payload[@"canonicalJson"];
+            if (![canonicalJson isKindOfClass:[NSString class]] || canonicalJson.length == 0)
+                return;
+            QString errorText;
+            if (!saveWorkoutPreviewJson(QString::fromUtf8(canonicalJson.UTF8String), &errorText))
+                homeform::singleton()->setToastRequested(errorText);
         }
     }
 }

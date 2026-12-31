@@ -87,7 +87,10 @@ ColumnLayout {
                     if(OS_VERSION === "Android") {
                         trainprogram_open_other_folder(fileUrl)
                     } else {
-                        trainprogram_open_clicked(fileUrl)
+                        if (rootItem.isGeneratedWorkoutPreview(fileUrl))
+                            openWorkoutPreview(fileUrl)
+                        else
+                            trainprogram_open_clicked(fileUrl)
                     }
                     close()
                     // Destroy and recreate the dialog for next use
@@ -227,8 +230,12 @@ ColumnLayout {
                                 if (index == list.currentIndex) {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');
                                                 if (fileUrl && !folderModel.isFolder(list.currentIndex)) {
-                                        trainprogram_open_clicked(fileUrl);
-                                        popup.open()
+                                        if (rootItem.isGeneratedWorkoutPreview(fileUrl)) {
+                                            openWorkoutPreview(fileUrl)
+                                        } else {
+                                            trainprogram_open_clicked(fileUrl);
+                                            popup.open()
+                                        }
                                                 } else {
                                                     folderModel.folder = fileURL
                                                 }
@@ -394,6 +401,8 @@ ColumnLayout {
             text: qsTr("Start Workout")
             visible: selectedWorkoutUrl != ""
             onClicked: {
+                if (!rootItem.canStartGeneratedWorkout(selectedWorkoutUrl))
+                    return
                 trainprogram_open_clicked(selectedWorkoutUrl)
                 trainprogram_autostart_requested()
             }
