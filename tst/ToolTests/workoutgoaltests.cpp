@@ -17,7 +17,7 @@ static QVariantMap timeGoal(int minutes, int seconds, const char *look = "left")
 }
 
 static std::string text(const QVariantMap &map, const char *key) {
-    return map.value(QString::fromLatin1(key)).toString().toStdString();
+    return map.value(QString::fromLatin1(key)).toString().toUtf8().constData();
 }
 
 TEST(WorkoutGoal, CountsWhatIsDoneAndLeft) {
@@ -127,7 +127,7 @@ TEST(WorkoutGoal, TheTileTakesTheWholeWidthUntilItIsSet) {
     EXPECT_EQ(QSizeF(2, 1), homeform::tileCells(QString(), name));
     // one cell is not the default here: it is stored
     const QString one = homeform::tileSizesWith(QStringLiteral("watt:2x2"), name, QSizeF(1, 1));
-    EXPECT_EQ("watt:2x2,workout_goal:1x1", one.toStdString());
+    EXPECT_EQ(QStringLiteral("watt:2x2,workout_goal:1x1"), one);
     EXPECT_EQ(QSizeF(1, 1), homeform::tileCells(one, name));
-    EXPECT_EQ("watt:2x2", homeform::tileSizesWith(one, name, QSizeF(2, 1)).toStdString());
+    EXPECT_EQ(QStringLiteral("watt:2x2"), homeform::tileSizesWith(one, name, QSizeF(2, 1)));
 }
