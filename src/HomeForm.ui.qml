@@ -94,10 +94,10 @@ Page {
                 property int lastState: 2
                 // A new set of buttons fades in and ignores a tap that begins in its first 300 ms (the double
                 // tap time of Android): the second tap of a double tap would otherwise land on another button
-                // under the finger. Both the clock and the fade: Qt 5.15 moves an animation 1/60 s a frame on
-                // Android, so at 120 frames a second it ends in half its duration; and a tap queued while the
-                // thread was busy (Stop writes the FIT file) comes late by the clock, but the fade stood still
-                // meanwhile
+                // under the finger. By the clock, not by the end of the fade alone: Qt 5.15.0 on Android advances
+                // an animation 1/60 s per frame, so at 120 frames a second it ends in about half the time
+                // (QTBUG-87136, fixed in 5.15.9 and 6.2.4). And not by the clock alone: a tap queued while the
+                // thread was busy (Stop writes the FIT file) comes late by it, but the fade stood still meanwhile
                 property real shown: 1
                 property double quietUntil: 0
                 // The press under way counts; a change of the state under the finger (the machine paused by
