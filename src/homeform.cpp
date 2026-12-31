@@ -3767,17 +3767,27 @@ static SupportKnowledge::Context supportContext(bluetooth *manager, const QStrin
 }
 
 void homeform::askSupport(const QString &question) {
-    const auto context = supportContext(bluetoothManager, question);
-    auto *watcher = new QFutureWatcher<SupportKnowledge::Answer>(this);
-    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {
-        const auto result = watcher->result();
-        watcher->deleteLater();
-        emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path,
-                           result.guide.passage, result.current, result.hasLibrary);
+    auto *interpreter = new QFutureWatcher<SupportKnowledge::SearchIntent>(this);
+    connect(interpreter, &QFutureWatcherBase::finished, this, [this, interpreter, question]() {
+        const auto intent = interpreter->result();
+        interpreter->deleteLater();
+        // Only semantic topics selected by the local model may influence which
+        // allowlisted device observations enter the second model prompt.
+        const auto context = supportContext(bluetoothManager, intent.contextQuery(question));
+        auto *watcher = new QFutureWatcher<SupportKnowledge::Answer>(this);
+        connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {
+            const auto result = watcher->result();
+            watcher->deleteLater();
+            emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path,
+                               result.guide.passage, result.current, result.hasLibrary);
+        });
+        watcher->setFuture(QtConcurrent::run([question, context, intent]() {
+            const auto library = SupportKnowledge::liveLibrary();
+            return SupportKnowledge::answer(question, localSupportText, library, context, intent);
+        }));
     });
-    watcher->setFuture(QtConcurrent::run([question, context]() {
-        const auto library = SupportKnowledge::liveLibrary();
-        return SupportKnowledge::answer(question, localSupportText, library, context);
+    interpreter->setFuture(QtConcurrent::run([question]() {
+        return SupportKnowledge::interpretQuestion(question, localSupportText);
     }));
 }
 
