@@ -2193,13 +2193,20 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
                     index += 2;
                 }
 
-                int16_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
+                int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
                 if (deltaT < 0) {
-                    deltaT = LastCrankEventTime + time_division - oldLastCrankEventTime;
+                    deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
                 }
 
+                // The first packet has the turns counted before: only a start to count from. The same for the first turn
+                // after a minute (half a minute for the wheel): the time of the trainer starts again every 65536 ticks
+                const bool revsKnown =
+                    lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000 * 1024 / time_division;
+                if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+                    lastRevsChanged = now;
+
                 if (useMachineCadence) {
-                    if (CrankRevs != oldCrankRevs && deltaT) {
+                    if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
                         double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * time_division * 60;
                         if (!crank_rev_present)
                             cadence =
