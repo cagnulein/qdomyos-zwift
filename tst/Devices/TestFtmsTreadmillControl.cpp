@@ -335,3 +335,101 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
 }
+
+
+namespace {
+class SerializedFtmsTest : public ::testing::Test {
+  protected:
+    SerializedFtmsControl control;
+    void SetUp() override { control.telemetry(3.2, 0); }
+    SerializedFtmsControl::Frame tick(int ms, double speed = -1, double grade = -100) {
+        return control.poll(ms, speed, grade, false, false, false);
+    }
+    bool ack(int ms, uint8_t opcode, uint8_t result = 1) {
+        const uint8_t response[] = {0x80, opcode, result};
+        return control.response(response, sizeof(response), ms);
+    }
+};
+
+TEST_F(SerializedFtmsTest, ReplayDelayedControlGrantAndValidSpeedSteps) {
+    // TX80 trace: 14:11:12.511 request, .573 start, .630 speed, .632 grant.
+    // The corrected sequence emits nothing between request and grant.
+    const auto request = tick(0, 3.3);
+    ASSERT_EQ(1, request.size);
+    EXPECT_EQ(0, request.bytes[0]);
+    EXPECT_EQ(0, tick(62).size);
+    EXPECT_FALSE(ack(80, 7));
+    EXPECT_EQ(0, tick(119).size);
+    ASSERT_TRUE(ack(121, 0));
+    const auto up = tick(200);
+    ASSERT_EQ(3, up.size);
+    EXPECT_EQ(2, up.bytes[0]);
+    EXPECT_EQ(0x4a, up.bytes[1]);
+    EXPECT_EQ(1, up.bytes[2]);
+    EXPECT_EQ(0, tick(220, 3.1).size);
+    ASSERT_TRUE(ack(250, 2));
+    const auto down = tick(300);
+    ASSERT_EQ(3, down.size);
+    EXPECT_EQ(2, down.bytes[0]);
+    EXPECT_EQ(0x36, down.bytes[1]);
+    EXPECT_EQ(1, down.bytes[2]);
+}
+
+TEST_F(SerializedFtmsTest, RespectsAdvertisedStepsAndLimits) {
+    EXPECT_EQ(0, tick(0, 0.4, 0.5).size);
+    EXPECT_EQ(0, tick(1, 20.1, 13).size);
+    EXPECT_EQ(0, tick(2, 3.15, -1).size);
+    EXPECT_EQ(1, tick(3, 0.5, 12).size);
+    ASSERT_TRUE(ack(4, 0));
+    EXPECT_EQ(50, tick(5).bytes[1]);
+    ASSERT_TRUE(ack(6, 2));
+    const auto incline = tick(7);
+    EXPECT_EQ(3, incline.bytes[0]);
+    EXPECT_EQ(120, incline.bytes[1]);
+    ASSERT_TRUE(ack(8, 3));
+    EXPECT_EQ(0, tick(9, -1, 0).bytes[1]);
+}
+
+TEST_F(SerializedFtmsTest, NegativeAndMissingResponsesCannotReleaseMovement) {
+    tick(0, 3.3);
+    EXPECT_TRUE(ack(100, 0, 5));
+    EXPECT_EQ(0, tick(110).size);
+    EXPECT_EQ(1, tick(200, 3.1).size);
+    EXPECT_FALSE(ack(2200, 0));
+    EXPECT_TRUE(control.failed());
+    EXPECT_EQ(0, tick(2250, 3.3).size);
+    EXPECT_EQ(8, control.poll(2300, -1, -100, false, true, false).bytes[0]);
+}
+
+TEST_F(SerializedFtmsTest, StopPreemptsPendingTargetsAndDisconnectDropsRequests) {
+    tick(0, 3.3, 1);
+    auto stop = control.poll(20, 4, 3, true, true, false);
+    ASSERT_EQ(2, stop.size);
+    EXPECT_EQ(8, stop.bytes[0]);
+    EXPECT_EQ(1, stop.bytes[1]);
+    EXPECT_FALSE(ack(40, 0));
+    ASSERT_TRUE(ack(50, 8));
+    control.telemetry(3.1, 60);
+    EXPECT_EQ(0, tick(80, 4).size);
+    control.reset();
+    EXPECT_FALSE(ack(90, 0));
+    EXPECT_EQ(0, tick(100, 4).size);
+    control.telemetry(3.2, 120);
+    EXPECT_EQ(0, tick(140).size);
+}
+
+TEST_F(SerializedFtmsTest, StationaryTargetsNeverStartAndConsoleStopCancels) {
+    control.telemetry(0, 1);
+    EXPECT_EQ(0, tick(10, 3.3, 1).size);
+    EXPECT_EQ(1, control.poll(20, -1, -100, true, false, false).size);
+    ASSERT_TRUE(ack(30, 0));
+    EXPECT_EQ(7, tick(40).bytes[0]);
+    ASSERT_TRUE(ack(50, 7));
+    control.telemetry(3.2, 60);
+    EXPECT_EQ(2, tick(70, 3.3, 1).bytes[0]);
+    control.stopped();
+    ack(80, 2);
+    EXPECT_EQ(0, tick(100).size);
+    EXPECT_EQ(0, tick(3000, 3.1).size);
+}
+} // namespace

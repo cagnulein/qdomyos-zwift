@@ -30,6 +30,8 @@
 
 #include "treadmill.h"
 #include "paragonxtelemetry.h"
+#include "serializedftmscontrol.h"
+#include <QElapsedTimer>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -59,6 +61,11 @@ class horizontreadmill : public treadmill {
                                   const QString &ftmsTreadmill);
 
   private:
+    bool serializedFtmsTargets = false;
+    SerializedFtmsControl ftmsProcedure;
+    QElapsedTimer ftmsClock;
+    void updateSerializedTargets();
+    void clearMovementRequests();
     void writeCharacteristic(QLowEnergyService *service, QLowEnergyCharacteristic characteristic, uint8_t *data,
                              uint8_t data_len, QString info, bool disable_log = false, bool wait_for_response = false);
     void waitForAPacket();
