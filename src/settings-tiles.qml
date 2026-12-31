@@ -1548,6 +1548,9 @@ ScrollView {
 
         AccordionElement {
             title: qsTr("Required Speed (Target Average)")
+            // Its tiles are made when it opens, later than onCompleted above: the section goes with the machine itself
+            machines: MachineTypes.tiles.tile_required_speed_enabled
+            machineFilter: settingsTilesPane.machineFilter
             color: "#424242"
             accordionContent: ColumnLayout {
                 Layout.fillWidth: true

@@ -89,15 +89,6 @@ class CurrentSetup {
     };
     // Puts the device first in the list, once. False: the list already had exactly this
     static bool addDevice(QList<Device> &devices, const Device &device);
-    // The settings pages by kind of machine (MachineFilter.qml): "bike", "treadmill", "rower" or "elliptical".
-    // Empty: not a trainer yet (UNKNOWN), or a kind without settings of its own
-    static QString machineKind(BLUETOOTH_TYPE type);
-    // The kind of the trainer in use; without one, the last one used: saved by itself (lastUsed), because the list above
-    // is not in the order of use within a day and has no trainers without a Bluetooth name (USB, ANT+, native iOS).
-    // Nothing saved yet - the first trainer of that list
-    static QString lastMachine(BLUETOOTH_TYPE inUse, const QString &lastUsed, const QList<Device> &previous);
-    // What to save as lastUsed for a trainer with this connection, empty - nothing: it is only found, not used
-    static QString machineToSave(BLUETOOTH_TYPE inUse, Link link, const QString &lastUsed);
     static QByteArray devicesToJson(const QList<Device> &devices);
     static QList<Device> devicesFromJson(const QByteArray &json);
 
@@ -154,6 +145,23 @@ class CurrentSetup {
     static QVariantMap virtualHeartRow(const HeartRoute &heart);
     static QVariantMap virtualGarminRow(Garmin garmin);
     static QVariantMap serverRow(const char *icon, const QString &role, const Server &server, const char *key);
+};
+
+// The kind of the trainer QZ used last, for the settings pages by kind of machine (MachineFilter.qml): "bike",
+// "treadmill", "rower" or "elliptical". It has a file of its own: the list of previous devices is not in the order of use
+// within a day, and has no trainers without a Bluetooth name (USB, ANT+, some of the native iOS ones)
+class LastMachine {
+  public:
+    explicit LastMachine(const QString &fileName);
+    // Every second, the trainer QZ has now: written when it is another kind and it is connected, not only found
+    void use(BLUETOOTH_TYPE type, CurrentSetup::Link link);
+    // Of the trainer in use, without one (UNKNOWN) of the last one. Nothing written yet: the first trainer of the list.
+    // Empty: none yet, or a kind without settings of its own
+    QString kind(BLUETOOTH_TYPE inUse, const QList<CurrentSetup::Device> &previous) const;
+
+  private:
+    QString m_fileName;
+    QString m_last;
 };
 
 #endif // CURRENTSETUP_H

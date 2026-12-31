@@ -75,6 +75,19 @@ TestCase {
         compare(f.current, "rower")
     }
 
+    // A setting of a section for other machines, shown to the bikes in their own section: never twice on the page
+    function test_lends() {
+        var f = make("bike", "")
+        verify(f.lends("bike", "treadmill rower"))
+        verify(!f.lends("rower", "treadmill"), "for another kind")
+        verify(!f.lends("bike", "bike treadmill"), "its own section is on the page")
+        f.othersShown = true
+        verify(!f.lends("bike", "treadmill rower"), "the other sections are brought up")
+        f.othersShown = false
+        f.everything = true
+        verify(!f.lends("bike", "treadmill rower"), "all is shown")
+    }
+
     function test_another_chip_puts_the_others_away() {
         var f = make("bike", "")
         f.othersShown = true
