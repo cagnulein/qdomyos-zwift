@@ -74,6 +74,9 @@ class ftmsbike : public bike {
     ftmsbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     ~ftmsbike();
     static bool parseFsIb50Resistance(const QByteArray &packet, resistance_t *resistance);
+    static bool isBodycoreOlun(const QString &deviceName);
+    static bool parseBodycoreOlunResistance(const QString &deviceName, const QByteArray &packet,
+                                           resistance_t *resistance);
     // CYCPLUS T2/R200 vendor notification, signed 16-bit gear at offsets 54-55.
     static bool parseCycplusNativeGear(const QByteArray &packet, qint16 *gear);
     static bool fsIb50ResistanceGearDelta(resistance_t previousResistance, resistance_t currentResistance,
@@ -171,6 +174,7 @@ class ftmsbike : public bike {
     QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
     friend class FtmsBikeLogReplayAccess;
+    friend class BodycoreOlunTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
