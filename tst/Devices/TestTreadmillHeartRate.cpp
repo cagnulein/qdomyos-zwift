@@ -33,6 +33,38 @@ class TreadmillHeartRateTestAccess {
     template <class Device> static void feed(Device &device, const QBluetoothUuid &uuid, const QByteArray &packet) {
         device.processCharacteristic(uuid, packet);
     }
+    static QList<QBluetoothUuid> soleServices(const QList<QBluetoothUuid> &services, bool windows, bool inclination) {
+        return solef80treadmill::servicesToDiscover(services, windows, inclination);
+    }
+    static bool soleMotionAllowed(bool guarded, bool initialized, bool telemetryValid, qint64 ageMs) {
+        return solef80treadmill::windowsSoleMotionAllowed(guarded, initialized, telemetryValid, ageMs);
+    }
+    static bool soleTelemetryFrame(const QBluetoothUuid &uuid, const QByteArray &packet) {
+        return solef80treadmill::windowsSoleTelemetryFrame(uuid, packet);
+    }
+#ifdef Q_OS_WIN
+    static void enableSoleWindowsGuard(solef80treadmill &device) {
+        device.windowsSoleDiagnostics = true;
+        device.initDone = true;
+        device.windowsSoleTelemetryAge.invalidate();
+    }
+    static bool soleMotionAllowed(const solef80treadmill &device) {
+        return device.windowsSoleMotionAllowed();
+    }
+    static void queueSoleRequests(solef80treadmill &device) {
+        device.requestSpeed = 4;
+        device.requestInclination = 2;
+        device.requestStop = 1;
+    }
+    static bool soleMotionRequestsDiscarded(const solef80treadmill &device) {
+        return device.requestSpeed == -1 && device.requestInclination == -100 &&
+               device.requestSpeedState == solef80treadmill::IDLE &&
+               device.requestInclinationState == solef80treadmill::IDLE;
+    }
+    static bool soleStopPreserved(const solef80treadmill &device) {
+        return device.requestStop == 1;
+    }
+#endif
     // As when the device name matches the FTMS elliptical setting: 0x2ACE packets are parsed one by one.
     static void selectFtmsElliptical(ypooelliptical &device) { device.FTMS = true; }
 };
@@ -573,3 +605,70 @@ TYPED_TEST(TreadmillHeartRateTest, HealthKitSourceTrackingWithTheSameBpm) {
     EXPECT_DOUBLE_EQ(this->heart(), 120);
     EXPECT_TRUE(this->device->fromHealthKit());
 }
+
+
+TEST(SoleServiceDiscovery, WindowsExperimentalSkipsUnrelatedServices) {
+    const QBluetoothUuid stuck(QStringLiteral("49535343-5d82-6099-9348-7aac4d5fbc51"));
+    const QBluetoothUuid sole(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+    const QList<QBluetoothUuid> services{QBluetoothUuid(quint16(0x1826)), stuck, sole};
+    const auto selected = TreadmillHeartRateTestAccess::soleServices(services, true, true);
+    ASSERT_EQ(selected.size(), 1);
+    EXPECT_EQ(selected.first(), sole);
+}
+
+TEST(SoleServiceDiscovery, OtherModesAndMissingServiceKeepExistingDiscovery) {
+    const QBluetoothUuid stuck(QStringLiteral("49535343-5d82-6099-9348-7aac4d5fbc51"));
+    const QBluetoothUuid sole(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+    const QList<QBluetoothUuid> services{stuck, sole};
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(services, false, true), services);
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(services, true, false), services);
+    const QList<QBluetoothUuid> withoutSole{stuck};
+    EXPECT_EQ(TreadmillHeartRateTestAccess::soleServices(withoutSole, true, true), withoutSole);
+}
+
+TEST(SoleWindowsDiagnostics, MotionRequiresInitializedFreshTelemetryOnlyInGuardedMode) {
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionAllowed(false, false, false, -1));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, false, true, 0));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, false, -1));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, true, 0));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, true, 8000));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, true, 8001));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, true, -1));
+    // Reconnect / invalid service invalidates the age even if initialization was previously completed.
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(true, true, false, 0));
+}
+
+TEST(SoleWindowsDiagnostics, OnlyRecognizedSoleTelemetryCanEnableMotion) {
+    const QBluetoothUuid notify(QStringLiteral("49535343-1e4d-4bd9-ba61-23c647249616"));
+    const QBluetoothUuid other(QStringLiteral("49535343-4c8a-39b3-2f49-511cff073b7e"));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleTelemetryFrame(notify, QByteArray(18, '\0')));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleTelemetryFrame(notify, QByteArray(5, '\0')));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleTelemetryFrame(notify, QByteArray(17, '\0')));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleTelemetryFrame(other, QByteArray(18, '\0')));
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleTelemetryFrame(QBluetoothUuid(quint16(0x2ACD)), QByteArray(18, '\0')));
+}
+
+#ifdef Q_OS_WIN
+using SoleWindowsDiagnosticsTest = TreadmillHeartRateTest<SoleF80>;
+
+TEST_F(SoleWindowsDiagnosticsTest, MissingFeedbackClearsMotionButNotStopAndTelemetryRestoresControl) {
+    auto &sole = *device;
+    TreadmillHeartRateTestAccess::enableSoleWindowsGuard(sole);
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(sole));
+
+    TreadmillHeartRateTestAccess::queueSoleRequests(sole);
+    sole.forceSpeed(4);
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionRequestsDiscarded(sole));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleStopPreserved(sole));
+
+    TreadmillHeartRateTestAccess::queueSoleRequests(sole);
+    sole.forceIncline(2);
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionRequestsDiscarded(sole));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleStopPreserved(sole));
+
+    feed(soleCustomHeart(100));
+    EXPECT_TRUE(TreadmillHeartRateTestAccess::soleMotionAllowed(sole));
+    TreadmillHeartRateTestAccess::enableSoleWindowsGuard(sole); // reset connection feedback
+    EXPECT_FALSE(TreadmillHeartRateTestAccess::soleMotionAllowed(sole));
+}
+#endif

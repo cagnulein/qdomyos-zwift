@@ -25,6 +25,7 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -47,6 +48,35 @@ class solef80treadmill : public treadmill {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    // In Windows experimental mode, do not let an unrelated service block the Sole control service.
+    // Preserve the existing discovery path if the expected service is absent.
+    static QList<QBluetoothUuid> servicesToDiscover(const QList<QBluetoothUuid> &services, bool windows,
+                                                    bool inclination) {
+        const QBluetoothUuid soleService(QStringLiteral("49535343-fe7d-4ae5-8fa9-9fafd205e455"));
+        if (windows && inclination && services.contains(soleService))
+            return {soleService};
+        return services;
+    }
+
+    // The policy is platform-independent for regression testing; only Windows activates it.
+    static bool windowsSoleTelemetryFrame(const QBluetoothUuid &uuid, const QByteArray &packet) {
+        return uuid == QBluetoothUuid(QStringLiteral("49535343-1e4d-4bd9-ba61-23c647249616")) &&
+               packet.size() == 18;
+    }
+    static bool windowsSoleMotionAllowed(bool guarded, bool initialized, bool telemetryValid, qint64 ageMs) {
+        // Polling can wait twice for two seconds. Allow that normal latency, but never use stale feedback.
+        return !guarded || (initialized && telemetryValid && ageMs >= 0 && ageMs <= 8000);
+    }
+#ifdef Q_OS_WIN
+    bool windowsSoleDiagnostics = false;
+    QElapsedTimer windowsSoleTelemetryAge;
+    bool windowsSoleMotionAllowed() const {
+        return windowsSoleMotionAllowed(windowsSoleDiagnostics, initDone, windowsSoleTelemetryAge.isValid(),
+                                        windowsSoleTelemetryAge.isValid() ? windowsSoleTelemetryAge.elapsed() : -1);
+    }
+    void discardWindowsSoleMotionRequests();
+#endif
+
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
