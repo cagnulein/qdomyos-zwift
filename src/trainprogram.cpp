@@ -672,6 +672,14 @@ void trainprogram::pelotonOCRcomputeTime(QString t) {
     }
 }
 
+bool trainprogram::shouldSendZwiftInclination(bluetoothdevice *device) {
+    // A treadmill can turn an automatic incline target into a Start/Resume
+    // (for example the Domyos TC FTMS preamble). Never send one during a
+    // pause, or while the belt is stopped before HomeForm processes the pause.
+    return device && (device->deviceType() != TREADMILL ||
+                      (!device->isPaused() && device->currentSpeed().value() > 0));
+}
+
 void trainprogram::scheduler() {
 
     QMutexLocker(&this->schedulerMutex);
@@ -806,7 +814,7 @@ void trainprogram::scheduler() {
                                 }                              
                                 bool zwift_api_autoinclination = settings.value(QZSettings::zwift_api_autoinclination, QZSettings::default_zwift_api_autoinclination).toBool();
                                 qDebug() << "zwift api incline" << incline << grade << delta << deltaA << zwift_api_autoinclination;
-                                if(zwift_api_autoinclination) {
+                                if(zwift_api_autoinclination && shouldSendZwiftInclination(bluetoothManager->device())) {
                                     if(bluetoothManager->device()->deviceType() == TREADMILL || 
                                         (bluetoothManager->device()->deviceType() == ELLIPTICAL && ((elliptical*)bluetoothManager->device())->inclinationAvailableByHardware())) {
                                         setErgMode(false);
@@ -879,8 +887,10 @@ void trainprogram::scheduler() {
                                     ss[0] = ss[0].replace("l", "1");
                                     ss[0] = ss[0].replace(" ", "");
                                     if (ss[0].toInt() < 15 && ss[0].toInt() > -15) {
-                                        setErgMode(false);
-                                        bluetoothManager->device()->changeInclination(ss[0].toInt(), ss[0].toInt());
+                                        if (shouldSendZwiftInclination(bluetoothManager->device())) {
+                                            setErgMode(false);
+                                            bluetoothManager->device()->changeInclination(ss[0].toInt(), ss[0].toInt());
+                                        }
                                     } else {
                                         qDebug() << "filtering" << ss[0].toInt();
                                     }
@@ -900,7 +910,11 @@ void trainprogram::scheduler() {
                 connect(windows_zwift_ocr_thread, &windows_zwift_incline_paddleocr_thread::debug, bluetoothManager,
                         &bluetooth::debug);
                 connect(windows_zwift_ocr_thread, &windows_zwift_incline_paddleocr_thread::onInclination, this,
-                        &trainprogram::changeInclination);
+                        [this](double inclination, double grade) {
+                            // Check at delivery time: OCR comes from a worker thread.
+                            if (bluetoothManager && shouldSendZwiftInclination(bluetoothManager->device()))
+                                emit changeInclination(inclination, grade);
+                        });
                 windows_zwift_ocr_thread->start();
             }
 #endif
@@ -916,7 +930,11 @@ void trainprogram::scheduler() {
                 connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::debug,
                         bluetoothManager, &bluetooth::debug);
                 connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::onInclination, this,
-                        &trainprogram::changeInclination);
+                        [this](double inclination, double grade) {
+                            // Check at delivery time: OCR comes from a worker thread.
+                            if (bluetoothManager && shouldSendZwiftInclination(bluetoothManager->device()))
+                                emit changeInclination(inclination, grade);
+                        });
                 connect(windows_zwift_workout_ocr_thread, &windows_zwift_workout_paddleocr_thread::onSpeed, this,
                         &trainprogram::changeSpeed);
                 windows_zwift_workout_ocr_thread->start();

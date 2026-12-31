@@ -40,6 +40,8 @@ class horizontreadmill : public treadmill {
   public:
     horizontreadmill(bool noWriteResistance, bool noHeartService);
     bool connected() override;
+    void start() override;
+    void stop(bool pause) override;
     void forceSpeed(double requestSpeed);
     void forceIncline(double requestIncline);
     double minStepInclination() override;
@@ -166,6 +168,9 @@ class horizontreadmill : public treadmill {
     bool iconcept_ftms_treadmill_inclination_table = false;
     bool DOMYOS = false;
     bool domyos_tc_treadmill = false;
+    bool ftmsConsolePauseSeen = false;
+    bool ftmsConsoleSyncBlocked = false;
+    qint64 ftmsConsoleResumeDeadline = 0;
     bool consoleTypeHintSent = false;
     // Tracks the attempted FTMS control/start preamble, not an acknowledged grant.
     bool domyos_tc_ftms_control_requested = false;

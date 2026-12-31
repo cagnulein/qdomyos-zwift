@@ -8,6 +8,7 @@
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "trainprogram.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
@@ -52,6 +53,40 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     }
 };
 } // namespace
+
+TEST_F(FtmsTreadmillControlTest, ZwiftInclineCannotRestartPausedOrStoppedTreadmill) {
+    treadmill.reportSpeed(12);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.reportSpeed(0);
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill)); // Pause UI has not updated yet.
+    treadmill.setPaused(true);
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.reportSpeed(12); // Stale telemetry must not override explicit pause.
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    treadmill.setPaused(false);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&treadmill));
+    ControlPointTestElliptical elliptical;
+    elliptical.setPaused(true);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&elliptical));
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(nullptr));
+}
+
+TEST_F(FtmsTreadmillControlTest, PauseDiscardsQueuedInclineButPreservesNewManualRequest) {
+    ::treadmill device;
+    device.setAutoResistance(true);
+    settings.qsettings.setValue(QZSettings::treadmill_incline_min, 0.0);
+    settings.qsettings.setValue(QZSettings::treadmill_incline_max, 15.0);
+    settings.qsettings.setValue(QZSettings::treadmill_step_incline, 0.5);
+    settings.qsettings.setValue(QZSettings::stryd_inclination_instead_treadmill, false);
+    device.changeInclination(13.5, 13.5);
+    ASSERT_DOUBLE_EQ(device.requestedInclination(), 13.5);
+    device.setPaused(true);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), -100);
+    device.changeInclination(2.0, 2.0);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2.0);
+    device.setPaused(false);
+    EXPECT_DOUBLE_EQ(device.requestedInclination(), 2.0);
+}
 
 TEST_F(FtmsTreadmillControlTest, DecodesSpeedTargetsAcrossHighBitByteBoundaries) {
     struct Example {
@@ -293,6 +328,14 @@ class DomyosTcFtmsControlTestAccess {
   public:
     static void select(horizontreadmill &device, bool domyosTc) { device.domyos_tc_treadmill = domyosTc; }
     static void requested(horizontreadmill &device) { device.domyos_tc_ftms_control_requested = true; }
+    static void status(horizontreadmill &device, const char *packet) {
+        device.processCharacteristic(QBluetoothUuid((quint16)0x2ADA), QByteArray::fromHex(packet));
+    }
+    static void speed(horizontreadmill &device, const char *packet) {
+        device.processCharacteristic(QBluetoothUuid((quint16)0x2ACD), QByteArray::fromHex(packet));
+    }
+    static void expire(horizontreadmill &device) { device.ftmsConsoleResumeDeadline = 1; }
+    static int queuedStart(horizontreadmill &device) { return device.requestStart; }
     static bool needsPreamble(horizontreadmill &device) { return device.domyosTcNeedsFtmsPreamble(); }
     static void report(horizontreadmill &device, double machine, double displayed) {
         device.rawSpeed = machine;
@@ -334,4 +377,74 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         DomyosTcFtmsControlTestAccess::report(device, machine, machine);
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
+}
+
+TEST(DomyosTcFtmsControl, ConsoleResumeWaitsForFreshSpeedAndDoesNotStartMotor) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsConsoleResume")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    unsigned resumes = 0;
+    QObject::connect(&device, &treadmill::buttonHWStart, [&] {
+        ++resumes;
+        device.setPaused(false); // Simulate HomeForm's recording-only StartFromDevice.
+    });
+    device.setPaused(true);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 0);
+    DomyosTcFtmsControlTestAccess::status(device, "0202");
+    DomyosTcFtmsControlTestAccess::status(device, "04");
+    EXPECT_EQ(resumes, 0u);
+    EXPECT_FALSE(trainprogram::shouldSendZwiftInclination(&device));
+    DomyosTcFtmsControlTestAccess::speed(device, "00000000");
+    EXPECT_EQ(resumes, 0u);
+    DomyosTcFtmsControlTestAccess::speed(device, "00002a03"); // 8.10 km/h, after 04
+    EXPECT_EQ(resumes, 1u);
+    EXPECT_EQ(DomyosTcFtmsControlTestAccess::queuedStart(device), -1);
+    EXPECT_TRUE(trainprogram::shouldSendZwiftInclination(&device));
+    DomyosTcFtmsControlTestAccess::status(device, "04");
+    DomyosTcFtmsControlTestAccess::speed(device, "00002a03");
+    EXPECT_EQ(resumes, 1u);
+}
+
+TEST(DomyosTcFtmsControl, ResumeRequiresPauseAndCancelsOnStopDisconnectOrTimeout) {
+    TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsConsoleResumeCancel")};
+    settings.activate();
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    unsigned resumes = 0;
+    QObject::connect(&device, &treadmill::buttonHWStart, [&] { ++resumes; });
+    device.setPaused(true);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 8.1);
+    DomyosTcFtmsControlTestAccess::status(device, "04");
+    DomyosTcFtmsControlTestAccess::speed(device, "00002a03");
+    EXPECT_EQ(resumes, 0u);
+    for (int reason = 0; reason < 4; ++reason) {
+        DomyosTcFtmsControlTestAccess::report(device, 0, 0);
+        DomyosTcFtmsControlTestAccess::status(device, "0202");
+        DomyosTcFtmsControlTestAccess::status(device, "04");
+        if (reason == 0) DomyosTcFtmsControlTestAccess::status(device, "0201");
+        if (reason == 1) DomyosTcFtmsControlTestAccess::disconnect(device);
+        if (reason == 2) DomyosTcFtmsControlTestAccess::expire(device);
+        if (reason == 3) device.stop(true);
+        DomyosTcFtmsControlTestAccess::speed(device, "00002a03");
+        EXPECT_EQ(resumes, 0u);
+    }
+    DomyosTcFtmsControlTestAccess::report(device, 0, 0);
+    DomyosTcFtmsControlTestAccess::status(device, "0202");
+    DomyosTcFtmsControlTestAccess::status(device, "04");
+    DomyosTcFtmsControlTestAccess::speed(device, "00002a03");
+    EXPECT_EQ(resumes, 0u);
+}
+
+TEST(DomyosTcFtmsControl, OtherProfilesDoNotSyncOnThesePackets) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, false);
+    unsigned resumes = 0;
+    QObject::connect(&device, &treadmill::buttonHWStart, [&] { ++resumes; });
+    device.setPaused(true);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 0);
+    DomyosTcFtmsControlTestAccess::status(device, "0202");
+    DomyosTcFtmsControlTestAccess::status(device, "04");
+    DomyosTcFtmsControlTestAccess::speed(device, "00002a03");
+    EXPECT_EQ(resumes, 0u);
 }

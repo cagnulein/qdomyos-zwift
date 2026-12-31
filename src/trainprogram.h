@@ -146,6 +146,7 @@ class trainprogram : public QObject {
     static int firstBlockingLapButtonRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static int firstBlockingTransitionRow(const QList<trainrow> &rows, int currentStep, int candidateStep);
     static bool shouldSendGpxInclination(double lastSentInclination, double nextInclination, double filter);
+    static bool shouldSendZwiftInclination(bluetoothdevice *device);
     static bool isBlockingTransitionRow(const trainrow &row);
     static int previewRowDurationSeconds(const trainrow &row) {
         return workoutpreview::rowSeconds(QTime(0, 0, 0).secsTo(row.duration), row.distance,
