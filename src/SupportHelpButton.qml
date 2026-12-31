@@ -306,7 +306,7 @@ Item {
                     color: supportDialog.card ? window.ui.textMuted
                          : support.modern ? window.ui.textMain : Material.foreground
                     text: supportDialog.aiAvailable
-                        ? qsTr("Ask the QZ guides on this device, or choose Open email to contact support with your question and device information.")
+                        ? qsTr("Ask the QZ guides using your current setup on this device, or choose Open email to contact support with your question and device information.")
                         : qsTr("Tell us what is not working. QZ will add your device and app information.")
                 }
 

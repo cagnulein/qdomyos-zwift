@@ -4,6 +4,12 @@
 #include <QResource>
 #include <cassert>
 
+static QString capturedPrompt;
+static QString captureModel(const QString &prompt) {
+    capturedPrompt = prompt;
+    return {};
+}
+
 // Run tests/test_support_knowledge.py to compile against QZ's actual documentation resources.
 int main(int argc, char **argv) {
     QTemporaryDir tmp;
@@ -28,6 +34,43 @@ int main(int argc, char **argv) {
     });
     assert(unknown.guide.path.isEmpty());
     const QString question = "Come aggiungere una fascia cardio?";
+    using namespace SupportKnowledge;
+    Context setup;
+    setup.device = DeviceType::Bike;
+    setup.family = driverFamily("domyosbike");
+    setup.connected = Observation::Yes;
+    setup.beltConfigured = configuredSensor("Disabled");
+    setup.beltConnected = Observation::No;
+    setup.beltReading = Observation::No;
+    setup.heartReading = Observation::Unknown;
+    setup.ignoreMachineHR = Observation::No;
+    setup.resistanceInsteadOfInclination = Observation::Yes;
+    auto first = answer(question, captureModel, setup);
+    const auto unconfigured = capturedPrompt;
+    assert(unconfigured.contains("External Bluetooth heart belt configured: no"));
+    assert(unconfigured.contains("QZ receiving recent nonzero heart-rate metric from any source: unknown"));
+    assert(unconfigured.contains("Selected driver family (not verified exact model): Domyos driver"));
+    assert(!unconfigured.contains("Use Resistance instead of Inclination switch checked:"));
+    const QString privateName = "Roberto's belt AA:BB:CC:DD:EE:FF private@example.com";
+    setup.beltConfigured = configuredSensor(privateName);
+    setup.beltConnected = Observation::Yes;
+    setup.beltReading = Observation::No;
+    auto second = answer(question, captureModel, setup);
+    const auto noReadings = capturedPrompt;
+    assert(noReadings != unconfigured);
+    assert(noReadings.contains("External Bluetooth heart belt configured: yes"));
+    assert(noReadings.contains("External Bluetooth heart belt connected: yes"));
+    assert(noReadings.contains("External Bluetooth heart belt receiving recent nonzero measurements: no"));
+    assert(!noReadings.contains(privateName));
+    assert(!noReadings.contains("AA:BB:CC"));
+    assert(!noReadings.contains("private@example.com"));
+    assert(first.guide.source() == second.guide.source() && first.guide.source() == hr.source());
+    assert(first.text.isEmpty() && second.text.isEmpty());
+    setup.beltReading = Observation::Yes;
+    assert(contextText(question, setup).contains("External Bluetooth heart belt receiving recent nonzero measurements: yes"));
+    assert(driverFamily(privateName) == Family::Unknown);
+    assert(!contextText("How do I change resistance?", setup).contains("heart belt configured"));
+    assert(contextText("How do I change resistance?", setup).contains("Use Resistance instead of Inclination switch checked: yes"));
     auto translated = SupportKnowledge::answer(question, [](const QString &prompt) {
         assert(prompt.contains("Heart Rate Belt Name"));
         return QStringLiteral(R"({"answer":"Indossa la fascia.","quote":"Wear the belt to wake it up before opening QZ."})");
