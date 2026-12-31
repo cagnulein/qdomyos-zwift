@@ -33,6 +33,9 @@ AccordionElement {
 
         Item { id: outOfSight; visible: false }
 
+        // The contents of the hidden sections, with the settings moved out of them
+        property var made: []
+
         Component.onCompleted: {
             var rows = []
             var sections = []
@@ -40,6 +43,7 @@ AccordionElement {
                 if (shared.machineFilter.fits(shared.homes[i].machines))
                     continue
                 var content = shared.homes[i].accordionContent.createObject(outOfSight)
+                made.push(content)
                 shared.machineFilter.marked(content).forEach(function (row) {
                     (row.sharedBy === undefined ? rows : sections).push(row)
                 })
@@ -49,5 +53,7 @@ AccordionElement {
                 sections[s].sharedBy = shared.machineFilter
             rows.concat(sections).forEach(function (row) { row.parent = column })
         }
+        // Left to go with the column, their bindings would run once more with no parent, a TypeError for each
+        Component.onDestruction: made.forEach(function (content) { content.destroy() })
     }
 }
