@@ -36,10 +36,26 @@ QtObject {
         settings.settings_machine = kind === own ? "" : kind + "/" + own
     }
 
-    // A setting that stands in the section of other machines, but works with this kind too: shown in the section of
-    // this kind while its own one is hidden. home: the machines of its own section
-    function lends(kind, home) {
-        return current === kind && !fits(home) && !othersShown
+    // The settings of a column that say they are for the machine on the page, for SharedMachineOptions.qml. The
+    // descriptions under a setting go with it
+    function marked(column) {
+        var list = []
+        var above = false
+        for (var i = 0; i < column.children.length; i++) {
+            var item = column.children[i]
+            if (item.machines !== undefined)
+                above = item.machines !== "" && fits(item.machines)
+            else if (!isDescription(item))
+                above = false
+            if (above)
+                list.push(item)
+        }
+        return list
+    }
+    // A text as the settings write a description: in italic, the modern look - in the muted colour
+    function isDescription(item) {
+        return item.text !== undefined && item.wrapMode !== undefined && item.checked === undefined && item.readOnly === undefined
+            && (item.font.italic || Qt.colorEqual(item.color, window.ui.textMuted))
     }
 
     // machines: kinds separated by a space, empty - for any machine

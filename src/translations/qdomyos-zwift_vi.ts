@@ -1843,6 +1843,13 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     </message>
 </context>
 <context>
+    <name>SharedMachineOptions</name>
+    <message>
+        <source>Shared Machine Options</source>
+        <translation>Tùy chọn chung của các máy</translation>
+    </message>
+</context>
+<context>
     <name>SupportHelpButton</name>
     <message>
         <source>Contact QZ support</source>

@@ -75,17 +75,38 @@ TestCase {
         compare(f.current, "rower")
     }
 
-    // A setting of a section for other machines, shown to the bikes in their own section: never twice on the page
-    function test_lends() {
-        var f = make("bike", "")
-        verify(f.lends("bike", "treadmill rower"))
-        verify(!f.lends("rower", "treadmill"), "for another kind")
-        verify(!f.lends("bike", "bike treadmill"), "its own section is on the page")
-        f.othersShown = true
-        verify(!f.lends("bike", "treadmill rower"), "the other sections are brought up")
-        f.othersShown = false
-        f.everything = true
-        verify(!f.lends("bike", "treadmill rower"), "all is shown")
+    // The settings a section gives to SharedMachineOptions.qml: the ones that say they are for the machine, each with the
+    // descriptions under it
+    Component {
+        id: sectionObject
+        Column {
+            Item { property string name: "for its own section" }
+            Text { property string name: "about it"; font.italic: true; wrapMode: Text.WordWrap }
+            Item { property string name: "shared"; property string machines: "bike rower" }
+            Text { property string name: "about the shared"; font.italic: true; wrapMode: Text.WordWrap }
+            Text { property string name: "more about it"; color: "gray"; wrapMode: Text.WordWrap }
+            Text { property string name: "the label of the next one"; wrapMode: Text.WordWrap }
+            Item { property string name: "the next one" }
+            Text { property string name: "about the next one"; font.italic: true; wrapMode: Text.WordWrap }
+            Item { property string name: "elliptical"; property string machines: "bike elliptical" }
+            Item { property string name: "nothing said"; property string machines: "" }
+        }
+    }
+    QtObject {
+        id: window
+        property var ui: ({ textMuted: "#808080" })
+    }
+    function test_marked_data() {
+        return [
+            { tag: "rower", names: "shared, about the shared, more about it" },
+            { tag: "elliptical", names: "elliptical" },
+            { tag: "bike", names: "shared, about the shared, more about it, elliptical" },
+            { tag: "treadmill", names: "" }
+        ]
+    }
+    function test_marked(data) {
+        var section = createTemporaryObject(sectionObject, testCase)
+        compare(make(data.tag, "").marked(section).map(function (item) { return item.name }).join(", "), data.names)
     }
 
     function test_another_chip_puts_the_others_away() {

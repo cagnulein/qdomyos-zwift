@@ -383,19 +383,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             var switchedOff = null
             var opened = []
             var allMachines = false
-            for (var i = 0; i < where.chain.length; i++) {
-                var wanted = qsTranslate(context, where.chain[i])
-                var english = where.chain[i]
-                // Starts with: some titles carry a medal emoji after the translated text
-                var section = findItem(container, function (item) {
-                    return item.isOpen !== undefined && item.accordionContent !== undefined &&
-                           typeof item.title === "string" &&
-                           (item.title.indexOf(wanted) === 0 || item.title.indexOf(english) === 0)
-                })
+            var names = settingLabels(entry, context)
+            var target = null
+            var chain = chainOnPage(page, where, context)
+            for (var i = 0; i < chain.length; i++) {
+                var section = sectionNamed(container, chain[i], context)
                 if (!section)
                     break
                 // Of another machine than the page shows: hidden, the setting could not be found on it
                 if (section.otherMachine) {
+                    target = findShared(page, chain, context, named)
+                    if (target)
+                        break
                     page.machineFilter.everything = true
                     allMachines = true
                 }
@@ -410,7 +409,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 section.isOpen = true
                 container = section
             }
-            var names = settingLabels(entry, context)
             function named(item) {
                 // The unit a label carries on the page ("Bike Weight (kg)") is not in the name
                 return typeof item.text === "string" && item.text.length > 0 &&
@@ -428,9 +426,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     return false
                 return names.indexOf(normalizedLabel(text.substring(0, bracket))) >= 0
             }
-            var target = switchedOff ? switchedOff : findItem(container, function (item) {
-                return item.visible && named(item)
-            })
+            if (!target)
+                target = switchedOff ? switchedOff : findItem(container, function (item) {
+                    return item.visible && named(item)
+                })
             // A setting its page hides with the current values ("Use kg for weight" shows only
             // with miles on) - the whole section was lit instead. Back to the results, the
             // sections opened on the way closed again
@@ -451,6 +450,54 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 toast.show(qsTr("Turn on “%1” to change this setting").arg(plainTitle(switchedOff.title)))
             pendingReveal = { flickable: page.contentItem, target: target || container }
             revealTimer.restart()
+        }
+
+        // The section with this title, from the index, in an item of the page
+        function sectionNamed(container, title, context) {
+            var wanted = qsTranslate(context, title)
+            // Starts with: some titles carry a medal emoji after the translated text
+            return findItem(container, function (item) {
+                return item.isOpen !== undefined && item.accordionContent !== undefined &&
+                       typeof item.title === "string" &&
+                       (item.title.indexOf(wanted) === 0 || item.title.indexOf(title) === 0)
+            })
+        }
+
+        // The sections the setting stands in. One that has a second place on the page ("ADB Remote" of the bikes and of
+        // the ellipticals): the first place that is not in a section of other machines
+        function chainOnPage(page, where, context) {
+            var chains = [where.chain].concat(where.also || [])
+            for (var i = 0; i < chains.length; i++) {
+                var section = sectionNamed(page.contentItem, chains[i][0] || "", context)
+                if (section && !section.otherMachine)
+                    return chains[i]
+            }
+            return where.chain
+        }
+
+        // A setting of a hidden section that is for the machine on the page too: it is in the Shared Machine Options.
+        // chain: the sections it stands in. null when it is not there, the sections are closed again
+        function findShared(page, chain, context, named) {
+            if (page !== settingsPane || !sharedAccordion.shown)
+                return null
+            var opened = []
+            var found = null
+            var section = sharedAccordion
+            for (var i = 1; section && section.visible; i++) {
+                if (!section.isOpen) {
+                    opened.push(section)
+                    section.isOpen = true
+                }
+                if (i === chain.length) {
+                    found = findItem(section, function (item) { return item.visible && named(item) })
+                    break
+                }
+                section = sectionNamed(section, chain[i], context)
+            }
+            if (!found)
+                for (var k = 0; k < opened.length; k++)
+                    opened[k].isOpen = false
+            return found
         }
 
         // Back (main.qml navigateBack) after a result was opened on this page: the results again
@@ -771,13 +818,15 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                    item.linkedBoolSetting === undefined
         }
 
-        // The sections of a page in page order, open or not: a new page opens the same ones
+        // The sections of a page in page order, open or not: a new page opens the same ones. Each with the ones inside
+        // it: a section for other machines has none while it is hidden, and that must not move the ones after it
         function sectionStates(item, states) {
             var kids = item ? item.children : []
             for (var i = 0; i < kids.length; i++) {
                 if (isPlainSection(kids[i]))
-                    states.push(kids[i].isOpen)
-                sectionStates(kids[i], states)
+                    states.push({ open: kids[i].isOpen, inside: sectionStates(kids[i], []) })
+                else
+                    sectionStates(kids[i], states)
             }
             return states
         }
@@ -786,11 +835,15 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             var kids = item ? item.children : []
             for (var i = 0; i < kids.length; i++) {
                 if (isPlainSection(kids[i])) {
-                    if (at < states.length && kids[i].isOpen !== states[at])
-                        kids[i].isOpen = states[at]
+                    if (at < states.length) {
+                        if (kids[i].isOpen !== states[at].open)
+                            kids[i].isOpen = states[at].open
+                        openSections(kids[i], states[at].inside, 0)
+                    }
                     at++
+                } else {
+                    at = openSections(kids[i], states, at)
                 }
-                at = openSections(kids[i], states, at)
             }
             return at
         }
@@ -5400,8 +5453,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 id: bikeOptionsAccordion
                 title: qsTr("Bike Options")
                 iconName: "pedal_bike"
-                // Some of its settings are read for the rowers and the ellipticals too
-                machines: "bike rower elliptical"
+                machines: "bike"
                 machineFilter: settingsPane.machineFilter
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
@@ -5412,6 +5464,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 accordionContent: ColumnLayout {
                     spacing: 0
                     IndicatorOnlySwitch {
+                        property string machines: "bike rower elliptical"
                         id: speedPowerBasedDelegate
                         text: qsTr("Speed calculates on Power")
                         spacing: 0
@@ -5440,6 +5493,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     IndicatorOnlySwitch {
+                        property string machines: "bike rower elliptical"
                         id: gearsRestoreDelegate
                         text: qsTr("Restore Gears on Startup")
                         spacing: 0
@@ -5471,6 +5525,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     // Add the new specific gear value restore setting
                     IndicatorOnlySwitch {
+                        property string machines: "bike rower elliptical"
                         id: gearsRestoreValueDelegate
                         text: qsTr("Restore Specific Gear Value")
                         spacing: 0
@@ -5491,6 +5546,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike rower elliptical"
                         spacing: 10
                         enabled: gearsRestoreValueDelegate.checked
                         opacity: enabled ? 1.0 : 0.5
@@ -5538,6 +5594,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
                     RowLayout {
+                        property string machines: "bike rower elliptical"
                         spacing: 10
                         Label {
                             id: labelRollingResistance
@@ -5574,6 +5631,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : "steelblue"
                     }
                     RowLayout {
+                        property string machines: "bike rower elliptical"
                         spacing: 10
                         Label {
                             id: labelBikeWeight
@@ -5615,6 +5673,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelCRRGain
@@ -5641,6 +5700,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelCWGain
@@ -5956,6 +6016,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelBikeResistanceOffset
@@ -6044,6 +6105,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelBikeResistanceGain
@@ -6114,6 +6176,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelZwiftErgFilter
@@ -6155,6 +6218,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelZwiftErgDownFilter
@@ -6278,6 +6342,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike elliptical"
                         spacing: 10
                         Label {
                             id: labelBikeResistanceStart
@@ -6320,6 +6385,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     RowLayout {
+                        property string machines: "bike rower elliptical"
                         spacing: 10
                         Label {
                             text: qsTr("Gears Gain:")
@@ -6368,6 +6434,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     NewPageElement {
+                        property string machines: "bike elliptical"
                         title: qsTr("Custom Inclination to Resistance Table")
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
@@ -7116,6 +7183,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     AccordionElement {
+                        machines: "bike rower elliptical"
                         id: echelonBikeOptionsAccordion
                         title: qsTr("Echelon Bike Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -7156,6 +7224,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
                             RowLayout {
+                                property string machines: "bike rower elliptical"
                                 spacing: 10
                                 Label {
                                     id: labelEchelonResistanceGain
@@ -7182,6 +7251,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
                             RowLayout {
+                                property string machines: "bike rower elliptical"
                                 spacing: 10
                                 Label {
                                     id: labelEchelonResistanceOffset
@@ -7211,6 +7281,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
                             IndicatorOnlySwitch {
+                                property string machines: "bike rower"
                                 text: qsTr("Change gears using knob (Experimental)")
                                 spacing: 0
                                 bottomPadding: 0
@@ -7805,6 +7876,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }
                     AccordionElement {
+                        machines: "bike elliptical"
                         id: domyosBikeAccordion
                         title: qsTr("Domyos Bike Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -7812,32 +7884,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: Material.backgroundColor
                         accordionContent: ColumnLayout {
                             spacing: 0
-                            // Read by the bikes too, see MachineFilter.lends(). settings["..."]: the search finds
-                            // the setting at its own place, settings-index-worker.js does not read this form
-                            IndicatorOnlySwitch {
-                                visible: settingsPane.machineFilter.lends("bike", "treadmill rower elliptical")
-                                text: qsTr("Distance on Console")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings["domyos_treadmill_distance_display"]
-                                // Screen reader: Qt 5.15 gives a SwitchDelegate no press action, so TalkBack's swipe passed over it
-                                Accessible.name: text
-                                Accessible.checkable: true
-                                Accessible.checked: checked
-                                Accessible.onPressAction: {
-                                    checked = !checked
-                                    clicked()
-                                }
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                // The setting has two rows on the page, and a tap takes the binding off: put back, so
-                                // that each of them follows the other
-                                onClicked: { settings["domyos_treadmill_distance_display"] = checked; checked = Qt.binding(function () { return settings["domyos_treadmill_distance_display"] }) }
-                            }
                             RowLayout {
                                 spacing: 10
                                 Label {
@@ -7892,6 +7938,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: settings.domyos_bike_display_calories = checked
                             }
                             IndicatorOnlySwitch {
+                                property string machines: "bike elliptical"
                                 text: qsTr("Bike 500 wattage profile")
                                 spacing: 0
                                 bottomPadding: 0
@@ -7968,36 +8015,13 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }
                     AccordionElement {
+                        machines: "bike rower elliptical"
                         id: proformBikeAccordion
                         title: qsTr("Proform/Norditrack Options")
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
                         accordionContent: ColumnLayout {
-                            // Read by the bikes too, see MachineFilter.lends(). settings["..."]: the search finds
-                            // the setting at its own place, settings-index-worker.js does not read this form
-                            IndicatorOnlySwitch {
-                                visible: settingsPane.machineFilter.lends("bike", "elliptical")
-                                text: qsTr("Proform Hybrid Trainer PFEL03815")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings["proform_hybrid_trainer_PFEL03815"]
-                                // Screen reader: Qt 5.15 gives a SwitchDelegate no press action, so TalkBack's swipe passed over it
-                                Accessible.name: text
-                                Accessible.checkable: true
-                                Accessible.checked: checked
-                                Accessible.onPressAction: {
-                                    checked = !checked
-                                    clicked()
-                                }
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings["proform_hybrid_trainer_PFEL03815"] = checked; checked = Qt.binding(function () { return settings["proform_hybrid_trainer_PFEL03815"] }); window.settings_restart_to_apply = true; }
-                            }
                             RowLayout {
                                 spacing: 10
                                 Label {
@@ -8026,12 +8050,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
 
                             Label {
+                                property string machines: "bike elliptical"
                                 text: qsTr("Specific Model:")
                                 Layout.fillWidth: true
                                 wrapMode: window.labelWrap
                             }
 
                             UiComboBox {
+                                property string machines: "bike elliptical"
                                 Layout.fillWidth: true
                                 id: bikeModelComboBox
                                 property bool initialized: false
@@ -8291,6 +8317,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
                             IndicatorOnlySwitch {
+                                property string machines: "bike rower"
                                 id: proformBikeAdbRemotedelegate
                                 text: qsTr("ADB Remote")
                                 spacing: 0
@@ -8305,6 +8332,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: { settings.nordictrack_ifit_adb_remote = checked; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
+                                property string machines: "bike elliptical"
                                 text: qsTr("Use Resistance instead of Inc.")
                                 spacing: 0
                                 bottomPadding: 0
@@ -8748,6 +8776,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     AccordionElement {
+                        machines: "bike elliptical"
                         id: soleBikeAccordion
                         title: qsTr("Sole Bike Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -8756,6 +8785,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         accordionContent: ColumnLayout {
                             spacing: 0
                             IndicatorOnlySwitch {
+                                property string machines: "bike elliptical"
                                 text: qsTr("Miles unit from the device")
                                 spacing: 0
                                 bottomPadding: 0
@@ -14092,8 +14122,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 id:treadmillAccordion
                 title: qsTr("Treadmill Options")
                 iconName: "directions_run"
-                // Some of its settings are read for the rowers and the ellipticals too
-                machines: "treadmill rower elliptical"
+                machines: "treadmill"
                 machineFilter: settingsPane.machineFilter
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
@@ -14101,6 +14130,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 accordionContent: ColumnLayout {
                     spacing: 0
                     IndicatorOnlySwitch {
+                        property string machines: "treadmill rower elliptical"
                         id: treadmillAsABikeDelegate
                         text: qsTr("Treadmill as a Bike")
                         spacing: 0
@@ -14129,6 +14159,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     IndicatorOnlySwitch {
+                        property string machines: "treadmill rower"
                         id: treadmillForceSpeedDelegate
                         text: qsTr("Treadmill Speed Forcing")
                         spacing: 0
@@ -14240,6 +14271,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     IndicatorOnlySwitch {
+                        property string machines: "bike treadmill rower elliptical"
                         id: treadmillDirectDistanceDelegate
                         text: qsTr("Direct Distance from Treadmill")
                         spacing: 0
@@ -15433,6 +15465,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     AccordionElement {
+                        machines: "bike treadmill"
                         id: domyosTreadmillAccordion
                         title: qsTr("Domyos Treadmill Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -15512,6 +15545,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
 
                             IndicatorOnlySwitch {
+                                property string machines: "bike treadmill"
                                 id: domyosTreadmillDistanceDisplayDelegate
                                 text: qsTr("Distance on Console")
                                 spacing: 0
@@ -15523,8 +15557,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.domyos_treadmill_distance_display
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Shown in Domyos Bike Options too: see there
-                                onClicked: { settings.domyos_treadmill_distance_display = checked; checked = Qt.binding(function () { return settings.domyos_treadmill_distance_display }) }
+                                onClicked: settings.domyos_treadmill_distance_display = checked
                             }
 
                             IndicatorOnlySwitch {
@@ -16644,34 +16677,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
-                    // Domyos Elliptical Options: read by the Domyos rowers too, see MachineFilter.lends()
-                    RowLayout {
-                        visible: settingsPane.machineFilter.lends("rower", "elliptical")
-                        spacing: 10
-                        Label {
-                            id: domyosRowerSpeedRatioLabel
-                            text: "Domyos - " + qsTr("Speed Ratio:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: domyosRowerSpeedRatioTextField
-                            Accessible.name: domyosRowerSpeedRatioLabel.text + " " + text
-                            savedText: settings["domyos_elliptical_speed_ratio"]
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            onAccepted: settings["domyos_elliptical_speed_ratio"] = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: domyosRowerSpeedRatioTextField.valid && domyosRowerSpeedRatioTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings["domyos_elliptical_speed_ratio"] = domyosRowerSpeedRatioTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
                     IndicatorOnlySwitch {
                         text: qsTr("DKN H2O AR (TC174, experimental)")
                         checked: settings.dkn_h2o_ar_tc174
@@ -16987,6 +16992,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     spacing: 0
 
                     AccordionElement {
+                        machines: "rower elliptical"
                         id: domyosEllipticalAccordion
                         title: qsTr("Domyos Elliptical Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -16995,6 +17001,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         accordionContent: ColumnLayout {
                             spacing: 0
                             RowLayout {
+                                property string machines: "rower elliptical"
                                 spacing: 10
                                 Label {
                                     id: labelDomyosEllipticalSpeedRatio
@@ -17137,6 +17144,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     AccordionElement {
+                        machines: "bike elliptical"
                         id: proformEllipticalAccordion
                         title: qsTr("Proform/Nordictrack Elliptical Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -17158,6 +17166,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: { settings.proform_hybrid_trainer_xt = checked; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
+                                property string machines: "bike elliptical"
                                 id: proformHybridPFEL03815Delegate
                                 text: qsTr("Proform Hybrid Trainer PFEL03815")
                                 spacing: 0
@@ -17169,8 +17178,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.proform_hybrid_trainer_PFEL03815
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Shown in the Proform/Norditrack Options of the bikes too: see there
-                                onClicked: { settings.proform_hybrid_trainer_PFEL03815 = checked; checked = Qt.binding(function () { return settings.proform_hybrid_trainer_PFEL03815 }); window.settings_restart_to_apply = true; }
+                                onClicked: { settings.proform_hybrid_trainer_PFEL03815 = checked; window.settings_restart_to_apply = true; }
                             }
                             IndicatorOnlySwitch {
                                 text: "Nordictrack C7.5"
@@ -17313,6 +17321,15 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }
                 }
+            }
+
+            SharedMachineOptions {
+                id: sharedAccordion
+                machineFilter: settingsPane.machineFilter
+                homes: [bikeOptionsAccordion, treadmillAccordion, ellipticalAccordion]
+                indicatRectColor: Material.color(Material.Grey)
+                textColor: Material.color(Material.Grey)
+                color: Material.backgroundColor
             }
 
             AccordionElement {

@@ -7,6 +7,7 @@
 // In:  { pages: [{ file: "settings.qml", source: "..." }, ...] }
 // Out: { map: { key: { file, chain: ["Section", "Subsection"], pos: "005367.000072", own, card } }, keys, ms }
 // own (only when true): the setting is the switch in the header of the last section of the chain
+// also (only when there are any): the chains of the other places of the setting on the same page
 // card (only when inside one): the index in the chain of the innermost section shown as a card
 // (card: true - a tile on the Tiles page), a section about one thing rather than a group
 // The titles are the English sources of qsTr(); the page translates them with its context.
@@ -111,6 +112,11 @@ function record(map, key, file, stack, strength, line, own) {
                      sections: stack.slice() }
         if (own)
             map[key].own = true
+    } else if (strength === known.strength && strength >= 2 && file === known.file) {
+        // Another control of the same setting ("ADB Remote" of the bikes and of the ellipticals)
+        var chain = titlesOf(stack)
+        if (chain.join("/") !== known.chain.join("/"))
+            known.also = (known.also || []).concat([chain])
     }
 }
 

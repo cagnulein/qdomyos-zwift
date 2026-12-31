@@ -109,6 +109,7 @@ Item {
         property bool qzFolderGrantSaved: false
         property bool qzFolderRestorable: false
         function lastMachine() { return app.lastMachine() }
+        function setAppLanguage(language) { }
         function recognizedMachine(name) { return "" }
         function tileChartStyle(charts, metric) { return "off" }
         function tileChartsWith(charts, metric, style) { return charts }

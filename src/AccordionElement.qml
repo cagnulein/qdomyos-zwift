@@ -12,7 +12,12 @@ ColumnLayout {
     property var machineFilter: null
     // Of another machine than the page shows: on the page only with the others brought up
     readonly property bool otherMachine: machineFilter !== null && !machineFilter.fits(machines)
-    visible: !otherMachine || machineFilter.othersShown
+    // Hidden, it holds no content: SharedMachineOptions.qml may show some of its settings meanwhile, and a switch
+    // tapped there would be left as it was here
+    property bool shown: !otherMachine || machineFilter.othersShown
+    visible: shown
+    // Inside SharedMachineOptions.qml: the MachineFilter, only the settings for its machine are shown
+    property var sharedBy: null
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -130,7 +135,7 @@ ColumnLayout {
     // Loader with enhanced visibility handling
     Loader {
         id: contentLoader
-        active: rootElement.isOpen
+        active: rootElement.isOpen && rootElement.shown
         visible: false // Start invisible
         Layout.fillWidth: true
         // Modern look: inside the block of the section and inside the frames of its settings
@@ -165,6 +170,12 @@ ColumnLayout {
 
         onLoaded: {
             if (item) {
+                if (rootElement.sharedBy) {
+                    var kept = rootElement.sharedBy.marked(item)
+                    for (var i = 0; i < item.children.length; i++)
+                        if (kept.indexOf(item.children[i]) < 0)
+                            item.children[i].visible = false
+                }
                 item.Layout.fillWidth = true
                 visible = true
                 rootElement.contentBecameVisible()
