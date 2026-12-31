@@ -219,6 +219,10 @@ const WebTranslationEntry entries[] = {
     {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
     {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
     {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
+    //: Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.
+    {"chart.startAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Switch charts automatically")},
+    //: Read by the screen reader for the pause button of a full screen chart.
+    {"chart.stopAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Stop switching charts automatically")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},
@@ -301,6 +305,8 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.durationZero", QT_TRANSLATE_NOOP("WebTranslations", "The duration must be longer than 0")},
     {"workoutEditor.paceFormat", QT_TRANSLATE_NOOP("WebTranslations", "Enter the pace as mm:ss, at least 1:00")},
     {"workoutEditor.fixField", QT_TRANSLATE_NOOP("WebTranslations", "Interval {number}, {field}: {error}")},
+    //: Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.
+    {"map.needsInternet", QT_TRANSLATE_NOOP("WebTranslations", "The map background needs the internet")},
 };
 } // namespace
 

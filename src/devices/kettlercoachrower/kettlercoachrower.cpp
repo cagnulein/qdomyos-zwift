@@ -402,7 +402,7 @@ void kettlercoachrower::processTelemetry(const QByteArray &payload) {
     if (powerBasedMode != lastPowerBasedMode) {
         // Preserve the displayed session distance if the setting is toggled
         // while QZ is running, without changing raw console counters.
-        const double displayedMeters = Distance.value() * 1000.0;
+        const double displayedMeters = Distance.valueWithoutResumed() * 1000.0;
         if (powerBasedMode)
             powerBasedPace.reset(displayedMeters);
         else

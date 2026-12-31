@@ -2,16 +2,28 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QEvent>
 #include <QEventLoop>
 #include <QSettings>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <chrono>
+#include <cstdlib>
 #include <functional>
+#include <future>
+#include <iostream>
+#include <thread>
 
 #include "Tools/testsettings.h"
+#include "devices/dircon/dircondiscovery.h"
 #include "devices/dircon/dirconmanager.h"
 #include "devices/dircon/wahoodirconbike.h"
 #include "devices/dircon/wahoodircontreadmill.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/faketreadmill/faketreadmill.h"
+#include "qmdnsengine/dns.h"
+#include "qmdnsengine/message.h"
+#include "qmdnsengine/record.h"
 #include "qzsettings.h"
 #include "virtualdevices/virtualtreadmill.h"
 
@@ -242,4 +254,113 @@ void DirconLoopbackTestSuite::test_two_fakebike_dircon_servers_accept_two_wahood
         << "Second DirCon bike client did not receive telemetry";
 
     testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-skip-packet"));
+    testSettings.activate();
+    configureDirconSettings(testSettings, 46900, 29);
+
+    // A client that parses the same packet forever never returns to this test: end the whole run instead of hanging
+    std::promise<void> finished;
+    std::thread watchdog([done = finished.get_future()]() {
+        if (done.wait_for(std::chrono::seconds(30)) == std::future_status::timeout) {
+            std::cerr << "A DirCon client hangs on a packet it does not accept" << std::endl;
+            std::_Exit(EXIT_FAILURE);
+        }
+    });
+
+    // The reply of a KICKR to a write of the control point: only the UUID, without data
+    DirconPacket reply;
+    reply.Identifier = DPKT_MSGID_WRITE_CHARACTERISTIC;
+    reply.uuid = 0x2AD9;
+    const QByteArray writeReply = reply.encode(1);
+    EXPECT_EQ(writeReply.size(), DPKT_MESSAGE_HEADER_LENGTH + 16);
+
+    const auto check = [&writeReply](QTcpServer &server, bluetoothdevice &client, quint16 dataUuid) {
+        EXPECT_TRUE(waitForCondition([&server]() { return server.hasPendingConnections(); }, 3000));
+        QTcpSocket *socket = server.nextPendingConnection();
+        if (!socket) {
+            return;
+        }
+        // Indoor Bike Data and Treadmill Data both start with the flags and the speed
+        const auto speedFrame = [dataUuid](const char *data) {
+            DirconPacket packet;
+            packet.Identifier = DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION;
+            packet.uuid = dataUuid;
+            packet.additional_data = QByteArray::fromHex(data);
+            return packet.encode(0);
+        };
+
+        socket->write(writeReply + speedFrame("0000e803"));
+        EXPECT_TRUE(waitForCondition([&client]() { return client.currentSpeed().value() == 10.0; }, 3000))
+            << "The packet after the skipped one, in the same read, must be parsed";
+
+        socket->write(writeReply);
+        waitForCondition([]() { return false; }, 300);
+        socket->write(speedFrame("0000b004"));
+        EXPECT_TRUE(waitForCondition([&client]() { return client.currentSpeed().value() == 12.0; }, 3000))
+            << "The packet after the skipped one, in the next read, must be parsed";
+    };
+
+    {
+        QTcpServer server;
+        EXPECT_TRUE(server.listen(QHostAddress::LocalHost));
+        wahoodirconbike client(makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0029"), server.serverPort(), false),
+                               true, true, 4, 1.0);
+        check(server, client, 0x2AD2);
+    }
+    {
+        QTcpServer server;
+        EXPECT_TRUE(server.listen(QHostAddress::LocalHost));
+        wahoodircontreadmill client(
+            makeDirconDeviceInfo(QStringLiteral("Wahoo TREAD 0029"), server.serverPort(), true), true, true);
+        check(server, client, 0x2ACD);
+    }
+
+    finished.set_value();
+    watchdog.join();
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_stopped_discovery_ignores_a_late_service() {
+    const QByteArray type = QByteArrayLiteral("_wahoo-fitness-tnp._tcp.local.");
+    const QByteArray name = QByteArrayLiteral("Late KICKR.") + type;
+
+    QMdnsEngine::Record ptr;
+    ptr.setName(type);
+    ptr.setType(QMdnsEngine::PTR);
+    ptr.setTtl(120);
+    ptr.setTarget(name);
+    QMdnsEngine::Record srv;
+    srv.setName(name);
+    srv.setType(QMdnsEngine::SRV);
+    srv.setTtl(120);
+    srv.setTarget(QByteArrayLiteral("late-kickr.local."));
+    srv.setPort(36866);
+    QMdnsEngine::Message message;
+    message.setResponse(true);
+    message.addRecord(ptr);
+    message.addRecord(srv);
+
+    // The same message makes a resolver while the discovery runs, so it does announce a service
+    DirconDiscovery running;
+    running.startDiscovery();
+    QMdnsEngine::Server *runningServer = running.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(runningServer, nullptr);
+    emit runningServer->messageReceived(message);
+    EXPECT_EQ(running.findChildren<QMdnsEngine::Resolver *>().size(), 1);
+
+    // After the stop the server and the browser live until the event loop gets to deleteLater()
+    DirconDiscovery stopped;
+    stopped.startDiscovery();
+    QMdnsEngine::Server *stoppedServer = stopped.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(stoppedServer, nullptr);
+    stopped.stopDiscovery();
+    emit stoppedServer->messageReceived(message);
+    EXPECT_EQ(stopped.findChildren<QMdnsEngine::Resolver *>().size(), 0);
+
+    // Now, while their server and cache are there: the browsers have no parent and would outlive them
+    running.stopDiscovery();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }
