@@ -88,6 +88,13 @@ int main(int argc, char **argv) {
         return QStringLiteral(R"({"answer":"Start treadmill at high speed.","quote":"Wear the belt to wake it up before opening QZ."})");
     });
     assert(unsafeHR.text.isEmpty() && unsafeHR.guide.path == hr.path);
+    auto nonHeart = answer("Can I change QZ's interface language without changing my phone language?",
+        [](const QString &prompt) {
+            assert(prompt.contains("App Language"));
+            return QStringLiteral(R"({"answer":"Choose App Language in QZ General Options.","quote":"Choose **Auto (System)** to follow your device's language."})");
+        });
+    assert(nonHeart.guide.path == "faq/settings.md");
+    assert(nonHeart.text == "Choose App Language in QZ General Options.");
     auto translated = SupportKnowledge::answer(question, [](const QString &prompt) {
         assert(prompt.contains("Heart Rate Belt Name"));
         return QStringLiteral(R"({"answer":"Indossa la fascia.","quote":"Wear the belt to wake it up before opening QZ."})");
