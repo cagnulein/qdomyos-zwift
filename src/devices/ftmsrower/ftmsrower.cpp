@@ -717,13 +717,10 @@ void ftmsrower::stateChanged(QLowEnergyService::ServiceState state) {
             connect(s, &QLowEnergyService::descriptorWritten, this, &ftmsrower::descriptorWritten);
             connect(s, &QLowEnergyService::descriptorRead, this, &ftmsrower::descriptorRead);
 
-            if (I_ROWER || SF_RW || ROWER || MRK_R06 || DOMYOS || TC_ROWER) {
-                QBluetoothUuid ftmsService((quint16)0x1826);
-                if (s->serviceUuid() != ftmsService) {
-                    qDebug() << QStringLiteral("I-ROWER/SF-RW/ROWER/MRK-R06/DOMYOS/TC rowers want to be subscribed only to FTMS service in order to send metrics")
-                             << s->serviceUuid();
-                    continue;
-                }
+            if (!acceptsDiscoveryService(s->serviceUuid()) ||
+                ((I_ROWER || SF_RW || ROWER || MRK_R06) && s->serviceUuid() != QBluetoothUuid((quint16)0x1826))) {
+                qDebug() << QStringLiteral("Skipping non-FTMS rower service") << s->serviceUuid();
+                continue;
             }
 
             qDebug() << s->serviceUuid() << QStringLiteral("connected!");
@@ -869,6 +866,14 @@ void ftmsrower::characteristicRead(const QLowEnergyCharacteristic &characteristi
     qDebug() << QStringLiteral("characteristicRead ") << characteristic.uuid() << newValue.toHex(' ');
 }
 
+bool ftmsrower::acceptsDiscoveryService(const QBluetoothUuid &uuid) const {
+    // XCX consoles reject both CSC subscriptions (0x1816). Waiting for their
+    // descriptorWritten callbacks would prevent FTMS initialization.
+    const bool ftmsOnly = DOMYOS || TC_ROWER ||
+                          bluetoothDevice.name().trimmed().startsWith(QStringLiteral("XCX-"), Qt::CaseInsensitive);
+    return !ftmsOnly || uuid == QBluetoothUuid((quint16)0x1826);
+}
+
 void ftmsrower::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
@@ -912,13 +917,8 @@ void ftmsrower::serviceScanDone(void) {
     }
 
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
-        // For DOMYOS and TC rowers, discover only FTMS service (0x1826)
-        if (DOMYOS || TC_ROWER) {
-            QBluetoothUuid ftmsService((quint16)0x1826);
-            if (s != ftmsService) {
-                continue;
-            }
-        }
+        if (!acceptsDiscoveryService(s))
+            continue;
 
         gattCommunicationChannelService.append(m_control->createServiceObject(s));
         connect(gattCommunicationChannelService.constLast(), &QLowEnergyService::stateChanged, this,
