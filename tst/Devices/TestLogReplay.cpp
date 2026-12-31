@@ -575,3 +575,36 @@ TEST(QZClockTest, IsTheRealTimeUnlessATestSimulatesIt) {
     EXPECT_GE(timer.elapsed(), 0);
     EXPECT_LT(timer.elapsed(), 60000);
 }
+
+TEST(DomyosControlTest, ReplaysMotorRepliesWithoutReleasingOnTelemetry) {
+    // EL900 capture: 20 + 3 byte resistance command, then a 23 byte reply;
+    // the 26 byte status can arrive while either motor is still busy.
+    const auto status = QByteArray::fromHex("f0bc000000000000000000000000010001006400000100000114");
+    const auto resistance = QByteArray::fromHex("f0bdffffffffffffffff02ffffffffffff0001ffffff9f");
+    const auto incline = QByteArray::fromHex("f0f305e8");
+    auto accepts = [](DomyosControl::Reply reply, const QByteArray &frame) {
+        return reply.matches(frame.constData(), frame.size());
+    };
+    const DomyosControl::Reply level(0xbd, 2), slope(0xf3, 5);
+    EXPECT_FALSE(accepts(level, status));
+    EXPECT_FALSE(accepts(level, incline));
+    EXPECT_FALSE(accepts(level, resistance.left(20)));
+    EXPECT_TRUE(accepts(level, resistance));
+    EXPECT_FALSE(accepts(DomyosControl::Reply(0xbd, 3), resistance));
+    EXPECT_FALSE(accepts(slope, status));
+    EXPECT_FALSE(accepts(slope, resistance));
+    EXPECT_FALSE(accepts(slope, QByteArray::fromHex("f0f304e7")));
+    EXPECT_FALSE(accepts(slope, QByteArray::fromHex("f0f305e9")));
+    EXPECT_TRUE(accepts(slope, incline));
+    EXPECT_TRUE(accepts(DomyosControl::Reply(), status));
+}
+
+TEST(DomyosControlTest, DirectLevelsAndIdleQueue) {
+    EXPECT_EQ(1, DomyosControl::directLevel(0));
+    EXPECT_EQ(2, DomyosControl::directLevel(1.5));
+    EXPECT_EQ(5, DomyosControl::directLevel(5));
+    EXPECT_EQ(15, DomyosControl::directLevel(16));
+    EXPECT_TRUE(DomyosControl::allowPeriodicWrite(false, true));
+    EXPECT_FALSE(DomyosControl::allowPeriodicWrite(true, true));
+    EXPECT_FALSE(DomyosControl::allowPeriodicWrite(false, false));
+}

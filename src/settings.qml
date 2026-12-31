@@ -2220,6 +2220,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
             // from version 2.12.5
             property bool domyos_elliptical_inclination: true
+            property bool domyos_elliptical_direct_levels: false
             property bool gpx_loop: false
 
             // from version 2.12.6
@@ -16921,6 +16922,13 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.domyos_elliptical_inclination = checked
+                            }
+                            IndicatorOnlySwitch {
+                                id: directLevelsDelegate
+                                text: qsTr("EL900: direct levels and control replies (restart QZ)")
+                                checked: settings.domyos_elliptical_direct_levels
+                                Layout.fillWidth: true
+                                onClicked: settings.domyos_elliptical_direct_levels = checked
                             }
                         }
                     }
