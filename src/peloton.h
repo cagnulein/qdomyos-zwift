@@ -23,6 +23,7 @@
 
 #include <QStringList>
 
+#include <QPointer>
 #include <QTimer>
 #include <QUrlQuery>
 
@@ -135,7 +136,10 @@ class peloton : public QObject {
     QString pelotonPendingState;
     QTcpServer *pelotonDesktopRelayServer = nullptr;
     QOAuth2AuthorizationCodeFlow *peloton_connect();
-    void peloton_refreshtoken();    
+    void peloton_refreshtoken();
+    void refreshtoken_onfinish(QNetworkReply *reply, const QString &userId);
+    void startWithSavedToken();
+    QPointer<QNetworkReply> refreshReply;
     QNetworkReply *replyPeloton;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
