@@ -88,6 +88,9 @@ def toolbar_point(ui, modern, label):
     stop = label == "Stop"
     if modern:
         box = region(ui, 0.66 if stop else 0.28, 0.145, 0.20, 0.08)
+    elif label == "Resume":
+        # The word is wider than Pause and Start and begins further left.
+        box = region(ui, 0.325, 0.1875, 0.15, 0.047)
     else:
         box = region(ui, 0.69 if stop else 0.34, 0.1875, 0.12 if stop else 0.13, 0.047)
     for word, x, y in ocr_words(screen(), box, 7):
@@ -252,8 +255,11 @@ def run(ui, case):
                      "native fake treadmill toolbar ready", 60)
     if state == "Pause":
         click_toolbar(ui, modern, "Pause")
-        wait_for(lambda: toolbar_point(ui, modern, "Start"), "paused fake treadmill", 30)
-    click_toolbar(ui, modern, "Start")
+        # A paused workout says Resume; older builds said Start.
+        state = wait_for(lambda: ("Resume" if toolbar_point(ui, modern, "Resume")
+                                  else "Start" if toolbar_point(ui, modern, "Start") else None),
+                         "paused fake treadmill", 30)
+    click_toolbar(ui, modern, state)
     wait_for(lambda: toolbar_point(ui, modern, "Pause"), "workout running", 30)
     time.sleep(3)
     ui.shot("running")

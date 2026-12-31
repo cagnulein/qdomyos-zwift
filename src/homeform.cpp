@@ -9849,8 +9849,20 @@ QString homeform::startText() {
 
     QSettings settings;
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
+        if (stopped) {
             return tr("Start");
+        } else if (paused) {
+            // A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause
+            // works before the equipment connects: there is nothing to resume yet. m_sessionHasData also covers
+            // equipment connected again during a pause: its own time starts from zero, the workout goes on.
+            // update() sends the label again every second.
+            bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+            const bool timeRuns = device && device->elapsedTime() != QTime(0, 0, 0, 0);
+            if (!m_sessionHasData && !timeRuns) {
+                return tr("Start");
+            }
+            // pressing it now continues the same workout, nothing is reset (see Start_inner)
+            return tr("Resume");
         } else {
             return tr("Pause");
         }

@@ -4477,6 +4477,13 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Pauza</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Pokračovať</lengthvariant>
+            <lengthvariant>Ďalej</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>posun </translation>
     </message>

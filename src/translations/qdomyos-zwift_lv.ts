@@ -4477,6 +4477,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Pauze</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Atsākt</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>nobīde </translation>
     </message>

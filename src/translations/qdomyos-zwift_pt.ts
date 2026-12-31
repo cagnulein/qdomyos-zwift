@@ -4465,6 +4465,13 @@ Isso pode levar alguns instantes na primeira inicialização.</translation>
         <translation>Pausar</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Retomar</lengthvariant>
+            <lengthvariant>Seguir</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>desvio </translation>
     </message>
