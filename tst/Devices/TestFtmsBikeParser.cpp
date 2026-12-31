@@ -1,6 +1,7 @@
 #include "TestFtmsBikeParser.h"
 
 #include "devices/ftmsbike/ftmsbike.h"
+#include "devices/ftmsbike/toputurefitshow.h"
 #include "devices/daumbike/daumbike.h"
 #include "Tools/testsettings.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
@@ -608,6 +609,19 @@ class FtmsBikeSimulationReplayTestAccess {
     static void setNativeGearObserved(ftmsbike &bike, bool observed) {
         bike.R200_nativeGearObserved = observed;
     }
+    static void configureTransport(ftmsbike &bike, const QString &name, bool enabled) {
+        bike.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")), name, 0);
+        bike.TOPUTURE_TEB5 = ftmsbike::usesToputureFitShowForDevice(name, true);
+        bike.toputureFitShowMode = ftmsbike::usesToputureFitShowForDevice(name, enabled);
+        bike.toputureFitShowSubscribed = bike.toputureFitShowMode;
+        bike.toputureFitShowClock.start();
+    }
+    static void notify(ftmsbike &bike, quint16 uuid, const char *hex, bool vendor = false) {
+        bike.handleNotification(QBluetoothUuid(uuid), QByteArray::fromHex(hex), vendor);
+    }
+    static int vendorLevel(ftmsbike &bike) { return bike.toputureFitShowControl.observedLevel(); }
+    static int power(ftmsbike &bike) { return int(bike.m_watt.value()); }
+    static void useVendorControl(ftmsbike &bike, bool enabled) { bike.toputureFitShowMode = enabled; }
     static void setFsIb50(ftmsbike &bike, bool enabled) { bike.FS_IB50 = enabled; }
 
     static void tick(ftmsbike &bike) { bike.update(); }
@@ -1141,4 +1155,203 @@ TEST(FtmsBikeParserTest, MerachS29CPrefixIsScopedAndCaseInsensitive) {
     EXPECT_FALSE(ftmsbike::isMerachS29C(QStringLiteral("MRK-S29C")));
     EXPECT_EQ(QByteArray::fromHex("04 1e 00"), ftmsbike::ftmsResistanceTargetPacket(3, 1, 32));
     EXPECT_EQ(QByteArray::fromHex("04 32 00"), ftmsbike::ftmsResistanceTargetPacket(5, 1, 32));
+}
+
+namespace {
+QByteArray topFitBytes(const ToputureFitShow::Frame &frame) {
+    return QByteArray(reinterpret_cast<const char *>(frame.bytes.data()), int(frame.size));
+}
+}
+
+TEST(ToputureFitShow, CapturedResistanceCommandsAndEveryLevel) {
+    EXPECT_EQ(QByteArray::fromHex("02440506004703"), topFitBytes(ToputureFitShow::resistanceCommand(6)));
+    EXPECT_EQ(QByteArray::fromHex("02440507014703"), topFitBytes(ToputureFitShow::resistanceCommand(7, 1)));
+    for (int level = 1; level <= 32; ++level) {
+        const auto frame = ToputureFitShow::resistanceCommand(level);
+        ASSERT_EQ(7u, frame.size);
+        EXPECT_EQ(level, frame.bytes[3]);
+        EXPECT_EQ(0, frame.bytes[4]);
+        EXPECT_TRUE(ToputureFitShow::validFrame(frame.bytes.data(), frame.size));
+    }
+    EXPECT_EQ(1, ToputureFitShow::resistanceCommand(-5).bytes[3]);
+    EXPECT_EQ(32, ToputureFitShow::resistanceCommand(99).bytes[3]);
+}
+
+TEST(ToputureFitShow, ValidatesRealStatusAndAck) {
+    const auto statusBytes = QByteArray::fromHex("024202a807064c0000cc0900006003");
+    ToputureFitShow::Status status;
+    ASSERT_TRUE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(statusBytes.constData()),
+                                           std::size_t(statusBytes.size()), status));
+    EXPECT_EQ(1960, status.speedHundredths);
+    EXPECT_EQ(6, status.resistance);
+    EXPECT_EQ(76, status.cadence);
+    EXPECT_EQ(2508, status.powerTenths);
+    QByteArray corrupt = statusBytes;
+    corrupt[5] = char(7);
+    EXPECT_FALSE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(corrupt.constData()),
+                                            std::size_t(corrupt.size()), status));
+    EXPECT_FALSE(ToputureFitShow::parseStatus(reinterpret_cast<const uint8_t *>(statusBytes.constData()), 14, status));
+    const auto ack = QByteArray::fromHex("0244054103");
+    EXPECT_TRUE(ToputureFitShow::isResistanceAck(reinterpret_cast<const uint8_t *>(ack.constData()), std::size_t(ack.size())));
+    EXPECT_FALSE(ToputureFitShow::isResistanceAck(reinterpret_cast<const uint8_t *>(statusBytes.constData()), std::size_t(statusBytes.size())));
+}
+
+TEST(ToputureFitShow, RequiresLiveStatusAndAckPlusObservedLevel) {
+    ToputureFitShow::Control control;
+    EXPECT_FALSE(control.request(6, 0));
+    EXPECT_EQ(QByteArray::fromHex("02424203"), topFitBytes(control.tick(0, true)));
+    control.observe(1, 200);
+    ASSERT_TRUE(control.request(6, 200));
+    EXPECT_EQ(QByteArray::fromHex("02440506004703"), topFitBytes(control.tick(250, true)));
+    control.ack();
+    EXPECT_EQ(6, control.inFlightLevel());
+    control.observe(6, 500);
+    EXPECT_EQ(0, control.inFlightLevel());
+    control.request(6, 500);
+    EXPECT_NE(7u, control.tick(500, true).size);
+}
+
+TEST(ToputureFitShow, CoalescesTargetsAndCancelsWhenAutomaticOff) {
+    ToputureFitShow::Control control;
+    control.observe(4, 0);
+    control.request(6, 0);
+    control.request(7, 0);
+    EXPECT_EQ(7, control.tick(0, true).bytes[3]);
+    control.request(5, 100);
+    control.request(3, 150);
+    EXPECT_NE(7u, control.tick(250, true).size);
+    control.observe(7, 350);
+    control.ack();
+    EXPECT_EQ(3, control.tick(500, true).bytes[3]);
+    control.request(9, 600);
+    EXPECT_NE(7u, control.tick(750, false).size);
+    EXPECT_NE(7u, control.tick(1000, true).size);
+    EXPECT_EQ(0, control.inFlightLevel());
+    control.reset();
+    EXPECT_FALSE(control.request(8, 0));
+}
+
+TEST(ToputureFitShow, DoesNotBlindlyRetryUnconfirmedTarget) {
+    ToputureFitShow::Control control;
+    control.observe(4, 0);
+    control.request(6, 0);
+    ASSERT_EQ(7u, control.tick(0, true).size);
+    control.observe(4, 1500);
+    control.request(6, 1750);
+    EXPECT_NE(7u, control.tick(2000, true).size);
+    EXPECT_EQ(6, control.failedLevel());
+    control.request(6, 2100);
+    EXPECT_NE(7u, control.tick(2250, true).size);
+    control.request(7, 2300);
+    EXPECT_EQ(7, control.tick(2500, true).bytes[3]);
+    EXPECT_FALSE(control.request(8, 5000));
+    EXPECT_NE(7u, control.tick(5000, true).size);
+}
+
+TEST(ToputureFitShow, OptInAndExactModelIsolation) {
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", true));
+    EXPECT_TRUE(ftmsbike::usesToputureFitShowForDevice("Toputure TBE5-1234", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB5", false));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Toputure TEB1", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("Sport01", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("FS-IB50", true));
+    EXPECT_FALSE(ftmsbike::usesToputureFitShowForDevice("BI9200", true));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, VendorControlIsolatesStandaloneAndCachedSimulation) {
+    double grade = 0;
+    bool newRequest = false;
+    device.changeInclination(4.0, 4.0);
+    Access::useVendorControl(device, true);
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    Access::useVendorControl(device, false);
+    EXPECT_TRUE(Access::standaloneInclination(device, false, false, true, grade, newRequest));
+    Access::consumeStandaloneRequest(device);
+    Access::acceptedSimulation(device, QByteArray::fromHex("11000090010000"));
+    device.setGears(1);
+    ASSERT_FALSE(Access::pendingReplay(device).isEmpty());
+    Access::useVendorControl(device, true);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+    control("01");
+    Access::useVendorControl(device, false);
+    EXPECT_TRUE(Access::pendingReplay(device).isEmpty());
+}
+
+TEST(ToputureFitShow, ObservedLevelWithoutAckDoesNotRetryAndNextTargetWorks) {
+    // TEB5 ride: 5 -> 7 was reported twice without a 44 05 ACK.
+    // The following level 8 had both the ACK and the matching status.
+    ToputureFitShow::Control control;
+    control.observe(5, 0);
+    ASSERT_TRUE(control.request(7, 0));
+    EXPECT_EQ(7, control.tick(0, true).bytes[3]);
+    control.observe(7, 500);
+    control.observe(7, 1500);
+    EXPECT_NE(7u, control.tick(2000, true).size);
+    EXPECT_EQ(7, control.failedLevel());
+    ASSERT_TRUE(control.request(8, 2250));
+    EXPECT_EQ(8, control.tick(2250, true).bytes[3]);
+    control.ack();
+    control.observe(8, 2750);
+    EXPECT_EQ(0, control.inFlightLevel());
+    EXPECT_EQ(0, control.failedLevel());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, RecordedMixedNotificationsChooseExactlyOneTransport) {
+    // Real TEB5 notifications: native 2AD2 (Dec 9), FFF1 (Dec 14).
+    // Both arrive on some consoles. A dropped packet must not add another crank.
+    const char *native = "540bbe057200000000cf000000ffffff000100";
+    const char *status = "024202080708460000e5080000ec03";
+    settings.qsettings.setValue(QZSettings::speed_power_based, false);
+    settings.qsettings.setValue(QZSettings::toputure_teb1, false);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+    settings.qsettings.setValue(QZSettings::watt_offset, 0.0);
+    for (bool enabled : {false, true}) {
+        SimulationReplayTestBike bike;
+        Access::stopTimer(bike);
+        Access::configureTransport(bike, QStringLiteral("Toputure TEB5"), enabled);
+        const auto initial = bike.currentCrankRevolutions();
+        Access::notify(bike, 0x2ad2, native);
+        EXPECT_EQ(initial + (enabled ? 0 : 1), bike.currentCrankRevolutions());
+        Access::notify(bike, 0xfff1, status, true);
+        EXPECT_EQ(initial + 1, bike.currentCrankRevolutions());
+        EXPECT_NEAR(enabled ? 18.0 : 14.7, bike.currentSpeed().value(), 0.01);
+        EXPECT_EQ(enabled ? 70 : 57, bike.currentCadence().value());
+        EXPECT_EQ(enabled ? 228 : 207, Access::power(bike));
+        EXPECT_EQ(enabled ? 8 : 0, Access::vendorLevel(bike));
+        if (enabled) {
+            EXPECT_EQ(8, bike.currentResistance().value());
+            Access::notify(bike, 0x2ad2, "21001400");
+            Access::notify(bike, 0x2ace, "00000000");
+            Access::notify(bike, 0x2ad2, native);
+            Access::notify(bike, 0xfff1, "024202b8061643000059070000f503", false);
+            EXPECT_EQ(initial + 1, bike.currentCrankRevolutions());
+            EXPECT_EQ(8, bike.currentResistance().value());
+            EXPECT_EQ(228, Access::power(bike));
+        }
+        EXPECT_TRUE(bike.writes.isEmpty());
+    }
+}
+
+TEST_F(FtmsSimulationGearReplayTest, VendorOptionDoesNotRedirectOtherFtmsBikes) {
+    // Captured KICKR frame from replay-ftms-bike-kickr.csv.
+    settings.qsettings.setValue(QZSettings::speed_power_based, false);
+    settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("Disabled"));
+    settings.qsettings.setValue(QZSettings::watt_gain, 1.0);
+    settings.qsettings.setValue(QZSettings::watt_offset, 0.0);
+    for (bool enabled : {false, true}) {
+        SimulationReplayTestBike bike;
+        Access::stopTimer(bike);
+        Access::configureTransport(bike, QStringLiteral("KICKR CORE"), enabled);
+        Access::notify(bike, 0x2ad2, "4400d80274004300");
+        Access::notify(bike, 0xfff1, "024202080708460000e5080000ec03", true);
+        EXPECT_EQ(0, Access::vendorLevel(bike));
+        EXPECT_NEAR(7.28, bike.currentSpeed().value(), 0.01);
+        EXPECT_EQ(58, bike.currentCadence().value());
+        EXPECT_EQ(67, Access::power(bike));
+        EXPECT_TRUE(bike.writes.isEmpty());
+    }
 }
