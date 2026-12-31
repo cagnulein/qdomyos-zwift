@@ -4555,6 +4555,13 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsetzen</lengthvariant>
+            <lengthvariant>Weiter</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>Offset </translation>
     </message>

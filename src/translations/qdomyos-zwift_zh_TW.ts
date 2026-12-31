@@ -4485,6 +4485,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>暫停</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>恢復</translation>

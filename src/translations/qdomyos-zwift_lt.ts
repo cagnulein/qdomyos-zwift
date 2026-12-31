@@ -4567,6 +4567,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Pauzė</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Tęsti</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>poslinkis </translation>
     </message>

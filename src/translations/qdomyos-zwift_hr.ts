@@ -4567,6 +4567,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Pauza</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Nastavi</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>pomak </translation>
     </message>
