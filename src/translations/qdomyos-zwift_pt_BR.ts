@@ -3162,6 +3162,17 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Não é possível abrir esta página</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Esta versão do QZ não tem um componente para mostrar páginas web.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3705,6 +3716,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Reproduzir treino</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4020,6 +4035,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Conexão com o equipamento perdida. Os dados dele não são registrados até ela voltar.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nenhuma métrica ativada</translation>
     </message>
@@ -4164,7 +4183,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4492,7 +4511,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4601,6 +4620,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Termine primeiro o treino retomado</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Não foi possível ler o arquivo do treino</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Para reproduzir este treino, ative somente &quot;%1&quot; entre os dispositivos simulados e reinicie o QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reprodução pronta: %1. Pressione Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reprodução iniciada: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>A reprodução terminou, o treino está pausado</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4636,6 +4681,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>O treino de %1 foi interrompido: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Percurso: %1 de %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Programa de treino: etapa %1 de %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Programa de treino: etapa %1 de %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Toque em Start para continuar.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6110,7 +6173,7 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7337,7 +7400,11 @@ Não: o QZ ativa Without Wheel Diameter Protocol (Configurações &gt; Opções 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7690,7 +7757,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7739,7 +7806,7 @@ Please enter it below:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8313,7 +8380,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8349,7 +8416,7 @@ IMPORTANT NOTES:
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8947,7 +9014,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Fake Device (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9019,7 +9086,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -10466,7 +10533,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -11374,7 +11441,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

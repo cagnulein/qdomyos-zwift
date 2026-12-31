@@ -26,8 +26,15 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
         if (dt == TREADMILL && cmd == FTMS_STOP_PAUSE) {
             quint8 result = FTMS_INVALID_PARAMETER;
             if (data.size() == 2 && (data.at(1) == 0x01 || data.at(1) == 0x02)) {
-                // Queue a single request; the physical driver retains its own stop logic.
-                if (static_cast<treadmill *>(Bike)->requestFtmsStop(data.at(1) == 0x02)) {
+                const bool pause = data.at(1) == 0x02;
+                // External workout completion follows the existing training-program end policy.
+                // Keep Pause and manual/physical Stop independent of this preference.
+                if (!pause && !settings.value(QZSettings::trainprogram_stop_at_end,
+                                              QZSettings::default_trainprogram_stop_at_end).toBool()) {
+                    // Preserve the legacy successful acknowledgement without any physical Stop.
+                    result = FTMS_SUCCESS;
+                    qDebug() << "FTMS treadmill stop ignored: Stop Treadmill at the End disabled";
+                } else if (static_cast<treadmill *>(Bike)->requestFtmsStop(pause)) {
                     result = FTMS_SUCCESS;
                     emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
                     qDebug() << "FTMS treadmill stop/pause queued" << quint8(data.at(1));

@@ -693,15 +693,17 @@ function process_workout(arr) {
     if (arr.target_power > 0) {
         syncTrainingProgramTimeline(arr, workoutElapsed);
     }
-    pushPowerPoint({x: workoutElapsed, y: arr.watts});
+    // the connection to the equipment is lost: these are the last watts received
+    const watts = arr.watts_not_recorded ? 0 : arr.watts;
+    pushPowerPoint({x: workoutElapsed, y: watts});
     if (normalXScales.power.max !== undefined && workoutElapsed > normalXScales.power.max) {
         setNormalXScale('power', normalXScales.power.min, workoutElapsed);
         if (!isZoomedPower) {
             powerChart.options.scales.x.max = workoutElapsed;
         }
     }
-    if(watts_max < arr.watts)
-        watts_max = arr.watts;
+    if(watts_max < watts)
+        watts_max = watts;
     powerChart.update();
     refresh();
 }

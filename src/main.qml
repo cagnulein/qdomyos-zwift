@@ -223,10 +223,11 @@ ApplicationWindow {
     // The modal QML popups open now. On Android a WebView is a native view drawn over
     // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
     // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
-    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
-    // defect is seen there, on iOS the Strava question was reported to work
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android, where the
+    // defect is seen, and macOS, whose WebView is a native view too; on iOS the Strava question was
+    // reported to work
     property var popupsOverNativeViews: []
-    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+    readonly property real nativeViewOffset: (Qt.platform.os === "android" || Qt.platform.os === "osx") && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
     // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
     // destroyed while open would keep the web views away
@@ -374,8 +375,8 @@ ApplicationWindow {
         readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
-        // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
-        // is always dark.
+        // iOS before 13, which have no dark theme) and the app mode of Windows, "dark" and "light"
+        // are fixed. The classic look is always dark.
         readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
@@ -2788,9 +2789,12 @@ ApplicationWindow {
             break
         case "charts":
             console.log(CHARTJS)
-            if(CHARTJS)
+            if(CHARTJS) {
+                // A start by a key or a web page stays requested when no page took it: the charts page
+                // (chartJscheckStartFromWeb) would close itself at once
+                rootItem.startRequested = false
                 stackView.push("ChartJsTest.qml")
-            else
+            } else
                 stackView.push("ChartsEndWorkout.qml")
             break
         case "opengpx":

@@ -18,6 +18,7 @@
 - Reproduce once with a controlled startup order: completely close QZ, power on or wake the machine first, wait until its Bluetooth name is visible in a scan, then open QZ. Report whether the machine's Bluetooth name appears in QZ.
 - Enable QZ Debug Log, reproduce the connection attempt, stop the session, and provide the generated log.
 - For a legacy BH/Pafers DualKit bike on Android, record the compatibility and wattage selections described in the [BH DualKit FAQ](../faq/device-compatibility.md#my-bh-spada-dual-with-a-dual-kit-bluetooth-module-is-not-found-by-qz-what-should-i-enable). Distinguish elapsed time to device discovery, service discovery/connection and first changing metric. Compare a QZ-only restart with optional virtual advertising disabled if the physical connection is intermittent; do not assume all detected modules use the same Bluetooth transport.
+- When a reference-app Bluetooth capture is needed, request only the relevant HCI snoop trace and action timing rather than the complete Android bug report. Explain how to remove unrelated device identifiers and private data; if the user declines, work with the evidence already supplied. A full system report is not required for initial protocol triage.
 
 ### Why it matters
 
@@ -85,6 +86,7 @@
 - An iOS Echelon Stride 4S report described a brief connection followed by intermittent metrics in a 2.22 beta, while 2.21.6 worked on the same treadmill. The user supplied comparison logs and a candidate correction was prepared. Record the last working and first failing exact builds, host/OS, active profile, advertised name and whether the same host/settings were used; distinguish an initialization regression from a global radio or firmware fault. The correction's hardware result was pending.
 - On an older 2016 Sole F80, changing **Inclination (experimental)** selected the legacy Sole communication handler, but the subsequent test reportedly timed out repeatedly before GATT service discovery; the earlier handler had reached proprietary services without decoding usable metrics. Those tests failed at different stages. Before changing the decoder or collecting another moving-belt log, compare a read-only nRF Connect connection with the machine idle, QZ and competing apps closed, and record whether service discovery succeeds. A legacy Sole Fitness app (distinct from Sole+) can provide a reference if available; compatibility of that app with this exact console and recovery in QZ remain unverified.
 - The older 2016 Sole F80 owner subsequently confirmed that nRF Connect could connect and discover services, while an older original Sole Fitness Android app found the treadmill but failed to connect. This establishes access via the scanner, not usable QZ telemetry or remote control. Compare the QZ service-discovery and subscription steps with the scanner; a legacy app's compatibility with the current Android OS remains uncertain.
+- For a Flow Fitness UB5i or similar iConsole bike that opens treadmill speed/incline tiles instead of bike tiles, check the selected handler before troubleshooting MyWhoosh. Compare **Toorx/iConsole Bike** with **Toorx FTMS Bike**, one enabled at a time with QZ restarted and other apps closed. Confirm bike cadence, power and resistance inside QZ; working Watch HR is separate. The owner subsequently confirmed the bike and MyWhoosh showed live data, but did not identify which of the two profiles worked. Verify the selected profile before prescribing it to another UB5i owner; resistance effort is a separate issue.
 
 ## BLE device advertises FTMS but QZ connects without usable metrics
 
@@ -259,6 +261,7 @@
 
 - Finding a Bluetooth advertisement and selecting the correct Manual Device do not prove that the phone established a usable telemetry session.
 - A confirmed Android KICKR CORE case recovered live metrics after clearing its old system-level Bluetooth pairing. Recording the saved-pairing state separates that failure from a wrong device handler or a competing app connection.
+- A separate KICKR CORE 2 comparison again restored live power, cadence and speed following removal of the Android system pairing, trainer power cycle and direct QZ discovery (see the [bike troubleshooting FAQ](../faq/bike-troubleshooting.md)). Support had identified errors enabling power/bike-data notifications before the reset. The accompanying Click v2 was still not discovered afterward and required separate scan-timing diagnosis; a working trainer link does not establish controller discovery.
 
 ## Bluetooth Classic rower is discovered but QZ attempts BLE or ignores it
 

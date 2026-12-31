@@ -236,3 +236,9 @@ For the tested ProForm Pro 7500 (PFTL14214.1, 2015), use the treadmill's Wi-Fi d
 4. Check live treadmill speed and incline while the belt runs at a safe low speed. Do not rely on the connected indicator alone.
 
 The owner confirmed that both incline and speed became available after moving the IP address to the treadmill-specific setting. QZ's current discovery code selects the dedicated ProForm Wi-Fi treadmill driver when that field is populated. This confirms telemetry, not remote Start/Stop or speed control on every console revision.
+
+## Can a local dashboard read QZ's live metrics from a NordicTrack or ProForm console over WebSocket?
+
+Yes. The [QZ WebSocket API guide](../40_web_socket_api.md#usage) documents the workout event, which publishes the live training metrics approximately once per second. An Android console owner has confirmed connecting a computer to QZ's API. The WebSocket feed is independent of whether the machine's particular driver supports motor control.
+
+**Network safety:** QZ's current built-in WebSocket/HTTP server listens on all network interfaces, and the API also accepts control commands. A client reading only telemetry does not make the server read-only. The current implementation does not provide a supported localhost-only, read-only or authenticated mode. Use only a trusted, isolated local network, restrict access to the console at the network level if possible, and never port-forward or expose the server to the Internet or untrusted clients. This is especially important on treadmills where control commands may change belt speed or incline. Always keep the physical safety controls available.

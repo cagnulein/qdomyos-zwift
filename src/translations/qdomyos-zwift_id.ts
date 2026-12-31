@@ -3170,6 +3170,17 @@ Perbarui pengaturan QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Halaman ini tidak dapat dibuka</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Versi QZ ini tidak memiliki komponen untuk menampilkan halaman web.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3721,6 +3732,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Unggah ke Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Putar ulang latihan</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Hapus latihan</translation>
     </message>
@@ -4036,6 +4051,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Koneksi ke alat terputus. Datanya tidak direkam sampai koneksi pulih.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Tidak ada metrik yang diaktifkan</translation>
     </message>
@@ -4180,7 +4199,7 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Kecepatan kipas</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Kerja (kJ)</translation>
     </message>
     <message>
@@ -4508,7 +4527,7 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>, detak jantung maksimum </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, kerja </translation>
     </message>
     <message>
@@ -4617,6 +4636,32 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Tidak dapat membagikan file FIT latihan ini</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Selesaikan dulu latihan yang dilanjutkan</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>File latihan tidak dapat dibaca</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Untuk memutar ulang latihan ini, aktifkan hanya &quot;%1&quot; di antara perangkat simulasi lalu mulai ulang QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Pemutaran ulang siap: %1. Tekan Mulai</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Pemutaran ulang dimulai: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Pemutaran ulang selesai, latihan dijeda</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Daya</translation>
     </message>
@@ -4652,6 +4697,24 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Latihan %1 terputus: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Rute: %1 dari %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program latihan: langkah %1 dari %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program latihan: langkah %1 dari %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Tekan Mulai untuk melanjutkan.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6190,7 +6253,7 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Kipas</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Kerja (kJ)</translation>
     </message>
     <message>
@@ -7419,8 +7482,12 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
         <translation>Hanya untuk Android dan iOS: QZ membaca kemiringan secara waktu nyata dari aplikasi Zwift dan menyesuaikan kemiringan treadmill Anda. Tidak berfungsi dalam latihan terstruktur Zwift</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Hanya untuk PC jika QZ berjalan di perangkat yang sama dengan Zwift. Pengaturan ini mengaktifkan AI (kecerdasan buatan) di QZ yang membaca kemiringan dari aplikasi Zwift dan menyesuaikan kemiringan treadmill Anda. Pop-up tentang perekaman layar akan muncul sebagai pemberitahuan.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Kemiringan otomatis treadmill dari Zwift (AI membaca layar)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Hanya untuk Android dan PC jika QZ berjalan di perangkat yang sama dengan Zwift. Pengaturan ini mengaktifkan AI (kecerdasan buatan) di QZ yang membaca kemiringan dari aplikasi Zwift dan menyesuaikan kemiringan treadmill Anda. Pop-up tentang perekaman layar akan muncul sebagai pemberitahuan.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7773,8 +7840,8 @@ Masukkan kode di bawah:</translation>
         <translation>Kemiringan maks.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Menggantikan nilai kemiringan maksimum treadmill (untuk mengurangi gerakan kemiringan). Bawaan: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Menggantikan nilai kemiringan maksimum treadmill (untuk mengurangi gerakan kemiringan). Bawaan: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7822,7 +7889,7 @@ Masukkan kode di bawah:</translation>
         <translation>Treadmill FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jika menggunakan treadmill FTMS generik dan ubin tidak muncul di layar utama QZ, pilih di sini nama Bluetooth treadmill Anda.</translation>
     </message>
     <message>
@@ -8402,7 +8469,7 @@ CATATAN PENTING:
         <translation>Kirim kemiringan asli ke perangkat virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Secara bawaan QZ mengirim kemiringan treadmill saat ini ke perangkat virtual Bluetooth/DIRCON. Jika diaktifkan, yang dikirim adalah kemiringan tanpa memperhitungkan faktor atau offset kemiringan. Bawaan: nonaktif.</translation>
     </message>
     <message>
@@ -8438,7 +8505,7 @@ CATATAN PENTING:
         <translation>Jeda kemiringan:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Memperlambat perubahan kemiringan dengan menambahkan jeda di antara setiap perubahan. Tidak berlaku untuk semua model treadmill/sepeda. Bawaan: 0.</translation>
     </message>
     <message>
@@ -9050,7 +9117,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Perangkat simulasi (sepeda)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Menyimulasikan QZ terhubung ke sepeda. Jika diaktifkan, QZ menghitung kcal berdasarkan detak jantung. Contoh penggunaan: ○ Untuk merekam data kelas Peloton tanpa alat terhubung (misalnya latihan kekuatan atau yoga). ○ Untuk mengatur ubin di dasbor QZ tanpa menghubungkan alat. ○ Untuk menggunakan aplikasi QZ di Apple Watch tanpa menghubungkan alat.</translation>
     </message>
     <message>
@@ -9122,7 +9189,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Notifikasi Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Khusus Android: aktifkan agar Android tidak menghentikan QZ saat berjalan di latar belakang</translation>
     </message>
     <message>
@@ -10541,7 +10608,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Kecepatan kipas internal treadmill (khusus treadmill)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Kerja (kJ)</translation>
     </message>
     <message>
@@ -11449,7 +11516,7 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Detak jantung maks.</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Kerja (kJ)</translation>
     </message>
     <message>

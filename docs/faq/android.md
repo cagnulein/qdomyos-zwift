@@ -109,6 +109,8 @@ If you accidentally installed **`android-debug-fitpro-bike.apk`** on a phone or 
 
 A ProForm 225 CSX user confirmed working power readings after moving from an incorrect FitPro USB package to the correct Bluetooth test build with the above setup. The power correction was experimental, and resistance control was not verified. Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
 
+For a Bluetooth **NordicTrack RW850 rower** connected to an Android phone, likewise use the standard `android-debug.apk` rather than `android-debug-nordictrack-rower.apk`, which is intended for the iFIT console. Under **Settings > Rower Options > Proform/Nordictrack Rower Options**, keep **ProForm Rower IP** empty if connecting by Bluetooth; a nonempty address (such as `localhost`) selects the local/network iFIT rower path instead. Save the change and restart QZ. An RW850 owner confirmed that the rower connected after switching to the standard nightly APK and following these instructions. The Bluetooth bridge to a training app and individual rowing metrics were not yet verified.
+
 ## Can I install QZ on an Echelon Android console that cannot use Google Play?
 
 For compatible, accessible Echelon Android consoles, use the standard **android-debug.apk** from the [QZ nightly releases](https://github.com/cagnulein/qdomyos-zwift/releases), rather than a NordicTrack/ProForm FitPro package. Install it using the console's available APK installation method (for example, ADB if already enabled).

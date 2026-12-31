@@ -147,7 +147,7 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
         }
 
         uint8_t writeIncline[] = {FITSHOW_SYS_CONTROL, FITSHOW_CONTROL_TARGET_OR_RUN, (uint8_t)(requestSpeed + 0.5),
-                                  (uint8_t)(requestIncline * (noblepro_connected ? 2.0 : 1.0))};
+                                  (uint8_t)(int)(requestIncline * (noblepro_connected ? 2.0 : 1.0))};
         const QString info = QStringLiteral("forceSpeedOrIncline speed=") + QString::number(requestSpeed) +
                              QStringLiteral(" incline=") + QString::number(requestIncline);
         if (sendOnce)
@@ -240,7 +240,7 @@ void fitshowtreadmill::startTape() {
     if (!resumeV11)
         forceSpeedOrIncline(fsResume ? 0.5 : lastSpeed, lastInclination);
     emit debug(QStringLiteral("FitShow startup: waiting for RUNNING before applying workout speed"));
-    lastStart = QDateTime::currentMSecsSinceEpoch();
+    lastStart = QZClock::currentMSecsSinceEpoch();
     requestStart = -1;
     emit tapeStarted();
 }
@@ -256,7 +256,7 @@ void fitshowtreadmill::queueStopOrPause(bool pauseRequested) {
     pauseFallbackAllowed = pauseRequested;
     const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected, supportsFsPauseV11());
     const bool sendStop = command == FITSHOW_CONTROL_STOP;
-    lastStop = QDateTime::currentMSecsSinceEpoch();
+    lastStop = QZClock::currentMSecsSinceEpoch();
     const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
     emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
     scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
@@ -313,7 +313,7 @@ void fitshowtreadmill::stop(bool pause) {
     if (fs_connected) {
         clearFsResume();
         m_fsHadPause = pause;
-        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime now = QZClock::currentDateTime();
         const qint64 age = rawSpeed.lastChanged().msecsTo(now);
         if (pause && requestStop == -1 && requestStart == -1 &&
             rawSpeed.lastChanged().isValid() && age >= 0 && age <= 3000) {
@@ -414,7 +414,7 @@ void fitshowtreadmill::update() {
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
             requestInclination = qRound(treadmillInclinationOverrideReverse(requestInclination) * a) / a;
-            if (requestInclination != inc) {
+            if (requestInclination != inc || inclineIgnored) {
                 emit debug(QStringLiteral("writing incline ") + QString::number(requestInclination));
                 inc = requestInclination;
                 double speed = rawSpeed.value();
@@ -457,7 +457,7 @@ void fitshowtreadmill::update() {
                 debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
                 pauseFallbackAllowed = false;
                 retrySend = 0;
-                lastStop = QDateTime::currentMSecsSinceEpoch();
+                lastStop = QZClock::currentMSecsSinceEpoch();
                 emit debug(QStringLiteral("FitShow Pause not acknowledged; falling back to Stop"));
             } else {
                 removeFromBuffer();
@@ -548,7 +548,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             parseCadence((uint8_t)value.at(3));
             cadenceAvailable = true;
             if ((uint8_t)value.at(3) > 0)
-                lastRscCadenceMs = QDateTime::currentMSecsSinceEpoch();
+                lastRscCadenceMs = QZClock::currentMSecsSinceEpoch();
             emit debug(QStringLiteral("Current cadence: ") + QString::number(Cadence.value()));
         } else {
             emit debug(QStringLiteral("Current cadence from treadmill ignored due to settings/external source"));
@@ -590,7 +590,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 MAX_SPEED = full_array[3];
                 MIN_SPEED = full_array[4];
                 MAX_INCLINE = full_array[5];
-                MIN_INCLINE = full_array[6];
+                MIN_INCLINE = (int8_t)full_array[6];
+                inclineRangeKnown = true;
                 IS_HRC = (bool)full_array[7];
                 COUNTDOWN_VALUE = full_array[8];
             }
@@ -601,7 +602,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit debug(QStringLiteral("Incline not supported"));
             } else {
                 MAX_INCLINE = full_array[3];
-                MIN_INCLINE = full_array[4];
+                MIN_INCLINE = (int8_t)full_array[4];
+                inclineRangeKnown = true;
                 IS_PAUSE = full_len > 7 && (full_array[5] & 0x2) != 0x0;
                 emit debug(QStringLiteral("FitShow v1.1 Pause advertised: ") + QString::number(IS_PAUSE));
                 emit debug(QStringLiteral("Incline between ") + QString::number(MIN_INCLINE) + QStringLiteral(" and ") +
@@ -797,10 +799,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                               200.0) /
                              (60000.0 /
                               ((double)lastTimeCharacteristicChanged.msecsTo(
-                                  QDateTime::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
+                                  QZClock::currentDateTime())))); //(( (0.048* Output in watts +1.19) * body weight in
                                                                     // kg * 3.5) / 200 ) / 60
-                    distanceElapsedMs = lastTimeCharacteristicChanged.msecsTo(QDateTime::currentDateTime());
-                    lastTimeCharacteristicChanged = QDateTime::currentDateTime();
+                    distanceElapsedMs = lastTimeCharacteristicChanged.msecsTo(QZClock::currentDateTime());
+                    lastTimeCharacteristicChanged = QZClock::currentDateTime();
                 }
 
                 if (step_count > 0) {
@@ -843,8 +845,8 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 const double gain = settings.value(QZSettings::speed_gain, QZSettings::default_speed_gain).toDouble();
                 const double offset = settings.value(QZSettings::speed_offset, QZSettings::default_speed_offset).toDouble();
-                DistanceCalculated += distanceSpeed(speed, Speed.value(), gain, offset) * distanceElapsedMs / 3600000.0;
-                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(DistanceCalculated));
+                Distance += distanceSpeed(speed, Speed.value(), gain, offset) * distanceElapsedMs / 3600000.0;
+                emit debug(QStringLiteral("Current Distance Calculated: ") + QString::number(Distance.value()));
 
                 if (!settings.value(QZSettings::stryd_speed_instead_treadmill,
                                     QZSettings::default_stryd_speed_instead_treadmill).toBool() &&
@@ -854,6 +856,10 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 if (noblepro_connected)
                     incline /= 2;
+                // the Trinfit T15 Pro (-5..40) sends 82 until the first command after the start: keep the last value
+                inclineIgnored = inclineRangeKnown && (incline < qMin(0, MIN_INCLINE) || incline > MAX_INCLINE);
+                if (inclineIgnored)
+                    incline = rawInclination.value();
 
                 rawInclination = incline;
                 Inclination = treadmillInclinationOverride(incline);
@@ -864,7 +870,6 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
                 if (truetimer)
                     elapsed = seconds_elapsed;
-                Distance = DistanceCalculated;
 #ifdef Q_OS_ANDROID
                 if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
                     Heart = (uint8_t)KeepAwakeHelper::heart();
@@ -935,6 +940,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 emit inclinationChanged(0.0, 0.0);
             }
         }
+        // The belt stands: the idle and countdown packets have no speed, the paused ones keep the last speed. Without a
+        // time the next packet adds no distance and no calories, it only starts to count again. In STOP the belt slows
+        // down and still counts.
+        const bool beltMoves = full_len >= 16 && (par == FITSHOW_STATUS_RUNNING || par == FITSHOW_STATUS_STOP ||
+                                                  par == FITSHOW_STATUS_END);
+        if (!beltMoves)
+            lastTimeCharacteristicChanged = QDateTime();
     } else if (cmd == FITSHOW_SYS_DATA) {
         if (par == FITSHOW_DATA_INFO) {
             if (len > 13) {
@@ -993,7 +1005,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
     // The RSC and the external sensor cadence come in separate packets: a value received in the last 3 seconds
     // is still current.
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    qint64 nowMs = QZClock::currentMSecsSinceEpoch();
     bool rscCadenceRecent = lastRscCadenceMs > 0 && nowMs - lastRscCadenceMs < 3000;
     bool sensorCadenceRecent = lastCadenceSensorMs > 0 && nowMs - lastCadenceSensorMs < 3000;
     if (!cadenceFromAppleWatch() && !cadenceAvailable && !rscCadenceRecent && !sensorCadenceRecent &&
@@ -1401,14 +1413,14 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
 }
 
 bool fitshowtreadmill::autoPauseWhenSpeedIsZero() {
-    if (lastStart == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStart + 10000))
+    if (lastStart == 0 || QZClock::currentMSecsSinceEpoch() > (lastStart + 10000))
         return true;
     else
         return false;
 }
 
 bool fitshowtreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if ((lastStop == 0 || QDateTime::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
+    if ((lastStop == 0 || QZClock::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
         return true;
     else
         return false;

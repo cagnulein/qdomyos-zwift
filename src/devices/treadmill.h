@@ -93,6 +93,11 @@ class treadmill : public bluetoothdevice {
     void groundContactSensor(double groundContact) override;
     void verticalOscillationSensor(double verticalOscillation) override;
 
+  public:
+    // Whether the watts are measured rather than estimated: an external power sensor, or the
+    // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
+    virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
+
   protected:
     QMap<QString, WorkoutMetric> workoutMetrics() override;
     void workoutResumed(const QMap<QString, metric::State> &state) override;
@@ -100,10 +105,6 @@ class treadmill : public bluetoothdevice {
     // Set by a driver when the console reports the calories: the energy model then leaves them
     // as they are
     bool caloriesFromConsole = false;
-
-    // Whether the watts are measured rather than estimated: an external power sensor, or the
-    // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
-    virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
 
   private:
     double virtualGradePercent = 0.0;
@@ -149,6 +150,8 @@ class treadmill : public bluetoothdevice {
     bool callingFromFollowPower = false;  // Flag to track if change comes from followPowerBySpeed
     double targetWatts = -1;              // Target watts to maintain during power following
     double m_followPowerLastInclination = 0;
+    // the last power of the sensor was used up by the inclination added to it
+    bool m_sensorPowerLostOnDecline = false;
     double m_followPowerLastSpeedWhenTargetSet = -1;
     QDateTime m_followPowerSuppressedUntil;
 

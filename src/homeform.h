@@ -1031,6 +1031,11 @@ class homeform : public QObject {
     Q_INVOKABLE bool isIntervalsICULoggedIn();
     Q_INVOKABLE bool isGarminUploadConfigured();
     Q_INVOKABLE bool isIntervalsICUUploadConfigured();
+    // Replay of a workout of the history through the fake bike or rower; offered only with one of them turned on
+    Q_INVOKABLE bool workoutReplayAvailable() const;
+    Q_INVOKABLE void startWorkoutReplay(const QString &filePath);
+    // the file of the replay is over: called by the fake device
+    void replayFinished();
     Q_INVOKABLE void uploadHistoricalWorkoutToStrava(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToGarmin(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToIntervalsICU(const QString &filePath);
@@ -1549,6 +1554,12 @@ public:
     // equipmentName: from deviceConnected(), the driver learns its own name only after that signal
     void resumeUnfinishedWorkout(const QString &equipmentName);
     void setUnfinishedWorkoutRequested(bool value);
+    // The unfinished workout had a training program, and nothing else takes its place: no program the user opened
+    // meanwhile, no Peloton class under way, which sends its own
+    bool unfinishedProgramGoesOn() const;
+    // where the program goes on: the step and its target, or the place on the route. Empty without a program
+    QString unfinishedProgramText() const;
+    void resumeTrainingProgram();
     WorkoutSnapshot m_unfinishedWorkout;
     bool m_unfinishedWorkoutRequested = false;
     // "Continue" answered, the equipment is not connected yet
@@ -1665,6 +1676,7 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    void trackEquipmentConnection();
     static QList<CurrentSetup::Device> loadPreviousDevices();
     void savePreviousDevices();
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
@@ -2088,6 +2100,8 @@ public:
     void instructorNameChanged(QString name);
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
+    // a new workout is about to clear the data of the stopped one, whoever starts it (QZ, the console, a web page)
+    void newWorkoutStarting();
     void trainingProgramIntervalSoundRequested();
 
     void previewWorkoutPointsChanged(int value);

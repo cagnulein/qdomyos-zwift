@@ -19,7 +19,7 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Treadmill control diagnostics](treadmill-controls.md), including [Pause/Resume speed and console totals](treadmill-controls.md#qz-pause-preserves-local-totals-but-treadmill-resumes-at-minimum-speed-or-resets-its-console)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
-- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work) and [Apple Health/Fitness splits](workout-recording.md#apple-health-or-fitness-shows-a-completed-treadmill-workout-but-no-interval-splits)
+- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work), [Apple Health/Fitness splits](workout-recording.md#apple-health-or-fitness-shows-a-completed-treadmill-workout-but-no-interval-splits), and [missing warm-up laps](workout-recording.md#automatic-program-laps-omit-the-end-of-the-warm-up)
 - [Power and training metrics](power-metrics.md)
 
 

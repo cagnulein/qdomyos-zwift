@@ -1,6 +1,7 @@
 #include "ftmsbike.h"
 #include "devices/cscbike/cscbike.h"
 #include "devices/dyacomodels.h"
+#include "devices/deviceregistry.h"
 #include "horizon5r_defaults.h"
 #include "speedracex_defaults.h"
 #include "homeform.h"
@@ -2729,7 +2730,9 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
                 }
             }
             
-            if (settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool() ||
+            if (DeviceRegistry::requiresRestrictedFtmsBikeStartup(
+                    bluetoothDevice.name(),
+                    settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool()) ||
                 HS_5000L || SCH_190U || SCH_290R || DOMYOS || SMB1 || FIT_BK || USDC_D700 || WLT_BK || H9115 || DRUMFIT) {
                 QBluetoothUuid ftmsService((quint16)0x1826);
                 if (s->serviceUuid() != ftmsService) {
@@ -2820,7 +2823,9 @@ void ftmsbike::stateChanged(QLowEnergyService::ServiceState state) {
     }
 
     if (gattFTMSService && gattWriteCharControlPointId.isValid() &&
-        (settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool() ||
+        (DeviceRegistry::requiresRestrictedFtmsBikeStartup(
+             bluetoothDevice.name(),
+             settings.value(QZSettings::hammer_racer_s, QZSettings::default_hammer_racer_s).toBool()) ||
          HS_5000L || SCH_290R || SMB1 || FIT_BK || WLT_BK || H9115 || DRUMFIT)) {
         init();
     }

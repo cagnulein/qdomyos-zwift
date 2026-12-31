@@ -3170,6 +3170,17 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>ไม่สามารถ​เปิดหน้านี้ได้</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>QZ เวอร์ชันนี้​ไม่มีมุมมองเว็บ​สำหรับแสดงหน้านี้</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
     <message>
         <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
@@ -3721,6 +3732,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>อัปโหลดไปยัง Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>เล่นการออกกำลังกายซ้ำ</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>ลบ​การออกกำลังกาย</translation>
     </message>
@@ -4036,6 +4051,10 @@ The following questions will customize QZ for your equipment and goals.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>การเชื่อมต่อ​กับอุปกรณ์ขาดหาย ​ข้อมูลของอุปกรณ์​จะไม่ถูกบันทึก​จนกว่าจะเชื่อมต่อได้อีกครั้ง</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>ไม่มีตัวชี้วัดที่​เปิดใช้งาน</translation>
     </message>
@@ -4180,7 +4199,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>พลังงาน (kJ)</translation>
     </message>
     <message>
@@ -4508,7 +4527,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, อัตราการเต้นของ​หัวใจสูงสุด </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, พลังงาน </translation>
     </message>
     <message>
@@ -4617,6 +4636,32 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>แชร์ไฟล์ FIT ของ​การออกกำลังกายนี้​ไม่ได้</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>จบการออกกำลังกายที่ทำต่ออยู่ก่อน</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>อ่านไฟล์การออกกำลังกายไม่ได้</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>หากต้องการเล่นการออกกำลังกายนี้ซ้ำ ให้เปิดเฉพาะ &quot;%1&quot; ในบรรดาอุปกรณ์จำลอง แล้วรีสตาร์ท QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>พร้อมเล่นซ้ำ: %1 กดเริ่ม</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>เริ่มเล่นซ้ำ: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>เล่นซ้ำจบแล้ว การออกกำลังกายหยุดชั่วคราว</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>กำลัง</translation>
     </message>
@@ -4652,6 +4697,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>การออกกำลังกาย​เมื่อ %1 ถูกขัดจังหวะ: %2</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>เส้นทาง: %1 จาก %2 %3</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>โปรแกรมการฝึก: ขั้นที่ %1 จาก %2</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>โปรแกรมการฝึก: ขั้นที่ %1 จาก %2, %3</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>กด “เริ่ม” เพื่อทำต่อ</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6190,7 +6253,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>พัดลม</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -7419,8 +7482,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>เฉพาะ Android และ iOS: QZ จะอ่านความชัน​แบบเรียลไทม์จาก​แอป Zwift และปรับความชัน​ของลู่วิ่ง ใช้ไม่ได้ใน​การออกกำลังกาย​แบบมีโครงสร้าง (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>เฉพาะ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>ความชันอัตโนมัติ​ของลู่วิ่งจาก Zwift (AI อ่านหน้าจอ)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>เฉพาะ Android และ PC เมื่อ QZ ทำงานบนอุปกรณ์​เดียวกับ Zwift การตั้งค่านี้เปิดใช้ AI (ปัญญาประดิษฐ์) ใน QZ ซึ่งจะอ่านความชัน​จากแอป Zwift และปรับความชัน​ของลู่วิ่ง จะมีหน้าต่างป๊อปอัป​เกี่ยวกับการบันทึก​หน้าจอแจ้งให้ทราบ</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7773,8 +7840,8 @@ Please enter it below:</source>
         <translation>ความชันสูงสุด:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>กำหนดค่าความชัน​สูงสุดของลู่วิ่ง​แทนค่าของเครื่อง (เพื่อลดช่วงการปรับ​ความชัน) ค่าเริ่มต้น: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7822,7 +7889,7 @@ Please enter it below:</source>
         <translation>ลู่วิ่ง FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>หากมีลู่วิ่ง FTMS ทั่วไปและไทล์ไม่​ปรากฏบนหน้าจอ​หลักของ QZ ให้เลือกชื่อ Bluetooth ของลู่วิ่งที่นี่</translation>
     </message>
     <message>
@@ -8402,7 +8469,7 @@ IMPORTANT NOTES:
         <translation>ส่งความชันจริงไป​ยังบริดจ์เสมือน</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>โดยค่าเริ่มต้น QZ จะส่งความชัน​ปัจจุบันของลู่วิ่งไป​ยังบริดจ์เสมือน Bluetooth/DIRCON หากเปิด จะส่งค่าที่ไม่​รวมตัวคูณหรือ​ค่าชดเชยความชัน​แทน ค่าเริ่มต้น: ปิด</translation>
     </message>
     <message>
@@ -8438,7 +8505,7 @@ IMPORTANT NOTES:
         <translation>หน่วงความชัน:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>ชะลอการเปลี่ยน​ความชันโดยเพิ่ม​เวลาหน่วงระหว่าง​การเปลี่ยน​แต่ละครั้ง ใช้ไม่ได้กับลู่วิ่ง/จักรยานทุกรุ่น ค่าเริ่มต้น: 0</translation>
     </message>
     <message>
@@ -9050,7 +9117,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>อุปกรณ์จำลอง (จักรยาน)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>จำลองว่า QZ เชื่อมต่อกับจักรยาน​อยู่ เมื่อเปิดใช้ QZ จะคำนวณ kcal จากอัตราการเต้น​ของหัวใจ ตัวอย่างกรณีที่ควร​ใช้: ○ เพื่อบันทึกข้อมูล​คลาส Peloton ที่ไม่ต้องใช้อุปกรณ์ (เช่น การฝึก​ความแข็งแรงหรือ​โยคะ) ○ เพื่อจัดเรียงไทล์บน​แดชบอร์ด QZ โดยไม่ต้องเชื่อมต่อ​อุปกรณ์ ○ เพื่อใช้แอป QZ บน Apple Watch โดยไม่ต้องเชื่อมต่อ​อุปกรณ์</translation>
     </message>
     <message>
@@ -9122,7 +9189,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>การแจ้งเตือน Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>เฉพาะ Android: เปิดเพื่อไม่ให้ Android ปิด QZ ขณะทำงานใน​เบื้องหลัง</translation>
     </message>
     <message>
@@ -10541,7 +10608,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ความเร็วพัดลมใน​ตัวลู่วิ่ง (เฉพาะลู่วิ่ง)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>งาน (kJ)</translation>
     </message>
     <message>
@@ -11449,7 +11516,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>ชีพจรสูงสุด</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>งาน</translation>
     </message>
     <message>

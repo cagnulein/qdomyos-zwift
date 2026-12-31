@@ -137,6 +137,12 @@ if ! command -v qmake &> /dev/null || [[ "$(qmake -v | grep -o "5\.[0-9]*\.[0-9]
                 echo "Copied sha1s.txt"
             fi
             
+            # HarfBuzz with the fix of QTBUG-88495 (spaces after a comma or a full stop, iOS 14 and
+            # newer), versioned in qt-patches/ios/5.15.2: no new Qt package is needed for it
+            HARFBUZZ_LIB="$CI_PRIMARY_REPOSITORY_PATH/qt-patches/ios/5.15.2/binary/libqtharfbuzz.a"
+            cp "$HARFBUZZ_LIB" /tmp/Qt-5.15.2/ios/lib/libqtharfbuzz.a
+            echo "Replaced lib/libqtharfbuzz.a with $HARFBUZZ_LIB"
+
             # Set environment for iOS development - support both /tmp and /private/tmp
             export QT_DIR="/tmp/Qt-5.15.2/ios"
             export PATH="$QT_DIR/bin:$PATH"

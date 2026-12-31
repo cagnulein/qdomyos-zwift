@@ -20,9 +20,17 @@ qtHaveModule(httpserver) {
         QT+= webview
         DEFINES += CHARTJS
     }
-#	 win32: {
-#	     DEFINES += CHARTJS
-#		}
+    # Windows too where Qt has a web view that works: its only plugin there needs Qt WebEngine, which
+    # exists for MSVC and not for MinGW
+    win32:qtHaveModule(webview):qtHaveModule(webengine) {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
+    # macOS: the web view of the system (WKWebView), as on iOS
+    macx:qtHaveModule(webview) {
+        QT+= webview
+        DEFINES += CHARTJS
+    }
 }
 
 # Native iOS mail composer (also compiled with IO_UNDER_QT).
@@ -149,6 +157,7 @@ SOURCES += \
     $$PWD/devices/trxappgateusbrower/trxappgateusbrower.cpp \
     $$PWD/logwriter.cpp \
     $$PWD/fitbackupwriter.cpp \
+    $$PWD/workoutreplay.cpp \
     $$PWD/workoutsnapshot.cpp \
     $$PWD/currentsetup.cpp \
     $$PWD/filesearcher.cpp \
@@ -478,9 +487,11 @@ HEADERS += \
     $$PWD/datafolder.h \
     $$PWD/logwriter.h \
     $$PWD/fitbackupwriter.h \
+    $$PWD/workoutreplay.h \
     $$PWD/workoutsnapshot.h \
     $$PWD/currentsetup.h \
     $$PWD/filesearcher.h \
+    $$PWD/windowonscreen.h \
     $$PWD/osc.h \
     $$PWD/oscpp/client.hpp \
     $$PWD/oscpp/detail/endian.hpp \
@@ -904,6 +915,7 @@ macos/lockscreen.h \
 ios/M3iIOS-Interface.h \
 material.h \
 devices/mcfbike/mcfbike.h \
+qzclock.h \
 metric.h \
 devices/nautiluselliptical/nautiluselliptical.h \
 devices/nautilustreadmill/nautilustreadmill.h \

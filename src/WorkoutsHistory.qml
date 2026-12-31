@@ -1001,8 +1001,8 @@ Page {
 
                     // Emit signal with file URL for chart preview - same pattern as profiles.qml
                     console.log("Emitting fitfile_preview_clicked with path:", details.filePath)
-                    // Convert to URL like profiles.qml does with FolderListModel
-                    var fileUrl = "file://" + details.filePath
+                    // "file://" + path is not a valid URL on Windows
+                    var fileUrl = rootItem.localFileUrl(details.filePath)
                     console.log("Converted to URL:", fileUrl)
                     workoutHistoryPage.fitfile_preview_clicked(fileUrl)
 
@@ -1049,6 +1049,16 @@ Page {
             text: qsTr("Import from QZ Folder...")
             onTriggered: rootItem.importFitFolder()
         }
+    }
+
+    // Modern look: both menus are placed once, when they open, by the button or by the pressed
+    // workout. A rotation (or a split screen) moves those, and an open menu stayed at its old
+    // place, off the page: it closes, as a menu of the system does
+    onWidthChanged: closeModernMenus()
+    onHeightChanged: closeModernMenus()
+    function closeModernMenus() {
+        modernImportMenu.close()
+        modernUploadMenu.close()
     }
 
     // Modern look: the same two items in a Material 3 menu under the button (UiMenuBackground,
@@ -1162,6 +1172,13 @@ Page {
 
         onClosed: row = null
 
+        // Both given, not from the content: the size Qt gives a popup is an old one when openFor()
+        // reads it - without the title at the first opening, cut to the window after a rotation.
+        // Never higher than the page: the items scroll then
+        width: itemWidth + leftPadding + rightPadding
+        height: Math.min(uploadMenuColumn.implicitHeight + topPadding + bottomPadding,
+                         workoutHistoryPage.height - 16)
+
         // White as the workout cards: a grey card on the scrim reads as a disabled block
         background: UiFrame {
             radius: 20
@@ -1257,10 +1274,13 @@ Page {
                 list.push({ label: qsTr("Upload to Intervals.icu"), icon: "upload_file", action: "intervals" })
             if (Qt.platform.os === "ios" && workoutModel && workoutModel.canWriteAppleHealth(uploadMenu.workoutId))
                 list.push({ label: qsTr("Upload to Apple Health"), icon: "upload_file", action: "health" })
+            if (rootItem && rootItem.workoutReplayAvailable())
+                list.push({ label: qsTr("Replay Workout"), icon: "play_arrow", action: "replay" })
             items = list
             // the Column lays out the new rows only on the next frame: do it now,
             // so the placement uses the height of this list, not the previous one
-            contentItem.forceLayout()
+            uploadMenuColumn.forceLayout()
+            uploadMenuFlick.contentY = 0
         }
 
         function run(action) {
@@ -1275,101 +1295,116 @@ Page {
                 rootItem.uploadHistoricalWorkoutToIntervalsICU(uploadMenu.filePath)
             else if (action === "health")
                 workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
+            else if (action === "replay")
+                rootItem.startWorkoutReplay(uploadMenu.filePath)
         }
 
-        contentItem: Column {
-            width: modernUploadMenu.itemWidth
+        contentItem: Flickable {
+            id: uploadMenuFlick
+            contentWidth: width
+            contentHeight: uploadMenuColumn.implicitHeight
+            // a menu that fits does not move under the finger
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            // the bar stays to show there is more below
+            ScrollIndicator.vertical: ScrollIndicator { active: uploadMenuFlick.contentHeight > uploadMenuFlick.height }
 
-            // which workout the actions are for
-            Text {
-                width: parent.width
-                leftPadding: 12
-                rightPadding: 12
-                topPadding: 6
-                bottomPadding: 8
-                // the date tells apart the many workouts of the same name ("1 minutes Run")
-                text: modernUploadMenu.subtitle !== "" ? uploadMenu.workoutTitle + "  ·  " + modernUploadMenu.subtitle
-                                                       : uploadMenu.workoutTitle
-                font.pixelSize: window.ui.fontLabel
-                font.weight: Font.DemiBold
-                color: window.ui.textMuted
-                elide: Text.ElideRight
-                Accessible.role: Accessible.Heading
-                Accessible.name: text
-            }
+            Column {
+                id: uploadMenuColumn
+                width: modernUploadMenu.itemWidth
 
-            Repeater {
-                model: modernUploadMenu.items
-                delegate: AbstractButton {
-                    id: modernUploadItem
-                    width: modernUploadMenu.itemWidth
-                    height: 48
-                    Accessible.role: Accessible.MenuItem
-                    Accessible.name: modelData.label
-                    Accessible.onPressAction: modernUploadMenu.run(modelData.action)
-                    background: Rectangle {
-                        // a menu item pressed: radius 12, the state layer of the text colour (10 %)
-                        radius: 12
-                        color: modernUploadItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
-                    }
-                    contentItem: Item {
-                        // the share icon is not in the icon font: drawn as the one of the toolbar,
-                        // at the pixel density of the screen and scaled down into a 20 x 20 box
-                        Item {
-                            visible: modelData.icon === "share"
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 20
-                            height: 20
-                            Canvas {
-                                property color color: window.ui.textMain
-                                anchors.centerIn: parent
-                                width: 20 * Screen.devicePixelRatio
-                                height: 20 * Screen.devicePixelRatio
-                                scale: 1 / Screen.devicePixelRatio
-                                onColorChanged: requestPaint()
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.scale(width / 24, height / 24)
-                                    ctx.strokeStyle = color
-                                    ctx.fillStyle = color
-                                    ctx.lineWidth = 1.6
-                                    ctx.beginPath()
-                                    ctx.moveTo(18, 5)
-                                    ctx.lineTo(6, 12)
-                                    ctx.lineTo(18, 19)
-                                    ctx.stroke()
-                                    var dots = [[18, 5], [6, 12], [18, 19]]
-                                    for (var i = 0; i < dots.length; i++) {
+                // which workout the actions are for
+                Text {
+                    width: parent.width
+                    leftPadding: 12
+                    rightPadding: 12
+                    topPadding: 6
+                    bottomPadding: 8
+                    // the date tells apart the many workouts of the same name ("1 minutes Run")
+                    text: modernUploadMenu.subtitle !== "" ? uploadMenu.workoutTitle + "  ·  " + modernUploadMenu.subtitle
+                                                           : uploadMenu.workoutTitle
+                    font.pixelSize: window.ui.fontLabel
+                    font.weight: Font.DemiBold
+                    color: window.ui.textMuted
+                    elide: Text.ElideRight
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                }
+
+                Repeater {
+                    model: modernUploadMenu.items
+                    delegate: AbstractButton {
+                        id: modernUploadItem
+                        width: modernUploadMenu.itemWidth
+                        height: 48
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: modelData.label
+                        Accessible.onPressAction: modernUploadMenu.run(modelData.action)
+                        background: Rectangle {
+                            // a menu item pressed: radius 12, the state layer of the text colour (10 %)
+                            radius: 12
+                            color: modernUploadItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
+                        }
+                        contentItem: Item {
+                            // the share icon is not in the icon font: drawn as the one of the toolbar,
+                            // at the pixel density of the screen and scaled down into a 20 x 20 box
+                            Item {
+                                visible: modelData.icon === "share"
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                Canvas {
+                                    property color color: window.ui.textMain
+                                    anchors.centerIn: parent
+                                    width: 20 * Screen.devicePixelRatio
+                                    height: 20 * Screen.devicePixelRatio
+                                    scale: 1 / Screen.devicePixelRatio
+                                    onColorChanged: requestPaint()
+                                    onPaint: {
+                                        var ctx = getContext("2d")
+                                        ctx.reset()
+                                        ctx.scale(width / 24, height / 24)
+                                        ctx.strokeStyle = color
+                                        ctx.fillStyle = color
+                                        ctx.lineWidth = 1.6
                                         ctx.beginPath()
-                                        ctx.arc(dots[i][0], dots[i][1], 3, 0, 2 * Math.PI)
-                                        ctx.fill()
+                                        ctx.moveTo(18, 5)
+                                        ctx.lineTo(6, 12)
+                                        ctx.lineTo(18, 19)
+                                        ctx.stroke()
+                                        var dots = [[18, 5], [6, 12], [18, 19]]
+                                        for (var i = 0; i < dots.length; i++) {
+                                            ctx.beginPath()
+                                            ctx.arc(dots[i][0], dots[i][1], 3, 0, 2 * Math.PI)
+                                            ctx.fill()
+                                        }
                                     }
                                 }
                             }
+                            UiIcon {
+                                visible: modelData.icon !== "share"
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                name: modelData.icon
+                                color: window.ui.textMain
+                            }
+                            Text {
+                                x: 44
+                                width: parent.width - x - 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.label
+                                font.pixelSize: window.ui.fontBody
+                                color: window.ui.textMain
+                                elide: Text.ElideRight
+                                Accessible.ignored: true
+                            }
                         }
-                        UiIcon {
-                            visible: modelData.icon !== "share"
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 20
-                            height: 20
-                            name: modelData.icon
-                            color: window.ui.textMain
-                        }
-                        Text {
-                            x: 44
-                            width: parent.width - x - 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
-                            font.pixelSize: window.ui.fontBody
-                            color: window.ui.textMain
-                            elide: Text.ElideRight
-                            Accessible.ignored: true
-                        }
+                        onClicked: modernUploadMenu.run(modelData.action)
                     }
-                    onClicked: modernUploadMenu.run(modelData.action)
                 }
             }
         }
@@ -1454,6 +1489,15 @@ Page {
                      workoutModel.canWriteAppleHealth(uploadMenu.workoutId)
             height: visible ? implicitHeight : 0
             onTriggered: workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
+        }
+
+        MenuItem {
+            Accessible.onPressAction: triggered()
+            Accessible.name: text
+            text: qsTr("Replay Workout")
+            visible: rootItem && rootItem.workoutReplayAvailable()
+            height: visible ? implicitHeight : 0
+            onTriggered: rootItem.startWorkoutReplay(uploadMenu.filePath)
         }
     }
 
