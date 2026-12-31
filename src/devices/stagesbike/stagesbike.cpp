@@ -172,10 +172,18 @@ void stagesbike::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
     if(gatt == QBluetoothUuid((quint16)0x1826)) {
         QSettings settings;
+        // a power sensor, also one used as the bike, stays one after a restart (bluetooth.cpp picks it by the power
+        // sensor name): nothing to ask
+        const bool powerSensorAsBike =
+            settings.value(QZSettings::power_sensor_as_bike, QZSettings::default_power_sensor_as_bike).toBool() &&
+            bluetoothDevice.name().startsWith(
+                settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString());
+        const bool ask = !noVirtualDevice && !powerSensorAsBike &&
+                         settings.value(QZSettings::ftms_bike, QZSettings::default_ftms_bike).toString() != bluetoothDevice.name();
         settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
         qDebug() << "forcing FTMS bike since it has FTMS";
-        if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("FTMS bike found, restart the app to apply the change!"));
+        if(ask && homeform::singleton())
+            homeform::singleton()->requestRestartToApply(QObject::tr("FTMS bike found, restart the app to apply the change!"));
     }
 }
 
@@ -228,17 +236,37 @@ uint16_t stagesbike::wattsFromResistance(double resistance) {
     return 0;
 }
 
-void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+bool stagesbike::isMyxSensorName(const QString &name) {
+    return name.toUpper().startsWith(QStringLiteral("BKSNSR"));
+}
+
+void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &rawValue) {
+    processCharacteristic(characteristic.uuid(), rawValue);
+
+    if (m_control->error() != QLowEnergyController::NoError) {
+        qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
+    }
+}
+
+void stagesbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &rawValue) {
     QDateTime now = QDateTime::currentDateTime();
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
-    Q_UNUSED(characteristic);
+    // qDebug() << "characteristicChanged" << uuid << rawValue << rawValue.length();
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
-    emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
+    emit debug(QStringLiteral(" << ") + rawValue.toHex(' '));
 
-    if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+    // MYX bike sensor: a standard Cycling Power Measurement with every byte XOR 0xAA; unmask it and parse it as usual
+    QByteArray newValue = rawValue;
+    if (myxSensor && uuid == QBluetoothUuid::CyclingPowerMeasurement) {
+        for (int i = 0; i < newValue.length(); i++) {
+            newValue[i] = (char)(((uint8_t)newValue.at(i)) ^ 0xAA);
+        }
+        emit debug(QStringLiteral(" << unmasked ") + newValue.toHex(' '));
+    }
+
+    if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         lastPacket = newValue;
 
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
@@ -443,9 +471,6 @@ void stagesbike::characteristicChanged(const QLowEnergyCharacteristic &character
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
-        qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
-    }
 }
 
 void stagesbike::stateChanged(QLowEnergyService::ServiceState state) {                                                   
@@ -640,6 +665,11 @@ void stagesbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             emit debug(QStringLiteral("DR device detected"));
         }
 
+        if (isMyxSensorName(device.name())) {
+            myxSensor = true;
+            emit debug(QStringLiteral("MYX bike sensor detected: power data XOR-masked"));
+        }
+
         m_control = QLowEnergyController::createCentral(bluetoothDevice, this);
         connect(m_control, &QLowEnergyController::serviceDiscovered, this, &stagesbike::serviceDiscovered);
         connect(m_control, &QLowEnergyController::discoveryFinished, this, &stagesbike::serviceScanDone);
@@ -728,7 +758,8 @@ QByteArray stagesbike::setBrakeLevel(double level)
 QByteArray stagesbike::setSimulationMode(double grade, double crr, double wrc,
                                            double windSpeedKPH, double draftingFactor)
 {
-    quint16 gradeN = static_cast<quint16>(((grade * 100) + 200) * 100);
+    // 0.01% units from -200%: 0% is 20000. Bounded: past the limits the value would wrap around in 16 bits
+    quint16 gradeN = static_cast<quint16>(qRound(qBound(0.0, (grade + 200.0) * 100.0, 45000.0)));
     quint8 crrN = static_cast<quint8>(static_cast<int>(crr / 0.00005) & 0xFF);
     quint8 wrcN = static_cast<quint8>(static_cast<int>(wrc / 0.01) & 0xFF);
     quint8 windSpeed = static_cast<quint8>(qBound(-127.0, windSpeedKPH, 128.0) + 127);

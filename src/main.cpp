@@ -32,6 +32,11 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QList>
+
+// Android support logs must remain available even in optimized native builds.
+#if defined(Q_OS_ANDROID) && defined(QT_NO_DEBUG_OUTPUT)
+#error "QZ Android builds must keep qDebug output enabled"
+#endif
 #ifdef CHARTJS
 #include <QtWebView/QtWebView>
 #endif
@@ -70,6 +75,13 @@
 #include <qpa/qplatformaccessibility.h>
 #include <qpa/qplatformintegration.h>
 #endif
+#endif
+
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+#include "windowonscreen.h"
+#include <QScreen>
+#include <QSharedPointer>
+#include <QWindow>
 #endif
 
 #ifdef Q_OS_MACOS
@@ -317,10 +329,59 @@ int __cdecl CustomRTCErrorHandler(int errorType, const wchar_t* filename, int li
 }
 #endif
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <io.h>
+
+// QZ is a console program, so that -h and -no-gui can print. Started from Explorer or a shortcut it gets a
+// console of its own, an empty window next to the one of QZ: close it. A console with other processes in it
+// (QZ was started from cmd or PowerShell) stays, with the log in it.
+static void closeOwnConsole() {
+    DWORD processes[2];
+    if (GetConsoleProcessList(processes, 2) != 1)
+        return;
+    const bool in = _isatty(_fileno(stdin));
+    // This closes the console handles too, and Windows gives their numbers to the next files QZ opens: printf
+    // and the log would write into those
+    FreeConsole();
+    if (in)
+        freopen("NUL", "r", stdin);
+    freopen("NUL", "w", stdout);
+    freopen("NUL", "w", stderr);
+}
+
+// The other way round for a start that needs one, see needsConsole(). From Windows 11 24H2 on, the manifest
+// (windows/qdomyos-zwift.manifest) keeps Windows from making a console, and this function of the same Windows makes
+// it, unless there is one already or the parent process asked for none. Older Windows has no such function and has
+// made the console before main()
+static void openConsole() {
+    typedef HRESULT(WINAPI * AllocConsoleWithOptionsFunction)(void *options, int *result);
+    const auto alloc = reinterpret_cast<AllocConsoleWithOptionsFunction>(reinterpret_cast<void *>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "AllocConsoleWithOptions")));
+    int result = 0;
+    if (!alloc || FAILED(alloc(nullptr, &result)) || result != 1) // 1 is ALLOC_CONSOLE_RESULT_NEW_CONSOLE
+        return;
+    // only the streams that go nowhere, not the ones redirected to a file or a pipe
+    if (_fileno(stdin) < 0)
+        freopen("CONIN$", "r", stdin);
+    if (_fileno(stdout) < 0)
+        freopen("CONOUT$", "w", stdout);
+    if (_fileno(stderr) < 0)
+        freopen("CONOUT$", "w", stderr);
+}
+
+static bool isRedirected(FILE *stream) { return _fileno(stream) >= 0 && !_isatty(_fileno(stream)); }
+
+// Without a window of QZ the console is the only thing to end it with. With the output redirected to a file or a pipe
+// the log has to get there: without a console window Qt sends its messages to the debugger and not to stderr
+static bool needsConsole(bool hasWindow) { return !hasWindow || isRedirected(stdout) || isRedirected(stderr); }
+#endif
+
 QCoreApplication *createApplication(int &argc, char *argv[]) {
 
     QSettings settings;
     bool nogui = false;
+    QString missingProfile;
 
     for (int i = 1; i < argc; ++i) {
         if (!qstrcmp(argv[i], "-h") || !qstrcmp(argv[i], "--help")) {
@@ -445,7 +506,7 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             if (QFile::exists(homeform::getProfileDir() + "/" + profileName + ".qzs")) {
                 profileToLoad = QUrl::fromLocalFile(homeform::getProfileDir() + "/" + profileName + ".qzs");
             } else {
-                qDebug() << homeform::getProfileDir() + "/" + profileName << "not found!";
+                missingProfile = homeform::getProfileDir() + "/" + profileName;
             }
         }
         if (!qstrcmp(argv[i], "-power-sensor-name")) {
@@ -470,6 +531,17 @@ QCoreApplication *createApplication(int &argc, char *argv[]) {
             mqtt_deviceid = argv[++i];
         }
     }
+
+#ifdef Q_OS_WIN
+    // not with -noqml: some of its modes (-only-virtualbike, -test-peloton) have no window to end QZ with
+    if (needsConsole(!nogui && forceQml))
+        openConsole();
+    else
+        closeOwnConsole();
+#endif
+    // Only now: with its first message Qt decides for good if there is a console to write to
+    if (!missingProfile.isEmpty())
+        qDebug() << missingProfile << "not found!";
 
     if (nogui) {
         return new QCoreApplication(argc, argv);
@@ -1539,6 +1611,89 @@ static void restoreLostAccessibility() {
 }
 #endif
 
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+// The main window on a PC opens as it was when QZ was closed: maximized or not, and with the place and size it has
+// when it is not maximized. Until there is something saved it opens as main.qml says, maximized.
+struct DesktopWindowState {
+    QRect geometry;      // when not maximized, without the frame, as QWindow::geometry()
+    int titleHeight = 0; // of the title bar, above geometry
+    bool maximized = true;
+};
+
+// Not in the settings of the app: all of those go into the saved settings and the profiles, which may be loaded on
+// another PC
+static const char desktopWindowSettings[] = "qDomyos-Zwift-window";
+
+static DesktopWindowState loadDesktopWindowState() {
+    QSettings settings(QCoreApplication::organizationName(), QLatin1String(desktopWindowSettings));
+    DesktopWindowState state;
+    const QRect saved = settings.value(QStringLiteral("geometry")).toRect();
+    if (!saved.isValid())
+        return state;
+    // The screen may be gone or smaller since then
+    QScreen *screen = QGuiApplication::screenAt(saved.center());
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    if (!screen)
+        return state;
+    state.titleHeight = settings.value(QStringLiteral("titleHeight")).toInt();
+    state.maximized = settings.value(QStringLiteral("maximized"), true).toBool();
+    state.geometry = windowOnScreen(saved, state.titleHeight, screen->availableGeometry());
+    return state;
+}
+
+static void saveDesktopWindowState(const DesktopWindowState &state) {
+    if (!state.geometry.isValid())
+        return;
+    QSettings settings(QCoreApplication::organizationName(), QLatin1String(desktopWindowSettings));
+    settings.setValue(QStringLiteral("geometry"), state.geometry);
+    settings.setValue(QStringLiteral("titleHeight"), state.titleHeight);
+    settings.setValue(QStringLiteral("maximized"), state.maximized);
+}
+
+// Follows the window while it is open: at the exit it may be closed already, and a maximized window does not tell what
+// place and size it goes back to
+static void rememberDesktopWindow(QWindow *window, const DesktopWindowState &opened) {
+    const auto state = QSharedPointer<DesktopWindowState>::create(opened);
+    // Also saved a second after the last change: a crash or an ended task has no aboutToQuit
+    QTimer *const saveSoon = new QTimer(window);
+    saveSoon->setSingleShot(true);
+    saveSoon->setInterval(1000);
+    QObject::connect(saveSoon, &QTimer::timeout, window, [state] { saveDesktopWindowState(*state); });
+    const auto update = [window, state, saveSoon] {
+        const QScreen *screen = window->screen();
+        if (!screen)
+            return;
+        const QRect available = screen->availableGeometry();
+        // A window being minimized or closed (the other values) keeps what it was before that
+        if (window->visibility() == QWindow::Windowed) {
+            // On Windows a window being maximized or put on the full screen gets its new size before its state
+            if (window->frameGeometry().united(window->geometry()).contains(available))
+                return;
+            state->geometry = window->geometry();
+            state->titleHeight = window->frameMargins().top();
+            state->maximized = false;
+        } else if (window->visibility() == QWindow::Maximized || window->visibility() == QWindow::FullScreen) {
+            state->maximized = true;
+            // Moved to another screen while maximized: next time on that screen
+            if (state->geometry.isValid() && !screen->geometry().contains(state->geometry.center()))
+                state->geometry.moveCenter(available.center());
+        } else {
+            return;
+        }
+        saveSoon->start();
+    };
+    QObject::connect(window, &QWindow::xChanged, window, update);
+    QObject::connect(window, &QWindow::yChanged, window, update);
+    QObject::connect(window, &QWindow::widthChanged, window, update);
+    QObject::connect(window, &QWindow::heightChanged, window, update);
+    QObject::connect(window, &QWindow::screenChanged, window, update);
+    QObject::connect(window, &QWindow::visibilityChanged, window, update);
+    update();
+    QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [state] { saveDesktopWindowState(*state); });
+}
+#endif
+
 int main(int argc, char *argv[]) {
 #ifdef Q_OS_WIN32
     qputenv("QT_MULTIMEDIA_PREFERRED_PLUGINS", "windowsmediafoundation");
@@ -1709,9 +1864,18 @@ int main(int argc, char *argv[]) {
     qRegisterMetaType<BLUETOOTH_TYPE>("BLUETOOTH_TYPE");
     qRegisterMetaType<uint32_t>("uint32_t");
     qRegisterMetaType<FIT_SPORT>("FIT_SPORT");
+    qRegisterMetaType<WorkoutSnapshot>("WorkoutSnapshot");
 
+#ifdef Q_OS_WIN
+    // The first call chooses the folder and copies the files of an earlier version to it: before the handler, which
+    // needs the folder for each message
+    homeform::getWritableAppDir();
+#endif
     qInstallMessageHandler(myMessageOutput);
     qDebug() << QStringLiteral("version ") << app->applicationVersion();
+#ifdef Q_OS_WIN
+    qDebug().noquote() << "data folder" << homeform::getWritableAppDir() + homeform::dataFolderLog;
+#endif
     // Foreground/background switches: Android may throttle or kill QZ in the background, and without this the
     // log can't tell whether a lost connection to Zwift happened while QZ was on screen
     if (QGuiApplication *guiApp = qobject_cast<QGuiApplication *>(app.data())) {
@@ -2045,7 +2209,28 @@ int main(int argc, char *argv[]) {
 #if defined(Q_OS_ANDROID) && QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
         androidAccessibility::registerOverQt();
 #endif
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+        // These replace the values of main.qml before the window is shown, so it does not jump. The visibility is always
+        // set: its binding in main.qml would maximize the window again when the bindings are evaluated again (homeform
+        // sets rootItem some seconds after the window is shown, and retranslate() when the language is changed)
+        const DesktopWindowState windowState = loadDesktopWindowState();
+        QVariantMap properties{
+            {QStringLiteral("visibility"), int(windowState.maximized ? QWindow::Maximized : QWindow::Windowed)}};
+        if (windowState.geometry.isValid()) {
+            properties.insert(QStringLiteral("x"), windowState.geometry.x());
+            properties.insert(QStringLiteral("y"), windowState.geometry.y());
+            properties.insert(QStringLiteral("width"), windowState.geometry.width());
+            properties.insert(QStringLiteral("height"), windowState.geometry.height());
+        }
+        engine.setInitialProperties(properties);
+#endif
         engine.load(url);
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+        if (!engine.rootObjects().isEmpty()) {
+            if (QWindow *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst()))
+                rememberDesktopWindow(window, windowState);
+        }
+#endif
 #ifdef Q_OS_ANDROID
         QTimer::singleShot(0, [] { restoreLostAccessibility(); });
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
@@ -2085,7 +2270,25 @@ int main(int argc, char *argv[]) {
 #endif
             // screen and CPU will stay awake during this section
             // lock will be released when helper object goes out of scope
+#ifdef Q_OS_ANDROID
+            // CustomQtActivity.onDestroy() must not wait for Qt before this
+            QTimer::singleShot(0, [] {
+                QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                          "qtEventLoopStarted", "()V");
+            });
+#endif
+#if defined(Q_CC_MSVC) && defined(CHARTJS)
+            // Qt WebEngine sometimes never finishes in ~QApplication: its post routine stops a thread that
+            // waits for the GPU thread (qtwebengine commit 27216f1d15 fixes it in Qt 6.9), and the process of
+            // QZ stays without a window. The post routine added last runs first: the process ends before it,
+            // the other locals of main() are destroyed by then
+            static int exitCode;
+            exitCode = app->exec();
+            qAddPostRoutine([] { TerminateProcess(GetCurrentProcess(), exitCode); });
+            return exitCode;
+#else
             return app->exec();
+#endif
         }
 #ifdef Q_OS_MACOS
         unlockScreen();

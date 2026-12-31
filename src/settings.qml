@@ -10,6 +10,7 @@ import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.0
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
+import "VirtualDeviceRules.js" as VirtualDeviceRules
 
 //Page {
     ScrollView {
@@ -179,7 +180,7 @@ import AndroidStatusBar 1.0
         }
 
         // Modern look, the title of a result: inside a card section that sectionOf leaves out,
-        // the card's title before it ("METS: order index"), except for the card's own switch,
+        // the card's title before it ("METS: Order index"), except for the card's own switch,
         // whose title already is the card's
         function modernTitle(entry) {
             var title = searchTitle(entry)
@@ -196,6 +197,12 @@ import AndroidStatusBar 1.0
         function isUiOption(key) {
             return uiOptionKeys.indexOf(key) >= 0
         }
+        // The other way round: the colors and the shadow only the classic look draws with. The modern
+        // look takes its colors from its theme and accent, so it has no row for these; the stored
+        // values stay for the classic look
+        readonly property var classicOnlyKeys: ["theme_background_color", "theme_tile_background_color",
+                                                "theme_tile_shadow_enabled", "theme_tile_shadow_color",
+                                                "theme_status_bar_background_color"]
         // Into main.qml, which applies it at once, and into this page's copy as well: a change
         // of any setting makes this page's Settings write all its properties (Qt.labs.settings
         // 5.15), and a stale copy would bring the old look back after a restart. Into the store
@@ -452,8 +459,8 @@ import AndroidStatusBar 1.0
             settingsSearchPending = false
             filteredSettings = back.results
             // "Changed" may differ now (the setting just opened was edited): that list is rebuilt;
-            // so are the results when the look was switched meanwhile (the classic look leaves
-            // out the rows of the modern one)
+            // so are the results when the look was switched meanwhile (each look leaves out
+            // the rows of the other one)
             if (changedOnly || back.modern !== window.ui.modern)
                 updateFilteredSettings()
             // After the list is laid out again
@@ -485,6 +492,11 @@ import AndroidStatusBar 1.0
                 return
             var flickable = reveal.flickable
             var target = reveal.target
+            // Modern look: a switch section itself (off, its settings not on the page yet) goes by
+            // its title, as one found by name. Turned on while lit it grows into a block, and the
+            // highlight went over all of it; now it stays on the switch row
+            if (target.linkedBoolSetting !== undefined)
+                target = findItem(target, function (item) { return item.objectName === "accordionTitle" }) || target
             // The whole row when the label sits in one (label, field, OK). A row only: a switch
             // in a small column with its description was lit with all of it
             var row = (target.parent && String(target.parent).indexOf("Row") >= 0 &&
@@ -555,13 +567,18 @@ import AndroidStatusBar 1.0
                     // description - or the whole card of a tile, with their corners: M3 lights a
                     // list item whole, and a bar over the label alone cut the frame across
                     var shape = window.ui.modern ? (row.modernCard === true ? row : settingFrameOf(row)) : null
+                    // A switch section that is on (Enable Virtual Device) has no such frame: its switch
+                    // row is the top of a block of its own, already as wide as the block. Lit exactly,
+                    // with its own corners: the room added below ran over the outline of the block
+                    if (!shape && window.ui.modern && row.radius !== undefined)
+                        shape = row
                     if (shape) {
                         var p = shape.mapToItem(flickable, 0, 0)
                         x = p.x
                         y = p.y
                         width = shape.width
                         height = shape.height
-                        radius = shape === row ? row.cardRadius : shape.radius
+                        radius = row.modernCard === true ? row.cardRadius : shape.radius
                         return
                     }
                     radius = 12
@@ -1111,6 +1128,9 @@ import AndroidStatusBar 1.0
                 // page has no row to show for them
                 if (!window.ui.modern && searchableSettings[i].key !== "ui_modern" &&
                         isUiOption(searchableSettings[i].key))
+                    continue
+                // and the modern page has none for these
+                if (window.ui.modern && classicOnlyKeys.indexOf(searchableSettings[i].key) >= 0)
                     continue
                 if (changedOnly && !isChanged(searchableSettings[i]))
                     continue
@@ -3175,6 +3195,38 @@ import AndroidStatusBar 1.0
             property string speed_sensor_name: "Disabled"
             property bool speed_sensor_as_bike: false
 
+            property bool dkn_h2o_ar_tc174: false
+            property double gears_max: 999.0
+            property double gears_min: -999.0
+            property bool tile_bike_pace_enabled: false
+            property int tile_bike_pace_order: 86
+            property bool tile_steering_buttons_enabled: false
+            property int  tile_steering_buttons_order: 98
+            property bool tile_navigation_buttons_enabled: false
+            property int  tile_navigation_buttons_order: 96
+            property string tile_charts: ""
+            property int tile_chart_minutes: 5
+            property int chart_auto_advance_seconds: 5
+            property bool tile_rower_pace_level_enabled: false
+            property int tile_rower_pace_level_order: 86
+            property string tile_sizes: ""
+            property string ftms_hint_device: ""
+            property bool treadmill_ftms_stop_saves_workout: false
+            property string tile_averages_hidden: ""
+            property bool tile_required_speed_enabled: false
+            property int tile_required_speed_order: 85
+            property real required_speed_target_average_kmh: 10.0
+            property int required_speed_target_duration_minutes: 60
+            property bool tile_required_speed_2_enabled: false
+            property int tile_required_speed_2_order: 98
+            property real required_speed_2_target_average_kmh: 10.0
+            property int required_speed_2_target_duration_minutes: 60
+            property bool tile_required_speed_3_enabled: false
+            property int tile_required_speed_3_order: 99
+            property real required_speed_3_target_average_kmh: 10.0
+            property int required_speed_3_target_duration_minutes: 60
+            property bool ftms_rower_calibrated_distance: false
+            property bool sportplus_sp_mr_009_ie: false
 
         }
 
@@ -3200,6 +3252,7 @@ import AndroidStatusBar 1.0
             function onHeartRateSensorOfferTurnedOff() { settings.heart_rate_belt_suggest = false }
             // the console type bar (ConsoleTypeHint.qml) is drawn over this page too: keep its Don't ask again
             function onConsoleTypeHintDismissedSaved(dismissed) { settings.console_type_hint_dismissed = dismissed }
+            function onFtmsHintDeviceSaved(name) { settings.ftms_hint_device = name }
         }
 
         // The same for the Wahoo wheel circumference question (main.qml): No turns on the option from C++
@@ -3284,7 +3337,14 @@ import AndroidStatusBar 1.0
             { label: qsTr("Norwegian"), value: "no" },
             { label: qsTr("Danish"), value: "da" },
             { label: qsTr("Hebrew"), value: "he" },
-            { label: qsTr("Catalan"), value: "ca" }
+            { label: qsTr("Catalan"), value: "ca" },
+            { label: qsTr("Bulgarian"), value: "bg" },
+            { label: qsTr("Slovak"), value: "sk" },
+            { label: qsTr("Slovenian"), value: "sl" },
+            { label: qsTr("Estonian"), value: "et" },
+            { label: qsTr("Latvian"), value: "lv" },
+            { label: qsTr("Lithuanian"), value: "lt" },
+            { label: qsTr("Croatian"), value: "hr" }
         ]
         // A language without enough of a translation in this build is not offered
         property var appLanguageOptions: {
@@ -3311,7 +3371,7 @@ import AndroidStatusBar 1.0
             "FTP": qsTr("FTP"),
             "Heart Rate": qsTr("Heart Rate"),
             "Fan": qsTr("Fan"),
-            "Jouls": qsTr("Jouls"),
+            "Jouls": qsTr("Joules"),
             "Lap Elapsed": qsTr("Lap Elapsed"),
             "Elapsed": qsTr("Elapsed"),
             "Moving Time": qsTr("Moving Time"),
@@ -3623,7 +3683,7 @@ import AndroidStatusBar 1.0
                                                  (window.ui.modern ? modernResultContent.height : searchResultContent.implicitHeight) +
                                                  topPad + bottomPad) +
                                         blockBottom
-                        // With the card's title in front inside a card section ("METS: order index")
+                        // With the card's title in front inside a card section ("METS: Order index")
                         readonly property string titleText: window.ui.modern ? settingsPane.modernTitle(entry)
                                                                              : settingsPane.searchTitle(entry)
 
@@ -3801,8 +3861,8 @@ import AndroidStatusBar 1.0
                                     spacing: 2
 
                                     Label {
-                                        // Body Large, Medium; a capital first letter - the fields of
-                                        // a tile preset are "value:" and "label:" on their page
+                                        // Body Large, Medium; a capital first letter: a name or its
+                                        // translation may start with a small one
                                         width: parent.width
                                         readonly property string plain: settingsPane.plainTitle(searchResultFrame.titleText)
                                         text: plain.charAt(0).toUpperCase() + plain.slice(1)
@@ -6304,6 +6364,85 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Applies an offset to the gears. Default is 0.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Max:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMaxTextField
+                            Accessible.name: qsTr("Gears Max:") + " " + text
+                            minimum: 0
+                            savedText: settings.gears_max
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_max = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMaxTextField.valid && gearsMaxTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_max = gearsMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Maximum gear value allowed. Default is 999.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    RowLayout {
+                        spacing: 10
+                        Label {
+                            text: qsTr("Gears Min:")
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: gearsMinTextField
+                            Accessible.name: qsTr("Gears Min:") + " " + text
+                            signed: true
+                            maximum: settings.gears_max
+                            savedText: settings.gears_min
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onAccepted: if (valid) settings.gears_min = value
+                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            text: qsTr("OK")
+                            enabled: gearsMinTextField.valid && gearsMinTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.gears_min = gearsMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Minimum gear value allowed. Default is -999.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9226,6 +9365,20 @@ import AndroidStatusBar 1.0
                         onClicked: { settings.top_bar_enabled = checked; window.settings_restart_to_apply = true; }
                     }
 
+                    Label {
+                        text: qsTr("Allows continuous display of the Start/Pause and Stop buttons across the top of the screen during your workouts. Default is on.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
                     IndicatorOnlySwitch {
                         id: landscapeCutoutMarginDelegate
                         text: qsTr("Keep Content Clear of the Camera Cutout")
@@ -9287,20 +9440,6 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("Choose the floating window layout type. Classic uses the standard floating.htm file, while Horizontal uses the hfloating.htm file for horizontal layout.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    Label {
-                        text: qsTr("Allows continuous display of the Start/Pause and Stop buttons across the top of the screen during your workouts. Default is on.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9557,6 +9696,53 @@ import AndroidStatusBar 1.0
 
                     Label {
                         text: qsTr("On the Charts page, on the live chart of the main screen and in the charts of the workout email, draw the power, cadence and speed lines as a moving average over the chosen window instead of the raw second-by-second values. On the live chart it is the average of the last seconds up to each point. Auto: 3 seconds during the workout; after Stop 3 seconds plus 2 for every full 30 minutes of the workout, up to 15. Averages, maximums, zones, the power distribution and the FIT file still use the raw values. Default is Off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    UiSettingsRow {
+                        spacing: 10
+                        Label {
+                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+                            id: labelChartAutoAdvance
+                            text: qsTr("Automatic Chart Switching (seconds):")
+                            wrapMode: Text.WordWrap // too long for one line beside its field, in the classic look too
+                            Layout.fillWidth: true
+                        }
+                        SettingsNumberField {
+                            id: chartAutoAdvanceTextField
+                            decimals: 0
+                            minimum: 1
+                            maximum: 60
+                            savedText: settings.chart_auto_advance_seconds
+                            // the label already ends with ":" and is translated
+                            Accessible.name: labelChartAutoAdvance.text + " " + text
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillHeight: false
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            onAccepted: if (valid) settings.chart_auto_advance_seconds = value
+                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                        }
+                        UiButton {
+                            id: okChartAutoAdvanceButton
+                            text: qsTr("OK")
+                            enabled: chartAutoAdvanceTextField.valid && chartAutoAdvanceTextField.dirty
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            onClicked: { settings.chart_auto_advance_seconds = chartAutoAdvanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -9875,6 +10061,7 @@ import AndroidStatusBar 1.0
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Background Color:")
                                     wrapMode: window.labelWrap
@@ -9910,6 +10097,7 @@ import AndroidStatusBar 1.0
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     id: labelBackgroundColor
                                     text: qsTr("Tiles Background Color:")
@@ -9945,6 +10133,7 @@ import AndroidStatusBar 1.0
                             }
 
                             IndicatorOnlySwitch {
+                                visible: !window.ui.modern
                                 text: qsTr("Tiles Shadow")
                                 spacing: 0
                                 bottomPadding: 0
@@ -9960,6 +10149,7 @@ import AndroidStatusBar 1.0
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Tiles Shadow Color:")
                                     wrapMode: window.labelWrap
@@ -9995,6 +10185,7 @@ import AndroidStatusBar 1.0
 
                             RowLayout {
                                 spacing: 10
+                                visible: !window.ui.modern
                                 Label {
                                     text: qsTr("Statusbar Background Color:")
                                     wrapMode: window.labelWrap
@@ -11255,7 +11446,7 @@ import AndroidStatusBar 1.0
                     }
 
                     IndicatorOnlySwitch {
-                        text: qsTr("Zwift Treadmill Auto Inclination")
+                        text: qsTr("Zwift Treadmill Auto Inclination (AI screen reading)")
                         spacing: 0
                         bottomPadding: 0
                         topPadding: 0
@@ -11269,7 +11460,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.")
+                        text: qsTr("Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -13932,6 +14123,30 @@ import AndroidStatusBar 1.0
                     }
 
                     IndicatorOnlySwitch {
+                        id: treadmillFtmsStopSavesWorkoutDelegate
+                        text: qsTr("Save workout when treadmill stops")
+                        checked: settings.treadmill_ftms_stop_saves_workout
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: settings.treadmill_ftms_stop_saves_workout = checked
+                    }
+
+                    Label {
+                        text: qsTr("Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
                         id: treadmillDirectDistanceDelegate
                         text: qsTr("Direct Distance from Treadmill")
                         spacing: 0
@@ -14133,7 +14348,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100")
+                        text: qsTr("This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -14348,7 +14563,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("If you have a generic FTMS bike and the tiles doesn't appear on the main QZ screen, select here the Bluetooth name of your bike.")
+                        text: qsTr("If you have a generic FTMS treadmill and the tiles don't appear on the main QZ screen, select here the Bluetooth name of your treadmill.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -16333,6 +16548,35 @@ import AndroidStatusBar 1.0
                 color: Material.backgroundColor
                 accordionContent: ColumnLayout {
                     spacing: 0
+                    IndicatorOnlySwitch {
+                        text: qsTr("DKN H2O AR (TC174, experimental)")
+                        checked: settings.dkn_h2o_ar_tc174
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+                    }
+                    Label {
+                        text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+                    IndicatorOnlySwitch {
+                        text: qsTr("SportPlus SP-MR-009-iE")
+                        checked: settings.sportplus_sp_mr_009_ie
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: {
+                            settings.sportplus_sp_mr_009_ie = checked;
+                            window.settings_restart_to_apply = true;
+                        }
+                        Accessible.onPressAction: { toggle(); settings.sportplus_sp_mr_009_ie = checked; window.settings_restart_to_apply = true; }
+                    }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
                         indicatRectColor: Material.color(Material.Grey)
@@ -16406,7 +16650,37 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”")
+                        text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        id: ftmsRowerCalibratedDistanceDelegate
+                        text: qsTr("Calculate distance from calibrated speed")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.ftms_rower_calibrated_distance
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        Accessible.onPressAction: { toggle(); clicked(); }
+                        onClicked: { settings.ftms_rower_calibrated_distance = checked; window.settings_restart_to_apply = true; }
+                    }
+
+                    Label {
+                        text: qsTr("For FTMS rowers (except Concept2 PM5), calculate distance from the displayed speed including speed gain and offset instead of the rower's distance counter. Change before starting a workout and restart QZ. Default is off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -17876,7 +18150,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.")
+                        text: qsTr("By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -18041,7 +18315,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.")
+                        text: qsTr("This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -20679,6 +20953,7 @@ import AndroidStatusBar 1.0
                                         leftPadding: 0
                                         clip: false
                                         checked: settings.virtual_device_rower_pm5
+                                        enabled: !settings.virtual_device_onlyheart
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
@@ -20698,6 +20973,21 @@ import AndroidStatusBar 1.0
                                         Layout.fillWidth: true
                                         visible: settings.virtual_device_rower
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    Label {
+                                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
+                                        font.bold: true
+                                        font.italic: true
+                                        font.pixelSize: window.fontHint
+                                        bottomPadding: window.hintGap
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.WordWrap
+                                        verticalAlignment: Text.AlignVCenter
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
+                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                                     }
 
                                     AccordionElement {
@@ -20859,6 +21149,7 @@ import AndroidStatusBar 1.0
                                         leftPadding: 0
                                         clip: false
                                         checked: settings.bike_power_sensor
+                                        enabled: VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) === ""
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         onClicked: { settings.bike_power_sensor = checked; window.settings_restart_to_apply = true; }
@@ -20876,6 +21167,21 @@ import AndroidStatusBar 1.0
                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                         Layout.fillWidth: true
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                                    }
+
+                                    Label {
+                                        text: qsTr("Not active while “%1” is on.").arg(VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) === "virtual_device_ifit" ? qsTr("Virtual iFit") : qsTr("Virtual Heart Only"))
+                                        font.bold: true
+                                        font.italic: true
+                                        font.pixelSize: window.fontHint
+                                        bottomPadding: window.hintGap
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.WordWrap
+                                        verticalAlignment: Text.AlignVCenter
+                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                        Layout.fillWidth: true
+                                        visible: VirtualDeviceRules.bikePowerSensorOverriddenBy(settings) !== ""
+                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                                     }
 
                                     IndicatorOnlySwitch {
@@ -21596,7 +21902,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
+                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21619,6 +21925,8 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_treadmill
+                        // one fake device runs at a time: bike, elliptical, rower, treadmill (bluetooth.cpp)
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical && !settings.fakedevice_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_treadmill = checked; window.settings_restart_to_apply = true; }
@@ -21636,6 +21944,21 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21677,6 +22000,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_elliptical
+                        enabled: !settings.applewatch_fakedevice
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_elliptical = checked; window.settings_restart_to_apply = true; }
@@ -21696,6 +22020,21 @@ import AndroidStatusBar 1.0
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+                    }
+
                     IndicatorOnlySwitch {
                         text: qsTr("Fake Rower")
                         spacing: 0
@@ -21705,6 +22044,7 @@ import AndroidStatusBar 1.0
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_rower
+                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_rower = checked; window.settings_restart_to_apply = true; }
@@ -21722,6 +22062,37 @@ import AndroidStatusBar 1.0
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+                    }
+
+                    Label {
+                        text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
+                        font.bold: true
+                        font.italic: true
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        visible: settings.fakedevice_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
+                                 VirtualDeviceRules.fakeRowerShownAsBike(settings, Qt.platform.os)
+                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
                     IndicatorOnlySwitch {
@@ -21770,7 +22141,7 @@ import AndroidStatusBar 1.0
                     }
 
                     Label {
-                        text: qsTr("Android Only: enable this to force Android to don't kill QZ when it's running on background")
+                        text: qsTr("Android Only: enable this to prevent Android from killing QZ when it's running in the background")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -21913,3 +22284,4 @@ Designer {
     D{i:0;formeditorZoom:0.6600000262260437}
 }
 ##^##*/
+

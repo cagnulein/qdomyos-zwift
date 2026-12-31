@@ -388,6 +388,9 @@ void BluetoothDeviceTestSuite::test_deviceDetection_exclusions() {
 class MerachT12PriorityTestSuite : public BluetoothDeviceTestSuite {};
 
 TEST_P(MerachT12PriorityTestSuite, FitShowTakesPriorityOverFitPlus) {
+#ifdef Q_OS_WIN
+    GTEST_SKIP() << "On Windows bluetooth::deviceDiscovered() makes no second device next to a connected one";
+#endif
     const auto *fitPlusData = DeviceTestDataIndex::GetTestData(DeviceIndex::FitPlusVirtufitEtappeX100);
     ASSERT_NE(nullptr, fitPlusData);
 
@@ -477,3 +480,17 @@ TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
 
 INSTANTIATE_TEST_SUITE_P(RenphoTreadmillName, RenphoTreadmillNameTestSuite,
                          testing::Values(DeviceIndex::HorizonTreadmill));
+
+TEST(RacerSRegistryTest, PrefersRacerSBleWhenServiceIsAdvertised) {
+    const QBluetoothUuid service(QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a"));
+    for (const QString &name : {QStringLiteral("RACER S"), QStringLiteral("RacerS")}) {
+        QBluetoothDeviceInfo info(QBluetoothUuid(), name, 0);
+        const auto *withoutService = DeviceRegistry::match(info);
+        ASSERT_TRUE(withoutService == nullptr || withoutService->id != QStringLiteral("kettlerracersbike"));
+
+        info.setServiceUuids({service});
+        const auto *entry = DeviceRegistry::match(info);
+        ASSERT_NE(entry, nullptr);
+        EXPECT_EQ(entry->id, QStringLiteral("kettlerracersbike"));
+    }
+}

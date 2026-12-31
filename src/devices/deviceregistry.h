@@ -38,6 +38,7 @@ class DeviceRegistry {
         QSettings settings;
 
         // Flags the chain derives from the name.
+        bool cardiofitRower = false;
         bool isNumericRacerS = false;
         bool isConfiguredFtmsRowerDevice = false;
         bool isIonFitnessBike = false;
@@ -100,11 +101,20 @@ class DeviceRegistry {
 
     // Rules the chain and the entries share.
 
+    /** @brief Bikes that need FTMS-only subscriptions followed by Request Control and Start. */
+    static bool requiresRestrictedFtmsBikeStartup(const QString &advertisedName, bool manuallyEnabled = false);
+
+    /** @brief A KingSmith FTMS treadmill or walking pad, by its advertised name (from the KS Fit app model list). */
+    static bool isKingsmithFtmsTreadmill(const QString &advertisedName);
+
     /** @brief A Kettler RUN treadmill's advertised name: RUN 7, or RUN and two digits, with an optional space. */
     static bool isKettlerRunBleName(const QString &advertisedName);
 
     /** @brief A Toorx protocol bike chosen in the settings (toorx_bike or one of its models), unless toorx_ftms. */
     static bool toorxBike(const QSettings &settings, bool toorx_ftms);
+
+    /** Distinguish the Cardiofit rowing protocol from the bikes with the same advertised name. */
+    static bool isCardiofitRower(const QString &advertisedName, const QSettings &settings);
 };
 
 #endif // DEVICEREGISTRY_H

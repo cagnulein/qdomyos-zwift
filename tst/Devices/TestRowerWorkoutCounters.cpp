@@ -1,4 +1,6 @@
 #include <gtest/gtest.h>
+#include <QSettings>
+#include "qzsettings.h"
 #include "devices/ftmsrower/ftmsrower.h"
 #include "virtualdevices/virtualrower.h"
 
@@ -14,6 +16,10 @@ public:
     }
     void ftmsStroke(uint16_t count) { updatePM5StrokeCount(count, PM5StrokeSource::Ftms); }
     void advanceDistance(double km) { Distance += km; }
+    void speedSample(double kmh, const QDateTime &now) {
+        Speed = kmh;
+        updateCalibratedDistance(now);
+    }
     void setHardwareDistance(double km) { Distance = km; }
 };
 uint32_t decodeDistance(const QByteArray &field) {
@@ -144,6 +150,51 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokesAcrossConsecutivePelotonClasses) {
     EXPECT_EQ(QByteArray::fromHex("03 00"), readStrokes());
 }
 
+// QZ was closed during a workout and it is continued: Start comes before the first packet of the PM5
+TEST(RowerWorkoutCounters, ContinuedWorkoutTellsAKeptStrokeCountFromAResetOne) {
+    ReplayRower interrupted;
+    interrupted.ftmsStroke(500);
+    const auto state = interrupted.workoutState();
+
+    ReplayRower kept;
+    kept.resumeWorkout(state, kept.workoutCounters());
+    kept.holdResumedWorkout(state);
+    kept.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, kept.currentStrokesCount().value());
+    kept.ftmsStroke(512);
+    EXPECT_DOUBLE_EQ(502, kept.currentStrokesCount().value());
+
+    ReplayRower reset;
+    reset.resumeWorkout(state, reset.workoutCounters());
+    reset.holdResumedWorkout(state);
+    reset.ftmsStroke(1);
+    EXPECT_DOUBLE_EQ(501, reset.currentStrokesCount().value());
+    reset.ftmsStroke(3);
+    EXPECT_DOUBLE_EQ(503, reset.currentStrokesCount().value());
+
+    // a zero before the count it kept
+    ReplayRower zeroFirst;
+    zeroFirst.resumeWorkout(state, zeroFirst.workoutCounters());
+    zeroFirst.holdResumedWorkout(state);
+    zeroFirst.ftmsStroke(0);
+    zeroFirst.ftmsStroke(510);
+    EXPECT_DOUBLE_EQ(500, zeroFirst.currentStrokesCount().value());
+
+    // Two pieces before the interruption: the PM5 counted 100 in the second one, QZ 400 in both
+    ReplayRower pieces;
+    pieces.ftmsStroke(300);
+    pieces.ftmsStroke(0);
+    pieces.ftmsStroke(100);
+    const auto stateOfPieces = pieces.workoutState();
+    ReplayRower secondPiece;
+    secondPiece.resumeWorkout(stateOfPieces, secondPiece.workoutCounters());
+    secondPiece.holdResumedWorkout(stateOfPieces);
+    secondPiece.ftmsStroke(105);
+    EXPECT_DOUBLE_EQ(400, secondPiece.currentStrokesCount().value());
+    secondPiece.ftmsStroke(107);
+    EXPECT_DOUBLE_EQ(402, secondPiece.currentStrokesCount().value());
+}
+
 TEST(RowerWorkoutCounters, RetainsEstimatedStrokesWithoutHardwareCounter) {
     virtualrower::FtmsStrokeCount strokes;
     metric unavailable;
@@ -160,4 +211,71 @@ TEST(RowerWorkoutCounters, KeepsVirtualStrokeCountWhenRawHardwareCounterResets) 
     EXPECT_EQ(QByteArray::fromHex("06 02"), strokes.field(hardware, 0));
     hardware = 1;
     EXPECT_EQ(QByteArray::fromHex("07 02"), strokes.field(hardware, 0));
+}
+
+namespace {
+class CalibratedRowerDistanceTest : public testing::Test {
+protected:
+    QSettings settings;
+    QVariant oldEnabled, oldGain, oldOffset;
+    void SetUp() override {
+        oldEnabled = settings.value(QZSettings::ftms_rower_calibrated_distance);
+        oldGain = settings.value(QZSettings::speed_gain);
+        oldOffset = settings.value(QZSettings::speed_offset);
+        settings.setValue(QZSettings::ftms_rower_calibrated_distance, true);
+        settings.setValue(QZSettings::speed_gain, 1.5);
+        settings.setValue(QZSettings::speed_offset, 1.0);
+    }
+    void restore(const QString &key, const QVariant &old) {
+        if (old.isValid()) settings.setValue(key, old);
+        else settings.remove(key);
+    }
+    void TearDown() override {
+        restore(QZSettings::ftms_rower_calibrated_distance, oldEnabled);
+        restore(QZSettings::speed_gain, oldGain);
+        restore(QZSettings::speed_offset, oldOffset);
+    }
+};
+}
+
+TEST_F(CalibratedRowerDistanceTest, IntegratesCalibratedSpeedOnce) {
+    ReplayRower rower;
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t); // 16 km/h after gain and offset
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.speedSample(10, t.addMSecs(1000));
+    rower.speedSample(10, t.addMSecs(1000)); // duplicate timestamp
+    EXPECT_NEAR(16.0 / 3600.0, rower.odometer(), 1e-9);
+    rower.speedSample(0, t.addMSecs(2000));
+    rower.speedSample(0, t.addMSecs(3000));
+    EXPECT_NEAR(32.0 / 3600.0, rower.odometer(), 1e-9);
+}
+
+TEST_F(CalibratedRowerDistanceTest, SkipsPauseResetAndLongGaps) {
+    ReplayRower rower;
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t);
+    rower.speedSample(10, t.addMSecs(10000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.setPaused(true);
+    rower.speedSample(10, t.addMSecs(11000));
+    rower.setPaused(false);
+    rower.speedSample(10, t.addMSecs(12000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.speedSample(10, t.addMSecs(13000));
+    EXPECT_NEAR(16.0 / 3600.0, rower.odometer(), 1e-9);
+    rower.clearStats();
+    rower.speedSample(10, t.addMSecs(14000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+}
+
+TEST_F(CalibratedRowerDistanceTest, DisabledLeavesExistingDistanceUntouched) {
+    settings.remove(QZSettings::ftms_rower_calibrated_distance);
+    ReplayRower rower;
+    EXPECT_FALSE(rower.usesCalibratedDistance());
+    rower.setHardwareDistance(0.790);
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t);
+    rower.speedSample(10, t.addMSecs(1000));
+    EXPECT_DOUBLE_EQ(0.790, rower.odometer());
 }

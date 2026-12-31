@@ -38,6 +38,9 @@ class chronobike : public bike {
     chronobike(bool noWriteResistance, bool noHeartService);
     bool connected() override;
 
+    // Cadence in rpm from a 19-byte Chrono frame: little-endian uint16 at bytes 8-9, in tenths of rpm
+    static double cadenceFromPacket(const QByteArray &packet);
+
   private:
     // void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false, // Unused
     //                         bool wait_for_response = false);
