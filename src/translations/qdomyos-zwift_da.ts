@@ -5448,6 +5448,10 @@ og genstart QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Målet er gemt. Feltet vises, når udstyret er tilsluttet.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Feltet &quot;Mål&quot; er føjet til startsiden.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

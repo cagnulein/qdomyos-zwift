@@ -5418,6 +5418,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>目標已儲存。裝置連線後會顯示其圖磚。</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>「目標」圖磚已新增至首頁。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

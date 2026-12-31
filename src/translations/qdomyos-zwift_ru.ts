@@ -5464,6 +5464,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Цель сохранена. Её плитка появится, когда подключится тренажёр.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Плитка «Цель» добавлена на главную.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5472,6 +5472,10 @@ QZを再起動してください</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>目標を保存しました。機器が接続されるとタイルが表示されます。</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>「目標」タイルをホーム画面に追加しました。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

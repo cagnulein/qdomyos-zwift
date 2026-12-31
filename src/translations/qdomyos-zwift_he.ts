@@ -5402,6 +5402,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>היעד נשמר. האריח שלו יופיע לאחר חיבור המכשיר.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>האריח &quot;יעד&quot; נוסף לדף הבית.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5464,6 +5464,10 @@ i uruchom ponownie QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Cel zapisany. Jego kafelek pojawi się po połączeniu urządzenia.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Kafelek „Cel” został dodany do strony głównej.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

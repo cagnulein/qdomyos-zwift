@@ -5472,6 +5472,10 @@ und QZ neu starten</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Das Ziel ist gespeichert. Die Kachel erscheint, sobald das Gerät verbunden ist.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Die Kachel „Ziel“ wurde zur Startseite hinzugefügt.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

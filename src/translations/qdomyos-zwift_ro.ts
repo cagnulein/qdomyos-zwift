@@ -5418,6 +5418,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Obiectivul este salvat. Placa lui apare după conectarea aparatului.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Placa „Obiectiv” a fost adăugată pe pagina principală.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

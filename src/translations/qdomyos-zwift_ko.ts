@@ -5464,6 +5464,10 @@ QZ를 다시 시작하세요</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>목표가 저장되었습니다. 기구가 연결되면 타일이 표시됩니다.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>‘목표’ 타일이 홈 화면에 추가되었습니다.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

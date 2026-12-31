@@ -5418,6 +5418,10 @@ un restartējiet QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Mērķis ir saglabāts. Tā flīze parādās, kad ierīce ir savienota.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Flīze „Mērķis” ir pievienota sākumlapai.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

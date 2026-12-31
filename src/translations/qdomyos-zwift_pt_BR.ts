@@ -5402,6 +5402,10 @@ e reinicie o QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>A meta foi salva. O bloco aparece quando o equipamento estiver conectado.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>O bloco &quot;Meta&quot; foi adicionado à página inicial.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

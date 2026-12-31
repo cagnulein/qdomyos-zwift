@@ -5418,6 +5418,10 @@ rồi khởi động lại QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Đã lưu mục tiêu. Ô mục tiêu sẽ xuất hiện khi thiết bị được kết nối.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Đã thêm ô “Mục tiêu” vào trang chủ.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

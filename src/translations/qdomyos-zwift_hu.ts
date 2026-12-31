@@ -5448,6 +5448,10 @@ majd indítsa újra a QZ-t</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>A cél mentve. A csempéje az eszköz csatlakozása után jelenik meg.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>A „Cél” csempe felkerült a kezdőlapra.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

@@ -5418,6 +5418,10 @@ i reinicia QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>S’ha desat l’objectiu. El mosaic apareix quan l’equip està connectat.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>S’ha afegit el mosaic «Objectiu» a la pàgina d’inici.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

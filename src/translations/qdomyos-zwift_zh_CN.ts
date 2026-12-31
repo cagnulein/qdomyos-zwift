@@ -5476,6 +5476,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>目标已保存。设备连接后会显示其磁贴。</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“目标”磁贴已添加到主页。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

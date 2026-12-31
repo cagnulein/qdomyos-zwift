@@ -5472,6 +5472,10 @@ e reinicie o QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>O objetivo foi guardado. O mosaico aparece quando o equipamento estiver ligado.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>O mosaico &quot;Objetivo&quot; foi adicionado à página inicial.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

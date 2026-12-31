@@ -5464,6 +5464,10 @@ a restartujte QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Cíl je uložen. Dlaždice se zobrazí po připojení zařízení.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Dlaždice „Cíl“ byla přidána na domovskou stránku.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

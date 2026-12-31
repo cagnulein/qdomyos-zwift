@@ -5472,6 +5472,10 @@ et redémarrez QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>L’objectif est enregistré. Sa tuile apparaît dès que l’équipement est connecté.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>La tuile « Objectif » a été ajoutée à la page d’accueil.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

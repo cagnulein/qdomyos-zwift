@@ -5464,6 +5464,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Hedef kaydedildi. Kutucuğu, ekipman bağlanınca görünür.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“Hedef” kutucuğu ana sayfaya eklendi.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

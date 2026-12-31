@@ -5418,6 +5418,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>บันทึกเป้าหมายแล้ว ​ไทล์จะปรากฏ​เมื่อเชื่อมต่ออุปกรณ์</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>เพิ่มไทล์ “เป้าหมาย” ​ในหน้าหลักแล้ว</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

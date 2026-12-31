@@ -5448,6 +5448,10 @@ och starta om QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Målet är sparat. Dess platta visas när utrustningen är ansluten.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Plattan ”Mål” har lagts till på startsidan.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

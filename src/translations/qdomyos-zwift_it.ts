@@ -5472,6 +5472,10 @@ e riavvia QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>L’obiettivo è salvato. Il suo riquadro appare quando l’attrezzo è connesso.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Il riquadro &quot;Obiettivo&quot; è stato aggiunto alla pagina principale.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

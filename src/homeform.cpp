@@ -10280,12 +10280,14 @@ void homeform::setWorkoutGoal(const QString &type, double amount) {
     }
     settings.setValue(QZSettings::tile_workout_goal_enabled, true);
     updateWorkoutGoal();
+    const bool added = !dataList.contains(workoutGoalTile);
     // queued, as in setTileEnabled(): the call may come from a tile of the model being replaced
-    if (!dataList.contains(workoutGoalTile))
+    if (added)
         QMetaObject::invokeMethod(this, &homeform::sortTiles, Qt::QueuedConnection);
-    // the page has no tiles yet
-    if (!bluetoothManager || !bluetoothManager->device())
+    if (!bluetoothManager || !bluetoothManager->device()) // the page has no tiles yet
         setToastRequested(tr("The goal is saved. Its tile appears once the equipment is connected."));
+    else if (added)
+        setToastRequested(tr("The Goal tile is added to the home page."));
 }
 
 void homeform::clearWorkoutGoal() {

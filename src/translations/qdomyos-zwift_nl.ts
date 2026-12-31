@@ -5464,6 +5464,10 @@ en herstart QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Het doel is opgeslagen. De tegel verschijnt zodra het apparaat verbonden is.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>De tegel ‘Doel’ is toegevoegd aan de startpagina.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

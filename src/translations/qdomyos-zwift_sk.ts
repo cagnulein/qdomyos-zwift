@@ -5418,6 +5418,10 @@ a reštartujte QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Cieľ je uložený. Jeho dlaždica sa zobrazí po pripojení zariadenia.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Dlaždica „Cieľ“ bola pridaná na domovskú stránku.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

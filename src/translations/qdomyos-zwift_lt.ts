@@ -5418,6 +5418,10 @@ ir paleiskite QZ iš naujo</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Tikslas įrašytas. Jo plytelė atsiras, kai bus prijungtas treniruoklis.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Plytelė „Tikslas“ pridėta į pagrindinį puslapį.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

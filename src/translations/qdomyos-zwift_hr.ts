@@ -5418,6 +5418,10 @@ i ponovno pokrenite QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Cilj je spremljen. Pločica se pojavljuje kad se uređaj poveže.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Pločica „Cilj” dodana je na početnu stranicu.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

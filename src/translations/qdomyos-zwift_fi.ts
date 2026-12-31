@@ -5418,6 +5418,10 @@ ja käynnistä QZ uudelleen</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Tavoite on tallennettu. Sen ruutu tulee näkyviin, kun laite on yhdistetty.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Ruutu ”Tavoite” on lisätty aloitussivulle.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

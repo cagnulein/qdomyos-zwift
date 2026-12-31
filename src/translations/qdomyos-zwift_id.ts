@@ -5418,6 +5418,10 @@ lalu mulai ulang QZ</translation>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>Target disimpan. Ubinnya muncul setelah alat terhubung.</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Ubin &quot;Target&quot; ditambahkan ke halaman utama.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>

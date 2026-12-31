@@ -5402,6 +5402,10 @@ and restart QZ</source>
         <source>The goal is saved. Its tile appears once the equipment is connected.</source>
         <translation>लक्ष्य सहेज लिया गया है। उपकरण कनेक्ट होने पर इसकी टाइल दिखाई देगी।</translation>
     </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“लक्ष्य” टाइल होम पेज पर जोड़ दी गई है।</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
