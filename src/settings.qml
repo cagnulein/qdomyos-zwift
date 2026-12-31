@@ -3225,6 +3225,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int tile_required_speed_3_order: 99
             property real required_speed_3_target_average_kmh: 10.0
             property int required_speed_3_target_duration_minutes: 60
+            property bool virtual_treadmill_uphill_speed: false
 
         }
 
@@ -14518,6 +14519,34 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     Label {
                         text: qsTr("For treadmills without inclination: turning this on and QZ will transform inclination requests into speed changes.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    IndicatorOnlySwitch {
+                        text: qsTr("Reduce Virtual Speed Uphill")
+                        spacing: 0
+                        bottomPadding: 0
+                        topPadding: 0
+                        rightPadding: 0
+                        leftPadding: 0
+                        clip: false
+                        checked: settings.virtual_treadmill_uphill_speed
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        onClicked: settings.virtual_treadmill_uphill_speed = checked
+                    }
+
+                    Label {
+                        text: qsTr("For flat treadmills: reduce only the speed sent to training apps on climbs at equal effort. Route gradients will not control the belt. Leave Simulate Inclination with Speed off.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
