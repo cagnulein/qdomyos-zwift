@@ -59,123 +59,129 @@ UiPopup {
     x: Math.round(roomLeft + (parent.width - roomLeft - roomRight - width) / 2)
     y: Math.round(roomTop + (parent.height - roomTop - roomBottom - height) / 2)
     width: Math.min(420, parent.width - roomLeft - roomRight - 32)
-    height: Math.min(column.implicitHeight + topPadding + bottomPadding, parent.height - roomTop - roomBottom)
+    height: Math.min(column.implicitHeight + 12 + buttons.implicitHeight + topPadding + bottomPadding,
+                     parent.height - roomTop - roomBottom)
     padding: 24
     modal: true
     focus: true
 
-    contentItem: Flickable {
-        contentHeight: column.implicitHeight
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        flickableDirection: Flickable.AutoFlickIfNeeded
-        ScrollIndicator.vertical: ScrollIndicator {}
+    contentItem: Item {
+        Flickable {
+            anchors { left: parent.left; right: parent.right; top: parent.top; bottom: buttons.top; bottomMargin: 12 }
+            contentHeight: column.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.AutoFlickIfNeeded
+            ScrollIndicator.vertical: ScrollIndicator {}
 
-        Column {
-            id: column
-            width: parent.width
-            spacing: 12
+            Column {
+                id: column
+                width: parent.width
+                spacing: 12
 
-            Label {
-                width: parent.width
-                text: qsTr("Workout Goal")
-                font.pixelSize: goalPopup.modern ? window.ui.fontTitle : window.fontPx(18)
-                font.weight: Font.DemiBold
-                color: window.ui.ink(Material.foreground)
-                wrapMode: Text.WordWrap
-                Accessible.role: Accessible.Heading
-                Accessible.name: text
-            }
-            UiChips {
-                width: parent.width + 8
-                base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
-                caption: qsTr("Goal:")
-                values: [qsTr("Distance"), qsTr("Time")]
-                current: values[goalPopup.timed ? 1 : 0]
-                onChosen: (value) => goalPopup.chooseType(values.indexOf(value) === 1 ? "time" : "distance")
-            }
-            RowLayout {
-                width: parent.width
-                spacing: 8
-                UiButton {
-                    text: "\u2212"
-                    cardSurface: true
-                    font.pixelSize: window.ui.fontTitle
-                    enabled: goalPopup.amount > (goalPopup.timed ? 5 : 1)
-                    onClicked: goalPopup.step(-1)
-                    Accessible.name: qsTr("Decrease")
-                }
-                UiTextField {
-                    id: amountField
-                    objectName: "workoutGoalField"
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignRight
-                    font.pixelSize: window.ui.fontTitle
+                Label {
+                    width: parent.width
+                    text: qsTr("Workout Goal")
+                    font.pixelSize: goalPopup.modern ? window.ui.fontTitle : window.fontPx(18)
                     font.weight: Font.DemiBold
-                    inputMethodHints: goalPopup.timed ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
-                    selectByMouse: true
-                    invalid: text.trim() !== "" && !goalPopup.valid
-                    Accessible.name: (goalPopup.timed ? qsTr("Time") : qsTr("Distance")) + ", " + text + " " + goalPopup.unit
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                }
+                UiChips {
+                    width: parent.width + 8
+                    base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
+                    caption: qsTr("Goal:")
+                    values: [qsTr("Distance"), qsTr("Time")]
+                    current: values[goalPopup.timed ? 1 : 0]
+                    onChosen: (value) => goalPopup.chooseType(values.indexOf(value) === 1 ? "time" : "distance")
+                }
+                RowLayout {
+                    width: parent.width
+                    spacing: 8
+                    UiButton {
+                        text: "\u2212"
+                        cardSurface: true
+                        font.pixelSize: window.ui.fontTitle
+                        enabled: goalPopup.amount > (goalPopup.timed ? 5 : 1)
+                        onClicked: goalPopup.step(-1)
+                        Accessible.name: qsTr("Decrease")
+                    }
+                    UiTextField {
+                        id: amountField
+                        objectName: "workoutGoalField"
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                        font.pixelSize: window.ui.fontTitle
+                        font.weight: Font.DemiBold
+                        inputMethodHints: goalPopup.timed ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
+                        selectByMouse: true
+                        invalid: text.trim() !== "" && !goalPopup.valid
+                        Accessible.name: (goalPopup.timed ? qsTr("Time") : qsTr("Distance")) + ", " + text + " " + goalPopup.unit
+                    }
+                    Label {
+                        text: goalPopup.unit
+                        font.pixelSize: window.ui.fontBody
+                        color: window.ui.ink(Material.foreground)
+                        Accessible.ignored: true
+                    }
+                    UiButton {
+                        text: "+"
+                        cardSurface: true
+                        font.pixelSize: window.ui.fontTitle
+                        enabled: goalPopup.valid || amountField.text.trim() === ""
+                        onClicked: goalPopup.step(1)
+                        Accessible.name: qsTr("Increase")
+                    }
+                }
+                UiChips {
+                    width: parent.width + 8
+                    base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
+                    caption: goalPopup.timed ? qsTr("Time") : qsTr("Distance")
+                    values: goalPopup.presets
+                    current: goalPopup.valid ? goalPopup.amount : -1
+                    onChosen: (value) => amountField.text = String(value)
                 }
                 Label {
-                    text: goalPopup.unit
-                    font.pixelSize: window.ui.fontBody
-                    color: window.ui.ink(Material.foreground)
-                    Accessible.ignored: true
-                }
-                UiButton {
-                    text: "+"
-                    cardSurface: true
-                    font.pixelSize: window.ui.fontTitle
-                    enabled: goalPopup.valid || amountField.text.trim() === ""
-                    onClicked: goalPopup.step(1)
-                    Accessible.name: qsTr("Increase")
+                    width: parent.width
+                    text: qsTr("The Goal tile shows how much is left. The goal does not stop the workout.")
+                    font.pixelSize: goalPopup.modern ? window.ui.fontCaption : window.fontPx(13)
+                    color: goalPopup.modern ? window.ui.textMuted : Material.foreground
+                    wrapMode: Text.WordWrap
                 }
             }
-            UiChips {
-                width: parent.width + 8
-                base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
-                caption: goalPopup.timed ? qsTr("Time") : qsTr("Distance")
-                values: goalPopup.presets
-                current: goalPopup.valid ? goalPopup.amount : -1
-                onChosen: (value) => amountField.text = String(value)
-            }
-            Label {
-                width: parent.width
-                text: qsTr("The Goal tile shows how much is left. The goal does not stop the workout.")
-                font.pixelSize: goalPopup.modern ? window.ui.fontCaption : window.fontPx(13)
-                color: goalPopup.modern ? window.ui.textMuted : Material.foreground
-                wrapMode: Text.WordWrap
-            }
-            // From the right, in rows when a large text needs them
-            Flow {
-                width: parent.width
-                spacing: 8
-                layoutDirection: Qt.RightToLeft
-                UiButton {
-                    objectName: "workoutGoalSave"
-                    text: qsTr("Save")
-                    highlighted: true
-                    enabled: goalPopup.valid
-                    onClicked: {
-                        rootItem.setWorkoutGoal(goalPopup.type, goalPopup.amount)
-                        goalPopup.close()
-                    }
+        }
+        // Always on the screen, only the rest is scrolled. From the right, in rows when a large text needs them
+        Flow {
+            id: buttons
+            anchors.bottom: parent.bottom
+            width: parent.width
+            spacing: 8
+            layoutDirection: Qt.RightToLeft
+            UiButton {
+                objectName: "workoutGoalSave"
+                text: qsTr("Save")
+                highlighted: true
+                enabled: goalPopup.valid
+                onClicked: {
+                    rootItem.setWorkoutGoal(goalPopup.type, goalPopup.amount)
+                    goalPopup.close()
                 }
-                UiButton {
-                    text: qsTr("Cancel")
-                    cardSurface: true
-                    onClicked: goalPopup.close()
-                }
-                UiButton {
-                    objectName: "workoutGoalNone"
-                    text: qsTr("No goal")
-                    cardSurface: true
-                    visible: goalPopup.options.on === true
-                    onClicked: {
-                        rootItem.clearWorkoutGoal()
-                        goalPopup.close()
-                    }
+            }
+            UiButton {
+                text: qsTr("Cancel")
+                cardSurface: true
+                onClicked: goalPopup.close()
+            }
+            UiButton {
+                objectName: "workoutGoalNone"
+                text: qsTr("No goal")
+                cardSurface: true
+                visible: goalPopup.options.on === true
+                onClicked: {
+                    rootItem.clearWorkoutGoal()
+                    goalPopup.close()
                 }
             }
         }
