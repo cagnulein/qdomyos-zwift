@@ -488,6 +488,9 @@ TEST(QFitImport, MissingFieldsAreNotNumbers) {
         EXPECT_EQ(decoded.at(i).watt, 0);
         EXPECT_EQ(decoded.at(i).resistance, 0);
         EXPECT_NEAR(decoded.at(i).speed, 12.6, 0.01);
+        EXPECT_EQ(decoded.at(i).instantaneousStrideLengthCM, 0);
+        EXPECT_EQ(decoded.at(i).verticalOscillationMM, 0);
+        EXPECT_EQ(decoded.at(i).groundContactMS, 0);
     }
     EXPECT_EQ(decoded.at(50).heart, 150);
     EXPECT_EQ(decoded.at(50).cadence, 22);

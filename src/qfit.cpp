@@ -1560,9 +1560,9 @@ class Listener : public fit::FileIdMesgListener,
             if (record.IsCoreTemperatureValid()) {
                 s.coreTemp = record.GetCoreTemperature();
             }
-            s.instantaneousStrideLengthCM = record.GetStepLength() / 10;
-            s.verticalOscillationMM = record.GetVerticalOscillation();
-            s.groundContactMS = record.GetStanceTime();
+            s.instantaneousStrideLengthCM = record.IsStepLengthValid() ? record.GetStepLength() / 10 : 0;
+            s.verticalOscillationMM = record.IsVerticalOscillationValid() ? record.GetVerticalOscillation() : 0;
+            s.groundContactMS = record.IsStanceTimeValid() ? record.GetStanceTime() : 0;
             // Missing FIT positions must not be interpreted as GPS coordinates.
             // Multiply by a floating-point factor to avoid 32-bit integer overflow.
             if (record.IsAltitudeValid()) {
