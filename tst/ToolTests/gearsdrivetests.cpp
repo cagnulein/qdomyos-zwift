@@ -259,6 +259,9 @@ TEST_F(GearsTileTest, OffsetBikesShowTheNumber) {
     expectOnlyTheNumber(renpho, "6");
     set(QZSettings::gears_zwift_ratio, false);
     set(QZSettings::gears_gain, 0.5);
+    expectOnlyTheNumber(renpho, "6");
+    // without a limit of the gears a gain other than 1 shows a decimal, as before
+    set(QZSettings::gears_max, 9999);
     expectOnlyTheNumber(renpho, "6.0");
 
     fakebike fake(false, false, false);
