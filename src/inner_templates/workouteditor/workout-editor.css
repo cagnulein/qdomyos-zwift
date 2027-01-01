@@ -296,16 +296,11 @@ button.ramp-toggle::after {
     left: -8px;
 }
 
-/* The two ends of a ramp side by side, in the columns of the grid around them */
+/* The end of a ramp under its start, in one cell: the field stays where it was when the ramp is switched on */
 .ramp-pair {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px 14px;
-}
-
-.ramp-pair .field-label {
-    min-height: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .field-error {
