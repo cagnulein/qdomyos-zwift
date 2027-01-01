@@ -26,12 +26,25 @@
         <translation>Størrelse</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Tegning</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Denne størrelse viser kun værdien. Vælg en større for gns., maks. eller en graf.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Vis gns. og maks.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kæde</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Vælg en kassette eller dens tandhjul, højst %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Vælg klingerne, højst %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Vil du aktivere de nødvendige tjenester?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Vil du have en påmindelse om at aktivere Bluetooth eller placeringstjenester næste gang?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>af %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2106,6 +2137,57 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>sec</source>
         <translation>sekunder</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Din cykel</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Antal tænder på den klinge og det tandhjul, kæden ligger på. Den bliver der, mens du kører. Zwift Ride: klinge 42, Zwift Cog: tandhjul 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuelle gear</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Egne værdier</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Klinger</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Denne tabel er ikke lavet ud fra klinger og en kassette. Den forbliver uændret, indtil du gemmer nye her.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gear %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Gearforhold</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lettere</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Tungere</translation>
     </message>
 </context>
 <context>
@@ -4051,6 +4133,14 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Forudindstillede gearprofiler</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avanceret</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabellen gear for gear, hjulstørrelsen og protokollen</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Vælg en profil...</translation>
     </message>
@@ -4415,6 +4505,13 @@ Det kan tage et øjeblik ved første start.</translation>
     <message>
         <source>Pause</source>
         <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsæt</lengthvariant>
+            <lengthvariant>Videre</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>

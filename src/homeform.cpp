@@ -667,6 +667,18 @@ void DataObject::setAveragesShown(bool shown) {
     m_averagesShown = shown;
     emit averagesShownChanged();
 }
+void DataObject::setDrive(const QVariantMap &drive) {
+    if (m_drive == drive)
+        return;
+    m_drive = drive;
+    emit driveChanged();
+}
+void DataObject::setDrawing(const QString &drawing) {
+    if (m_drawing == drawing)
+        return;
+    m_drawing = drawing;
+    emit drawingChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -1353,6 +1365,24 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     emit tile_orderChanged(tile_order()); // NOTE: clazy-incorrecrt-emit
 
     pelotonHandler = new peloton(bl);
+    m_pelotonAutoStart.setSingleShot(true);
+    connect(&m_pelotonAutoStart, &QTimer::timeout, this, [this]() {
+        if (resumedProgramGoesOn()) {
+            // an unfinished workout goes on since the class was found: ask first
+            m_pelotonAskStart = true;
+            emit changePelotonAskStart(pelotonAskStart());
+            return;
+        }
+        if (paused) {
+            qDebug() << "starting due to peloton auto start";
+            Start_inner(true);
+        }
+        peloton_start_workout();
+    });
+    connect(this, &homeform::userProfileChanged, this, [this]() {
+        m_pelotonLoginState = -1; // until the login of this profile
+        emit pelotonLoginChanged(m_pelotonLoginState);
+    });
     connect(pelotonHandler, &peloton::workoutStarted, this, &homeform::pelotonWorkoutStarted);
     connect(pelotonHandler, &peloton::workoutChanged, this, &homeform::pelotonWorkoutChanged);
     connect(pelotonHandler, &peloton::loginState, this, &homeform::pelotonLoginState);
@@ -2152,6 +2182,10 @@ void homeform::zwiftLoginState(bool ok) {
 }
 
 
+bool homeform::pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram) {
+    return autoStart && qAbs(classStart - now) < 180 && !resumedProgram;
+}
+
 void homeform::pelotonWorkoutStarted(const QString &name, const QString &instructor) {
     pelotonAskedName = name;
     pelotonAskedInstructor = instructor;
@@ -2185,7 +2219,10 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
     QSettings settings;
     bool peloton_auto_start_with_intro = settings.value(QZSettings::peloton_auto_start_with_intro, QZSettings::default_peloton_auto_start_with_intro).toBool();
     bool peloton_auto_start_without_intro = settings.value(QZSettings::peloton_auto_start_without_intro, QZSettings::default_peloton_auto_start_without_intro).toBool();
-    if(qAbs(pelotonHandler->start_time - QDateTime::currentSecsSinceEpoch()) < 180 && (peloton_auto_start_with_intro || peloton_auto_start_without_intro)) {
+    m_pelotonAutoStart.stop();
+    if (pelotonStartsByItself(peloton_auto_start_with_intro || peloton_auto_start_without_intro,
+                              pelotonHandler->start_time, QDateTime::currentSecsSinceEpoch(),
+                              resumedProgramGoesOn())) {
         // auto start is possible!        
         int timer = 0;        
 
@@ -2203,13 +2240,8 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
             }
             peloton_start_workout();
         } else {
-            QTimer::singleShot(timer * 1000, this, [this]() {
-                if(paused) {
-                    qDebug() << "starting due to peloton auto start";
-                    Start_inner(true);
-                }
-                peloton_start_workout();
-            });
+            // one start for all the classes found meanwhile
+            m_pelotonAutoStart.start(timer * 1000);
         }
     } else {
         m_pelotonAskStart = true;
@@ -2601,6 +2633,7 @@ void homeform::resumeTrainingProgram() {
     delete trainProgram;
     trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
     trainProgram->resume(program);
+    m_resumedProgram = trainProgram;
     if (program.isRoute()) {
         QString route = m_unfinishedWorkout.routeFile;
         if (!route.isEmpty() && !QFile::exists(route)) {
@@ -2734,6 +2767,7 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
+        emit workoutStateChanged();
     }
     if (unfinishedProgramGoesOn()) {
         const QString program = unfinishedProgramText();
@@ -5083,6 +5117,23 @@ void homeform::updateTileAverages() {
         static_cast<DataObject *>(it.key())->setAveragesShown(!tileAveragesHidden(hidden, tileSizeName(it.key())));
 }
 
+QString homeform::gearsDrawing(const QString &setting) {
+    return setting.trimmed().toLower() == QLatin1String("chain") ? QStringLiteral("chain") : QStringLiteral("cassette");
+}
+
+void homeform::setGearsDrawing(const QString &drawing) {
+    qDebug() << "setGearsDrawing" << drawing;
+    QSettings settings;
+    settings.setValue(QZSettings::tile_gears_drawing, gearsDrawing(drawing));
+    updateGearsDrawing();
+}
+
+void homeform::updateGearsDrawing() {
+    QSettings settings;
+    gears->setDrawing(
+        gearsDrawing(settings.value(QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing).toString()));
+}
+
 double homeform::recordedTargetIncline(const QString &tileValue) {
     bool requested = false;
     const double incline = tileValue.toDouble(&requested);
@@ -5241,6 +5292,7 @@ void homeform::sortTiles() {
     updateTileCharts();
     updateTileSizes();
     updateTileAverages();
+    updateGearsDrawing();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -8076,6 +8128,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 stopped = true;
                 emit workoutHistoryChanged();
                 emit workoutEventStateChanged(bluetoothdevice::STOPPED);
+                emit workoutStateChanged();
             }
         }
         return;
@@ -9627,6 +9680,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
     }
+    emit workoutStateChanged();
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
@@ -9791,6 +9845,7 @@ void homeform::Stop() {
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
     }
+    emit workoutStateChanged();
 
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -9849,13 +9904,33 @@ QString homeform::startText() {
 
     QSettings settings;
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
+        if (stopped) {
             return tr("Start");
+        } else if (paused) {
+            // update() sends the label again every second.
+            if (nothingToResume()) {
+                return tr("Start");
+            }
+            // pressing it now continues the same workout, nothing is reset (see Start_inner)
+            return tr("Resume");
         } else {
             return tr("Pause");
         }
     }
     return QLatin1String("");
+}
+
+// A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause works before the
+// equipment connects: there is nothing to resume yet. m_sessionHasData also covers equipment connected again during a
+// pause: its own time starts from zero, the workout goes on.
+bool homeform::nothingToResume() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return !m_sessionHasData && (!device || device->elapsedTime() == QTime(0, 0, 0, 0));
+}
+
+bool homeform::beltMoving() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return device && device->deviceType() == TREADMILL && device->currentSpeed().value() > 0;
 }
 
 QString homeform::startIcon() {
@@ -9875,31 +9950,50 @@ void homeform::updateGearsValue() {
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     const QString previousGearValue = this->gears->value();
 #endif
-    QSettings settings;
-    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
-    double gear = ((bike *)bluetoothManager->device())->gears();
-    double maxGearDefault = ((bike *)bluetoothManager->device())->defaultMaxGears();
-    double maxGear = ((bike *)bluetoothManager->device())->maxGears();
-    if(zwift_gear_ui_aligned && bluetoothManager && bluetoothManager->device() && ((bike *)bluetoothManager->device())->VirtualBike())
-        gear = ((bike *)bluetoothManager->device())->VirtualBike()->currentGear();
-    if (gears_custom_table_enabled) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
-    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
-    } else {
-        this->gears->setValue(QString::number(gear, 'f', 1));
-        this->gears->setSecondLine(QStringLiteral(""));
-    }
+    updateGearsTile(this->gears, (bike *)bluetoothManager->device());
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
     // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
     if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
         updateFloatingMetrics();
 #endif
+}
+
+void homeform::updateGearsTile(DataObject *tile, bike *device) {
+    QSettings settings;
+    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
+    const double bikeGear = device->gears();
+    double gear = bikeGear;
+    double maxGearDefault = device->defaultMaxGears();
+    double maxGear = device->maxGears();
+    if (zwift_gear_ui_aligned && device->VirtualBike())
+        gear = device->VirtualBike()->currentGear();
+    if (gears_custom_table_enabled) {
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(tr("offset ") + QString::number(device->gearsModifier(), 'f', 1));
+        tile->setDrive(QVariantMap());
+    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
+        // Teeth only for a bike that shifts with the table, and of the gear the bike is in: the number can be the one of
+        // Zwift (zwift_gear_ui_aligned). The Rouvy ratio is of its own protocol, for any bike
+        const bool table = device->usesGearTable();
+        const bool rouvyRatio = gear >= 1 && gear <= RouvyGearing::GearCount &&
+            settings.value(QZSettings::rouvy_compatibility, QZSettings::default_rouvy_compatibility).toBool();
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(rouvyRatio ? wheelCircumference::gearsInfo(gear)
+                            : table    ? wheelCircumference::gearsInfo(bikeGear)
+                                       : QString());
+        QVariantMap drive = table ? wheelCircumference::gearsDrive(bikeGear) : QVariantMap();
+        // "of 12" belongs to the gears of the table, Zwift has 24
+        if ((int)gear != (int)bikeGear)
+            drive.remove(QStringLiteral("count"));
+        tile->setDrive(drive);
+    } else {
+        tile->setValue(QString::number(gear, 'f', 1));
+        tile->setSecondLine(QStringLiteral(""));
+        tile->setDrive(QVariantMap());
+    }
 }
 
 QString homeform::signal() {
@@ -10147,6 +10241,8 @@ void homeform::update() {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
         emit stopColorChanged(stopColor());
+        // nothingToResume() and beltMoving() change without a press
+        emit workoutStateChanged();
     }
 
     // nothing to offer any more: the heart rate came from elsewhere (a watch app, the machine), or meanwhile a sensor
@@ -10938,6 +11034,7 @@ void homeform::update() {
             }
 
             this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
             this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
@@ -11162,6 +11259,7 @@ void homeform::update() {
                 QString::number(((elliptical *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->gears->setValue(QString::number(((elliptical *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->target_speed->setValue(QString::number(
                 ((elliptical *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
 
@@ -12659,6 +12757,13 @@ void homeform::update() {
 #endif
         }
         emit workoutStartDateChanged(workoutStartDate());
+
+        // The state is settled from here: a treadmill standing still has been paused above
+        // (autoPauseWhenSpeedIsZero). Shown right at the connection, the button said Pause until this first tick
+        if (!m_workoutButtonsReady && !m_labelHelp) {
+            m_workoutButtonsReady = true;
+            emit workoutStateChanged();
+        }
     }
 
     emit changeOfdevice();
@@ -15294,6 +15399,8 @@ void homeform::peloton_logout() {
     qDebug() << "Peloton logout requested";
     if (pelotonHandler) {
         pelotonHandler->peloton_logout();
+        m_pelotonLoginState = -1; // as before a login
+        emit pelotonLoginChanged(m_pelotonLoginState);
     }
     clearWebViewCache();
 }

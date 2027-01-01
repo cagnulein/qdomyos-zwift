@@ -26,12 +26,25 @@
         <translation>Boyut</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Çizim</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Bu boyut yalnızca değeri gösterir. Ort., maks. veya grafik için daha büyük bir boyut seçin.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Ort. ve maks. göster</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Zincir</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Bir kaset veya dişlilerini seçin, en fazla %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Aynakolları seçin, en fazla %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -745,6 +771,11 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Bir dahaki sefere Bluetooth&apos;u veya konum hizmetlerini açmanız hatırlatılsın mı?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2122,6 +2153,57 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>sec</source>
         <translation>saniye</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Bisikletiniz</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zincirinizin üzerinde durduğu aynakol ve arka dişlinin diş sayısı. Sürüş boyunca zincir orada kalır. Zwift Ride: aynakol 42, Zwift Cog: arka dişli 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Sanal vitesler</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Özel</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standart (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Aynakollar</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Bu tablo aynakollardan ve kasetten oluşturulmadı. Burada yenilerini kaydedene kadar olduğu gibi kalır.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>%1. vites · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Vites oranları</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Hafif</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Ağır</translation>
     </message>
 </context>
 <context>
@@ -4067,6 +4149,14 @@ This may take a few moments on first startup.</source>
         <translation>Hazır vites profilleri</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Gelişmiş</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Her vites için tablo, tekerlek boyutu ve protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Bir profil seçin…</translation>
     </message>
@@ -4431,6 +4521,13 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>Duraklat</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Devam et</lengthvariant>
+            <lengthvariant>Devam</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>

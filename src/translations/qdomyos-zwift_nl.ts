@@ -26,12 +26,25 @@
         <translation>Grootte</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Tekening</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Dit formaat toont alleen de waarde. Kies een groter formaat voor gem., max. of een grafiek.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Gem. en max. tonen</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ketting</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Kies een cassette of de tandwielen ervan, max. %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Kies de kettingbladen, max. %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -745,6 +771,11 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Wil je de volgende keer herinnerd worden aan het inschakelen van Bluetooth of locatievoorzieningen?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>van %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2122,6 +2153,57 @@ Wil je de QZ-instellingen bijwerken?</translation>
     <message>
         <source>sec</source>
         <translation>seconden</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Je fiets</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Het aantal tanden van het kettingblad en het rondsel waar je ketting op ligt. Daar blijft hij tijdens het fietsen. Zwift Ride: kettingblad 42, Zwift Cog: rondsel 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuele versnellingen</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Eigen waarden</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standaard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Kettingbladen</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassette</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Deze tabel is niet samengesteld uit kettingbladen en een cassette. Hij blijft ongewijzigd tot je hier nieuwe opslaat.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Versnelling %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Overbrengingen</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lichter</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Zwaarder</translation>
     </message>
 </context>
 <context>
@@ -4067,6 +4149,14 @@ Bij de eerste start kan dit even duren.</translation>
         <translation>Voorinstellingen voor versnellingsprofielen</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Geavanceerd</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>De tabel per versnelling, de wielmaat en het protocol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Profiel kiezen…</translation>
     </message>
@@ -4431,6 +4521,13 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauze</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Hervatten</lengthvariant>
+            <lengthvariant>Verder</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>

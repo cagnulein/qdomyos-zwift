@@ -368,6 +368,7 @@ const QString QZSettings::power_avg_5s = QStringLiteral("power_avg_5s");
 const QString QZSettings::power_avg_3s = QStringLiteral("power_avg_3s");
 const QString QZSettings::instant_power_on_pause = QStringLiteral("instant_power_on_pause");
 const QString QZSettings::toputure_teb1 = QStringLiteral("toputure_teb1");
+const QString QZSettings::toputure_teb5_fitshow = QStringLiteral("toputure_teb5_fitshow");
 const QString QZSettings::speed_offset = QStringLiteral("speed_offset");
 const QString QZSettings::speed_gain = QStringLiteral("speed_gain");
 const QString QZSettings::filter_device = QStringLiteral("filter_device");
@@ -829,6 +830,8 @@ const QString QZSettings::fit_file_saved_on_quit = QStringLiteral("fit_file_save
 const QString QZSettings::gem_module_inclination = QStringLiteral("gem_module_inclination");
 const QString QZSettings::treadmill_simulate_inclination_with_speed =
     QStringLiteral("treadmill_simulate_inclination_with_speed");
+const QString QZSettings::virtual_treadmill_uphill_speed =
+    QStringLiteral("virtual_treadmill_uphill_speed");
 const QString QZSettings::garmin_companion = QStringLiteral("garmin_companion");
 const QString QZSettings::iconcept_elliptical = QStringLiteral("iconcept_elliptical");
 const QString QZSettings::gears_gain = QStringLiteral("gears_gain");
@@ -1495,6 +1498,8 @@ const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
 const QString QZSettings::default_tile_sizes = QLatin1String("");
 const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
 const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
+const QString QZSettings::tile_gears_drawing = QStringLiteral("tile_gears_drawing");
+const QString QZSettings::default_tile_gears_drawing = QStringLiteral("cassette");
 
 const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
 const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
@@ -1789,6 +1794,7 @@ QVariant allSettings[][2] = {
     {QZSettings::power_avg_3s, QZSettings::default_power_avg_3s},
     {QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause},
     {QZSettings::toputure_teb1, QZSettings::default_toputure_teb1},
+    {QZSettings::toputure_teb5_fitshow, QZSettings::default_toputure_teb5_fitshow},
     {QZSettings::speed_offset, QZSettings::default_speed_offset},
     {QZSettings::speed_gain, QZSettings::default_speed_gain},
     {QZSettings::filter_device, QZSettings::default_filter_device},
@@ -2159,6 +2165,8 @@ QVariant allSettings[][2] = {
     {QZSettings::gem_module_inclination, QZSettings::default_gem_module_inclination},
     {QZSettings::treadmill_simulate_inclination_with_speed,
      QZSettings::default_treadmill_simulate_inclination_with_speed},
+    {QZSettings::virtual_treadmill_uphill_speed,
+     QZSettings::default_virtual_treadmill_uphill_speed},
     {QZSettings::garmin_companion, QZSettings::default_garmin_companion},
     {QZSettings::peloton_companion_workout_ocr, QZSettings::default_companion_peloton_workout_ocr},
     {QZSettings::iconcept_elliptical, QZSettings::default_iconcept_elliptical},
@@ -2707,6 +2715,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
+    {QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

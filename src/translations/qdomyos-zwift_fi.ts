@@ -26,12 +26,25 @@
         <translation>Koko</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Kuva</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Tämä koko näyttää vain arvon. Valitse suurempi, jos haluat KESKIM., MAKS. tai kaavion.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Näytä KESKIM. ja MAKS.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Takapakka</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ketju</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Valitse takapakka tai sen rattaat, enintään %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Valitse eturattaat, enintään %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -685,6 +711,11 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Cancel</source>
         <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2094,6 +2125,57 @@ Haluatko päivittää QZ:n asetukset?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Pyöräsi</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Niiden etu- ja takarattaan hammasmäärät, joilla ketjusi on. Ketju pysyy niillä ajon aikana. Zwift Ride: eturatas 42, Zwift Cog: takaratas 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuaalivaihteet</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Omat arvot</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Vakio (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Eturattaat</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Takapakka</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Tätä taulukkoa ei ole tehty eturattaista ja takapakasta. Se pysyy ennallaan, kunnes tallennat tässä uudet.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Vaihde %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Välitykset</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Kevyempi</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Raskaampi</translation>
     </message>
 </context>
 <context>
@@ -4029,6 +4111,14 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Esiasetetut vaihdeprofiilit</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Lisäasetukset</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Taulukko vaihde vaihteelta, renkaan koko ja protokolla</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Valitse profiili…</translation>
     </message>
@@ -4393,6 +4483,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
     <message>
         <source>Pause</source>
         <translation>Tauko</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Jatka</translation>
     </message>
     <message>
         <source>Rec.</source>

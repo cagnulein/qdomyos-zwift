@@ -130,8 +130,11 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 int16_t sincline = a + (((int16_t)b) << 8);
                 double requestIncline = (double)sincline / 10.0;
 
-                if (dt == TREADMILL)
-                    ((treadmill *)Bike)->changeInclination(requestIncline, requestIncline);
+                if (dt == TREADMILL) {
+                    auto *belt = static_cast<treadmill *>(Bike);
+                    if (!belt->consumeVirtualGrade(requestIncline))
+                        belt->changeInclination(requestIncline, requestIncline);
+                }
                 // Resistance as incline on Sole E95s Elliptical #419
                 else if (dt == ELLIPTICAL) {
                     if(((elliptical *)Bike)->inclinationAvailableByHardware())

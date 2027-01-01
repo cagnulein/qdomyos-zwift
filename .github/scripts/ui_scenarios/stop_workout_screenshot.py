@@ -86,13 +86,24 @@ def toolbar_point(ui, modern, label):
     # These regions are grounded in the actual native 720x1280 captures.
     # OCR must see the exact requested button label before any touch.
     stop = label == "Stop"
+    boxes = []
     if modern:
-        box = region(ui, 0.66 if stop else 0.28, 0.145, 0.20, 0.08)
+        # The start button is wider while stopped and while paused; older builds kept one place.
+        if label == "Start":
+            boxes.append(region(ui, 0.478, 0.145, 0.14, 0.08))
+        elif label == "Resume":
+            boxes.append(region(ui, 0.354, 0.145, 0.20, 0.08))
+        boxes.append(region(ui, 0.66 if stop else 0.28, 0.145, 0.20, 0.08))
+    elif label == "Resume":
+        # The word is wider than Pause and Start and begins further left.
+        boxes.append(region(ui, 0.325, 0.1875, 0.15, 0.047))
     else:
-        box = region(ui, 0.69 if stop else 0.34, 0.1875, 0.12 if stop else 0.13, 0.047)
-    for word, x, y in ocr_words(screen(), box, 7):
-        if word == label.casefold():
-            return x, y
+        boxes.append(region(ui, 0.69 if stop else 0.34, 0.1875, 0.12 if stop else 0.13, 0.047))
+    png = screen()
+    for box in boxes:
+        for word, x, y in ocr_words(png, box, 7):
+            if word == label.casefold():
+                return x, y
     return None
 
 def click_toolbar(ui, modern, label):
@@ -252,8 +263,11 @@ def run(ui, case):
                      "native fake treadmill toolbar ready", 60)
     if state == "Pause":
         click_toolbar(ui, modern, "Pause")
-        wait_for(lambda: toolbar_point(ui, modern, "Start"), "paused fake treadmill", 30)
-    click_toolbar(ui, modern, "Start")
+        # A paused workout says Resume; older builds said Start.
+        state = wait_for(lambda: ("Resume" if toolbar_point(ui, modern, "Resume")
+                                  else "Start" if toolbar_point(ui, modern, "Start") else None),
+                         "paused fake treadmill", 30)
+    click_toolbar(ui, modern, state)
     wait_for(lambda: toolbar_point(ui, modern, "Pause"), "workout running", 30)
     time.sleep(3)
     ui.shot("running")

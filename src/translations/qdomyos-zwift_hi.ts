@@ -26,12 +26,25 @@
         <translation>आकार</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>चित्र</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>यह आकार केवल मान दिखाता है। AVG, MAX या चार्ट के लिए बड़ा आकार चुनें।</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>AVG और MAX दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>कैसेट</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>चेन</translation>
     </message>
 </context>
 <context>
@@ -467,6 +480,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>कैसेट या उसके कॉग चुनें, अधिकतम %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>चेनरिंग चुनें, अधिकतम %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -681,6 +707,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2086,6 +2117,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>सेकंड</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>आपकी बाइक</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>वे दाँते जिन पर चेन असल में चढ़ी है। राइड के दौरान चेन वहीं रहती है। Zwift Ride: चेनरिंग 42, Zwift Cog: कॉग 14।</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>वर्चुअल गियर</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>कस्टम</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>मानक (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>चेनरिंग</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>कैसेट</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>यह तालिका चेनरिंग और कैसेट से नहीं बनाई गई थी। जब तक आप यहाँ नए मान सेव नहीं करते, यह वैसी ही रहेगी।</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>गियर %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>गियर अनुपात</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>हल्का</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>भारी</translation>
     </message>
 </context>
 <context>
@@ -4011,6 +4093,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>उन्नत</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>हर गियर की तालिका, पहिए का आकार और प्रोटोकॉल</translation>
     </message>
     <message>
         <source>Select a profile...</source>
