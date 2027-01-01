@@ -26,12 +26,25 @@
         <translation>Taille</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Dessin</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Cette taille n’affiche que la valeur. Pour MOY, MAX ou un graphique, choisissez-en une plus grande.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Afficher MOY et MAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Chaîne</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Choisissez une cassette ou ses pignons, %1 max.</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Choisissez les plateaux, %1 max.</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -745,6 +771,11 @@ Souhaitez-vous activer les services nécessaires ?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Souhaitez-vous recevoir un rappel pour activer le Bluetooth ou les services de localisation la prochaine fois ?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>sur %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2171,6 +2202,57 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
     <message>
         <source>sec</source>
         <translation>secondes</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Votre vélo</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Les dents du plateau et du pignon où se trouve votre chaîne. Elle y reste pendant que vous roulez. Zwift Ride : plateau 42, Zwift Cog : pignon 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Vitesses virtuelles</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personnalisé</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Plateaux</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassette</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ce tableau n&apos;a pas été créé à partir de plateaux et d&apos;une cassette. Il reste tel quel jusqu&apos;à ce que vous en enregistriez de nouveaux ici.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Rapport %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Rapports de transmission</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Plus facile</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Plus dur</translation>
     </message>
 </context>
 <context>
@@ -4114,6 +4196,14 @@ Cela peut prendre quelques instants au premier démarrage.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Profils de braquets prédéfinis</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avancé</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Le tableau vitesse par vitesse, la taille de la roue et le protocole</translation>
     </message>
     <message>
         <source>Select a profile...</source>

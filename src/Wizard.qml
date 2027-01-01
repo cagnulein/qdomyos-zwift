@@ -853,11 +853,17 @@ Page {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
-                                stackViewLocal.push("WebPelotonAuth.qml")
-                                stackViewLocal.currentItem.goBack.connect(function() {
-                                            stackViewLocal.pop();
-                                            stackViewLocal.push(pelotonDifficultyComponent)
-                                        })
+                                var depth = stackViewLocal.depth
+                                var page = window.openSignInPage(stackViewLocal, "WebPelotonAuth.qml")
+                                if (page) {
+                                    page.goBack.connect(function() {
+                                                stackViewLocal.pop();
+                                                stackViewLocal.push(pelotonDifficultyComponent)
+                                            })
+                                } else if (stackViewLocal.depth === depth) {
+                                    // the sign-in goes on in the browser of the system
+                                    stackViewLocal.push(pelotonDifficultyComponent)
+                                }
                                 peloton_connect_clicked()
                             }
                         }

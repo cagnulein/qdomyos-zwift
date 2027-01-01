@@ -88,6 +88,10 @@ class DataObject : public QObject {
     Q_PROPERTY(double cellRows READ cellRows NOTIFY cellsChanged)
     // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
     Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
+    // The tile Gears of the modern look: the gear table and the teeth in use (wheelCircumference::gearsDrive), empty without
+    // teeth, and what a tile of two cells across draws of them (tile_gears_drawing): "cassette" or "chain"
+    Q_PROPERTY(QVariantMap drive READ drive NOTIFY driveChanged)
+    Q_PROPERTY(QString drawing READ drawing NOTIFY drawingChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -110,6 +114,8 @@ class DataObject : public QObject {
     void setChart(const QString &metric, bool full, int minutes);
     void setCells(const QSizeF &cells);
     void setAveragesShown(bool shown);
+    void setDrive(const QVariantMap &drive);
+    void setDrawing(const QString &drawing);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -135,6 +141,8 @@ class DataObject : public QObject {
     int cellColumns() { return static_cast<int>(m_cells.width()); }
     double cellRows() { return m_cells.height(); }
     bool averagesShown() { return m_averagesShown; }
+    QVariantMap drive() { return m_drive; }
+    QString drawing() { return m_drawing; }
 
     QString m_id;
     QString m_name;
@@ -156,6 +164,8 @@ class DataObject : public QObject {
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
     QSizeF m_cells = QSizeF(1, 1);
     bool m_averagesShown = true;
+    QVariantMap m_drive;
+    QString m_drawing;
 
   signals:
     void valueChanged(QString value);
@@ -177,6 +187,8 @@ class DataObject : public QObject {
     void chartChanged();
     void cellsChanged();
     void averagesShownChanged();
+    void driveChanged();
+    void drawingChanged();
 };
 
 class homeform : public QObject {
@@ -1151,6 +1163,10 @@ public:
     static QString tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown);
     // Edit mode of the home page (ChartTilePanel.qml): AVG and MAX of a tile, stored and shown at once
     Q_INVOKABLE void setTileAveragesShown(QObject *tile, bool shown);
+    // The setting tile_gears_drawing: "chain", anything else is "cassette"
+    static QString gearsDrawing(const QString &setting);
+    // Edit mode of the home page (ChartTilePanel.qml): the drawing of the Gears tile, stored and shown at once
+    Q_INVOKABLE void setGearsDrawing(const QString &drawing);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1443,6 +1459,8 @@ public:
     bool stravaWebVisible() { return stravaAuthWebVisible; }
     trainprogram *trainingProgram() { return trainProgram; }
     void updateGearsValue();
+    // updateGearsValue() for this tile and bike: the gear, its second line and the drawing of the modern look
+    static void updateGearsTile(DataObject *tile, bike *device);
     
     DataObject *speed;
     DataObject *inclination;
@@ -1571,6 +1589,7 @@ public:
     QString tileSizeName(QObject *tile) const;
     void updateTileSizes();
     void updateTileAverages();
+    void updateGearsDrawing();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);

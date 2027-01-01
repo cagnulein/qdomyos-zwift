@@ -26,12 +26,25 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Risba</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ta velikost prikazuje samo vrednost. Za povp., najv. ali grafikon izberite večjo.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Prikaži povp. in najv.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaseta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Veriga</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Izberite kaseto ali njene verižnike, največ %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Izberite sprednje verižnike, največ %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Ali želite vklopiti zahtevane storitve?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Ali želite, da vas QZ naslednjič opomni na vklop Bluetootha ali lokacijskih storitev?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>od %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2143,6 +2174,57 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>sec</source>
         <translation>sekunde</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Vaše kolo</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zobje verižnikov, na katerih je veriga. Med vožnjo ostane na njih. Zwift Ride: sprednji verižnik 42, Zwift Cog: zadnji verižnik 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Navidezne prestave</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Po meri</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardno (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Sprednji verižniki</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaseta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ta tabela ni sestavljena iz sprednjih verižnikov in kasete. Ostane, kakršna je, dokler tu ne shranite novih.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Prestava %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Prestavna razmerja</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lažje</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Težje</translation>
     </message>
 </context>
 <context>
@@ -4076,6 +4158,14 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Prednastavljeni profili prestav</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Napredno</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabela za vsako prestavo posebej, velikost kolesa in protokol</translation>
     </message>
     <message>
         <source>Select a profile...</source>

@@ -26,12 +26,25 @@
         <translation>Tamanho</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Desenho</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Este tamanho mostra apenas o valor. Para AVG, MAX ou um gráfico, escolha um maior.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Mostrar AVG e MAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Corrente</translation>
     </message>
 </context>
 <context>
@@ -467,6 +480,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Escolha um cassete ou os pinhões dele, até %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Escolha as coroas, até %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -681,6 +707,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>de %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2135,6 +2166,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>seg</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Sua bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Os dentes da coroa e do pinhão em que a corrente está. Ela fica ali enquanto você pedala. Zwift Ride: coroa 42, Zwift Cog: pinhão 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marchas virtuais</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizado</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Padrão (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Coroas</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Esta tabela não foi criada a partir de coroas e cassete. Ela fica como está até você salvar novos valores aqui.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marcha %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relações de transmissão</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Mais leve</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Mais pesada</translation>
     </message>
 </context>
 <context>
@@ -4060,6 +4142,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avançado</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>A tabela marcha por marcha, o tamanho da roda e o protocolo</translation>
     </message>
     <message>
         <source>Select a profile...</source>

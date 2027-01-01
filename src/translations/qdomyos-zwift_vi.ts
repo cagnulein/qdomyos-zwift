@@ -26,12 +26,25 @@
         <translation>Kích thước</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Hình vẽ</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Kích thước này chỉ hiển thị giá trị. Để xem TB, MAX hoặc biểu đồ, hãy chọn kích thước lớn hơn.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Hiển thị TB và MAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Líp</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Xích</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Chọn bộ líp hoặc từng tầng líp, tối đa %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Chọn đĩa, tối đa %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -685,6 +711,11 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2143,6 +2174,57 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
     <message>
         <source>sec</source>
         <translation>giây</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Xe đạp của bạn</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Số răng của đĩa và líp mà xích đang nằm trên đó. Xích giữ nguyên vị trí khi bạn đạp. Zwift Ride: đĩa 42, Zwift Cog: líp 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Số ảo</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Tùy chỉnh</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Tiêu chuẩn (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Đĩa</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Líp</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Bảng này không được tạo từ đĩa và líp. Bảng sẽ giữ nguyên cho đến khi bạn lưu giá trị mới tại đây.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Số %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Tỷ số truyền</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Nhẹ hơn</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Nặng hơn</translation>
     </message>
 </context>
 <context>
@@ -4076,6 +4158,14 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Cấu hình số thiết lập sẵn</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Nâng cao</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Bảng chi tiết từng số, cỡ bánh xe và giao thức</translation>
     </message>
     <message>
         <source>Select a profile...</source>

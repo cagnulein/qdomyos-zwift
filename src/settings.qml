@@ -373,6 +373,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 stackView.push(where.file, { settings: settings })
                 page = stackView.currentItem
                 context = where.file.replace(/\.qml$/, "")
+                // a page with parts of its own to open (gears.qml)
+                if (page.showSetting !== undefined)
+                    page.showSetting(entry.key)
             }
             // The filter is kept in searchReturn: back brings it up with its results
             changedOnly = false
@@ -3328,6 +3331,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool sportplus_sp_mr_009_ie: false
             property bool toputure_teb5_fitshow: false
             property bool virtual_treadmill_uphill_speed: false
+            property string tile_gears_drawing: "cassette"
             property string settings_machine: ""
 
         }

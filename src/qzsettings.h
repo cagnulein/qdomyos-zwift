@@ -3867,6 +3867,13 @@ class QZSettings {
     static const QString default_tile_averages_hidden;
 
     /**
+     * @brief What the Gears tile of two cells across draws in the modern look: "cassette" or "chain". Read by
+     * homeform::gearsDrawing()
+     */
+    static const QString tile_gears_drawing;
+    static const QString default_tile_gears_drawing;
+
+    /**
      * @brief The kind of machine the settings pages show the settings for: "bike", "treadmill", "rower", "elliptical" or
      * "all", and after a slash the kind of the machine used last when it was chosen; empty: the kind of the machine used
      * last (MachineFilter.qml)

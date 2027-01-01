@@ -26,12 +26,25 @@
         <translation>Veľkosť</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Obrázok</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Táto veľkosť zobrazuje len hodnotu. Pre priem., max. alebo graf vyberte väčšiu.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Zobraziť priem. a max.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Reťaz</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Vyberte kazetu alebo jej kolieska, najviac %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Vyberte prevodníky, najviac %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Chcete zapnúť požadované služby?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Chcete nabudúce dostať pripomienku na zapnutie Bluetooth alebo služieb určovania polohy?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>z %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2143,6 +2174,57 @@ Chcete aktualizovať nastavenia QZ?</translation>
     <message>
         <source>sec</source>
         <translation>sekundy</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Váš bicykel</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zuby, na ktorých je reťaz. Počas jazdy na nich zostáva. Zwift Ride: prevodník 42, Zwift Cog: pastorok 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuálne prevody</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Vlastné</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Štandardné (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Prevodníky</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Táto tabuľka nevznikla z prevodníkov a kazety. Zostane bez zmeny, kým tu neuložíte nové.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Prevod %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Prevodové pomery</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Ľahší</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Ťažší</translation>
     </message>
 </context>
 <context>
@@ -4076,6 +4158,14 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Prednastavené profily prevodov</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Rozšírené</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabuľka prevod po prevode, veľkosť kolesa a protokol</translation>
     </message>
     <message>
         <source>Select a profile...</source>

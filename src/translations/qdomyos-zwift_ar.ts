@@ -26,12 +26,25 @@
         <translation>الحجم</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>الرسم</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>يعرض هذا الحجم القيمة فقط. لعرض AVG أو MAX أو المخطط اختر حجمًا أكبر.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>إظهار AVG وMAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>الكاسيت</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>السلسلة</translation>
     </message>
 </context>
 <context>
@@ -467,6 +480,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>اختر كاسيت أو تروسه، بحد أقصى %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>اختر التروس الأمامية، بحد أقصى %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -681,6 +707,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>من %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2135,6 +2166,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>ثانية</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>دراجتك</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>عدد أسنان الترسين اللذين تستقر عليهما السلسلة فعليًا. تبقى السلسلة في مكانها أثناء القيادة. Zwift Ride: الترس الأمامي 42، Zwift Cog: الترس الخلفي 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>التروس الافتراضية</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>مخصص</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>قياسي (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>التروس الأمامية</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>الكاسيت</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>لم يُنشأ هذا الجدول من تروس أمامية وكاسيت. سيبقى كما هو حتى تحفظ قيمًا جديدة هنا.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>الترس %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>نسب التروس</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>أخف</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>أثقل</translation>
     </message>
 </context>
 <context>
@@ -4060,6 +4142,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>جدول التروس واحدًا واحدًا وحجم العجلة والبروتوكول</translation>
     </message>
     <message>
         <source>Select a profile...</source>

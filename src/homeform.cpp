@@ -667,6 +667,18 @@ void DataObject::setAveragesShown(bool shown) {
     m_averagesShown = shown;
     emit averagesShownChanged();
 }
+void DataObject::setDrive(const QVariantMap &drive) {
+    if (m_drive == drive)
+        return;
+    m_drive = drive;
+    emit driveChanged();
+}
+void DataObject::setDrawing(const QString &drawing) {
+    if (m_drawing == drawing)
+        return;
+    m_drawing = drawing;
+    emit drawingChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -5116,6 +5128,23 @@ void homeform::updateTileAverages() {
         static_cast<DataObject *>(it.key())->setAveragesShown(!tileAveragesHidden(hidden, tileSizeName(it.key())));
 }
 
+QString homeform::gearsDrawing(const QString &setting) {
+    return setting.trimmed().toLower() == QLatin1String("chain") ? QStringLiteral("chain") : QStringLiteral("cassette");
+}
+
+void homeform::setGearsDrawing(const QString &drawing) {
+    qDebug() << "setGearsDrawing" << drawing;
+    QSettings settings;
+    settings.setValue(QZSettings::tile_gears_drawing, gearsDrawing(drawing));
+    updateGearsDrawing();
+}
+
+void homeform::updateGearsDrawing() {
+    QSettings settings;
+    gears->setDrawing(
+        gearsDrawing(settings.value(QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing).toString()));
+}
+
 double homeform::recordedTargetIncline(const QString &tileValue) {
     bool requested = false;
     const double incline = tileValue.toDouble(&requested);
@@ -5274,6 +5303,7 @@ void homeform::sortTiles() {
     updateTileCharts();
     updateTileSizes();
     updateTileAverages();
+    updateGearsDrawing();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -9931,31 +9961,50 @@ void homeform::updateGearsValue() {
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     const QString previousGearValue = this->gears->value();
 #endif
-    QSettings settings;
-    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
-    double gear = ((bike *)bluetoothManager->device())->gears();
-    double maxGearDefault = ((bike *)bluetoothManager->device())->defaultMaxGears();
-    double maxGear = ((bike *)bluetoothManager->device())->maxGears();
-    if(zwift_gear_ui_aligned && bluetoothManager && bluetoothManager->device() && ((bike *)bluetoothManager->device())->VirtualBike())
-        gear = ((bike *)bluetoothManager->device())->VirtualBike()->currentGear();
-    if (gears_custom_table_enabled) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
-    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
-    } else {
-        this->gears->setValue(QString::number(gear, 'f', 1));
-        this->gears->setSecondLine(QStringLiteral(""));
-    }
+    updateGearsTile(this->gears, (bike *)bluetoothManager->device());
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
     // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
     if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
         updateFloatingMetrics();
 #endif
+}
+
+void homeform::updateGearsTile(DataObject *tile, bike *device) {
+    QSettings settings;
+    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
+    const double bikeGear = device->gears();
+    double gear = bikeGear;
+    double maxGearDefault = device->defaultMaxGears();
+    double maxGear = device->maxGears();
+    if (zwift_gear_ui_aligned && device->VirtualBike())
+        gear = device->VirtualBike()->currentGear();
+    if (gears_custom_table_enabled) {
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(tr("offset ") + QString::number(device->gearsModifier(), 'f', 1));
+        tile->setDrive(QVariantMap());
+    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
+        // Teeth only for a bike that shifts with the table, and of the gear the bike is in: the number can be the one of
+        // Zwift (zwift_gear_ui_aligned). The Rouvy ratio is of its own protocol, for any bike
+        const bool table = device->usesGearTable();
+        const bool rouvyRatio = gear >= 1 && gear <= RouvyGearing::GearCount &&
+            settings.value(QZSettings::rouvy_compatibility, QZSettings::default_rouvy_compatibility).toBool();
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(rouvyRatio ? wheelCircumference::gearsInfo(gear)
+                            : table    ? wheelCircumference::gearsInfo(bikeGear)
+                                       : QString());
+        QVariantMap drive = table ? wheelCircumference::gearsDrive(bikeGear) : QVariantMap();
+        // "of 12" belongs to the gears of the table, Zwift has 24
+        if ((int)gear != (int)bikeGear)
+            drive.remove(QStringLiteral("count"));
+        tile->setDrive(drive);
+    } else {
+        tile->setValue(QString::number(gear, 'f', 1));
+        tile->setSecondLine(QStringLiteral(""));
+        tile->setDrive(QVariantMap());
+    }
 }
 
 QString homeform::signal() {
@@ -10996,6 +11045,7 @@ void homeform::update() {
             }
 
             this->gears->setValue(QString::number(((rower *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->pace_last500m->setValue(paceOrDash(((rower *)bluetoothManager->device())->lastPace500m()));
 
             this->pace->setValue(paceOrDash(((rower *)bluetoothManager->device())->currentPace()));
@@ -11220,6 +11270,7 @@ void homeform::update() {
                 QString::number(((elliptical *)bluetoothManager->device())->currentInclination().max(), 'f', 1));
 
             this->gears->setValue(QString::number(((elliptical *)bluetoothManager->device())->gears()));
+            this->gears->setDrive(QVariantMap());
             this->target_speed->setValue(QString::number(
                 ((elliptical *)bluetoothManager->device())->lastRequestedSpeed().value() * unit_conversion, 'f', 1));
 
