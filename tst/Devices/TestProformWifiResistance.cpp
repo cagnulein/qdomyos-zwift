@@ -24,7 +24,6 @@ class ProformWifiResistanceTestAccess {
         return {device.consoleFrontGear, device.consoleRearGear};
     }
     static void manualLevel(proformwifibike &device, int level) { device.requestResistance = level; }
-    static void enableDirectTest(proformwifibike &device) { device.directTestEnabled = true; }
     static void stopTimer(proformwifibike &device) { device.refresh->stop(); }
     static void tick(proformwifibike &device) {
         // Allow consecutive writes deterministically without changing production retry timing.
@@ -70,7 +69,7 @@ class ProformWifiResistanceTest : public ::testing::Test {
         settings.qsettings.clear();
         settings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
         settings.qsettings.setValue(QZSettings::force_resistance_instead_inclination, true);
-        settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
+        settings.qsettings.setValue(QZSettings::proform_use_console_gears, true);
         settings.qsettings.setValue(QZSettings::gears_zwift_ratio, false);
         settings.qsettings.setValue(QZSettings::gears_custom_table_enabled, false);
         settings.qsettings.setValue(QZSettings::gears_offset, 0);
@@ -236,6 +235,7 @@ TEST_F(ProformWifiResistanceTest, SettingOffKeepsNativeGearAndInclinePaths) {
 }
 
 TEST_F(ProformWifiResistanceTest, SettingOffWithoutNativeGearsKeepsLegacyInclinePlusGear) {
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     settings.qsettings.setValue(QZSettings::force_resistance_instead_inclination, false);
     device->setGears(3);
     device->changeInclination(4, 4);
@@ -280,6 +280,7 @@ TEST_F(ProformWifiResistanceTest, ErgStillWritesTargetWattsNotGradeOrGear) {
 }
 
 TEST_F(ProformWifiResistanceTest, NonIncliningProformKeepsExistingDirectResistance) {
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     Access::feed(*device, {{QStringLiteral("Maximum Incline"), QStringLiteral("0")}});
     device->changeResistance(10);
     tick();
@@ -299,9 +300,8 @@ TEST_F(ProformWifiResistanceTest, PendingGradeWaitsForNativeConsoleTelemetry) {
     expectGear(3, 9);
 }
 
-TEST_F(ProformWifiResistanceTest, DirectTestWaitsForIdentityAndSendsOnlyBoundedResistance) {
-    Access::enableDirectTest(*device);
-    settings.qsettings.setValue(QZSettings::proform_use_console_gears, true);
+TEST_F(ProformWifiResistanceTest, DirectResistanceWaitsForIdentityAndSendsOnlyBoundedResistance) {
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     nativeConsole();
     device->changeInclination(5, 5);
     tick();
@@ -328,8 +328,8 @@ TEST_F(ProformWifiResistanceTest, DirectTestWaitsForIdentityAndSendsOnlyBoundedR
     EXPECT_TRUE(writes.isEmpty());
 }
 
-TEST_F(ProformWifiResistanceTest, DirectTestCoversEveryDriverLevel) {
-    Access::enableDirectTest(*device);
+TEST_F(ProformWifiResistanceTest, DirectResistanceCoversEveryDriverLevel) {
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01915")}});
     for (int level = 1; level <= 100; ++level) {
         Access::manualLevel(*device, level);
@@ -344,7 +344,7 @@ TEST_F(ProformWifiResistanceTest, DirectTestCoversEveryDriverLevel) {
 }
 
 TEST_F(ProformWifiResistanceTest, DirectLevelsUseConsoleLimitAndNeverWriteGears) {
-    Access::enableDirectTest(*device);
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01915")},
                            {QStringLiteral("Maximum Resistance"), QStringLiteral("24")}});
     nativeConsole();
@@ -355,8 +355,8 @@ TEST_F(ProformWifiResistanceTest, DirectLevelsUseConsoleLimitAndNeverWriteGears)
     EXPECT_EQ(1, writes.first().size());
 }
 
-TEST_F(ProformWifiResistanceTest, DirectTestDoesNotReplaceTdf4Path) {
-    Access::enableDirectTest(*device);
+TEST_F(ProformWifiResistanceTest, DirectResistanceDoesNotReplaceTdf4Path) {
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, false);
     Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01912V1")}});
     nativeConsole();
     device->changeInclination(4, 4);
@@ -434,6 +434,8 @@ class ProformWifiHistoricalReplayTest : public ProformWifiResistanceTest,
         settings.qsettings.setValue(QZSettings::gears_from_bike, true);
         QFile file(QStringLiteral(":/log-replay/") + QString::fromLatin1(c.fixture));
         ASSERT_TRUE(file.open(QIODevice::ReadOnly));
+        const bool direct = c.resistanceOnly && !c.consoleGears &&
+                            QString::fromLatin1(c.fixture) == QStringLiteral("proform-tdf5-2738.jsonl");
         bool seenGrade = false;
         int gradeCount = 0;
         double lastGrade = 0;
@@ -467,8 +469,16 @@ class ProformWifiHistoricalReplayTest : public ProformWifiResistanceTest,
             const double baseGear = device->gears();
             const double gearModifier = device->gearsModifier();
             device->changeInclination(grade, percentage);
-            if (c.resistanceOnly) {
-                // Both configurations of the #5555 setting must use the recorded console's own ladder.
+            if (direct) {
+                const int count = writes.size();
+                tick();
+                ASSERT_TRUE(waitFor([&]() { return writes.size() > count; }));
+                ASSERT_EQ(count + 1, writes.size());
+                EXPECT_EQ(writes.last().value(QStringLiteral("Resistance")).toString(),
+                          QString::number(qRound(qBound(1.0, grade + 2.0, 100.0))));
+                EXPECT_DOUBLE_EQ(device->currentInclination().value(), grade);
+            } else if (c.resistanceOnly) {
+                // TDF4 keeps the native ladder; TDF5 uses it when console gears are enabled.
                 EXPECT_EQ(device->maxGears(), double(ladder.size()));
                 const int target = qBound(1, qRound(qMax(1.0, baseGear) + qRound(grade) + 2), int(ladder.size()));
                 expectNativeTarget(target);
@@ -491,6 +501,14 @@ class ProformWifiHistoricalReplayTest : public ProformWifiResistanceTest,
             ++gradeCount;
         }
         EXPECT_EQ(gradeCount, c.grades);
+        if (direct) {
+            drain();
+            ASSERT_EQ(writes.size(), gradeCount);
+            for (const auto &write : writes) {
+                EXPECT_EQ(write.size(), 1);
+                EXPECT_TRUE(write.contains(QStringLiteral("Resistance")));
+            }
+        }
         if (c.resistanceOnly)
             expectNoIncline(); // includes the real console shifter events, not just slope requests
     }

@@ -278,7 +278,6 @@ const QString QZSettings::proform_wheel_ratio = QStringLiteral("proform_wheel_ra
 const QString QZSettings::proform_tour_de_france_clc = QStringLiteral("proform_tour_de_france_clc");
 const QString QZSettings::proform_tdf_jonseed_watt = QStringLiteral("proform_tdf_jonseed_watt");
 const QString QZSettings::proform_use_console_gears = QStringLiteral("proform_use_console_gears");
-const QString QZSettings::proform_tdf5_direct_resistance_test = QStringLiteral("proform_tdf5_direct_resistance_test");
 const QString QZSettings::proform_studio = QStringLiteral("proform_studio");
 const QString QZSettings::proform_tdf_10 = QStringLiteral("proform_tdf_10");
 const QString QZSettings::horizon_gr7_cadence_multiplier = QStringLiteral("horizon_gr7_cadence_multiplier");
@@ -2658,7 +2657,6 @@ QVariant allSettings[][2] = {
     {QZSettings::ui_theme_mode, QZSettings::default_ui_theme_mode},
     {QZSettings::wahoo_wheel_question_answered, QZSettings::default_wahoo_wheel_question_answered},
     {QZSettings::proform_use_console_gears, QZSettings::default_proform_use_console_gears},
-    {QZSettings::proform_tdf5_direct_resistance_test, QZSettings::default_proform_tdf5_direct_resistance_test},
     {QZSettings::resistance_compatibility, QZSettings::default_resistance_compatibility},
     {QZSettings::rouvy_virtual_gearing_profile, QZSettings::default_rouvy_virtual_gearing_profile},
     {QZSettings::strava_synthetic_gps_track, QZSettings::default_strava_synthetic_gps_track},

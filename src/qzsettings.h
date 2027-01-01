@@ -761,9 +761,7 @@ class QZSettings {
 
     // Opt-in support for physical front/rear gears on ProForm Wi-Fi consoles.
     static const QString proform_use_console_gears;
-    static const QString proform_tdf5_direct_resistance_test;
     static constexpr bool default_proform_use_console_gears = false;
-    static constexpr bool default_proform_tdf5_direct_resistance_test = false;
 
     static const QString proform_studio;
     static constexpr bool default_proform_studio = false;

@@ -25,8 +25,6 @@ proformwifibike::proformwifibike(bool noWriteResistance, bool noHeartService, in
     target_watts.setType(metric::METRIC_WATT);
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
-    directTestEnabled = settings.value(QZSettings::proform_tdf5_direct_resistance_test,
-                                       QZSettings::default_proform_tdf5_direct_resistance_test).toBool();
     this->noWriteResistance = noWriteResistance;
     this->noHeartService = noHeartService;
     this->bikeResistanceGain = bikeResistanceGain;
@@ -88,9 +86,9 @@ proformwifibike::proformwifibike(bool noWriteResistance, bool noHeartService, in
 }
 
 void proformwifibike::connectToDevice() {
-    directTestModel.clear();
+    consoleModel.clear();
     directMaxLevel = max_resistance;
-    if (directTestEnabled) {
+    if (directResistanceSelected()) {
         resistanceGrade = -100;
         requestResistance = -1;
         requestInclination = -100;
@@ -317,14 +315,17 @@ void proformwifibike::rebuildGearLadder() {
 }
 
 // Fail closed during discovery: a stale model or gear target must never cause motion.
-bool proformwifibike::directTestSelected() const {
-    return directTestEnabled && (directTestModel.isEmpty() ||
-           directTestModel.compare(QStringLiteral("EBPF01915"), Qt::CaseInsensitive) == 0);
+bool proformwifibike::directResistanceSelected() const {
+    if (!resistanceInsteadOfInclination())
+        return false;
+    QSettings settings;
+    // The existing console gears preference selects the native ladder instead of direct load.
+    return !settings.value(QZSettings::proform_use_console_gears,
+                           QZSettings::default_proform_use_console_gears).toBool() &&
+           (consoleModel.isEmpty() || consoleModel.compare(QStringLiteral("EBPF01915"), Qt::CaseInsensitive) == 0);
 }
 
 bool proformwifibike::resistanceInsteadOfInclination() const {
-    if (directTestSelected())
-        return true;
     QSettings settings;
     return max_incline_supported > 0 &&
            settings.value(QZSettings::force_resistance_instead_inclination,
@@ -332,7 +333,7 @@ bool proformwifibike::resistanceInsteadOfInclination() const {
 }
 
 bool proformwifibike::usesConsoleGears() const {
-    if (directTestSelected())
+    if (directResistanceSelected())
         return false;
     return consoleUsesGears || (consoleSupportsGears && resistanceInsteadOfInclination());
 }
@@ -436,14 +437,14 @@ void proformwifibike::innerWriteResistance() {
     bool erg_mode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
     static QString last_mode = "MANUAL";
 
-    if (directTestSelected()) {
+    if (directResistanceSelected()) {
         const double grade = requestInclination;
         const int manual = requestResistance;
         requestResistance = -1;
         requestInclination = -100;
         if (!erg_mode) {
             // Keep the virtual grade independent of gears. Only console telemetry updates Resistance.
-            if (directTestModel.isEmpty() || noWriteResistance || !autoResistance() ||
+            if (consoleModel.isEmpty() || noWriteResistance || !autoResistance() ||
                 websocket.state() != QAbstractSocket::ConnectedState)
                 return;
             int level = 0;
@@ -673,10 +674,10 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
 
     QJsonObject json = metrics.object();
     QJsonValue values = json.value("values");
-    if (directTestEnabled && !values[QStringLiteral("Model")].isUndefined())
-        directTestModel = values[QStringLiteral("Model")].toString().trimmed();
+    if (!values[QStringLiteral("Model")].isUndefined())
+        consoleModel = values[QStringLiteral("Model")].toString().trimmed();
 
-    if (directTestEnabled && !values[QStringLiteral("Maximum Resistance")].isUndefined()) {
+    if (!values[QStringLiteral("Maximum Resistance")].isUndefined()) {
         bool ok = false;
         const double limit = values[QStringLiteral("Maximum Resistance")].toVariant().toDouble(&ok);
         if (ok && qIsFinite(limit) && limit >= 1)
@@ -851,7 +852,7 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
             QJsonValue held = key.value("held");
             if(held.toString().contains(QStringLiteral("-1"))) {
                 bool erg_mode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-                if ((directTestSelected() || usesConsoleGears()) && !erg_mode) {
+                if ((directResistanceSelected() || usesConsoleGears()) && !erg_mode) {
                     // the console changes gear by itself
                 } else if(!erg_mode) {
                     double value = 0;

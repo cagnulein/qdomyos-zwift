@@ -3234,7 +3234,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool virtual_treadmill_uphill_speed: false
             property string tile_gears_drawing: "cassette"
             property bool domyos_elliptical_direct_levels: false
-            property bool proform_tdf5_direct_resistance_test: false
 
         }
 
@@ -8135,24 +8134,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.proform_use_console_gears = checked
-                                    window.settings_restart_to_apply = true
-                                }
-                            }
-
-                            IndicatorOnlySwitch {
-                                id: proformTdf5DirectResistanceTestDelegate
-                                text: qsTr("TDF 5.0: direct resistance (experimental)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_tdf5_direct_resistance_test
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.proform_tdf5_direct_resistance_test = checked
                                     window.settings_restart_to_apply = true
                                 }
                             }
