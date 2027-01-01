@@ -917,6 +917,48 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Iestatījumi: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Visi</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Velo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Skrejceliņš</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Airēšana</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptiskais</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Paslēpt citu trenažieru iestatījumus</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Rādīt citu trenažieru iestatījumus</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1852,6 +1894,13 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maksimums: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 opcijas</translation>
     </message>
 </context>
 <context>

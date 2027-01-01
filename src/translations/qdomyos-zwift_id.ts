@@ -917,6 +917,48 @@ Aktifkan layanan yang diperlukan?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Pengaturan untuk: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Semua</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sepeda</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Treadmill</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Dayung</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptikal</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Sembunyikan pengaturan untuk mesin lain</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Tampilkan pengaturan untuk mesin lain</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1852,6 +1894,13 @@ Perbarui pengaturan QZ?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maksimum: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Opsi %1</translation>
     </message>
 </context>
 <context>

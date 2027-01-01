@@ -917,6 +917,48 @@ Activezi serviciile necesare?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Setări pentru: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Toate</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Vâslit</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Ascunde setările pentru alte aparate</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Arată setările pentru alte aparate</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1852,6 +1894,13 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maxim: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Opțiuni %1</translation>
     </message>
 </context>
 <context>

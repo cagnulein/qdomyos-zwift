@@ -3636,6 +3636,11 @@ static QString previousDevicesFile() {
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/previous-devices.json");
 }
 
+// Beside it, not in it: an older QZ reads the list as well
+QString homeform::lastMachineFile() {
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/last-machine.txt");
+}
+
 QList<CurrentSetup::Device> homeform::loadPreviousDevices() {
     QFile file(previousDevicesFile());
     return file.open(QIODevice::ReadOnly) ? CurrentSetup::devicesFromJson(file.readAll())
@@ -3683,12 +3688,18 @@ void homeform::saveConnectedDevices() {
         device.isTrainer = true;
         device.trainerType = trainer->deviceType();
         add(device, trainer);
+        m_lastMachine.use(trainer->deviceType(), linkOf(trainer));
     }
     bool changed = false;
     for (const CurrentSetup::Device &device : qAsConst(connected))
         changed = CurrentSetup::addDevice(m_previousDevices, device) || changed;
     if (changed)
         savePreviousDevices();
+}
+
+QString homeform::lastMachine() const {
+    bluetoothdevice *trainer = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return m_lastMachine.kind(trainer ? trainer->deviceType() : UNKNOWN, m_previousDevices);
 }
 
 void homeform::removePreviousDevice(const QString &id) {

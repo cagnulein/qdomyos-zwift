@@ -1,4 +1,4 @@
-<!-- Not a resource: the list of the pages that qdomyos-zwift.pri compiles at build time
+<!-- Not a resource: the list of the pages that settings-qmlcache.pri compiles at build time
      (qmlcachegen). The pages themselves stay in qml.qrc, at the same paths. -->
 <RCC>
     <qresource prefix="/">

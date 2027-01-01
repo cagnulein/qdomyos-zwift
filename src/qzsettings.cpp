@@ -1480,6 +1480,8 @@ const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v
 const QString QZSettings::android_live_update_chip_metric_treadmill =
     QStringLiteral("android_live_update_chip_metric_treadmill");
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
+const QString QZSettings::settings_machine = QStringLiteral("settings_machine");
+const QString QZSettings::default_settings_machine = QStringLiteral("");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
 const QString QZSettings::ftms_hint_device = QStringLiteral("ftms_hint_device");
@@ -2730,6 +2732,7 @@ QVariant allSettings[][2] = {
     {QZSettings::workout_goal_type, QZSettings::default_workout_goal_type},
     {QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance},
     {QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes},
+    {QZSettings::settings_machine, QZSettings::default_settings_machine},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.
