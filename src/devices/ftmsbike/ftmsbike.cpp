@@ -91,6 +91,18 @@ ftmsbike::ftmsbike(bool noWriteResistance, bool noHeartService, int8_t bikeResis
             matrixNextControlAttempt = QDateTime::currentDateTime().addMSecs(1500);
             qDebug() << "Matrix R30 XR: Request Control timed out, scheduling retry";
         }
+        if (TC_BIKE && tcAck.waiting()) {
+            tcAck.timeout();
+            // Cancel stale queued targets, preserving unrelated writes.
+            for (int i = writeQueue.size() - 1; i >= 0; --i) {
+                const auto &queued = writeQueue.at(i);
+                if (queued.service == gattFTMSService && !queued.data.isEmpty() &&
+                    queued.characteristic.uuid() == QBluetoothUuid((quint16)0x2ad9) &&
+                    (uint8_t)queued.data.at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL)
+                    writeQueue.removeAt(i);
+            }
+            qWarning() << "TC resistance timeout: waiting for late response or reconnect";
+        }
         completeCurrentWrite();
     });
 
@@ -408,6 +420,17 @@ bool ftmsbike::enqueueWrite(QLowEnergyService *service, const QLowEnergyCharacte
     request.characteristic = characteristic;
     request.write_without_response = write_without_response;
 
+    if (TC_BIKE && service == gattFTMSService && characteristic.uuid() == QBluetoothUuid((quint16)0x2ad9) &&
+        data_len > 0 && data[0] == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
+        if (tcAck.blocked())
+            return false;
+        request.wait_for_response = true;
+        // Only unsent consecutive targets can be superseded, never the active write.
+        if (!writeQueue.isEmpty() && writeQueue.last().service == service &&
+            writeQueue.last().characteristic.uuid() == characteristic.uuid() &&
+            !writeQueue.last().data.isEmpty() && (uint8_t)writeQueue.last().data.at(0) == data[0])
+            writeQueue.removeLast();
+    }
     writeQueue.enqueue(request);
     processWriteQueue();
     return true;
@@ -434,6 +457,15 @@ void ftmsbike::processWriteQueue() {
     currentWriteWaitingForResponse = request.wait_for_response;
     currentWriteService = request.service;
 
+    if (TC_BIKE && request.service == gattFTMSService &&
+        request.characteristic.uuid() == QBluetoothUuid((quint16)0x2ad9) &&
+        !writeBuffer->isEmpty() && (uint8_t)writeBuffer->at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
+        const int raw = writeBuffer->size() == 3
+                            ? (uint8_t)writeBuffer->at(1) | ((uint8_t)writeBuffer->at(2) << 8) : 0;
+        tcAck.sent(raw >= 10 && raw <= 410 && raw % 10 == 0 ? raw / 10 : 0);
+        _ergTable.setCollectingEnabled(false);
+    }
+
     if (request.write_without_response) {
         request.service->writeCharacteristic(request.characteristic, *writeBuffer, QLowEnergyService::WriteWithoutResponse);
     } else {
@@ -444,9 +476,7 @@ void ftmsbike::processWriteQueue() {
         emit debug(QStringLiteral(" >> ") + writeBuffer->toHex(' ') + QStringLiteral(" // ") + request.info);
     }
 
-    // The Matrix XR sometimes responds after the generic 300 ms timeout.
-    // Preserve the existing timeout for every other FTMS device.
-    writeTimeoutTimer->start(uses16BitResistanceForDevice(bluetoothDevice.name()) ? 2000 : 300);
+    writeTimeoutTimer->start((tcAck.waiting() || uses16BitResistanceForDevice(bluetoothDevice.name())) ? 2000 : 300);
 }
 
 void ftmsbike::completeCurrentWrite() {
@@ -1004,10 +1034,12 @@ void ftmsbike::forceResistance(resistance_t requestResistance) {
         // QZ level 41, versus ~400 W at the console maximum. Try the standard FTMS
         // 16-bit, 0.1-unit payload without changing any other device's routing.
         if (TC_BIKE) {
-            tcPendingResistance = requestResistance;
+            if (tcAck.blocked())
+                return;
+            requestResistance = qBound<resistance_t>(1, requestResistance, 41);
             QByteArray write = encodeStandardResistanceLevel(requestResistance);
             writeCharacteristic(reinterpret_cast<uint8_t *>(write.data()), write.size(),
-                                QStringLiteral("forceResistance ") + QString::number(requestResistance));
+                                QStringLiteral("forceResistance ") + QString::number(requestResistance), false, true);
         } else if(JFBK5_0 || DIRETO_XR || YPBM || FIT_BK || ZIPRO_RAVE || SPEEDRACEX || MRK_S28 || USDC_D700 || FS_YK || TUNTURI_E50_168 || VIFHTR ||
            INCONDI_S150I || FS_SB_RCR || HS_5000L || DRUMFIT ||
            uses16BitResistanceForDevice(bluetoothDevice.name()) || isMerachS29C(bluetoothDevice.name()) ||
@@ -1157,6 +1189,7 @@ void ftmsbike::update() {
             const qint64 powerAge = m_rawWatt.lastChanged().msecsTo(now);
             const qint64 resistanceAge = Resistance.valueChanged().msecsTo(now);
             _ergTable.setCollectingEnabled(
+                (tcAck.canLearn() || (native_resistance_received && !tcAck.waiting() && !tcAck.blocked())) &&
                 tcPowerSampleValid && powerAge >= 0 && powerAge <= 2000 &&
                 !isPaused() && Cadence.value() > 0 && m_watt.value() > 0 &&
                 Resistance.value() >= 1 && Resistance.value() <= max_resistance &&
@@ -1765,12 +1798,26 @@ void ftmsbike::handleNotification(const QBluetoothUuid &uuid, const QByteArray &
             uuid == QBluetoothUuid((quint16)0x2ace))
             return;
     }
+    if (TC_BIKE && sender() == gattFTMSService &&
+        isMatchingFtmsControlResponse(uuid, newValue, FTMS_SET_TARGET_RESISTANCE_LEVEL)) {
+        if (tcAck.blocked()) {
+            tcAck.finish(false); // Drain only. Do not complete a subsequent unrelated write.
+            return;
+        }
+        if (tcAck.waiting() && isWriting && currentWriteWaitingForResponse && sender() == currentWriteService) {
+            const int accepted = tcAck.finish((uint8_t)newValue.at(2) == FTMS_SUCCESS);
+            if (accepted > 0 && !native_resistance_received) {
+                Resistance = accepted;
+                emit resistanceRead(Resistance.value());
+            }
+        }
+    }
     if (isWriting && currentWriteWaitingForResponse && sender() == currentWriteService) {
         // Only an ACK for the queued opcode can advance the Matrix control-point
         // queue. Unrelated notifications, or late ACKs, must not release it.
         const bool domyosRecoveryAck = domyosRecoveringControl && writeBuffer && !writeBuffer->isEmpty() &&
             static_cast<uint8_t>(writeBuffer->at(0)) == FTMS_REQUEST_CONTROL;
-        if ((!uses16BitResistanceForDevice(bluetoothDevice.name()) && !domyosRecoveryAck) ||
+        if ((!tcAck.waiting() && !uses16BitResistanceForDevice(bluetoothDevice.name()) && !domyosRecoveryAck) ||
             (writeBuffer && !writeBuffer->isEmpty() &&
              isMatchingFtmsControlResponse(uuid, newValue,
                                            (uint8_t)writeBuffer->at(0)))) {
@@ -1922,16 +1969,6 @@ void ftmsbike::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
             } else if (resultCode == FTMS_SUCCESS) {
                 domyosResistanceRetryAfter = now;
             }
-        }
-
-        if (TC_BIKE && responseCode == FTMS_RESPONSE_CODE &&
-            requestCode == FTMS_SET_TARGET_RESISTANCE_LEVEL && !native_resistance_received) {
-            if (resultCode == FTMS_SUCCESS && tcPendingResistance >= 1) {
-                Resistance = tcPendingResistance;
-                emit resistanceRead(Resistance.value());
-                qDebug() << "TC FTMS acknowledged resistance:" << tcPendingResistance;
-            }
-            tcPendingResistance = -1;
         }
 
         if (bluetoothDevice.name().toUpper().startsWith("ICONSOLE+") &&
@@ -3511,6 +3548,14 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        if (TC_BIKE) {
+            TC_BIKE = false;
+            max_resistance = 100;
+            resistance_lvl_mode = false;
+            ergModeSupported = true;
+            _ergTable.setCollectingEnabled(true);
+        }
+        tcAck = TcResistanceAck();
         JOROTO_JH30PRO = device.name().startsWith(QStringLiteral("JOROTO-JH30PRO"), Qt::CaseInsensitive);
         domyosGearBaselineValid = false;
         domyosAppSessionConnected = false;
@@ -3542,7 +3587,9 @@ void ftmsbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             qDebug() << QStringLiteral("DU30 found");
             max_resistance = 32;
             DU30_bike = true;
-        } else if (device.name().startsWith(QStringLiteral("TC"), Qt::CaseInsensitive)) {
+        } else if (useTcResistance(device.name(),
+                       settings.value(QZSettings::force_resistance_instead_inclination,
+                                      QZSettings::default_force_resistance_instead_inclination).toBool())) {
             qDebug() << QStringLiteral("TC-prefix FTMS bike found - using acknowledged resistance for software ERG");
             TC_BIKE = true;
             tcPowerSampleValid = false;
@@ -3903,6 +3950,18 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
         lastPacketFromFTMS.clear();
+        if (TC_BIKE) {
+            writeTimeoutTimer->stop();
+            writeQueue.clear();
+            currentWriteService = nullptr;
+            currentWriteWaitingForResponse = isWriting = false;
+            tcAck = TcResistanceAck();
+            tcFtmsOverlay = TcFtmsOverlay();
+            native_resistance_received = false;
+            tcPowerSampleValid = false;
+            _ergTable.setCollectingEnabled(false);
+            requestResistance = -1;
+        }
         if (toputureFitShowMode)
             resetToputureFitShow();
         if (domyosKnobEnabled()) {

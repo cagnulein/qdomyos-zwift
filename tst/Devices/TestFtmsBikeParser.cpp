@@ -1420,3 +1420,96 @@ TEST(ErgTableCollectionTest, DisabledCollectionPreservesEmptyTableAndCanResume) 
         table.collectData(75, 90, 18, true);
     EXPECT_EQ(90, table.estimateWattage(75, 18));
 }
+
+TEST(TcControlTest, OptInOnTcPrefixOnly) {
+    EXPECT_TRUE(ftmsbike::useTcResistance(QStringLiteral("tc174"), true));
+    EXPECT_TRUE(ftmsbike::useTcResistance(QStringLiteral("TC 174"), true));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("TC174"), false));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("MX-RB 4D41"), true));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("OTHER TC174"), true));
+}
+
+TEST(TcControlTest, OnlyDispatchedCommandsAreAcknowledged) {
+    TcResistanceAck ack;
+    EXPECT_FALSE(ack.canLearn());
+    ack.sent(4);
+    EXPECT_FALSE(ack.canLearn());
+    // A queued or refused B must not overwrite A.
+    EXPECT_FALSE(ack.sent(8));
+    EXPECT_EQ(4, ack.finish(true));
+    EXPECT_TRUE(ack.canLearn());
+    EXPECT_TRUE(ack.sent(8));
+    EXPECT_EQ(-1, ack.finish(false));
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_EQ(-1, ack.finish(true));
+}
+
+TEST(TcControlTest, LateReplyCannotConfirmNewTarget) {
+    TcResistanceAck ack;
+    ack.sent(4);
+    ack.timeout();
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_FALSE(ack.sent(8));
+    EXPECT_EQ(-1, ack.finish(true));
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_TRUE(ack.sent(8));
+    EXPECT_EQ(8, ack.finish(true));
+    ack = TcResistanceAck();
+    EXPECT_FALSE(ack.waiting());
+    EXPECT_FALSE(ack.canLearn());
+}
+
+TEST(TcFtmsOverlayTest, StableIncreaseRecoversAfterTwoSuspectFrames) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(80, 80, 5, 0));
+    EXPECT_FALSE(filter.acceptPower(220, 90, 7, 0));
+    EXPECT_FALSE(filter.acceptPower(215, 91, 7, 0));
+    for (int i = 0; i < 28; ++i)
+        EXPECT_TRUE(filter.acceptPower(220, 90, 7, 0));
+}
+
+TEST(TcFtmsOverlayTest, PauseBreaksCandidateSequenceAndSprintCanExceedOneKilowatt) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(180, 90, 8, 0));
+    EXPECT_FALSE(filter.acceptPower(1100, 115, 18, 0));
+    EXPECT_TRUE(filter.acceptPower(0, 0, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(1100, 115, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(1080, 116, 18, 0));
+    EXPECT_TRUE(filter.acceptPower(1120, 117, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(6900, 117, 18, 0));
+}
+
+TEST(TcControlTest, SerializesOverlappingRequestsFromErgTrace) {
+    // Relative milliseconds, TC174: second write requested 2 ms before first reply.
+    TcResistanceAck ack;
+    int queued = -1;
+    struct Event { int ms; int target; };
+    const Event trace[] = {{0, 1}, {121, 1}, {123, -1}, {212, -1}};
+    int replies = 0;
+    for (const auto &event : trace) {
+        SCOPED_TRACE(event.ms);
+        if (event.target > 0) {
+            if (!ack.sent(event.target))
+                queued = event.target;
+        } else {
+            EXPECT_EQ(1, ack.finish(true));
+            ++replies;
+            if (queued > 0) {
+                EXPECT_TRUE(ack.sent(queued));
+                queued = -1;
+            }
+        }
+    }
+    EXPECT_EQ(2, replies);
+    EXPECT_TRUE(ack.canLearn());
+}
+
+TEST(TcFtmsOverlayTest, RejectsSingleSpikeAndRepeatedHighPowerAtLowCadence) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(80, 80, 5, 0));
+    EXPECT_FALSE(filter.acceptPower(220, 90, 7, 0));
+    EXPECT_TRUE(filter.acceptPower(81, 80, 5, 0));
+    for (int i = 0; i < 10; ++i)
+        EXPECT_FALSE(filter.acceptPower(1346, 73, 7, 0));
+    EXPECT_TRUE(filter.acceptPower(82, 81, 5, 0));
+}
