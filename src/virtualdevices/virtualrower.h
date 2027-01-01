@@ -33,7 +33,33 @@ class virtualrower : public virtualdevice {
     Q_OBJECT
   public:
     virtualrower(bluetoothdevice *t, bool noWriteResistance = false, bool noHeartService = false);
+    ~virtualrower() override;
     bool connected() override;
+    // PM5 counts only while the rowing data is sent: with virtual_device_onlyheart on, the saved
+    // virtual_device_rower_pm5 stays as it is and is not used
+    static bool pm5ModeInUse();
+    // What a scan finds: the name and the services (on Android, the method of BleAdvertiser.java)
+    static QLowEnergyAdvertisingData advertisement(bool pm5Mode, bool heartOnly, bool echelon, bool heartService,
+                                                   const QString &echelonName);
+    static const char *androidAdvertisingMethod(bool pm5Mode);
+    class FtmsDistance {
+      public:
+        QByteArray field(bluetoothdevice &device);
+
+      private:
+        bool initialized = false;
+        double lastRawKm = 0.0;
+        double totalKm = 0.0;
+    };
+    class FtmsStrokeCount {
+      public:
+        QByteArray field(metric strokes, uint32_t fallback);
+
+      private:
+        bool initialized = false;
+        double lastRaw = 0.0;
+        double total = 0.0;
+    };
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
 
   private:
@@ -63,6 +89,8 @@ class virtualrower : public virtualdevice {
     QTimer rowerTimer;
     bluetoothdevice *Rower;
 
+    FtmsDistance ftmsDistance;
+    FtmsStrokeCount ftmsStrokeCount;
     bool pm5Mode = false;
     double virtualRowerCadenceGain = 1.0;
     double virtualRowerCadenceOffset = 0.0;

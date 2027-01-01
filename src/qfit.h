@@ -11,6 +11,7 @@
 
 #define QFIT_PROCESS_NONE 0
 #define QFIT_PROCESS_DISTANCENOISE 1
+#define QFIT_PROCESS_SESSION_DISTANCE 2
 
 class qfit : public QObject {
     Q_OBJECT

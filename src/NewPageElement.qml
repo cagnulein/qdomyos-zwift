@@ -5,6 +5,8 @@ ColumnLayout {
     id: rootElement
     property bool isOpen: false
     property string title: ""
+    // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
+    property string iconName: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
@@ -38,6 +40,7 @@ ColumnLayout {
             title: rootElement.title
             isOpen: rootElement.isOpen
             nested: rootElement.nested
+            iconName: rootElement.iconName
             chevron: "chevron_right"
             onClicked: stackView.push(rootElement.accordionContent, { settings: rootElement.pageSettings })
         }
@@ -49,7 +52,7 @@ ColumnLayout {
         color: "red"
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true;
-        height: window.textScale !== 1 ? Math.max(48, accordionText.y + accordionText.height + 13) : 48
+        height: Math.max(48, accordionText.y + accordionText.height + 13)
         Layout.preferredHeight: height
 
         Accessible.role: Accessible.Button 
@@ -73,9 +76,11 @@ ColumnLayout {
             color: "#FFFFFF"
             font: window.headerFont
             text: rootElement.title
-            // A bigger text can run under the arrow: a long title wraps, and the header grows
-            width: window.textScale !== 1 ? indicatImg.x - x - 8 : implicitWidth
-            wrapMode: window.labelWrap
+            // A long title wraps before the arrow at any text size, and the header grows
+            width: indicatImg.x - x - 8
+            wrapMode: Text.Wrap
+            // Beside the dot in every language: Arabic and Hebrew would go to the arrow
+            horizontalAlignment: Text.AlignLeft
         }
         Text {
             // The arrow grew down from the top of its box and sat below the title: it is centred

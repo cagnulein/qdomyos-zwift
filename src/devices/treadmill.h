@@ -1,7 +1,9 @@
 #ifndef TREADMILL_H
 #define TREADMILL_H
 #include "devices/bluetoothdevice.h"
+#include "treadmillcalories.h"
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include "treadmillErgTable.h"
 #include "runnclosedloopcontroller.h"
@@ -25,6 +27,8 @@ class treadmill : public bluetoothdevice {
     virtual double minStepSpeed();
     VirtualTreadmillControl virtualTreadmillControl() const override;
     virtual bool canStartStop() { return true; }
+    // Queue an external Stop/Pause through the driver's normal stop path.
+    bool requestFtmsStop(bool pause);
     // Called when the UI ignores Stop because recording is already stopped or idle.
     virtual void stopWhenIdle() {}
     metric currentStrideLength() { return InstantaneousStrideLengthCM; }
@@ -33,8 +37,23 @@ class treadmill : public bluetoothdevice {
     metric currentStepCount() { return StepCount; }
     virtual uint16_t watts(double weight);
     static uint16_t wattsCalc(double weight, double speed, double inclination);
+    static double uphillSpeedAtEqualPower(double speedKmh, double gradePercent);
+    bool consumeVirtualGrade(double gradePercent);
+    double virtualSpeedKmh();
+    void clearVirtualGrade() { virtualGradeAge.invalidate(); }
+
+    // Energy model for walking and running on a treadmill (see treadmill.cpp for sources).
+    // Returns kcal/min including resting metabolism; speed km/h, incline %, weight kg,
+    // height cm, restingKcalPerDay from Mifflin-St Jeor. *running tells which gait was used.
+    static double kcalPerMinute(double speedKmh, double inclinePct, double weightKg, double heightCm,
+                                double restingKcalPerDay, bool *running = nullptr);
+    // Speed (km/h) where people switch from walking to running, from leg length (height).
+    static double walkRunTransitionKmh(double heightCm);
+    metric calories() override;
+    metric totalCalories() override;
     BLUETOOTH_TYPE deviceType() override;
     void clearStats() override;
+    QMap<QString, metric::State> workoutState() override;
     void setLap() override;
     void setPaused(bool p) override;
     double lastRawSpeedRequested() {
@@ -48,9 +67,11 @@ class treadmill : public bluetoothdevice {
     virtual bool autoPauseWhenSpeedIsZero();
     virtual bool autoStartWhenSpeedIsGreaterThenZero();
     static double treadmillInclinationOverride(double Inclination);
-    static double treadmillInclinationOverrideReverse(double Inclination);
+    static double treadmillInclinationOverrideReverse(double Inclination, double maxInclination = 15.0);
     bool cadenceFromAppleWatch();
     double calculateCadenceFromSpeed(double speed);
+    static double stepCountIncrement(double speed, double cadence, qint64 elapsedMs, double stepGain,
+                                     bool cadenceAlreadyInStepsPerMinute = false);
     virtual bool canHandleSpeedChange() { return true; }
     virtual bool canHandleInclineChange() { return true; }
     double runningStressScore();
@@ -71,6 +92,27 @@ class treadmill : public bluetoothdevice {
     void instantaneousStrideLengthSensor(double length) override;
     void groundContactSensor(double groundContact) override;
     void verticalOscillationSensor(double verticalOscillation) override;
+
+  public:
+    // Whether the watts are measured rather than estimated: an external power sensor, or the
+    // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
+    virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
+
+  protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
+    void workoutResumed(const QMap<QString, metric::State> &state) override;
+
+    // Set by a driver when the console reports the calories: the energy model then leaves them
+    // as they are
+    bool caloriesFromConsole = false;
+
+  private:
+    double virtualGradePercent = 0.0;
+    QElapsedTimer virtualGradeAge;
+    bool caloriesModelEnabled();
+    void accumulateCalories(double deltaTime, bool clockRunning);
+    TreadmillCalories m_calories;
+    metric modelKCal;
 
   signals:
     void tapeStarted();
@@ -108,6 +150,8 @@ class treadmill : public bluetoothdevice {
     bool callingFromFollowPower = false;  // Flag to track if change comes from followPowerBySpeed
     double targetWatts = -1;              // Target watts to maintain during power following
     double m_followPowerLastInclination = 0;
+    // the last power of the sensor was used up by the inclination added to it
+    bool m_sensorPowerLostOnDecline = false;
     double m_followPowerLastSpeedWhenTargetSet = -1;
     QDateTime m_followPowerSuppressedUntil;
 
@@ -115,7 +159,7 @@ class treadmill : public bluetoothdevice {
     void parseInclination(double speed);
     void parseCadence(double cadence);
     bool areInclinationSettingsDefault();
-    void evaluateStepCount();
+    void evaluateStepCount(bool cadenceAlreadyInStepsPerMinute = false);
 
   private:
     bool simulateInclinationWithSpeed();

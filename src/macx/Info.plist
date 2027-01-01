@@ -19,6 +19,12 @@
     <string>1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+	<!-- The web pages of QZ come from its own server, http://localhost; a login returns to http://127.0.0.1 -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Our app uses bluetooth to find, connect and transfer data between the treadmill/bike and 3rd app like Zwift. The connection is always required.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>

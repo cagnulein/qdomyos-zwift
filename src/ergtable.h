@@ -8,6 +8,7 @@
 #include <QDateTime>
 #include <QMap>
 #include <algorithm>
+#include "qzclock.h"
 #include "qzsettings.h"
 
 struct ergDataPoint {
@@ -95,7 +96,7 @@ class ergTable : public QObject {
         wattageData.clear();
         consolidatedData.clear();
         lastResistanceValue = 0xFFFF;
-        lastResistanceTime = QDateTime::currentDateTime();
+        lastResistanceTime = QZClock::currentDateTime();
 
         // Clear the settings completely
         QSettings settings;
@@ -111,11 +112,11 @@ class ergTable : public QObject {
             return;
         if (resistance != lastResistanceValue) {
             qDebug() << "resistance changed";
-            lastResistanceTime = QDateTime::currentDateTime();
+            lastResistanceTime = QZClock::currentDateTime();
             lastResistanceValue = resistance;
         }
 
-        if (lastResistanceTime.msecsTo(QDateTime::currentDateTime()) < 1000 && !ignoreResistanceTiming) {
+        if (lastResistanceTime.msecsTo(QZClock::currentDateTime()) < 1000 && !ignoreResistanceTiming) {
             qDebug() << "skipping collecting data due to resistance changing too fast";
             return;
         }
@@ -279,7 +280,7 @@ class ergTable : public QObject {
     QList<ergDataPoint> consolidatedData;
     uint16_t lastResistanceValue = 0xFFFF;
     uint16_t cadenceResistanceBandStep = 0;
-    QDateTime lastResistanceTime = QDateTime::currentDateTime();
+    QDateTime lastResistanceTime = QZClock::currentDateTime();
 
     void updateDataTable(const CadenceResistancePair& pair) {
         uint16_t medianWattage = wattageData[pair].getMedian();

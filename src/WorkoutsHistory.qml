@@ -28,6 +28,9 @@ Page {
     // a pending offer to recover the workouts of a previous install is made here
     Component.onCompleted: rootItem.historyPageOpened()
 
+    // Names of months and days in the language of the app, which may differ from the one of the system
+    readonly property var dateLocale: Qt.locale(rootItem.dateLocaleName)
+
     // Helper function to wrap text with emoji font only on Android. Android shows an emoji
     // only with the downloaded font, so until it is there the emoji is left out
     function wrapEmoji(emoji) {
@@ -189,7 +192,7 @@ Page {
                                             ? new Date(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate())
                                             : d0
                                     var f = d.getFullYear() === new Date().getFullYear() ? "ddd, d MMM" : "ddd, d MMM yyyy"
-                                    return d.toLocaleDateString(Qt.locale(), f)
+                                    return d.toLocaleDateString(workoutHistoryPage.dateLocale, f)
                                 }
                                 // chips: fontLabel (notes/modern-ui-style-guide.md)
                                 font.pixelSize: window.ui.fontLabel
@@ -405,7 +408,7 @@ Page {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: workoutModel && workoutModel.isDateFiltered ?
-                          qsTr("Filtered: %1").arg(workoutModel.filteredDate.toLocaleDateString()) : ""
+                          qsTr("Filtered: %1").arg(workoutModel.filteredDate.toLocaleDateString(workoutHistoryPage.dateLocale)) : ""
                     font.pixelSize: window.fontPx(12)
                     color: "#666666"
                     elide: Text.ElideRight
@@ -630,6 +633,7 @@ Page {
                     // Show confirmation dialog
                     confirmDialog.workoutId = model.id
                     confirmDialog.workoutTitle = model.title
+                    confirmDialog.swipeItem = swipeDelegate
                     confirmDialog.open()
                 }
 
@@ -637,14 +641,27 @@ Page {
                 readonly property Item cardItem: rowCard
                 readonly property string workoutDate: date
 
-                // Card-like container
-                Rectangle {
+                // The margins of the card. Modern look: the page margin of the header, so the column
+                // has one edge
+                topPadding: workoutHistoryPage.modern ? 4 : 8
+                bottomPadding: workoutHistoryPage.modern ? 4 : 8
+                leftPadding: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+                rightPadding: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+
+                // The background covers swipe.right when the row is closed (Qt does not hide it). Qt 5.15.0
+                // does not resize the background while the row is swiped open either: after a rotation
+                // with the delete dialog up, the strip showed at the side of the closed row (QTBUG-85770)
+                background.width: swipeDelegate.width
+
+                // Card-like container. It is the contentItem: a swipe moves only the contentItem and
+                // the background, so a plain child stayed in place and covered swipe.right with the
+                // Delete label. Placed by the paddings above, not by horizontal anchors, which keep it
+                // from moving (QTBUG-55040).
+                contentItem: Rectangle {
                     id: rowCard
-                    anchors.fill: parent
-                    anchors.margins: workoutHistoryPage.modern ? 4 : 8
-                    // Modern look: the page margin of the header, so the column has one edge
-                    anchors.leftMargin: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
-                    anchors.rightMargin: workoutHistoryPage.modern ? Math.max(16, window.contentSideMargin) : window.contentSideMargin
+                    // Qt 5.15.0 does not resize the contentItem horizontally while the row is swiped
+                    // open (the delete dialog is up): keep the width on a rotation (QTBUG-85770, 5.15.3)
+                    width: swipeDelegate.availableWidth
                     radius: workoutHistoryPage.modern ? 16 : 10
                     // Modern look: the workout of the open long press card is tinted with the accent
                     color: !workoutHistoryPage.modern ? "white"
@@ -984,14 +1001,14 @@ Page {
 
                     // Emit signal with file URL for chart preview - same pattern as profiles.qml
                     console.log("Emitting fitfile_preview_clicked with path:", details.filePath)
-                    // Convert to URL like profiles.qml does with FolderListModel
-                    var fileUrl = "file://" + details.filePath
+                    // "file://" + path is not a valid URL on Windows
+                    var fileUrl = rootItem.localFileUrl(details.filePath)
                     console.log("Converted to URL:", fileUrl)
                     workoutHistoryPage.fitfile_preview_clicked(fileUrl)
 
                     // Push the ChartJsTest view
                     // the file goes along for the Share button of the toolbar
-                    stackView.push("PreviewChart.qml", { fitFilePath: details.filePath })
+                    window.openWebPage(stackView, "PreviewChart.qml", { fitFilePath: details.filePath })
                 }
 
                 onPressAndHold: {
@@ -1032,6 +1049,16 @@ Page {
             text: qsTr("Import from QZ Folder...")
             onTriggered: rootItem.importFitFolder()
         }
+    }
+
+    // Modern look: both menus are placed once, when they open, by the button or by the pressed
+    // workout. A rotation (or a split screen) moves those, and an open menu stayed at its old
+    // place, off the page: it closes, as a menu of the system does
+    onWidthChanged: closeModernMenus()
+    onHeightChanged: closeModernMenus()
+    function closeModernMenus() {
+        modernImportMenu.close()
+        modernUploadMenu.close()
     }
 
     // Modern look: the same two items in a Material 3 menu under the button (UiMenuBackground,
@@ -1145,6 +1172,13 @@ Page {
 
         onClosed: row = null
 
+        // Both given, not from the content: the size Qt gives a popup is an old one when openFor()
+        // reads it - without the title at the first opening, cut to the window after a rotation.
+        // Never higher than the page: the items scroll then
+        width: itemWidth + leftPadding + rightPadding
+        height: Math.min(uploadMenuColumn.implicitHeight + topPadding + bottomPadding,
+                         workoutHistoryPage.height - 16)
+
         // White as the workout cards: a grey card on the scrim reads as a disabled block
         background: UiFrame {
             radius: 20
@@ -1240,10 +1274,13 @@ Page {
                 list.push({ label: qsTr("Upload to Intervals.icu"), icon: "upload_file", action: "intervals" })
             if (Qt.platform.os === "ios" && workoutModel && workoutModel.canWriteAppleHealth(uploadMenu.workoutId))
                 list.push({ label: qsTr("Upload to Apple Health"), icon: "upload_file", action: "health" })
+            if (rootItem && rootItem.workoutReplayAvailable())
+                list.push({ label: qsTr("Replay Workout"), icon: "play_arrow", action: "replay" })
             items = list
             // the Column lays out the new rows only on the next frame: do it now,
             // so the placement uses the height of this list, not the previous one
-            contentItem.forceLayout()
+            uploadMenuColumn.forceLayout()
+            uploadMenuFlick.contentY = 0
         }
 
         function run(action) {
@@ -1258,101 +1295,116 @@ Page {
                 rootItem.uploadHistoricalWorkoutToIntervalsICU(uploadMenu.filePath)
             else if (action === "health")
                 workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
+            else if (action === "replay")
+                rootItem.startWorkoutReplay(uploadMenu.filePath)
         }
 
-        contentItem: Column {
-            width: modernUploadMenu.itemWidth
+        contentItem: Flickable {
+            id: uploadMenuFlick
+            contentWidth: width
+            contentHeight: uploadMenuColumn.implicitHeight
+            // a menu that fits does not move under the finger
+            interactive: contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            // the bar stays to show there is more below
+            ScrollIndicator.vertical: ScrollIndicator { active: uploadMenuFlick.contentHeight > uploadMenuFlick.height }
 
-            // which workout the actions are for
-            Text {
-                width: parent.width
-                leftPadding: 12
-                rightPadding: 12
-                topPadding: 6
-                bottomPadding: 8
-                // the date tells apart the many workouts of the same name ("1 minutes Run")
-                text: modernUploadMenu.subtitle !== "" ? uploadMenu.workoutTitle + "  ·  " + modernUploadMenu.subtitle
-                                                       : uploadMenu.workoutTitle
-                font.pixelSize: window.ui.fontLabel
-                font.weight: Font.DemiBold
-                color: window.ui.textMuted
-                elide: Text.ElideRight
-                Accessible.role: Accessible.Heading
-                Accessible.name: text
-            }
+            Column {
+                id: uploadMenuColumn
+                width: modernUploadMenu.itemWidth
 
-            Repeater {
-                model: modernUploadMenu.items
-                delegate: AbstractButton {
-                    id: modernUploadItem
-                    width: modernUploadMenu.itemWidth
-                    height: 48
-                    Accessible.role: Accessible.MenuItem
-                    Accessible.name: modelData.label
-                    Accessible.onPressAction: modernUploadMenu.run(modelData.action)
-                    background: Rectangle {
-                        // a menu item pressed: radius 12, the state layer of the text colour (10 %)
-                        radius: 12
-                        color: modernUploadItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
-                    }
-                    contentItem: Item {
-                        // the share icon is not in the icon font: drawn as the one of the toolbar,
-                        // at the pixel density of the screen and scaled down into a 20 x 20 box
-                        Item {
-                            visible: modelData.icon === "share"
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 20
-                            height: 20
-                            Canvas {
-                                property color color: window.ui.textMain
-                                anchors.centerIn: parent
-                                width: 20 * Screen.devicePixelRatio
-                                height: 20 * Screen.devicePixelRatio
-                                scale: 1 / Screen.devicePixelRatio
-                                onColorChanged: requestPaint()
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.scale(width / 24, height / 24)
-                                    ctx.strokeStyle = color
-                                    ctx.fillStyle = color
-                                    ctx.lineWidth = 1.6
-                                    ctx.beginPath()
-                                    ctx.moveTo(18, 5)
-                                    ctx.lineTo(6, 12)
-                                    ctx.lineTo(18, 19)
-                                    ctx.stroke()
-                                    var dots = [[18, 5], [6, 12], [18, 19]]
-                                    for (var i = 0; i < dots.length; i++) {
+                // which workout the actions are for
+                Text {
+                    width: parent.width
+                    leftPadding: 12
+                    rightPadding: 12
+                    topPadding: 6
+                    bottomPadding: 8
+                    // the date tells apart the many workouts of the same name ("1 minutes Run")
+                    text: modernUploadMenu.subtitle !== "" ? uploadMenu.workoutTitle + "  ·  " + modernUploadMenu.subtitle
+                                                           : uploadMenu.workoutTitle
+                    font.pixelSize: window.ui.fontLabel
+                    font.weight: Font.DemiBold
+                    color: window.ui.textMuted
+                    elide: Text.ElideRight
+                    Accessible.role: Accessible.Heading
+                    Accessible.name: text
+                }
+
+                Repeater {
+                    model: modernUploadMenu.items
+                    delegate: AbstractButton {
+                        id: modernUploadItem
+                        width: modernUploadMenu.itemWidth
+                        height: 48
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: modelData.label
+                        Accessible.onPressAction: modernUploadMenu.run(modelData.action)
+                        background: Rectangle {
+                            // a menu item pressed: radius 12, the state layer of the text colour (10 %)
+                            radius: 12
+                            color: modernUploadItem.down ? window.ui.alpha(window.ui.textMain, 0.10) : "transparent"
+                        }
+                        contentItem: Item {
+                            // the share icon is not in the icon font: drawn as the one of the toolbar,
+                            // at the pixel density of the screen and scaled down into a 20 x 20 box
+                            Item {
+                                visible: modelData.icon === "share"
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                Canvas {
+                                    property color color: window.ui.textMain
+                                    anchors.centerIn: parent
+                                    width: 20 * Screen.devicePixelRatio
+                                    height: 20 * Screen.devicePixelRatio
+                                    scale: 1 / Screen.devicePixelRatio
+                                    onColorChanged: requestPaint()
+                                    onPaint: {
+                                        var ctx = getContext("2d")
+                                        ctx.reset()
+                                        ctx.scale(width / 24, height / 24)
+                                        ctx.strokeStyle = color
+                                        ctx.fillStyle = color
+                                        ctx.lineWidth = 1.6
                                         ctx.beginPath()
-                                        ctx.arc(dots[i][0], dots[i][1], 3, 0, 2 * Math.PI)
-                                        ctx.fill()
+                                        ctx.moveTo(18, 5)
+                                        ctx.lineTo(6, 12)
+                                        ctx.lineTo(18, 19)
+                                        ctx.stroke()
+                                        var dots = [[18, 5], [6, 12], [18, 19]]
+                                        for (var i = 0; i < dots.length; i++) {
+                                            ctx.beginPath()
+                                            ctx.arc(dots[i][0], dots[i][1], 3, 0, 2 * Math.PI)
+                                            ctx.fill()
+                                        }
                                     }
                                 }
                             }
+                            UiIcon {
+                                visible: modelData.icon !== "share"
+                                x: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                name: modelData.icon
+                                color: window.ui.textMain
+                            }
+                            Text {
+                                x: 44
+                                width: parent.width - x - 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.label
+                                font.pixelSize: window.ui.fontBody
+                                color: window.ui.textMain
+                                elide: Text.ElideRight
+                                Accessible.ignored: true
+                            }
                         }
-                        UiIcon {
-                            visible: modelData.icon !== "share"
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 20
-                            height: 20
-                            name: modelData.icon
-                            color: window.ui.textMain
-                        }
-                        Text {
-                            x: 44
-                            width: parent.width - x - 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.label
-                            font.pixelSize: window.ui.fontBody
-                            color: window.ui.textMain
-                            elide: Text.ElideRight
-                            Accessible.ignored: true
-                        }
+                        onClicked: modernUploadMenu.run(modelData.action)
                     }
-                    onClicked: modernUploadMenu.run(modelData.action)
                 }
             }
         }
@@ -1438,6 +1490,15 @@ Page {
             height: visible ? implicitHeight : 0
             onTriggered: workoutModel.uploadWorkoutToAppleHealth(uploadMenu.workoutId)
         }
+
+        MenuItem {
+            Accessible.onPressAction: triggered()
+            Accessible.name: text
+            text: qsTr("Replay Workout")
+            visible: rootItem && rootItem.workoutReplayAvailable()
+            height: visible ? implicitHeight : 0
+            onTriggered: rootItem.startWorkoutReplay(uploadMenu.filePath)
+        }
     }
 
     // Confirmation Dialog
@@ -1464,12 +1525,17 @@ Page {
             text: qsTr("Are you sure you want to delete '%1'?").arg(confirmDialog.workoutTitle)
         }
 
-        onAccepted: {
-            workoutModel.deleteWorkout(confirmDialog.workoutId)
-            swipeDelegate.swipe.close()
-        }
-        onRejected: {
-            swipeDelegate.swipe.close()
+        // the swiped row: the id swipeDelegate lives in the delegate and is not seen from here (the close
+        // gave a ReferenceError, and the row stayed open after Cancel)
+        property var swipeItem: null
+
+        onAccepted: workoutModel.deleteWorkout(confirmDialog.workoutId)
+        // any way out (OK, Cancel, the back key, a tap outside) closes the swiped row again, as in the
+        // modern dialog below
+        onClosed: {
+            if (swipeItem)
+                swipeItem.swipe.close()
+            swipeItem = null
         }
     }
 
@@ -1823,10 +1889,8 @@ Page {
                 
                 Text {
                     Layout.fillWidth: true
-                    // Modern: the standalone month name of the locale (nominative, capitalised)
-                    text: workoutHistoryPage.modern
-                          ? workoutHistoryPage.monthTitle(calendar.selectedDate)
-                          : calendar.selectedDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                    // The standalone month name of the locale (nominative, capitalised)
+                    text: workoutHistoryPage.monthTitle(calendar.selectedDate)
                     font.pixelSize: workoutHistoryPage.modern ? window.ui.fontTitle : window.fontPx(18)
                     // Modern look: with a bigger text size a long month may not fit between the
                     // buttons; it then shrinks to the width, down to the caption size. The item
@@ -1957,7 +2021,7 @@ Page {
                         // A day is a rectangle with a MouseArea: a screen reader sees it only as a button
                         // with a name and a press action; days of the other months do nothing on a tap
                         Accessible.role: Accessible.Button
-                        Accessible.name: dayDate.toLocaleDateString(Qt.locale(), Locale.LongFormat) + (hasWorkout ? ", " + qsTr("has a workout") : "")
+                        Accessible.name: dayDate.toLocaleDateString(workoutHistoryPage.dateLocale, Locale.LongFormat) + (hasWorkout ? ", " + qsTr("has a workout") : "")
                         Accessible.ignored: !isCurrentMonth
                         Accessible.onPressAction: selectDay()
 
@@ -2059,7 +2123,8 @@ Page {
 
     // JavaScript functions for calendar
 
-    // First day of the week (0 = Sunday, as Date.getDay()): the locale's in the modern look
+    // First day of the week (0 = Sunday, as Date.getDay()): the one of the system locale in the modern look,
+    // it depends on the region and not on the language
     function weekStart() {
         return workoutHistoryPage.modern ? Qt.locale().firstDayOfWeek % 7 : 0
     }
@@ -2067,12 +2132,12 @@ Page {
     function weekDayNames() {
         var names = []
         for (var i = 0; i < 7; i++)
-            names.push(Qt.locale().dayName((weekStart() + i) % 7, Locale.ShortFormat))
+            names.push(dateLocale.dayName((weekStart() + i) % 7, Locale.ShortFormat))
         return names
     }
 
     function monthTitle(date) {
-        var name = Qt.locale().standaloneMonthName(date.getMonth(), Locale.LongFormat)
+        var name = dateLocale.standaloneMonthName(date.getMonth(), Locale.LongFormat)
         return name.charAt(0).toUpperCase() + name.slice(1) + " " + date.getFullYear()
     }
 

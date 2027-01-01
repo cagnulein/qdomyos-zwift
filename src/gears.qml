@@ -3,8 +3,13 @@ import QtQml 2.15
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
+import "GearTableRules.js" as GearTableRules
 
 ScrollView {
+    // Modern look: the rows Body Large, the role of a settings row (window.ui.rowFont)
+    font: window.ui.modern ? window.ui.rowFont : window.font
+    // Buttons and lists of this page take Label Large (window.ui.onTypeScalePage)
+    readonly property bool typeScalePage: true
     contentWidth: -1
     // The column with its margins, which are not in its implicit height
     contentHeight: chainringColumn.implicitHeight + 2 * chainringColumn.anchors.margins
@@ -26,6 +31,14 @@ ScrollView {
     property string selectedWheelSize: settings.gear_wheel_size
     property real selectedCircumference: settings.gear_circumference
     property bool inited: false
+    // Modern look: the table gear by gear, the wheel size and the protocol are shown
+    property bool advancedOpen: false
+
+    // A search result opens this page at its setting (settings.qml jumpToSetting): not into a closed part
+    function showSetting(key) {
+        if (key !== "gear_crankset_size" && key !== "gear_cog_size")
+            advancedOpen = true
+    }
 
     property int initialWheelSizeIndex: {
           // Trova l'indice corretto basato sul valore salvato
@@ -249,8 +262,8 @@ ScrollView {
         }
     }
 
-    // Initial gear data
-    property var gearRows: [
+    // The table of a new installation
+    readonly property var standardGears: [
         { gear: 1, crankset: 38, cog: 44, active: true },
         { gear: 2, crankset: 38, cog: 38, active: true },
         { gear: 3, crankset: 38, cog: 32, active: true },
@@ -264,6 +277,12 @@ ScrollView {
         { gear: 11, crankset: 38, cog: 11, active: true },
         { gear: 12, crankset: 38, cog: 10, active: true }
     ]
+    property var gearRows: GearTableRules.copy(standardGears)
+
+    function setGearRows(rows) {
+        gearRows = rows
+        gearConfigurationChanged(gearRows)
+    }
 
     function addNewGear() {
         // Find the first inactive gear or add at the end
@@ -305,20 +324,7 @@ ScrollView {
     }
 
     function initializeGearRows() {
-        gearRows = [
-            { gear: 1, crankset: 38, cog: 44, active: true },
-            { gear: 2, crankset: 38, cog: 38, active: true },
-            { gear: 3, crankset: 38, cog: 32, active: true },
-            { gear: 4, crankset: 38, cog: 28, active: true },
-            { gear: 5, crankset: 38, cog: 24, active: true },
-            { gear: 6, crankset: 38, cog: 21, active: true },
-            { gear: 7, crankset: 38, cog: 19, active: true },
-            { gear: 8, crankset: 38, cog: 17, active: true },
-            { gear: 9, crankset: 38, cog: 15, active: true },
-            { gear: 10, crankset: 38, cog: 13, active: true },
-            { gear: 11, crankset: 38, cog: 11, active: true },
-            { gear: 12, crankset: 38, cog: 10, active: true }
-        ]
+        gearRows = GearTableRules.copy(standardGears)
         // Force update
         var temp = gearRows
         gearRows = []
@@ -340,16 +346,64 @@ ScrollView {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: window.ui.modern ? Math.max(16, window.contentSideMargin) : 20
-        spacing: window.ui.modern ? 12 : 20
+        spacing: window.ui.modern ? 8 : 20 // modern: 8 between the cards, as Material 3
         id: chainringColumn
+
+        // Modern look: the bike and the virtual gears as drawings; the groups below them are under Advanced or, with the
+        // same settings as these two cards, only in the classic look
+        Loader {
+            active: window.ui.modern
+            visible: active
+            Layout.fillWidth: true
+            sourceComponent: WahooGearCards {
+                page: gearSettingsWindow
+                settings: gearSettingsWindow.settings
+            }
+        }
+        UiSectionHeader {
+            id: advancedHeader
+            visible: window.ui.modern
+            title: qsTr("Advanced")
+            isOpen: advancedOpen
+            onClicked: advancedOpen = !advancedOpen
+
+            // The groups of the open part stand inside its frame, as in an open section of the settings (UiSettingFrames)
+            readonly property int inset: window.ui.modern && advancedOpen ? 6 : 0
+            UiFrame {
+                visible: advancedHeader.inset > 0
+                z: -1
+                x: -1
+                y: -1
+                width: parent.width + 2
+                height: gearTableGroup.y + gearTableGroup.height + advancedHeader.inset - advancedHeader.y + 2
+                radius: advancedHeader.radius + 1
+                stroke: window.ui.accent
+                strokeWidth: 1
+            }
+        }
+        Label {
+            visible: window.ui.modern && !advancedOpen
+            text: qsTr("The table gear by gear, the wheel size and the protocol")
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            wrapMode: Text.WordWrap
+            font.pixelSize: window.fontHint
+            color: window.ui.textMuted
+            Accessible.focusable: true
+        }
 
         // Wahoo Options
         UiGroupBox {
+            id: wahooGroup
             framed: true
+            visible: !window.ui.modern || advancedOpen
             title: qsTr("Wahoo Options")
             // the title is a stop of its own, as the controls in the group are
             Accessible.focusable: true
             Layout.fillWidth: true
+            Layout.leftMargin: advancedHeader.inset
+            Layout.rightMargin: advancedHeader.inset
 
             ColumnLayout {
                 IndicatorOnlySwitch {
@@ -373,6 +427,7 @@ ScrollView {
                     leftPadding: 0
                     clip: false
                     checked: settings.wahoo_without_wheel_diameter
+                    Layout.maximumWidth: window.ui.modern ? wahooGroup.availableWidth : Number.POSITIVE_INFINITY
                     Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                     Layout.fillWidth: true
                     onClicked: settings.wahoo_without_wheel_diameter = checked
@@ -384,8 +439,8 @@ ScrollView {
                     text: qsTr("Enable this for simplified Wahoo protocol that adds gears directly to grade instead of using wheel diameter changes. Default is false.")
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
-                    Layout.maximumWidth: chainringColumn.width - 20
-                    font.pixelSize: window.ui.modern ? window.ui.fontCaption : window.fontHint
+                    Layout.maximumWidth: window.ui.modern ? wahooGroup.availableWidth : chainringColumn.width - 20
+                    font.pixelSize: window.fontHint // modern look: Body Small, as the hints of the settings
                     bottomPadding: window.hintGap
                     color: window.ui.modern ? window.ui.textMuted : Material.accent
                 }
@@ -395,6 +450,7 @@ ScrollView {
         // Crankset Size
         UiGroupBox {
             framed: true
+            visible: !window.ui.modern
             title: qsTr("Chainring Size")
             Accessible.focusable: true
             Layout.fillWidth: true
@@ -407,6 +463,9 @@ ScrollView {
                     Layout.fillWidth: true
                     Layout.maximumWidth: chainringColumn.width - 20
                     color: window.ui.modern ? window.ui.textMuted : Material.foreground
+                    // Modern look: the note of the group is a hint, Body Small; the classic keeps the
+                    // page font. The page is made while the look is set
+                    Binding on font.pixelSize { when: window.ui.modern; value: window.fontHint; restoreMode: Binding.RestoreBindingOrValue }
                 }
 
                 SpinBox {
@@ -421,36 +480,13 @@ ScrollView {
                         gearSettingsChanged()
                     }
                 }
-                // Modern look: the buttons of the table below. The Material one kept its +/- lit
-                // after a tap and did not match the rest of the page
-                UiSpinBox {
-                    visible: window.ui.modern
-                    Accessible.name: qsTr("Chainring Size") + ": " + value
-                    // TalkBack changes the value with increase()/decrease(), which do not emit
-                    // valueModified, the signal that saves the field
-                    Accessible.onIncreaseAction: {
-                        increase()
-                        valueModified()
-                    }
-                    Accessible.onDecreaseAction: {
-                        decrease()
-                        valueModified()
-                    }
-                    from: 1
-                    to: 999
-                    value: selectedCranksetSize
-                    onValueModified: {
-                        selectedCranksetSize = value
-                        console.log("Crankset Size changed");
-                        gearSettingsChanged()
-                    }
-                }
             }
         }
 
         // Cog Size
         UiGroupBox {
             framed: true
+            visible: !window.ui.modern
             title: qsTr("Cog Size")
             Accessible.focusable: true
             Layout.fillWidth: true
@@ -463,6 +499,9 @@ ScrollView {
                     Layout.fillWidth: true
                     Layout.maximumWidth: chainringColumn.width - 20
                     color: window.ui.modern ? window.ui.textMuted : Material.foreground
+                    // Modern look: the note of the group is a hint, Body Small; the classic keeps the
+                    // page font. The page is made while the look is set
+                    Binding on font.pixelSize { when: window.ui.modern; value: window.fontHint; restoreMode: Binding.RestoreBindingOrValue }
                 }
                 SpinBox {
                     visible: !window.ui.modern
@@ -476,39 +515,18 @@ ScrollView {
                         gearSettingsChanged()
                     }
                 }
-                // Modern look: the buttons of the table below. The Material one kept its +/- lit
-                // after a tap and did not match the rest of the page
-                UiSpinBox {
-                    visible: window.ui.modern
-                    Accessible.name: qsTr("Cog Size") + ": " + value
-                    // TalkBack changes the value with increase()/decrease(), which do not emit
-                    // valueModified, the signal that saves the field
-                    Accessible.onIncreaseAction: {
-                        increase()
-                        valueModified()
-                    }
-                    Accessible.onDecreaseAction: {
-                        decrease()
-                        valueModified()
-                    }
-                    from: 1
-                    to: 999
-                    value: selectedCogSize
-                    onValueModified: {
-                        selectedCogSize = value
-                        console.log("Cog Size changed");
-                        gearSettingsChanged()
-                    }
-                }
             }
         }
 
         // Wheel Size
         UiGroupBox {
             framed: true
+            visible: !window.ui.modern || advancedOpen
             title: qsTr("Virtual Wheel Size")
             Accessible.focusable: true
             Layout.fillWidth: true
+            Layout.leftMargin: advancedHeader.inset
+            Layout.rightMargin: advancedHeader.inset
 
             // Modern look: across the card like the profile list below; without a width the
             // layout was as wide as the button text, and the button hung off to the left
@@ -657,6 +675,7 @@ ScrollView {
 
         UiGroupBox {
             framed: true
+            visible: !window.ui.modern
         title: qsTr("Preset Gear Profiles")
         Accessible.focusable: true
         Layout.fillWidth: true
@@ -693,10 +712,15 @@ ScrollView {
 
         // Gear Table GroupBox
         UiGroupBox {
+            id: gearTableGroup
             framed: true
+            visible: !window.ui.modern || advancedOpen
             title: qsTr("Virtual Gear Table")
             Accessible.focusable: true
             Layout.fillWidth: true
+            Layout.leftMargin: advancedHeader.inset
+            Layout.rightMargin: advancedHeader.inset
+            Layout.bottomMargin: advancedHeader.inset
             // The table is as tall as its rows and the page scrolls as one: a list scrolling inside
             // the scrolling page caught the finger half way down, and in the classic look, which
             // gave the table the rest of the page, the rest was nothing and the rows were not shown
@@ -766,8 +790,8 @@ ScrollView {
                             color: "transparent"
 
                             Text {
-                                // a plain Text does not inherit the window font: the text size while it is not 100 %
-                                Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+                                // a plain Text does not inherit the window font: the text size while it is not 100 %; modern look: the table header and the gear number Label Large 14
+                                Binding on font.pixelSize { when: window.ui.modern || window.scaledFontPx > 0; value: window.ui.modern ? window.ui.fontLabelLarge : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                                 anchors.centerIn: parent
                                 // Modern look: one line inside its column, smaller if it does not fit
                                 width: window.ui.modern ? parent.width - 8 : implicitWidth
@@ -791,7 +815,7 @@ ScrollView {
                             color: "transparent"
 
                             Text {
-                                Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+                                Binding on font.pixelSize { when: window.ui.modern || window.scaledFontPx > 0; value: window.ui.modern ? window.ui.fontLabelLarge : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                                 anchors.centerIn: parent
                                 // Modern look: one line inside its column, smaller if it does not fit
                                 width: window.ui.modern ? parent.width - 8 : implicitWidth
@@ -815,7 +839,7 @@ ScrollView {
                             color: "transparent"
 
                             Text {
-                                Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+                                Binding on font.pixelSize { when: window.ui.modern || window.scaledFontPx > 0; value: window.ui.modern ? window.ui.fontLabelLarge : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                                 anchors.centerIn: parent
                                 // Modern look: one line inside its column, smaller if it does not fit
                                 width: window.ui.modern ? parent.width - 8 : implicitWidth
@@ -929,8 +953,8 @@ ScrollView {
                                 }
 
                                 contentItem: Text {
-                                    // a plain Text does not inherit the window font: the text size while it is not 100 %
-                                    Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
+                                    // a plain Text does not inherit the window font: the text size while it is not 100 %; modern look: the table header and the gear number Label Large 14
+                                    Binding on font.pixelSize { when: window.ui.modern || window.scaledFontPx > 0; value: window.ui.modern ? window.ui.fontLabelLarge : window.plainFontPx; restoreMode: Binding.RestoreBindingOrValue }
                                     text: gear
                                     color: window.ui.ink("black")
                                     horizontalAlignment: Text.AlignHCenter

@@ -18,7 +18,8 @@ ColumnLayout {
     readonly property var pageTheme: window.ui.webTheme
     property bool pageLoaded: false
     property bool pageShown: !window.ui.modern
-    readonly property real offScreen: pageShown ? 0 : Screen.width + Screen.height
+    // Off the screen too while a QML popup is open over it (main.qml, popupsOverNativeViews)
+    readonly property real offScreen: pageShown && window.nativeViewOffset === 0 ? 0 : Screen.width + Screen.height
 
     // The theme the page has, as JSON: that of the fragment of the first load, then of each script sent
     property string sentTheme: ""
@@ -31,6 +32,42 @@ ColumnLayout {
     onPageThemeChanged: {
         if (pageLoaded)
             applyTheme()
+    }
+
+    // The page of the maps type: the 3D one (googlemaps) or the 2D one (maps2d). Read from the
+    // stored settings each time, not from the property of the copy below: that one is read once,
+    // when the map is first opened, and the map then stays in its Loader for the whole run
+    readonly property string mapsType: loadedPage === "googlemaps" ? "3D" : "2D"
+    property string loadedPage: ""
+    // A fresh install has no maps_type stored yet: the default of the copy, 3D as in the settings,
+    // or the first map would be 2D and the next one 3D, once the copy has written its default
+    function storedPage() {
+        return settings.value("maps_type", settings.maps_type) === "3D" ? "googlemaps" : "maps2d"
+    }
+    function loadPage() {
+        loadedPage = storedPage()
+        // Set once, not bound: the fragment is for this load, a later theme goes through
+        // runJavaScript. The new page is off the screen again until it has drawn
+        sentTheme = JSON.stringify(pageTheme)
+        pageLoaded = false
+        pageShown = !window.ui.modern
+        webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/" +
+                      loadedPage + "/maps.htm" + window.ui.webThemeFragment()
+        webNotice.check()
+    }
+    // Another maps type: stored at once (setValue writes through, the property of the copy would
+    // be written only later), and the other page loaded. The property too: on a fresh install the
+    // copy still has its default to write, it would put 3D back over the type just chosen
+    function setMapsType(type) {
+        settings.maps_type = type
+        settings.setValue("maps_type", type)
+        if (storedPage() !== loadedPage)
+            loadPage()
+    }
+    // A maps type changed in the settings since the map was last shown: the other page
+    StackView.onActivating: {
+        if (storedPage() !== loadedPage)
+            loadPage()
     }
 
     Settings {
@@ -46,6 +83,11 @@ ColumnLayout {
         onLoadingChanged: {
             if (loadRequest.errorString)
                 console.error(loadRequest.errorString);
+            // The end of the load of the other page, cut short by a new maps type: not this page
+            // (Android reports any page finished as succeeded). An event without an address is kept
+            var loadedUrl = loadRequest.url.toString()
+            if (loadedUrl !== "" && loadedUrl.indexOf("/" + column1.loadedPage + "/") < 0)
+                return
             if (loadRequest.status === WebView.LoadSucceededStatus) {
                 column1.pageLoaded = true
                 // A theme change during the load reached the page neither in the fragment nor in a
@@ -64,8 +106,16 @@ ColumnLayout {
     BusyIndicator {
         parent: column1.parent
         anchors.centerIn: parent
-        running: !column1.pageShown && column1.visible
+        running: !column1.pageShown && !webNotice.missing && column1.visible
         visible: running
+    }
+
+    // On the item that holds the page, as the busy indicator
+    WebViewNotice {
+        id: webNotice
+        parent: column1.parent
+        page: column1
+        view: webView
     }
 
     // a new app language: the page asks for its texts again
@@ -94,11 +144,6 @@ ColumnLayout {
     }
      Component.onCompleted: {
          headerToolbar.visible = true;
-         // Set once, not bound: the fragment is for the first load, a later theme goes
-         // through runJavaScript
-         sentTheme = JSON.stringify(pageTheme)
-         webView.url = "http://localhost:" + settings.value("template_inner_QZWS_port") + "/" +
-                       (settings.value("maps_type") === "3D" ? "googlemaps" : "maps2d") + "/maps.htm" +
-                       window.ui.webThemeFragment()
+         loadPage()
      }
 }
