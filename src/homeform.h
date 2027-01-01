@@ -200,6 +200,14 @@ class homeform : public QObject {
     Q_PROPERTY(QString startIcon READ startIcon NOTIFY startIconChanged)
     Q_PROPERTY(QString startColor READ startColor NOTIFY startColorChanged)
     Q_PROPERTY(QString stopText READ stopText NOTIFY stopTextChanged)
+    // the state of the workout, for the buttons of the modern look; neither of them: stopped or not started
+    Q_PROPERTY(bool workoutRunning READ workoutRunning NOTIFY workoutStateChanged)
+    Q_PROPERTY(bool workoutPaused READ workoutPaused NOTIFY workoutStateChanged)
+    // the belt of a treadmill moves, whatever the workout does: Stop stays, as a driver may still stop it
+    // (stopWhenIdle())
+    Q_PROPERTY(bool beltMoving READ beltMoving NOTIFY workoutStateChanged)
+    // false until the first equipment connects, then true to the end, also when the connection is lost
+    Q_PROPERTY(bool workoutButtonsReady READ workoutButtonsReady NOTIFY workoutStateChanged)
     Q_PROPERTY(QString stopIcon READ stopIcon NOTIFY stopIconChanged)
     Q_PROPERTY(QString stopColor READ stopColor NOTIFY stopColorChanged)
     Q_PROPERTY(QStringList metrics READ metrics)
@@ -814,6 +822,13 @@ class homeform : public QObject {
     QString startIcon();
     QString startColor();
     QString stopText();
+    bool workoutRunning() { return !paused && !stopped; }
+    // paused with stopped set ("Pause when App Starts" before the first start) is a stopped workout
+    bool workoutPaused() { return paused && !stopped && !nothingToResume(); }
+    bool workoutButtonsReady() { return m_workoutButtonsReady; }
+    bool beltMoving();
+    // a pause before any workout, see startText()
+    bool nothingToResume();
     QString stopIcon();
     QString stopColor();
     QString workoutStartDate() {
@@ -1627,6 +1642,7 @@ public:
     // set: info() is "<device> found" for this device, m_info is not used
     QString m_infoFoundDevice;
     bool m_labelHelp = true;
+    bool m_workoutButtonsReady = false;
     // last device found by the Bluetooth search, shown by bluetoothSearchStatus() until the equipment is connected
     QString lastFoundDevice;
     bool m_generalPopupVisible = false;
@@ -2065,6 +2081,7 @@ public:
     void startIconChanged(QString value);
     void startColorChanged(QString value);
     void stopTextChanged(QString value);
+    void workoutStateChanged();
     void stopIconChanged(QString value);
     void stopColorChanged(QString value);
     void infoChanged(QString value);
