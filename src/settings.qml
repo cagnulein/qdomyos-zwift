@@ -1860,7 +1860,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool sole_treadmill_miles: true
             property bool sole_treadmill_f65: false
             property bool sole_treadmill_f63: false
-            property bool sole_treadmill_passive_telemetry: false
             property bool sole_treadmill_tt8: false
 
             property bool schwinn_bike_resistance: false
@@ -3229,6 +3228,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
             property bool toputure_teb5_fitshow: false
+            property bool sole_treadmill_passive_telemetry: false
 
         }
 
