@@ -223,10 +223,11 @@ ApplicationWindow {
     // The modal QML popups open now. On Android a WebView is a native view drawn over
     // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
     // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
-    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
-    // defect is seen there, on iOS the Strava question was reported to work
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android, where the
+    // defect is seen, and macOS, whose WebView is a native view too; on iOS the Strava question was
+    // reported to work
     property var popupsOverNativeViews: []
-    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+    readonly property real nativeViewOffset: (Qt.platform.os === "android" || Qt.platform.os === "osx") && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
     // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
     // destroyed while open would keep the web views away
@@ -374,8 +375,8 @@ ApplicationWindow {
         readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
-        // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
-        // is always dark.
+        // iOS before 13, which have no dark theme) and the app mode of Windows, "dark" and "light"
+        // are fixed. The classic look is always dark.
         readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
@@ -748,6 +749,8 @@ ApplicationWindow {
       source:"GoogleMap.qml";
       active: false
       onLoaded: { console.log("googleMapUI loaded"); stackView.push(googleMapUI.item); }
+      // no QtWebView module: see webPageLoads()
+      onStatusChanged: { if (status === Loader.Error) stackView.push("WebViewMissing.qml"); }
     }
 
     // here in order to cache everything for the SwagBagView
@@ -907,6 +910,37 @@ ApplicationWindow {
         }
     }*/
 
+    // A page with a web view can't be loaded in a build without the QtWebView module (Windows MinGW).
+    // To be asked before push(): a push() of such a page returns the page already shown
+    // (qquickstackview.cpp v5.15.2:619-621) and leaves an empty entry in the stack (qquickstackview_p.cpp:176-187)
+    function webPageLoads(page) {
+        var component = Qt.createComponent(page)
+        if (component.status !== Component.Error)
+            return true
+        console.log(component.errorString())
+        return false
+    }
+
+    // Opens a page with a web view, or a notice in its place. Returns null when the page can't be opened
+    function openWebPage(stack, page, properties) {
+        if (webPageLoads(page))
+            return stack.push(page, properties || {})
+        stack.push("WebViewMissing.qml")
+        return null
+    }
+
+    // The same for the sign-in pages. Where the sign-in goes through the browser of the system
+    // (homeform::onStravaAuthorizeWithBrowser() and the like) it works without the page, so no notice
+    function openSignInPage(stack, page) {
+        if (webPageLoads(page))
+            return stack.push(page)
+        var inBrowser = Qt.platform.os === "windows" || Qt.platform.os === "osx" ||
+                String(settings.value("strava_auth_external_webbrowser", false)) === "true"
+        if (!inBrowser)
+            stack.push("WebViewMissing.qml")
+        return null
+    }
+
     // Shared by the toolbar "◄" button and the Android back button.
     // stepInsidePage: pages with their own inner navigation (Wizard, training programs
     // list) first go back one step there, via their handleBack().
@@ -1022,7 +1056,7 @@ ApplicationWindow {
            onYesClicked: {
                pelotonLoginSettings.peloton_username = "username"
                pelotonLoginSettings.peloton_password = "password"
-               stackView.push("WebPelotonAuth.qml")
+               window.openSignInPage(stackView, "WebPelotonAuth.qml")
                peloton_connect_clicked()
            }
            onNoClicked: this.visible = false
@@ -1043,7 +1077,7 @@ ApplicationWindow {
 
     UiInfoPopup {
         id: popupClassificaHelper
-        onClosed: stackView.push("Classifica.qml");
+        onClosed: window.openWebPage(stackView, "Classifica.qml");
         text: qsTr("QZ Classifica is a realtime viewer about the actual\neffort of every QZ users! If you want to join in,\nchoose a nickname in the general settings\nand enable the QZ Classifica setting in the\nexperimental settings section and\nrestart the app.")
     }
 
@@ -1302,10 +1336,12 @@ ApplicationWindow {
         // the address is only named: "not affiliated with ... website"
         links: false
          onClosed: {
-             stackView.push("WebEngineTest.qml")
+             var page = window.openWebPage(stackView, "WebEngineTest.qml")
              drawer.close()
-             stackView.currentItem.trainprogram_zwo_loaded.connect(trainprogram_zwo_loaded)
-             stackView.currentItem.trainprogram_zwo_loaded.connect(function(s) {
+             if (!page)
+                 return
+             page.trainprogram_zwo_loaded.connect(trainprogram_zwo_loaded)
+             page.trainprogram_zwo_loaded.connect(function(s) {
                  stackView.pop();
               });
          }
@@ -1952,6 +1988,8 @@ ApplicationWindow {
                 console.log("coordinate is valid for map");
                 if(googleMapUI.status === Loader.Ready)
                     stackView.push(googleMapUI.item);
+                else if(googleMapUI.status === Loader.Error)
+                    stackView.push("WebViewMissing.qml");
                 else
                     googleMapUI.active = true;
 
@@ -2218,7 +2256,7 @@ ApplicationWindow {
         /*ToolButton {
             id: toolClassifica
             icon.source: "icons/icons/chart.png"
-            onClicked: {  if(settings.classifica_enable) stackView.push("Classifica.qml"); else popupClassificaHelper.open(); }
+            onClicked: {  if(settings.classifica_enable) window.openWebPage(stackView, "Classifica.qml"); else popupClassificaHelper.open(); }
             anchors.right: toolButtonAutoResistance.left
         }*/
 
@@ -2788,9 +2826,12 @@ ApplicationWindow {
             break
         case "charts":
             console.log(CHARTJS)
-            if(CHARTJS)
+            if(CHARTJS) {
+                // A start by a key or a web page stays requested when no page took it: the charts page
+                // (chartJscheckStartFromWeb) would close itself at once
+                rootItem.startRequested = false
                 stackView.push("ChartJsTest.qml")
-            else
+            } else
                 stackView.push("ChartsEndWorkout.qml")
             break
         case "opengpx":
@@ -2840,7 +2881,7 @@ ApplicationWindow {
                     break
                 }
             }
-            var editorPage = stackView.push("WorkoutEditor.qml")
+            var editorPage = openWebPage(stackView, "WorkoutEditor.qml")
             if (editorPage) {
                 editorPage.closeRequested.connect(function() {
                     stackView.pop()
@@ -2877,7 +2918,7 @@ ApplicationWindow {
             if (rootItem.isStravaLoggedIn()) {
                 stravaLogoutConfirm.visible = true
             } else {
-                stackView.push("WebStravaAuth.qml")
+                openSignInPage(stackView, "WebStravaAuth.qml")
                 strava_connect_clicked()
             }
             break
@@ -2885,10 +2926,12 @@ ApplicationWindow {
             if (rootItem.isPelotonLoggedIn()) {
                 pelotonLogoutConfirm.visible = true
             } else {
-                stackView.push("WebPelotonAuth.qml")
-                stackView.currentItem.goBack.connect(function() {
-                    stackView.pop();
-                })
+                var pelotonPage = openSignInPage(stackView, "WebPelotonAuth.qml")
+                if (pelotonPage) {
+                    pelotonPage.goBack.connect(function() {
+                        stackView.pop();
+                    })
+                }
                 peloton_connect_clicked()
             }
             break
@@ -2906,7 +2949,7 @@ ApplicationWindow {
             if (rootItem.isIntervalsICULoggedIn()) {
                 intervalsICULogoutConfirm.visible = true
             } else {
-                stackView.push("WebIntervalsICUAuth.qml")
+                openSignInPage(stackView, "WebIntervalsICUAuth.qml")
                 intervalsicu_connect_clicked()
             }
             break
@@ -3481,10 +3524,12 @@ ApplicationWindow {
                     if (rootItem.isPelotonLoggedIn()) {
                         pelotonLogoutConfirm.visible = true
                     } else {
-                        stackView.push("WebPelotonAuth.qml")
-                        stackView.currentItem.goBack.connect(function() {
-                            stackView.pop();
-                        })
+                        var pelotonPage = window.openSignInPage(stackView, "WebPelotonAuth.qml")
+                        if (pelotonPage) {
+                            pelotonPage.goBack.connect(function() {
+                                stackView.pop();
+                            })
+                        }
                         peloton_connect_clicked()
                     }
                 }

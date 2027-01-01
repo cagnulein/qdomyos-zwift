@@ -82,6 +82,7 @@ class kettlerrun7treadmill : public treadmill {
     bool writeWithResponse = true;
     bool handshaken = false;
     bool ready = false;
+    bool wasReady = false; // it was ready once: a lost connection is made again with this object
     bool disconnectedReported = false;
     bool noHeartService = false;
     bool handshakeScheduled = false;

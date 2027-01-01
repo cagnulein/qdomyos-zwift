@@ -334,8 +334,25 @@ public class CustomQtActivity extends QtActivity {
         private int focusedNameId = NO_FOCUS;
         private String focusedName = null;
 
+        // For an object that is gone (its page or popup closed between two reads) Qt gives an empty node
+        // without a source (still in Qt 6.8.3), and so it does for any object while its thread is busy for
+        // over 2 s (runOnQtThread() in main.cpp). Before Android 8 the default ids of a node are the ones
+        // Android's cache is asked for the root of the active window with (ACTIVE_WINDOW_ID and
+        // ROOT_NODE_ID), so that empty node was given as the root, with no children, until a window
+        // changed. With a source it is kept under its own id. Not null instead: Android 6 and 7 crash on it
+        // when the assistant is asked (View.populateVirtualStructure()). Only such a node has no description
+        // at all: populateNode() sets one, even if empty, on every other
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
+            AccessibilityNodeInfo node = nodeOfQt(virtualViewId);
+            if (node != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.O && virtualViewId != View.NO_ID
+                    && node.getContentDescription() == null) {
+                node.setSource(host, virtualViewId);
+            }
+            return node;
+        }
+
+        private AccessibilityNodeInfo nodeOfQt(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
             if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0) {
                 node.setClassName("android.widget.SeekBar");
@@ -1117,7 +1134,7 @@ public class CustomQtActivity extends QtActivity {
                     onInsetsChanged(top, bottom, left, right, waterfallTop, waterfallBottom, waterfallLeft, waterfallRight);
                     onSystemBarSideInsetsChanged(systemBarLeft, systemBarRight);
                 } catch (UnsatisfiedLinkError ignored) {
-                    // Qt not ready yet; insets will be re-applied once Qt initializes.
+                    // Qt not ready yet: AndroidStatusBar asks for the insets when it is created (requestInsets).
                 }
 
                 // Deferred correction: Qt 5.15 on some emulator configurations internally
@@ -1177,6 +1194,19 @@ public class CustomQtActivity extends QtActivity {
         intent.setType((mimeType == null || mimeType.isEmpty()) ? "*/*" : mimeType);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         startActivityForResult(Intent.createChooser(intent, "Select file"), requestCode);
+    }
+
+    // Called by AndroidStatusBar when it is created: the insets that came before it were lost
+    public static void requestInsets() {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                activity.getWindow().getDecorView().requestApplyInsets();
+            }
+        });
     }
 
     // This method is still needed for the QML check

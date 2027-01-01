@@ -61,12 +61,19 @@ void kettlerrun7treadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) 
     m_control = QLowEnergyController::createCentral(device, this);
     connect(m_control, &QLowEnergyController::connected, this, [this]() {
         emit debug(QStringLiteral("Kettler RUN 7 BLE connected; discovering services"));
+        if (wasReady)
+            requestTimer.start(15000); // connected back: only the service discovery is left to wait for
         m_control->discoverServices();
     });
     connect(m_control, &QLowEnergyController::discoveryFinished,
             this, &kettlerrun7treadmill::serviceScanDone);
     connect(m_control, &QLowEnergyController::disconnected,
             this, &kettlerrun7treadmill::controllerDisconnected);
+    // A failed attempt to connect back ends in this state without the disconnected signal
+    connect(m_control, &QLowEnergyController::stateChanged, this, [this](QLowEnergyController::ControllerState state) {
+        if (wasReady && state == QLowEnergyController::UnconnectedState)
+            controllerDisconnected();
+    });
     requestTimer.start(15000); // Includes BLE connection and service discovery.
     m_control->connectToDevice();
 }
@@ -303,6 +310,7 @@ void kettlerrun7treadmill::handleFrame(const kettlerclassicprotocol::Frame &fram
             return;
         }
         ready = true;
+        wasReady = true;
         emit debug(QStringLiteral("Kettler RUN 7 BLE IRMP ready (read only)"));
         // Match the other QZ treadmill drivers: advertise to Zwift only after
         // the physical RUN 71 handshake succeeds. No motor commands are sent.
@@ -419,6 +427,21 @@ void kettlerrun7treadmill::controllerDisconnected() {
     receiveBuffer.clear();
     refresh.stop();
     requestTimer.stop();
+    if (wasReady) {
+        // Connect back with the same object, as the other treadmills do: a new one would start the time and the
+        // distance of the workout from zero, and Stop would not save it
+        if (service) {
+            service->disconnect(this);
+            service->deleteLater();
+            service = nullptr;
+        }
+        handshakeAttempts = 0;
+        telemetryTimeouts = 0;
+        emit debug(QStringLiteral("Kettler RUN 7 BLE: connecting back"));
+        // No timeout for the attempt itself: on Android one cancelled by us leaves its GATT client open
+        connectBackLater();
+        return;
+    }
     if (!disconnectedReported) {
         disconnectedReported = true;
         emit disconnected();

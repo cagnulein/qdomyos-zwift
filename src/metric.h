@@ -3,6 +3,7 @@
 
 #include "bluetoothdevicetype.h"
 #include "qdebugfixup.h"
+#include "qzclock.h"
 #include "sessionline.h"
 #include <QDateTime>
 #include <math.h>
@@ -50,6 +51,14 @@ class metric {
     void operator=(double);
     void operator+=(double);
     void setPaused(bool p);
+    // While on, += adds nothing, and once more after it is off: that value covers the time on hold. The totals set
+    // with = (a console that counts by itself) are not affected.
+    void hold(bool on);
+    // The increase of a counter of the console: it is right also after a hold
+    void addMeasured(double v);
+    // A part of the total to leave out of counted(), until clear()
+    void leaveOut(double v) { m_leftOut += v; }
+    double counted() { return qMax(0.0, value() - m_leftOut); }
     void setLap(bool accumulator);
 
     // What a workout has put in the metric so far, to continue it after a restart of QZ (WorkoutSnapshot)
@@ -84,6 +93,8 @@ class metric {
     // For a total calculated anew from others (calories from the heart rate): the part of the interrupted workout
     void setInterrupted(double v) { m_interrupted = v; }
     double interrupted() const { return m_interrupted; }
+    // A console counts it: it has been set as a whole
+    bool isConsoleTotal() const { return m_firstTotal > 0; }
     // The value as the driver set it, for a driver that compares its own counter with it
     double counter() const { return m_value; }
     // For a driver that adds up the counts of a console that starts again from zero: the last of them, for state()
@@ -144,15 +155,18 @@ class metric {
     double m_lapMin = 999999999;
     double m_lapMax = 0;
 
-    QDateTime m_lastChanged = QDateTime::currentDateTimeUtc();
+    QDateTime m_lastChanged = QZClock::currentDateTimeUtc();
     quint64 m_updateSequence = 0;
-    QDateTime m_valueChanged = QDateTime::currentDateTimeUtc();
+    QDateTime m_valueChanged = QZClock::currentDateTimeUtc();
     double m_rateAtSec = 0;
 
     _metric_type m_type = METRIC_OTHER;
     BLUETOOTH_TYPE m_bluetooth_type = UNKNOWN;
 
     bool paused = false;
+    bool m_held = false;
+    bool m_afterHold = false;
+    double m_leftOut = 0;
 
     double applySettings(double v, bool applyGainAndOffset);
 };

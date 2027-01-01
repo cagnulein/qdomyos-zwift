@@ -1020,6 +1020,9 @@ class QZSettings {
     static const QString toputure_teb1;
     static constexpr bool default_toputure_teb1 = false;
 
+    static const QString toputure_teb5_fitshow;
+    static constexpr bool default_toputure_teb5_fitshow = false;
+
     /**
      * @brief Adjusts value in a metric object that's configured specifically for measuring SPEED.
      */
@@ -2202,6 +2205,8 @@ class QZSettings {
 
     static const QString treadmill_simulate_inclination_with_speed;
     static constexpr bool default_treadmill_simulate_inclination_with_speed = false;
+    static const QString virtual_treadmill_uphill_speed;
+    static constexpr bool default_virtual_treadmill_uphill_speed = false;
 
     static const QString garmin_companion;
     static constexpr bool default_garmin_companion = false;
@@ -2256,6 +2261,11 @@ class QZSettings {
 
     static const QString ftms_rower;
     static const QString default_ftms_rower;
+    static const QString ftms_rower_calibrated_distance;
+    static constexpr bool default_ftms_rower_calibrated_distance = false;
+
+    static const QString sportplus_sp_mr_009_ie;
+    static constexpr bool default_sportplus_sp_mr_009_ie = false;
 
     static const QString fitshow_rower;
     static constexpr bool default_fitshow_rower = false;
@@ -3855,6 +3865,13 @@ class QZSettings {
      */
     static const QString tile_averages_hidden;
     static const QString default_tile_averages_hidden;
+
+    /**
+     * @brief What the Gears tile of two cells across draws in the modern look: "cassette" or "chain". Read by
+     * homeform::gearsDrawing()
+     */
+    static const QString tile_gears_drawing;
+    static const QString default_tile_gears_drawing;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

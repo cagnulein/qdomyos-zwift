@@ -129,6 +129,18 @@ Item {
         margins: 0
 
         readonly property bool mobile: Qt.platform.os === "ios" || Qt.platform.os === "android"
+        // Modern look on a computer, where the window does not fill the screen: a card as
+        // UiMessageDialog - corners 28, 24 on every side, as tall as its content
+        readonly property bool card: support.modern && !mobile
+        // The Material Dialog sets topPadding by itself (20 in Qt 5.15, 16 in Qt 6.8), and
+        // "padding: 0" does not change it
+        topPadding: card ? 0 : 20
+        // Modern look: the page darkens, as under the other windows; Material lays a light veil over
+        // it in the dark theme. Classic: the overlay of the Material Dialog as is
+        Overlay.modal: Rectangle {
+            color: support.modern ? window.ui.scrim : supportDialog.Material.backgroundDimColor
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+        }
         // Qt reports the software keyboard in window coordinates. On Android
         // adjustResize may already have reduced the overlay: clamp to its height.
         readonly property real visibleBottom: {
@@ -144,18 +156,26 @@ Item {
 
         x: mobile ? 0 : Math.round((parent.width - width) / 2)
         y: mobile ? 0 : Math.round((parent.height - height) / 2)
-        width: mobile ? parent.width : Math.min(parent.width - 24, 480)
+        width: mobile ? parent.width : Math.min(parent.width - (card ? 48 : 24), 480)
         // Full screen before typing; the fixed footer moves above the keyboard
         // while the body becomes scrollable on compact phones and in landscape.
-        height: mobile ? visibleBottom : Math.min(parent.height - 24, 560)
+        height: mobile ? visibleBottom
+              : card ? Math.min(parent.height - 48, Math.ceil(implicitHeight)) : Math.min(parent.height - 24, 560)
 
-        background: Rectangle {
-            color: support.modern ? window.ui.bg
-                                  : (Material.theme === Material.Dark ? "#303030" : "#fafafa")
+        background: UiFrame {
+            radius: supportDialog.card ? 28 : 0
+            fill: supportDialog.card ? window.ui.surfaceHigh
+                : support.modern ? window.ui.bg
+                                 : (Material.theme === Material.Dark ? "#303030" : "#fafafa")
+            stroke: window.ui.outline
+            strokeWidth: supportDialog.card && !window.ui.dark ? 1 : 0
         }
 
         header: Item {
-            implicitHeight: 62 + window.getTopPadding()
+            id: dialogHeader
+            // Card: 24 above the title and 12 below it
+            implicitHeight: supportDialog.card ? 24 + dialogTitle.implicitHeight + 12 : 62 + window.getTopPadding()
+            readonly property real centerOffset: supportDialog.card ? (24 - 12) / 2 : window.getTopPadding() / 2
             // Modern look: no lines, the page colour runs from the title to the buttons
             Rectangle {
                 visible: !support.modern
@@ -165,24 +185,34 @@ Item {
                 color: Material.theme === Material.Dark ? "#555555" : "#dddddd"
             }
             Label {
+                id: dialogTitle
                 text: qsTr("QZ Support")
-                font.pixelSize: support.modern ? window.ui.fontHeadline : 20
+                // Card: a long translation at a large text size wraps instead of running under the
+                // buttons on the right
+                width: supportDialog.card
+                       ? Math.min(implicitWidth, parent.width - 24 - closeDialogButton.width - 12
+                                                 - (doneTypingButton.visible ? doneTypingButton.width : 0))
+                       : implicitWidth
+                wrapMode: supportDialog.card ? Text.Wrap : Text.NoWrap
+                font.pixelSize: supportDialog.card ? window.ui.fontTitle
+                              : support.modern ? window.ui.fontHeadline : 20
                 font.weight: support.modern ? Font.DemiBold : Font.Bold
                 color: support.modern ? window.ui.textMain : Material.foreground
                 anchors.left: parent.left
-                anchors.leftMargin: 16 + window.getLeftPadding()
+                anchors.leftMargin: (supportDialog.card ? 24 : 16) + window.getLeftPadding()
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: window.getTopPadding() / 2
+                anchors.verticalCenterOffset: dialogHeader.centerOffset
             }
             // Even when an input method cannot report its keyboard rectangle,
             // this stays above the keyboard and lets the rider dismiss it.
             ToolButton {
                 id: doneTypingButton
                 text: qsTr("Done")
-                visible: Qt.inputMethod.visible || issueDescription.activeFocus
+                // Card: a computer, whose own keyboard has nothing to hide
+                visible: Qt.inputMethod.visible || !supportDialog.card && issueDescription.activeFocus
                 anchors.right: closeDialogButton.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: window.getTopPadding() / 2
+                anchors.verticalCenterOffset: dialogHeader.centerOffset
                 Accessible.name: qsTr("Hide keyboard")
                 onClicked: {
                     forceActiveFocus()
@@ -203,9 +233,10 @@ Item {
                     color: window.ui.textMain
                 }
                 anchors.right: parent.right
-                anchors.rightMargin: 8 + window.getRightPadding()
+                // Card: the icon, 24 in the button of 48, ends 24 from the edge
+                anchors.rightMargin: (supportDialog.card ? 12 : 8) + window.getRightPadding()
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: window.getTopPadding() / 2
+                anchors.verticalCenterOffset: dialogHeader.centerOffset
                 Accessible.name: qsTr("Close support request")
                 onClicked: {
                     Qt.inputMethod.hide()
@@ -219,7 +250,9 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
-            contentHeight: reportForm.implicitHeight + 32
+            contentHeight: reportForm.implicitHeight + (supportDialog.card ? 0 : 32)
+            // The height of the card
+            implicitHeight: contentHeight
             flickableDirection: Flickable.VerticalFlick
             interactive: contentHeight > height
             // Modern look: a thin bar while the form moves, at the right edge of the dialog in its
@@ -237,15 +270,21 @@ Item {
 
             Column {
                 id: reportForm
-                x: 16 + window.getLeftPadding()
-                y: 16
-                width: Math.max(0, reportScroll.width - 32 - window.getLeftPadding() - window.getRightPadding())
-                spacing: 14
+                readonly property int side: supportDialog.card ? 24 : 16
+                x: side + window.getLeftPadding()
+                y: supportDialog.card ? 0 : 16
+                width: Math.max(0, reportScroll.width - 2 * side - window.getLeftPadding() - window.getRightPadding())
+                spacing: supportDialog.card ? 8 : 14
 
                 Label {
                     width: parent.width
                     wrapMode: Text.WordWrap
-                    color: support.modern ? window.ui.textMain : Material.foreground
+                    // Card: the body text of UiMessageDialog, 16 above the field
+                    font: supportDialog.card ? window.ui.fontOf(supportDialog.font, window.ui.fontBody) : supportDialog.font
+                    lineHeight: supportDialog.card ? 1.15 : 1
+                    bottomPadding: supportDialog.card ? 8 : 0
+                    color: supportDialog.card ? window.ui.textMuted
+                         : support.modern ? window.ui.textMain : Material.foreground
                     text: qsTr("Tell us what is not working. QZ will add your device and app information.")
                 }
 
@@ -336,8 +375,9 @@ Item {
         // Flickable: Cancel and Open email must remain visible while typing.
         footer: Item {
             // Modern look: taller with the buttons at a large text size, so they stay below the line
-            // of the form
-            implicitHeight: (support.modern ? Math.max(64, footerButtons.height + 16) : 64)
+            // of the form. Card: 24 above and below the visible part of the buttons (inset 6)
+            implicitHeight: (supportDialog.card ? footerButtons.height + 36
+                             : support.modern ? Math.max(64, footerButtons.height + 16) : 64)
                             + (Qt.inputMethod.visible ? 0 : window.getBottomPadding())
             Rectangle {
                 visible: !support.modern
@@ -346,19 +386,34 @@ Item {
                 anchors.top: parent.top
                 color: Material.theme === Material.Dark ? "#555555" : "#dddddd"
             }
-            Row {
+            Item {
                 id: footerButtons
+                width: stacked ? fullWidth : cancelButton.width + spacing + sendButton.width
+                height: stacked ? sendButton.height + spacing + cancelButton.height
+                                : Math.max(cancelButton.height, sendButton.height)
                 anchors.right: parent.right
-                anchors.rightMargin: 16 + window.getRightPadding()
+                anchors.rightMargin: reportForm.side + window.getRightPadding()
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 8 + (Qt.inputMethod.visible ? 0 : window.getBottomPadding())
-                spacing: 8
-                // Modern look: the two buttons share the width, easy to reach with the thumb;
-                // classic: as wide as their labels, at the right
-                readonly property real halfWidth: (parent.width - 32 - window.getLeftPadding()
-                                                   - window.getRightPadding() - spacing) / 2
+                anchors.bottomMargin: (supportDialog.card ? 18 : 8) + (Qt.inputMethod.visible ? 0 : window.getBottomPadding())
+                readonly property int spacing: 8
+                readonly property real fullWidth: parent.width - 2 * reportForm.side - window.getLeftPadding()
+                                                  - window.getRightPadding()
+                // Card: labels that do not fit side by side (a long translation at a large text size)
+                // go one under the other, Open email on top, as in UiMessageDialog
+                readonly property bool stacked: supportDialog.card
+                    && cancelButton.implicitWidth + spacing + sendButton.implicitWidth > fullWidth
+                // Modern look on a phone: the two buttons share the width, easy to reach with the thumb;
+                // classic and the card: as wide as their labels, at the right
+                function buttonWidth(button) {
+                    return supportDialog.card ? Math.min(button.implicitWidth, fullWidth)
+                         : support.modern ? (fullWidth - spacing) / 2 : button.implicitWidth
+                }
                 UiButton {
-                    width: support.modern ? footerButtons.halfWidth : implicitWidth
+                    id: cancelButton
+                    x: footerButtons.stacked ? footerButtons.width - width : 0
+                    y: footerButtons.stacked ? sendButton.height + footerButtons.spacing : 0
+                    width: footerButtons.buttonWidth(this)
+                    cardSurface: supportDialog.card
                     text: qsTr("Cancel")
                     onClicked: {
                         Qt.inputMethod.hide()
@@ -366,7 +421,9 @@ Item {
                     }
                 }
                 UiButton {
-                    width: support.modern ? footerButtons.halfWidth : implicitWidth
+                    id: sendButton
+                    x: footerButtons.width - width
+                    width: footerButtons.buttonWidth(this)
                     // Modern look: the action of the window, in the accent
                     highlighted: support.modern
                     text: qsTr("Open email")

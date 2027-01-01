@@ -26,12 +26,25 @@
         <translation>Mida</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Dibuix</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Aquesta mida només mostra el valor. Per a MITJ., MÀX. o un gràfic, trieu-ne una de més gran.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Mostra MITJ. i MÀX.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Cadena</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Tria un casset o els seus pinyons, fins a %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Tria els plats, fins a %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -685,6 +711,11 @@ Vols activar els serveis necessaris?</translation>
     <message>
         <source>Cancel</source>
         <translation>Cancel·la</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>de %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -1635,6 +1666,14 @@ Vols actualitzar la configuració de QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>El servei Bluetooth de la cinta de córrer Kingsmith no està disponible. Es torna a intentar la connexió; si el problema continua, reinicia la cinta de córrer.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>S’està cercant %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>No s’ha trobat %1. Comprova que estigui encès i actiu.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2086,6 +2125,57 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>La teva bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Les dents del plat i del pinyó on va la cadena. S’hi queda mentre pedales. Zwift Ride: plat 42, Zwift Cog: pinyó 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marxes virtuals</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalitzat</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Estàndard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Plats</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Aquesta taula no es va crear a partir de plats i un casset. Es queda com està fins que en desis de nous aquí.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marxa %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relacions de transmissió</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Més suau</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Més dura</translation>
     </message>
 </context>
 <context>
@@ -3133,6 +3223,11 @@ Vols actualitzar la configuració de QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>El fons del mapa necessita Internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Actuador PID de freqüència cardíaca</translation>
@@ -3167,6 +3262,17 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>Total Elevation Gain</source>
         <translation>Desnivell positiu acumulat</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>No es pot obrir aquesta pàgina</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Aquesta compilació de QZ no té cap visor web per mostrar la pàgina.</translation>
     </message>
 </context>
 <context>
@@ -3721,6 +3827,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Puja a Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Reprodueix l’entrenament</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Suprimeix l’entrenament</translation>
     </message>
@@ -4001,6 +4111,14 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Perfils de marxes predefinits</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avançat</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La taula marxa per marxa, la mida de la roda i el protocol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Selecciona un perfil...</translation>
     </message>
@@ -4036,12 +4154,21 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>S’ha perdut la connexió amb l’equip. Les seves dades no es registren fins que es restableixi la connexió.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Cap mètrica activada</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Velocitat (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, inclinació</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4180,7 +4307,7 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Velocitat del ventilador</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4358,6 +4485,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Reprèn</translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>Recup.</translation>
@@ -4508,7 +4639,7 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>, freqüència cardíaca màxima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, treball </translation>
     </message>
     <message>
@@ -4617,6 +4748,32 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>No s’ha pogut compartir el fitxer FIT d’aquest entrenament</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Primer acaba l’entrenament reprès</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>No s’ha pogut llegir el fitxer de l’entrenament</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Per reproduir aquest entrenament, activa només «%1» entre els aparells simulats i reinicia QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reproducció a punt: %1. Prem Inicia</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reproducció iniciada: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La reproducció ha acabat, l’entrenament està en pausa</translation>
+    </message>
+    <message>
         <source>Watts</source>
         <translation>Potència</translation>
     </message>
@@ -4652,6 +4809,24 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>L’entrenament del %1 es va interrompre: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Ruta: %1 de %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Programa d’entrenament: pas %1 de %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Programa d’entrenament: pas %1 de %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Prem Inicia per continuar.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6190,7 +6365,7 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Ventilador</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Treball (kJ)</translation>
     </message>
     <message>
@@ -7419,8 +7594,12 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
         <translation>Només per a Android i iOS: QZ llegirà la inclinació en temps real de l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. No funciona en els entrenaments</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Només per a PC quan QZ s’executa al mateix dispositiu que Zwift. Aquesta opció activa la IA (intel·ligència artificial) de QZ, que llegirà la inclinació de Zwift a l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. Apareixerà un avís sobre la gravació de pantalla per notificar-ho.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Inclinació automàtica de Zwift a la cinta (lectura de pantalla amb IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Només per a Android i PC quan QZ s’executa al mateix dispositiu que Zwift. Aquesta opció activa la IA (intel·ligència artificial) de QZ, que llegirà la inclinació de Zwift a l’aplicació Zwift i ajustarà la inclinació de la cinta de córrer. Apareixerà un avís sobre la gravació de pantalla per notificar-ho.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7773,8 +7952,8 @@ Introdueix-lo a continuació:</translation>
         <translation>Inclinació màxima:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Substitueix el valor màxim d’inclinació de la cinta de córrer (per reduir el moviment d’inclinació). Per defecte: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Substitueix el valor màxim d’inclinació de la cinta de córrer (per reduir el moviment d’inclinació). Per defecte: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7822,7 +8001,7 @@ Introdueix-lo a continuació:</translation>
         <translation>Cinta de córrer FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Si tens una cinta de córrer FTMS genèrica i les rajoles no apareixen a la pantalla principal de QZ, selecciona aquí el nom Bluetooth de la cinta.</translation>
     </message>
     <message>
@@ -8402,7 +8581,7 @@ NOTES IMPORTANTS:
         <translation>Envia la inclinació real al pont virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Per defecte, QZ envia al pont virtual Bluetooth/DIRCON la inclinació actual de la cinta de córrer. Si ho actives, enviarà en canvi la inclinació sense tenir en compte el factor ni el desplaçament d’inclinació. Per defecte: desactivat.</translation>
     </message>
     <message>
@@ -8438,7 +8617,7 @@ NOTES IMPORTANTS:
         <translation>Retard d’inclinació:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Alenteix els canvis d’inclinació afegint un retard entre cada canvi. No s’aplica a tots els models de cinta de córrer o bicicleta. Per defecte: 0.</translation>
     </message>
     <message>
@@ -9050,7 +9229,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Dispositiu simulat (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simula que QZ està connectat a una bicicleta. Quan està activat, QZ calcula les kcal a partir de la freqüència cardíaca. Exemples de quan fer servir aquesta opció: ○ Per registrar les dades d’una classe de Peloton sense cap aparell connectat (per exemple, un entrenament de força o de ioga). ○ Per ordenar les rajoles del tauler de QZ sense connectar l’aparell. ○ Per fer servir l’aplicació QZ per a Apple Watch sense connectar l’aparell.</translation>
     </message>
     <message>
@@ -9122,7 +9301,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Notificació d’Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Només Android: activa-ho perquè Android no tanqui QZ quan s’executa en segon pla</translation>
     </message>
     <message>
@@ -10238,6 +10417,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Només per a l’antic rem DKN TC174. Configura «Bicicleta FTMS» i «Rem FTMS» com a «Desactivat» i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La mateixa cerca també busca els sensors de cadència i de potència triats (també un podòmetre de sabata) que encara no estan connectats.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ no troba el sensor en iniciar, toca el mosaic «Cadència» o «Nombre de passos» de la pàgina d’inici per tornar a cercar. Per cercar automàticament, activa «Cerca un sensor de freqüència cardíaca en iniciar» a «Opcions de freqüència cardíaca».</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10541,7 +10728,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Velocitat del ventilador integrat de la cinta (només cinta de córrer)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Treball (kJ)</translation>
     </message>
     <message>
@@ -11449,7 +11636,7 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Freqüència cardíaca màxima</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Treball actual (kJ)</translation>
     </message>
     <message>

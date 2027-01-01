@@ -52,6 +52,7 @@
 - QZ's FIT exporter applies the **Half Cadence on Strava** option to the cadence field in the exported FIT records, regardless of the upload destination.
 - FIT record samples and FIT session summary cadence are stored separately. Current QZ code applies the conversion to both; a graph/summary mismatch on an older build needs the original FIT file and version before assuming a sensor problem.
 - Garmin's presentation of running cadence may differ from the underlying FIT cadence units. Comparing the original FIT and the actual upload route distinguishes export conversion from downstream interpretation or a second recording.
+- A FitPro treadmill owner reported correct live Watch stride rate and console steps/min, but exactly doubled cadence in Strava. A new FIT export with Half Cadence on Strava enabled was requested; the setting affects other FIT consumers too and does not change the live cadence tile or existing activities. The conversion retest remained pending; do not halve the actual Watch input to compensate for a downstream display convention.
 
 ## Strava does not show treadmill elevation on the activity page
 
@@ -251,6 +252,8 @@
 - In an Echelon EX-7s report, QZ integrated its calculated speed rather than using the distance field received from the bike. The owner found substantially different implied speed gains across two sessions. No single calibration was established, and the raw distance field's agreement with the console remained unverified. Zwift's own simulated distance is a separate quantity; changing QZ gain to force agreement without a controlled comparison can conceal the real difference.
 - In a connected Adidas C-1/MyWhoosh report, the rider noticed QZ speed exceeded the external virtual speed disproportionately on steeper grades. Machine-reported speed and simulated speed based on watts/terrain are not the same; compare simultaneous watts and grade requests before proposing a correction factor. Power-based speed in QZ can be a separate comparison, not a promise of matching the receiving app's physics. A lower displayed QZ grade should be investigated independently of the speed difference, including simulation gain and actual load; no single speed correction was established.
 - A Yesoul G1M owner reported that the display timer stopped with pedaling while QZ's elapsed timer continued until Pause or Stop. Check the actual QZ speed at the same instant, then compare elapsed versus moving time before attempting distance calibration. In a subsequent G1M Plus report, support found Continuous Moving and Speed calculates on Power still enabled at startup despite a reported change, with zero incoming speed, cadence and power. The owner had mistaken a red enabled switch for disabled and reported that timing worked after correcting the settings. Verify persisted toggle values after restart rather than relying on a color or verbal description; compare only the same stop/start interval and identify which timer runs ahead. A small residual difference remained unexplained, and the manufacturer's timing rule need not be identical to QZ's. Because both settings were prescribed, the comparison did not isolate the effect of each.
+- A FitShow treadmill owner reported QZ distance following raw machine distance while the external apps used speed corrected by gain/offset. Compare the raw distance deltas, elapsed active time and integral of corrected speed before changing the direct-distance option repeatedly; external simulated distance can still differ. A candidate calculation using corrected speed when gain/offset are non-default was prepared, but the odometer and FIT comparison remained pending.
+- A ThinkRider XXPRO Windows case reported almost exactly doubled QZ distance. Support attributed the duplicate accumulation to overlapping Cycling Power and Indoor Bike Data notification streams describing the same ride and proposed integrating once across them. Compare notification timestamps and per-source distance increments against the same physical session; do not halve Speed Gain to mask duplicate integration. The candidate's reported regression checks passed, but physical distance retesting remained pending.
 
 ## Apple Health or Fitness shows a completed treadmill workout but no interval splits
 
@@ -266,4 +269,31 @@
 
 ### Why it matters
 
-- A TestFlight report of missing Apple Fitness kilometre splits was reviewed with AutoLap on Distance set to zero. The segment-export candidate ([PR #6366](https://github.com/cagnulein/qdomyos-zwift/pull/6366)) exports existing boundaries rather than independently generating kilometre splits. The owner planned a retest with distance laps enabled; Apple Fitness rendering and complete Watch synchronization remained unverified. A program running past its last row was a separate end-of-program configuration issue, not a Watch split symptom.
+- A TestFlight report of missing Apple Fitness kilometre splits was reviewed with AutoLap on Distance set to zero. The segment-export candidate ([PR #6366](https://github.com/cagnulein/qdomyos-zwift/pull/6366)) exports existing boundaries rather than independently generating kilometre splits. The follow-up enabled 1 km AutoLap; the debug log contained eight distance-lap events. The owner initially saw neither splits nor segments, then found both distance-length and shorter program-phase events further down in Apple Health's workout details while Apple Fitness still had no Segments section. This verifies Health saving, not Fitness rendering. Support identified that both event types were exported as segments; distinguishing distance lap events from program-phase segments in PR #6366 is a candidate, not a guarantee of how Fitness presents third-party workouts. Inspect the complete Health workout and the corresponding Fitness view before requesting a repeat workout. A program running past its last row was a separate end-of-program configuration issue, not a Watch split symptom.
+
+## Automatic program laps omit the end of the warm-up
+
+### Provide first
+
+- Exact QZ build, program source and the actual imported workout (sanitized), especially the warm-up ramp's duration/distance and the first interval. Record Auto Lap on Segment and AutoLap on Distance values.
+- Compare expected boundaries against local QZ lap events and the original FIT lap records before looking at an upload service. Note whether only the warm-up boundary is missing or subsequent laps are wrong too.
+
+### If still unclear
+
+- Use the existing recording and workout definition first. Check whether a final ramp step ends the warm-up without emitting a lap, whether the next row emits it, and whether intermediate ramp steps incorrectly produce extra laps. A short simulated workout can isolate the boundary logic without another physical treadmill test.
+
+### Why it matters
+
+- One Intervals.icu treadmill report described a distance-based ramp warm-up whose first lap included the following short interval; subsequent laps were correct. The support review identified a likely end-of-ramp boundary issue and proposed a regression case; no matching debug log was available for that workout and the correction remained unverified. This is a local lap-generation symptom, distinct from Apple Fitness hiding existing saved events.
+- A combined FitPro candidate passed reported lap-boundary regression tests and was tested with six separate distance intervals; the owner confirmed all those laps appeared but there was no ramp warm-up in that workout. The missing warm-up boundary is therefore still awaiting the exact ramp-to-interval hardware comparison; a displayed first-lap index of zero is a separate labeling observation. In the same report, the owner confirmed corrected average pace/speed tiles and successful cadence/elevation export after changing the respective settings; the Watch relay remained intermittent.
+
+## Average speed or pace tiles disagree with recorded distance and time
+
+### Provide first
+
+- Same completed workout's distance, active workout time, average speed/pace tiles and local FIT/history totals. Record km/mi units, moving versus elapsed time, pauses and whether speed was constant or changed in intervals.
+- Compare the final aggregate with distance / active time (speed) and active time / distance (pace), not the arithmetic mean of sampled speeds or pace values.
+
+### Why it matters
+
+- In a FitPro treadmill case, live average tiles were inaccurate while Strava totals were reported correct. Support prepared a revision that derives both aggregates from workout distance and active time instead of averaging speed-change samples. The owner confirmed correct average tiles after installing the candidate. Verify pauses and zero-distance behavior separately; that successful local comparison does not imply a change was required in exported FIT data.

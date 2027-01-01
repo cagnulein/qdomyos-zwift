@@ -13,11 +13,16 @@
 #include <QtCore/qscopedpointer.h>
 #include <QtCore/qtimer.h>
 
+#include <algorithm>
+#include <functional>
+#include <vector>
+
 #include <QDateTime>
 #include <QObject>
 #include <QString>
 #include <QSettings>
 #include <QDebug>
+#include <QVariantMap>
 
 #include "qzsettings.h"
 #include "rouvygearing.h"
@@ -55,6 +60,46 @@ class wheelCircumference : public QObject {
         GearTable table;
         GearTable::GearInfo g = table.getGear((int)gear);
         return QString::number(g.crankset, 'f' , 0) + "/" + QString::number(g.rearCog, 'f' , 0);
+    }
+
+    // The table for the drawing on the Gears tile: rings (the smallest first), cogs (the largest first), count (its last
+    // gear) and the teeth of the gear, ring and cog. These two are not there for a gear out of the table, before the first
+    // shift for example: the tile keeps its layout then. Empty with the Rouvy gearing, and when a number of the table cannot
+    // be teeth: the Reality Bender preset is ratios x 100, up to 549/100
+    static QVariantMap gearsDrive(int gear) {
+        QSettings settings;
+        if (settings.value(QZSettings::rouvy_compatibility, QZSettings::default_rouvy_compatibility).toBool())
+            return QVariantMap();
+        const int mostRingTeeth = 80, mostCogTeeth = 60;
+        const GearTable table;
+        QList<int> rings, cogs;
+        for (const GearTable::GearInfo &info : table.all()) {
+            if (info.crankset <= 0 || info.crankset > mostRingTeeth || info.rearCog <= 0 || info.rearCog > mostCogTeeth)
+                return QVariantMap();
+            if (!rings.contains(info.crankset))
+                rings.append(info.crankset);
+            if (!cogs.contains(info.rearCog))
+                cogs.append(info.rearCog);
+        }
+        if (rings.isEmpty())
+            return QVariantMap();
+        std::sort(rings.begin(), rings.end());
+        std::sort(cogs.begin(), cogs.end(), std::greater<int>());
+        QVariantList ringList, cogList;
+        for (int teeth : rings)
+            ringList.append(teeth);
+        for (int teeth : cogs)
+            cogList.append(teeth);
+        QVariantMap drive;
+        drive.insert(QStringLiteral("rings"), ringList);
+        drive.insert(QStringLiteral("cogs"), cogList);
+        drive.insert(QStringLiteral("count"), table.maxGears);
+        const GearTable::GearInfo current = table.getGear(gear);
+        if (current.crankset > 0) {
+            drive.insert(QStringLiteral("ring"), current.crankset);
+            drive.insert(QStringLiteral("cog"), current.rearCog);
+        }
+        return drive;
     }
 
     class GearTable {
@@ -116,6 +161,8 @@ class wheelCircumference : public QObject {
                          << " | " << gear.rearCog << " |\n";
             }
         }
+
+        const std::vector<GearInfo> &all() const { return gears; }
 
         GearInfo getGear(int gearNumber) const {
             auto it = std::find_if(gears.begin(), gears.end(),

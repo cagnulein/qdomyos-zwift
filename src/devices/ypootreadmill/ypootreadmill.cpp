@@ -250,7 +250,7 @@ void ypootreadmill::processTelemetry(const QByteArray &value, qint64 now) {
         if (directDistance) {
             if (settings.value(QZSettings::treadmill_direct_distance_increment,
                                QZSettings::default_treadmill_direct_distance_increment).toBool())
-                Distance += increase;
+                Distance.addMeasured(increase);
             else
                 Distance = meters / 1000.0;
         }

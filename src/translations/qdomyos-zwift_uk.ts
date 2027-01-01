@@ -26,12 +26,25 @@
         <translation>Розмір</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Малюнок</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Цей розмір показує лише число. Для сер., макс. або графіка виберіть більший.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Показувати сер. і макс.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ланцюг</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Виберіть касету або окремі зірки, не більше %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Виберіть передні зірки, не більше %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -745,6 +771,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Нагадати про ввімкнення Bluetooth або служб геолокації наступного разу?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>з %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -1651,6 +1682,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Служба Bluetooth бігової доріжки Kingsmith недоступна. Виконується повторна спроба підключення; якщо проблема не зникає, перезапустіть доріжку.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Пошук: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Не знайдено: %1. Перевірте, що датчик увімкнений і не спить.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2114,6 +2153,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>секунди</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Ваш велосипед</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Зуби зірок, на яких стоїть ланцюг. Під час їзди він залишається на них. Zwift Ride: передня зірка 42, Zwift Cog: задня зірка 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Віртуальні передачі</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Власні значення</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Стандартні (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Передні зірки</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Цю таблицю складено не з передніх зірок і касети. Вона залишиться як є, доки ви не збережете тут нові.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Передача %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Передавальні відношення</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Легше</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Важче</translation>
     </message>
 </context>
 <context>
@@ -3193,8 +3283,24 @@ Do you want to update QZ settings?</source>
         <translation>Інтервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Підкладці карти потрібен інтернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Сумарний набір висоти</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Не вдається відкрити сторінку</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>У цій збірці QZ немає компонента для показу вебсторінок.</translation>
     </message>
 </context>
 <context>
@@ -3751,6 +3857,10 @@ This may take a few moments on first startup.</source>
         <translation>Вивантажити в Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Відтворити тренування</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Видалити тренування</translation>
     </message>
@@ -4039,6 +4149,14 @@ This may take a few moments on first startup.</source>
         <translation>Готові профілі передач</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Додатково</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Таблиця за кожною передачею, розмір колеса та протокол</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Виберіть профіль...</translation>
     </message>
@@ -4074,12 +4192,21 @@ This may take a few moments on first startup.</source>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Зв’язок із тренажером втрачено. Доки він не відновиться, дані тренажера не записуються.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Немає увімкнених показників</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Швидкість (%1/год)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, нахил</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4218,7 +4345,7 @@ This may take a few moments on first startup.</source>
         <translation>Вентилятор</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -4244,7 +4371,7 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>Наст. рядки</translation>
+        <translation>Наст. інтервали</translation>
     </message>
     <message>
         <source>METS</source>
@@ -4462,6 +4589,13 @@ This may take a few moments on first startup.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продовжити</lengthvariant>
+            <lengthvariant>Далі</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>зміщ. </translation>
     </message>
@@ -4503,7 +4637,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation>Потужність</translation>
+        <translation>Швидкий</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -4516,7 +4650,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Hard</source>
-        <translation>Важко</translation>
+        <translation>Важкий</translation>
     </message>
     <message>
         <source>V.Hard</source>
@@ -4656,7 +4790,7 @@ This may take a few moments on first startup.</source>
         <translation>, максимальний пульс </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, джоулі </translation>
     </message>
     <message>
@@ -4765,6 +4899,32 @@ This may take a few moments on first startup.</source>
         <translation>Не вдалося поділитися файлом FIT цього тренування</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Спочатку завершіть продовжене тренування</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Не вдалося прочитати файл тренування</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Щоб відтворити це тренування, увімкніть з фіктивних пристроїв лише «%1» і перезапустіть QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Повтор готовий: %1. Натисніть «Старт»</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Повтор триває: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Повтор закінчено, тренування на паузі</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Ліцензію підтверджено!</translation>
     </message>
@@ -4816,6 +4976,24 @@ This may take a few moments on first startup.</source>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Тренування від %1 перервалося: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Маршрут: %1 із %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Програма тренування: крок %1 із %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Програма тренування: крок %1 із %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Натисніть «Старт», щоб продовжити.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6462,7 +6640,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Вентилятор</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -7795,8 +7973,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Лише для Android та iOS: QZ у реальному часі зчитуватиме нахил із застосунку Zwift і змінюватиме нахил вашої бігової доріжки. У структурованих тренуваннях Zwift не працює</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Лише для ПК, коли QZ запущено на тому самому пристрої, що й Zwift. Вмикає ШІ (штучний інтелект) у QZ, який зчитує нахил із застосунку Zwift і змінює нахил вашої бігової доріжки. Про це повідомить спливне вікно щодо запису екрана.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Автонахил доріжки за Zwift (розпізнавання екрана ШІ)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Лише для Android і ПК, коли QZ запущено на тому самому пристрої, що й Zwift. Вмикає ШІ (штучний інтелект) у QZ, який зчитує нахил із застосунку Zwift і змінює нахил вашої бігової доріжки. Про це повідомить спливне вікно щодо запису екрана.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8249,8 +8431,8 @@ Please enter it below:</source>
         <translation>Макс. нахил:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Задає максимальний нахил бігової доріжки (щоб обмежити діапазон нахилу). Типово -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Задає максимальний нахил бігової доріжки (щоб обмежити діапазон нахилу). Типово 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8298,7 +8480,7 @@ Please enter it below:</source>
         <translation>Бігова доріжка FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Якщо у вас звичайна бігова доріжка FTMS і плитки не з’являються на головному екрані QZ, виберіть тут Bluetooth-ім’я своєї доріжки.</translation>
     </message>
     <message>
@@ -9083,7 +9265,7 @@ IMPORTANT NOTES:
         <translation>Передавати реальний нахил на віртуальний пристрій</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Типово QZ передає на віртуальний пристрій Bluetooth/DIRCON поточний нахил бігової доріжки. Якщо ввімкнути, передаватиметься нахил без урахування коефіцієнта й зміщення нахилу. Типово: вимкнено.</translation>
     </message>
     <message>
@@ -9131,7 +9313,7 @@ IMPORTANT NOTES:
         <translation>Затримка нахилу:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Сповільнює зміну нахилу, додаючи затримку між змінами. Працює не на всіх моделях доріжок і велотренажерів. Типово 0.</translation>
     </message>
     <message>
@@ -9835,7 +10017,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Фіктивний пристрій (велотренажер)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Імітує під’єднання QZ до велотренажера. Коли ввімкнено, QZ рахує калорії за пульсом. Коли це потрібно: ○ Щоб записати дані заняття Peloton, для якого не потрібне обладнання (наприклад, силового тренування чи йоги). ○ Щоб розставити плитки на панелі QZ, не під’єднуючи тренажер. ○ Щоб користуватися застосунком QZ для Apple Watch, не під’єднуючи тренажер.</translation>
     </message>
     <message>
@@ -9907,7 +10089,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Сповіщення Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Лише Android: увімкніть, щоб Android не закривав QZ, коли той працює у фоні</translation>
     </message>
     <message>
@@ -10334,6 +10516,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Лише для старої моделі гребного тренажера DKN TC174. Виберіть «Вимкнено» у налаштуваннях «Велотренажер FTMS» і «Гребний тренажер FTMS» та перезапустіть QZ. Діагностична підтримка лише для читання.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Цей самий пошук знаходить вибрані датчики каденсу й потужності (і крокомір на взутті), які ще не підключені.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Якщо на старті QZ не знайшов датчик, натисніть плитку «Каденс» або «Кроки» на головній – пошук повториться. Щоб QZ шукав сам, увімкніть «Шукати пульсометр на старті» у розділі «Параметри пульсу».</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10645,7 +10835,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Швидкість вбудованого вентилятора бігової доріжки (лише для бігових доріжок)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Робота (кДж)</translation>
     </message>
     <message>
@@ -10788,7 +10978,7 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>Наст. рядки</translation>
+        <translation>Наст. інтервали</translation>
     </message>
     <message>
         <source>Displays the next Peloton interval with duration and FTP Zone (in Power Zone classes) or Peloton Resistance (non–Power Zone classes).</source>
@@ -11545,7 +11735,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Макс. пульс</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Робота</translation>
     </message>
     <message>

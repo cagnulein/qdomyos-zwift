@@ -8,6 +8,7 @@
 #include <QSet>
 #include <QTime>
 #include <QTimer>
+#include <cmath>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -127,6 +128,8 @@ class trainprogram : public QObject {
     int currentRowIndex() const { return currentStep; }
     int currentLogicalStep() const;
     int totalLogicalSteps() const;
+    // The steps among the first count rows: a ramp is one step, whatever number of rows it is split in
+    static int logicalSteps(const QList<trainrow> &rows, int count);
     int32_t offsetElapsedTime() { return offset; }
     void clearRows();
     double avgSpeedFromGpxStep(int gpxStep, int seconds);
@@ -184,6 +187,37 @@ class trainprogram : public QObject {
 
     void restart();
     bool isStarted() { return started; }
+
+    // The program under way and the place in it, to go on after a restart of QZ (WorkoutSnapshot)
+    struct State {
+        QList<trainrow> rows; // with the changes the user made during the workout
+        QList<trainrow> loadedRows;
+        BLUETOOTH_TYPE loadedDeviceType = UNKNOWN;
+        bool isFitWorkout = false;
+        QString description;
+        QString tags;
+        qint32 ticks = 0;
+        qint32 offset = 0;
+        quint16 currentStep = 0;
+        double currentStepDistance = 0;
+        qint32 stepElapsed = 0; // seconds since the current step started
+        qint32 powerOffset = 0;
+        qint32 resistanceOffset = 0;
+        QSet<QString> shownTextEvents; // the texts of the steps the user has seen already
+
+        bool isEmpty() const { return rows.isEmpty(); }
+        const trainrow &currentRow() const { return rows.at(currentStep); }
+        // a route from a GPX file, not a list of steps
+        bool isRoute() const { return !isEmpty() && !std::isnan(currentRow().latitude); }
+    };
+    // Empty when no program is running
+    State state();
+    // Goes on from there: the equipment gets the targets of the step as soon as the program runs: not paused, and
+    // moving or with continuous_moving on
+    void resume(const State &state);
+    // resumed, and the equipment has not got the targets of the step yet
+    bool isHeld() const { return heldSince.isValid(); }
+
     void scheduler(int tick);
 
     void applySpeedFilter();
@@ -251,6 +285,9 @@ private slots:
     int32_t trainingProgramResistanceOffset = 0;
     int lastLapButtonToastStep = -1;
     int lastLapButtonToastTick = -30;
+    QDateTime heldSince; // see isHeld()
+    // the end of the time that counts for the current step: it stands while the program is held
+    QDateTime stepClock() const { return heldSince.isValid() ? heldSince : QDateTime::currentDateTime(); }
     
     int64_t currentTimerJitter = 0;
     QDateTime lastSchedulerCall = QDateTime::currentDateTime();

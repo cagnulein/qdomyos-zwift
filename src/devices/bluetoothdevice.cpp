@@ -22,7 +22,7 @@ bluetoothdevice::~bluetoothdevice() {
 }
 
 BLUETOOTH_TYPE bluetoothdevice::deviceType() { return UNKNOWN; }
-void bluetoothdevice::start() { requestStart = 1; lastStart = QDateTime::currentMSecsSinceEpoch(); }
+void bluetoothdevice::start() { requestStart = 1; lastStart = QZClock::currentMSecsSinceEpoch(); }
 void bluetoothdevice::stop(bool pause) {
     requestStop = 1;
     if (pause)
@@ -51,6 +51,7 @@ double bluetoothdevice::currentCrankRevolutions() { return 0; }
 uint16_t bluetoothdevice::lastCrankEventTime() { return 0; }
 
 virtualdevice *bluetoothdevice::VirtualDevice() { return this->virtualDevice; }
+void bluetoothdevice::closeVirtualDevice() { setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE); }
 void bluetoothdevice::changeResistance(resistance_t resistance) {}
 void bluetoothdevice::changePower(int32_t power) {}
 void bluetoothdevice::changeInclination(double grade, double percentage) {}
@@ -123,7 +124,7 @@ metric bluetoothdevice::calories() {
             interruptedHeartRate > 0 ? interruptedHeartRate : Heart.average(), elapsed.interrupted()));
         
         if (activeOnly) {
-            setActiveCalories(hrKCal);
+            setActiveCalories(hrKCal, elapsed.value());
             return activeKCal;
         } else {
             return hrKCal;
@@ -131,7 +132,7 @@ metric bluetoothdevice::calories() {
     } else {
         // Power-based calculation (current behavior)
         if (activeOnly) {
-            setActiveCalories(KCal);
+            setActiveCalories(KCal, countedSeconds());
             return activeKCal;
         } else {
             return KCal; 
@@ -139,8 +140,8 @@ metric bluetoothdevice::calories() {
     }
 }
 
-void bluetoothdevice::setActiveCalories(metric &total) {
-    activeKCal.setValue(metric::calculateActiveKCal(total.value(), elapsed.value()));
+void bluetoothdevice::setActiveCalories(metric &total, double seconds) {
+    activeKCal.setValue(metric::calculateActiveKCal(total.value(), seconds));
     activeKCal.setInterrupted(metric::calculateActiveKCal(total.interrupted(), elapsed.interrupted()));
 }
 
@@ -184,9 +185,120 @@ bool bluetoothdevice::changeFanSpeed(uint8_t speed) {
     return false;
 }
 bool bluetoothdevice::connected() { return false; }
+
+bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connected, bool workoutRunning, qint64 nowMs) {
+    const bool justPaused = m_workoutRan && !workoutRunning;
+    m_workoutRan = workoutRunning;
+    if (connected) {
+        // missing in a pause or after Stop, too short before it for a ConnectionLost: the first packet covers it too
+        const bool missingWhileIdle = m_wasConnected && m_idleWhileLost && !m_connectionLost;
+        if (missingWhileIdle)
+            holdCounters(true);
+        m_wasConnected = true;
+        m_notConnectedSince = -1;
+        m_idleWhileLost = false;
+        if (missingWhileIdle)
+            holdCounters(false);
+        if (!m_connectionLost)
+            return ConnectionUnchanged;
+        m_connectionLost = false;
+        m_connectionBack = true;
+        holdCounters(false);
+        return ConnectionBack;
+    }
+
+    // many drivers don't call update_metrics() without a connection: count the time up to Pause or Stop now, the time
+    // from there to Resume or Start is not a part of what follows. A console that counts the time brings its own
+    if (!workoutRunning) {
+        const QDateTime now = QZClock::currentDateTime();
+        if (justPaused && !_firstUpdate && !elapsed.isConsoleTotal() &&
+            (currentSpeed().value() > 0.0 || QSettings().value(QZSettings::continuous_moving, true).toBool()))
+            addElapsed(_lastTimeUpdate.msecsTo(now) / 1000.0, !m_connectionLost);
+        _lastTimeUpdate = now;
+    }
+    // the same for the distance and the steps of a live sensor: held until the workout goes on
+    if (!workoutRunning && !m_idleWhileLost) {
+        m_idleWhileLost = true;
+        if (m_connectionLost)
+            holdCounters(true);
+    } else if (workoutRunning && m_idleWhileLost && m_connectionLost) {
+        m_idleWhileLost = false;
+        holdCounters(true);
+    }
+
+    if (!m_wasConnected || m_connectionLost)
+        return ConnectionUnchanged;
+    if (m_notConnectedSince < 0)
+        m_notConnectedSince = nowMs;
+    // a machine at rest has nothing to count: no message when it is switched off
+    const bool moving = Speed.value() > 0 || Cadence.value() > 0 || m_watt.value() > 0;
+    if (!workoutRunning || !moving || nowMs - m_notConnectedSince < CONNECTION_LOST_MS)
+        return ConnectionUnchanged;
+    m_connectionLost = true;
+    holdCounters(true);
+    return ConnectionLost;
+}
+
+void bluetoothdevice::setLiveSensors(bool speed, bool cadence, bool power) {
+    const bool changed = speed != m_liveSpeed || cadence != m_liveCadence || power != m_livePower;
+    m_liveSpeed = speed;
+    m_liveCadence = cadence;
+    m_livePower = power;
+    // a sensor connected or lost during the interruption: its counters start or stop now
+    if (changed && m_connectionLost)
+        holdCounters(true);
+}
+
+// The drivers add to these by themselves, many of them for the whole interruption with the first packet after it
+void bluetoothdevice::holdCounters(bool on) {
+    KCal.hold(on);
+    Distance.hold(on && !liveSpeed());
+    StepCount.hold(on && !liveCadence());
+}
+
+void bluetoothdevice::addElapsed(double seconds, bool motion) {
+    elapsed += seconds;
+    if (!motion)
+        elapsed.leaveOut(seconds);
+}
+
+bool bluetoothdevice::motionCounts() {
+    const bool counts = !m_connectionLost && !m_connectionBack;
+    if (!m_connectionLost)
+        m_connectionBack = false;
+    return counts;
+}
 metric bluetoothdevice::elevationGain() { return elevationAcc; }
 metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
+
+WorkoutReplay::State bluetoothdevice::replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample) {
+    const WorkoutReplay::State state = WorkoutReplay::instance()->next(elapsedMs, paused, sample);
+    // the heart rate of the file went off the screen: zero once, then the sensors give it
+    if (sample->clearHeart)
+        Heart = 0;
+    if (state == WorkoutReplay::INACTIVE)
+        return state;
+    if (state != WorkoutReplay::RUNNING || paused) {
+        // the values of the file do not stay into the pause or the next workout
+        m_watt = 0;
+        Cadence = 0;
+        Speed = 0;
+        return state;
+    }
+    // the gain and the offset of the settings are in the file already
+    m_watt.setValue(qMax(0.0, sample->watt), false);
+    Cadence = qMax(0.0, sample->cadence);
+    if (sample->speed >= 0)
+        Speed.setValue(sample->speed, false);
+    if (sample->heart > 0)
+        Heart = sample->heart;
+    return state;
+}
+
 void bluetoothdevice::heartRate(uint8_t heart) {
+    // the heart rate of a replayed workout is not overwritten by the one of a sensor
+    if (WorkoutReplay::instance()->heartFromFile())
+        return;
     Heart.setValue(heart);
     heartRateFromHealthKit = false;
 #ifdef Q_OS_IOS
@@ -282,7 +394,7 @@ void bluetoothdevice::setVirtualDevice(virtualdevice *virtualDevice, VIRTUAL_DEV
 // keiser m3i has a separate management of this, so please check it
 void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
 
-    QDateTime current = QDateTime::currentDateTime();
+    QDateTime current = QZClock::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
     QString heartRateBeltName =
@@ -301,15 +413,18 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
     if(deviceType() == BIKE && !from_accessory)  // append only if it's coming from the bike, not from the power sensor
         _ergTable.collectData(Cadence.value(), m_watt.value(), Resistance.value());
 
+    const bool motion = motionCounts();
     if (!_firstUpdate && !paused) {
         if (currentSpeed().value() > 0.0 || settings.value(QZSettings::continuous_moving, true).toBool()) {
 
-            elapsed += deltaTime;
+            addElapsed(deltaTime, motion);
         }
         if (currentSpeed().value() > 0.0) {
 
-            moving += deltaTime;
-            m_jouls += (m_watt.value() * deltaTime);
+            if (motion) {
+                moving += deltaTime;
+                m_jouls += (m_watt.value() * deltaTime);
+            }
             WeightLoss = metric::calculateWeightLoss(KCal.value());
             if (watt_calc) {
                 m_watt = watts;
@@ -335,9 +450,9 @@ void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const b
         WattKg = 0;
     }
     METS = calculateMETS();
-    if (currentInclination().value() > 0)
+    if (motion && currentInclination().value() > 0)
         elevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * (currentInclination().value() / 100.0) * deltaTime;
-    else if (currentInclination().value() < 0)
+    else if (motion && currentInclination().value() < 0)
         negativeElevationAcc += (currentSpeed().value() / 3600.0) * 1000.0 * fabs(currentInclination().value() / 100.0) * deltaTime;
 
     _lastTimeUpdate = current;
@@ -419,7 +534,7 @@ void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
     }
     bool ignoreBuiltin =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    qint64 nowMs = QZClock::currentMSecsSinceEpoch();
     if (deviceHeart > 0 && !ignoreBuiltin) {
         Heart = deviceHeart;
         lastDeviceHeartRateMs = nowMs;
@@ -434,12 +549,12 @@ void bluetoothdevice::rememberUnusedDeviceHeart(double deviceHeart) {
     if (deviceHeart <= 0 || deviceHeart >= 255)
         return;
     lastUnusedDeviceHeart = deviceHeart;
-    lastUnusedDeviceHeartMs = QDateTime::currentMSecsSinceEpoch();
+    lastUnusedDeviceHeartMs = QZClock::currentMSecsSinceEpoch();
 }
 
 int bluetoothdevice::unusedDeviceHeart(qint64 withinMs) const {
     QSettings settings;
-    if (lastUnusedDeviceHeartMs == 0 || QDateTime::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
+    if (lastUnusedDeviceHeartMs == 0 || QZClock::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool())
         return 0;
     return qRound(lastUnusedDeviceHeart);

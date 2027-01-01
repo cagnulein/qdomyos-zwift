@@ -2,7 +2,7 @@ import QtQuick 2.14
 import QtTest 1.14
 import "../../src/VirtualDeviceRules.js" as VirtualDeviceRules
 
-// VirtualDeviceRules.js: the note under "Fake Rower" in the settings follows what QZ really shows to other apps.
+// VirtualDeviceRules.js: the notes in the settings follow what QZ really shows to other apps.
 // Run: qmltestrunner -input tst/qml   (QT_QPA_PLATFORM=offscreen)
 TestCase {
     id: testCase
@@ -85,5 +85,26 @@ TestCase {
         compare(n.shown, true)
         settings.virtual_device_rower = true
         compare(n.shown, false)
+    }
+
+    // "Bike Power Sensor": grey, with the reason, only while the virtual bike does not read it at all
+    function test_powerSensor_data() {
+        return [
+            { tag: "defaults", set: {}, by: "" },
+            { tag: "heart only", set: { virtual_device_onlyheart: true }, by: "virtual_device_onlyheart" },
+            { tag: "iFit", set: { virtual_device_ifit: true }, by: "virtual_device_ifit" },
+            { tag: "heart only and iFit", set: { virtual_device_onlyheart: true, virtual_device_ifit: true }, by: "virtual_device_onlyheart" },
+            { tag: "Echelon", set: { virtual_device_echelon: true }, by: "" },
+            { tag: "Echelon and heart only", set: { virtual_device_echelon: true, virtual_device_onlyheart: true }, by: "virtual_device_onlyheart" },
+            { tag: "Tacx", set: { virtual_device_tacx: true }, by: "" },
+            { tag: "Garmin", set: { garmin_bluetooth_compatibility: true }, by: "" },
+            { tag: "cadence", set: { bike_cadence_sensor: true }, by: "" }
+        ]
+    }
+
+    function test_powerSensor(data) {
+        var settings = createTemporaryObject(settingsObject, testCase, data.set)
+        verify(settings)
+        compare(VirtualDeviceRules.bikePowerSensorOverriddenBy(settings), data.by)
     }
 }

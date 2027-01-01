@@ -26,12 +26,25 @@
         <translation>Veličina</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Crtež</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ova veličina prikazuje samo vrijednost. Za prosj., maks. ili grafikon odaberite veću.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Prikaži prosj. i maks.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Lanac</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Odaberite kazetu ili njezine lančanike, najviše %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Odaberite prednje lančanike, najviše %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Želite li da vas sljedeći put podsjetimo na uključivanje Bluetootha ili lokacijskih usluga?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>od %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -1635,6 +1666,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth usluga trake Kingsmith nije dostupna. Ponovni pokušaj povezivanja; ako se problem nastavi, ponovno pokrenite traku.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Pretraživanje: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nije pronađen. Provjerite je li uključen i aktivan.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2086,6 +2125,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>sekunde</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Vaš bicikl</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zupci lančanika na kojima je lanac. Tijekom vožnje ostaje na njima. Zwift Ride: prednji lančanik 42, Zwift Cog: stražnji lančanik 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtualni stupnjevi prijenosa</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Prilagođeno</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardno (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Prednji lančanici</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ova tablica nije sastavljena od prednjih lančanika i kazete. Ostaje kakva jest dok ovdje ne spremite nove.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Stupanj %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Prijenosni omjeri</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lakše</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Teže</translation>
     </message>
 </context>
 <context>
@@ -3165,8 +3255,24 @@ Do you want to update QZ settings?</source>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Za podlogu karte potreban je internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Ukupni uspon</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Ovu stranicu nije moguće otvoriti</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Ova verzija aplikacije QZ nema komponentu za prikaz web-stranica.</translation>
     </message>
 </context>
 <context>
@@ -3717,6 +3823,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Prenesi na Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Reproduciraj trening</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Izbriši trening</translation>
     </message>
@@ -4001,6 +4111,14 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Unaprijed postavljeni profili prijenosa</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Napredno</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tablica stupanj po stupanj, veličina kotača i protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Odaberite profil...</translation>
     </message>
@@ -4036,12 +4154,21 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Veza sa spravom je prekinuta. Njezini se podaci ne bilježe dok se veza ne vrati.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nema uključenih pokazatelja</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Brzina (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nagib</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4180,7 +4307,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -4440,6 +4567,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Pauza</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Nastavi</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>pomak </translation>
     </message>
@@ -4630,7 +4761,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>, najveći puls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, rad u džulima </translation>
     </message>
     <message>
@@ -4739,6 +4870,32 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>FIT datoteku ovog treninga nije bilo moguće podijeliti</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Najprije završi nastavljeni trening</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Datoteku treninga nije bilo moguće pročitati</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Za reprodukciju ovog treninga od simuliranih uređaja uključi samo „%1” i ponovno pokreni QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reprodukcija je spremna: %1. Pritisni Pokreni</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reprodukcija je počela: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Reprodukcija je završila, trening je pauziran</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Licenca odobrena!</translation>
     </message>
@@ -4782,6 +4939,24 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Trening od %1 prekinut je: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Ruta: %1 od %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Program treninga: korak %1 od %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Program treninga: korak %1 od %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Pritisnite „Pokreni” za nastavak.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6378,7 +6553,7 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -7719,8 +7894,12 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Samo za Android i iOS: QZ u stvarnom vremenu čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. Ne radi tijekom treninga (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Samo za PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift automatski nagib trake (AI čita zaslon)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Samo za Android i PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8169,8 +8348,8 @@ Unesite ga u nastavku:</translation>
         <translation>Najveći nagib:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8218,7 +8397,7 @@ Unesite ga u nastavku:</translation>
         <translation>FTMS traka za trčanje:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ako imate generičku FTMS traku za trčanje, a pločice se ne pojavljuju na glavnom zaslonu QZ, ovdje odaberite Bluetooth naziv svoje trake.</translation>
     </message>
     <message>
@@ -9011,7 +9190,7 @@ VAŽNE NAPOMENE:
         <translation>Šalji stvarni nagib virtualnom mostu</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ prema zadanim postavkama virtualnom Bluetooth/DIRCON mostu šalje trenutačni nagib trake za trčanje. Ako ovo uključite, slat će nagib bez faktora i pomaka nagiba. Zadano: isključeno.</translation>
     </message>
     <message>
@@ -9059,7 +9238,7 @@ VAŽNE NAPOMENE:
         <translation>Odgoda nagiba:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Usporava promjene nagiba dodavanjem odgode između njih. Ne primjenjuje se na sve modele traka za trčanje i sobnih bicikala. Zadano: 0.</translation>
     </message>
     <message>
@@ -9759,8 +9938,8 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Simulirani uređaj (sobni bicikl)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga).. ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga). ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9831,7 +10010,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Android obavijest</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Samo Android: uključite kako Android ne bi gasio QZ dok radi u pozadini</translation>
     </message>
     <message>
@@ -10230,6 +10409,14 @@ Zadano: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Isto pretraživanje traži i odabrane senzore kadence i snage (i senzor na tenisici) koji još nisu povezani.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ako QZ ne pronađe senzor pri pokretanju, dodirnite pločicu „Kadenca” ili „Broj koraka” na početnoj stranici za ponovno pretraživanje. Za automatsko pretraživanje uključite „Traži senzor pulsa pri pokretanju” u odjeljku „Mogućnosti pulsa”.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10541,7 +10728,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Brzina ugrađenog ventilatora trake za trčanje (samo traka za trčanje)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -11441,7 +11628,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Maks. puls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Trenutačni rad</translation>
     </message>
     <message>

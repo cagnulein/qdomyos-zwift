@@ -26,12 +26,25 @@
         <translation>Størrelse</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Tegning</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Denne størrelse viser kun værdien. Vælg en større for gns., maks. eller en graf.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Vis gns. og maks.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kæde</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Vælg en kassette eller dens tandhjul, højst %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Vælg klingerne, højst %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Vil du aktivere de nødvendige tjenester?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Vil du have en påmindelse om at aktivere Bluetooth eller placeringstjenester næste gang?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>af %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -1635,6 +1666,14 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjenesten på Kingsmith-løbebåndet er ikke tilgængelig. Forsøger at oprette forbindelse igen; genstart løbebåndet, hvis problemet fortsætter.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Søger efter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 blev ikke fundet. Sørg for, at den er tændt og vågen.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2098,6 +2137,57 @@ Vil du opdatere QZ-indstillingerne?</translation>
     <message>
         <source>sec</source>
         <translation>sekunder</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Din cykel</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Antal tænder på den klinge og det tandhjul, kæden ligger på. Den bliver der, mens du kører. Zwift Ride: klinge 42, Zwift Cog: tandhjul 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuelle gear</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Egne værdier</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Klinger</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Denne tabel er ikke lavet ud fra klinger og en kassette. Den forbliver uændret, indtil du gemmer nye her.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gear %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Gearforhold</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lettere</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Tungere</translation>
     </message>
 </context>
 <context>
@@ -3177,8 +3267,24 @@ Vil du opdatere QZ-indstillingerne?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kortets baggrund kræver internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Samlet stigning</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Siden kan ikke åbnes</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Denne version af QZ har ingen webvisning til at vise siden.</translation>
     </message>
 </context>
 <context>
@@ -3747,6 +3853,10 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Upload til Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Afspil træningspas</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Slet træningspas</translation>
     </message>
@@ -4023,6 +4133,14 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Forudindstillede gearprofiler</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avanceret</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabellen gear for gear, hjulstørrelsen og protokollen</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Vælg en profil...</translation>
     </message>
@@ -4058,12 +4176,21 @@ Det kan tage et øjeblik ved første start.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Forbindelsen til udstyret er afbrudt. Dets data registreres ikke, før den er tilbage.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Ingen aktiverede målinger</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Hastighed (%1/t)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, hældning</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4202,7 +4329,7 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Blæser</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Arbejde (kJ)</translation>
     </message>
     <message>
@@ -4380,6 +4507,13 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsæt</lengthvariant>
+            <lengthvariant>Videre</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>Restit.</translation>
@@ -4534,7 +4668,7 @@ Det kan tage et øjeblik ved første start.</translation>
         <translation>, maksimal puls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, arbejde i joule </translation>
     </message>
     <message>
@@ -4678,6 +4812,24 @@ Det kan tage et øjeblik ved første start.</translation>
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Træningspasset fra %1 blev afbrudt: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Rute: %1 af %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Træningsprogram: trin %1 af %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Træningsprogram: trin %1 af %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Tryk på Start for at fortsætte.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -4897,6 +5049,32 @@ Det kan tage et øjeblik ved første start.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT-filen for denne træning kunne ikke deles</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Afslut først det genoptagne træningspas</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Filen med træningspasset kunne ikke læses</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>For at afspille dette træningspas skal du kun slå &quot;%1&quot; til blandt de simulerede enheder og genstarte QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Afspilning klar: %1. Tryk på Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Afspilning startet: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Afspilningen er slut, træningspasset er sat på pause</translation>
     </message>
     <message>
         <source>meters</source>
@@ -6314,7 +6492,7 @@ Må QZ ændre værdien?
         <translation>Blæser</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbejde (kJ)</translation>
     </message>
     <message>
@@ -7595,8 +7773,12 @@ Må QZ ændre værdien?
         <translation>Kun til Android og iOS: QZ læser hældningen i realtid fra Zwift-appen og justerer hældningen på løbebåndet. Det virker ikke under Zwift-træningspas.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Kun til pc, når QZ kører på samme enhed som Zwift. Denne indstilling aktiverer AI (kunstig intelligens) i QZ, som læser hældningen fra Zwift-appen og justerer hældningen på løbebåndet. En pop op-meddelelse om skærmoptagelse vises for at gøre dig opmærksom på det.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatisk hældning på løbebånd fra Zwift (AI-skærmlæsning)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Kun til Android og pc, når QZ kører på samme enhed som Zwift. Denne indstilling aktiverer AI (kunstig intelligens) i QZ, som læser hældningen fra Zwift-appen og justerer hældningen på løbebåndet. En pop op-meddelelse om skærmoptagelse vises for at gøre dig opmærksom på det.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7949,8 +8131,8 @@ Indtast den herunder:</translation>
         <translation>Maks. hældning:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Angiver løbebåndets maksimale hældning (for at begrænse, hvor meget hældningen ændres). Standard: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Angiver løbebåndets maksimale hældning (for at begrænse, hvor meget hældningen ændres). Standard: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7998,7 +8180,7 @@ Indtast den herunder:</translation>
         <translation>FTMS-løbebånd:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Hvis du har et almindeligt FTMS-løbebånd, og felterne ikke vises på QZ&apos;s hovedskærm, skal du her vælge løbebåndets Bluetooth-navn.</translation>
     </message>
     <message>
@@ -8578,7 +8760,7 @@ VIGTIGT:
         <translation>Send faktisk hældning til virtuel enhed</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Som standard sender QZ løbebåndets aktuelle hældning til den virtuelle Bluetooth/DIRCON-enhed. Hvis du aktiverer dette, sendes i stedet hældningen uden hældningsmultiplikator og -justering. Standard: fra.</translation>
     </message>
     <message>
@@ -8614,7 +8796,7 @@ VIGTIGT:
         <translation>Hældningsforsinkelse:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Gør hældningsændringerne langsommere ved at lægge en forsinkelse ind mellem hver ændring. Virker ikke på alle modeller af løbebånd og cykler. Standard: 0.</translation>
     </message>
     <message>
@@ -9226,7 +9408,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simuleret enhed (cykel)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer, at QZ er tilsluttet en cykel. Når dette er slået til, beregner QZ kcal ud fra din puls. Eksempler på, hvornår du kan bruge denne indstilling: ○ For at registrere data fra Peloton-klasser uden tilsluttet udstyr (f.eks. styrketræning eller yoga). ○ For at arrangere felter på QZ&apos;s dashboard uden at tilslutte udstyret. ○ For at bruge QZ-appen til Apple Watch uden at tilslutte udstyret.</translation>
     </message>
     <message>
@@ -9298,7 +9480,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android-notifikation</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Kun Android: aktivér dette, så Android ikke lukker QZ, når appen kører i baggrunden.</translation>
     </message>
     <message>
@@ -10306,6 +10488,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Kun til den ældre DKN TC174-romaskine. Indstil »FTMS-cykel« og »FTMS-romaskine« til »Deaktiveret«, og genstart QZ. Diagnostik med kun læseadgang.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Den samme søgning leder også efter de valgte kadence- og effektsensorer (også en fodsensor), som endnu ikke er forbundet.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Hvis QZ ikke finder sensoren ved start, skal du trykke på feltet &quot;Kadence&quot; eller &quot;Antal skridt&quot; på startsiden for at søge igen. Slå &quot;Søg efter en pulsmåler ved start&quot; til under &quot;Pulsindstillinger&quot; for at søge automatisk.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10609,7 +10799,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastighed på løbebåndets indbyggede blæser (kun løbebånd)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbejde (kJ)</translation>
     </message>
     <message>
@@ -11517,7 +11707,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Maks. puls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Arbejde (kJ)</translation>
     </message>
     <message>

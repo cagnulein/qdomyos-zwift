@@ -34,6 +34,7 @@
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
+#include <QTimer>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -87,6 +88,10 @@ class DataObject : public QObject {
     Q_PROPERTY(double cellRows READ cellRows NOTIFY cellsChanged)
     // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
     Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
+    // The tile Gears of the modern look: the gear table and the teeth in use (wheelCircumference::gearsDrive), empty without
+    // teeth, and what a tile of two cells across draws of them (tile_gears_drawing): "cassette" or "chain"
+    Q_PROPERTY(QVariantMap drive READ drive NOTIFY driveChanged)
+    Q_PROPERTY(QString drawing READ drawing NOTIFY drawingChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -109,6 +114,8 @@ class DataObject : public QObject {
     void setChart(const QString &metric, bool full, int minutes);
     void setCells(const QSizeF &cells);
     void setAveragesShown(bool shown);
+    void setDrive(const QVariantMap &drive);
+    void setDrawing(const QString &drawing);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -134,6 +141,8 @@ class DataObject : public QObject {
     int cellColumns() { return static_cast<int>(m_cells.width()); }
     double cellRows() { return m_cells.height(); }
     bool averagesShown() { return m_averagesShown; }
+    QVariantMap drive() { return m_drive; }
+    QString drawing() { return m_drawing; }
 
     QString m_id;
     QString m_name;
@@ -155,6 +164,8 @@ class DataObject : public QObject {
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
     QSizeF m_cells = QSizeF(1, 1);
     bool m_averagesShown = true;
+    QVariantMap m_drive;
+    QString m_drawing;
 
   signals:
     void valueChanged(QString value);
@@ -176,6 +187,8 @@ class DataObject : public QObject {
     void chartChanged();
     void cellsChanged();
     void averagesShownChanged();
+    void driveChanged();
+    void drawingChanged();
 };
 
 class homeform : public QObject {
@@ -199,6 +212,14 @@ class homeform : public QObject {
     Q_PROPERTY(QString startIcon READ startIcon NOTIFY startIconChanged)
     Q_PROPERTY(QString startColor READ startColor NOTIFY startColorChanged)
     Q_PROPERTY(QString stopText READ stopText NOTIFY stopTextChanged)
+    // the state of the workout, for the buttons of the modern look; neither of them: stopped or not started
+    Q_PROPERTY(bool workoutRunning READ workoutRunning NOTIFY workoutStateChanged)
+    Q_PROPERTY(bool workoutPaused READ workoutPaused NOTIFY workoutStateChanged)
+    // the belt of a treadmill moves, whatever the workout does: Stop stays, as a driver may still stop it
+    // (stopWhenIdle())
+    Q_PROPERTY(bool beltMoving READ beltMoving NOTIFY workoutStateChanged)
+    // false until the first equipment connects, then true to the end, also when the connection is lost
+    Q_PROPERTY(bool workoutButtonsReady READ workoutButtonsReady NOTIFY workoutStateChanged)
     Q_PROPERTY(QString stopIcon READ stopIcon NOTIFY stopIconChanged)
     Q_PROPERTY(QString stopColor READ stopColor NOTIFY stopColorChanged)
     Q_PROPERTY(QStringList metrics READ metrics)
@@ -323,6 +344,8 @@ class homeform : public QObject {
 
   public:
     static homeform *singleton() { return m_singleton; }
+    // the end of main() on a PC
+    void finishMailOnQuit();
     bluetooth *bluetoothManager;
     QQmlApplicationEngine *getEngine() { return engine; }
 
@@ -390,6 +413,20 @@ class homeform : public QObject {
             bluetoothManager->reconnectHeartRateBelt(name);
         startWearHeart(name);
     }
+    // A tap on the cadence or step count tile: looks for the chosen cadence and power sensors (a footpod too)
+    Q_INVOKABLE void searchChosenSensors() {
+        if (bluetoothManager)
+            bluetoothManager->searchChosenSensors();
+    }
+    // These two tiles are buttons only with such a sensor chosen
+    Q_INVOKABLE bool cadenceOrPowerSensorChosen() const {
+        return bluetoothManager && bluetoothManager->searchesChosenSensors();
+    }
+    // The first data of a cadence or power sensor: a toast and a sound, the user may be walking already
+    void sensorConnected(const QString &text) {
+        setToastRequested(text);
+        emit sensorConnectedSoundRequested();
+    }
     QVariantList heartRateSensorSuggestions() const { return m_heartRateSensorSuggestions; }
     // The bar shows a sensor found by the search a tap started: the user asked, so no "Don't ask again"
     bool heartRateSensorOfferOnTap() const { return m_heartRateSensorOfferOnTap; }
@@ -440,6 +477,9 @@ class homeform : public QObject {
     static constexpr int ftmsNoDataSeconds = 60;
     // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
     static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
+    // A Peloton class takes the place of the training program without a question: the setting is on, the class has just
+    // started, and the program is not the one of an unfinished workout that goes on
+    static bool pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram);
     // console_type_hint_dismissed: the names separated by ","
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
@@ -452,6 +492,15 @@ class homeform : public QObject {
     // The target speed for the session record: always km/h, as the speed of the record and of a training program.
     // The T.Speed tile shows the same target rounded and, with miles, in mph. 0 for a device without a target speed
     static double targetSpeedKmh(bluetoothdevice *device);
+
+    // The Next Rows tile: the next step of the training program as a large value with a small line under it, and as
+    // one line for the floating window, which has no second line
+    struct NextStepTile {
+        QString value;
+        QString secondLine;
+        QString text;
+    };
+    static NextStepTile nextStepTile(const trainrow &next, const trainrow &following, double ftp, bool miles);
 
     Q_INVOKABLE void save_screenshot() {
 
@@ -785,6 +834,13 @@ class homeform : public QObject {
     QString startIcon();
     QString startColor();
     QString stopText();
+    bool workoutRunning() { return !paused && !stopped; }
+    // paused with stopped set ("Pause when App Starts" before the first start) is a stopped workout
+    bool workoutPaused() { return paused && !stopped && !nothingToResume(); }
+    bool workoutButtonsReady() { return m_workoutButtonsReady; }
+    bool beltMoving();
+    // a pause before any workout, see startText()
+    bool nothingToResume();
     QString stopIcon();
     QString stopColor();
     QString workoutStartDate() {
@@ -1031,6 +1087,11 @@ class homeform : public QObject {
     Q_INVOKABLE bool isIntervalsICULoggedIn();
     Q_INVOKABLE bool isGarminUploadConfigured();
     Q_INVOKABLE bool isIntervalsICUUploadConfigured();
+    // Replay of a workout of the history through the fake bike or rower; offered only with one of them turned on
+    Q_INVOKABLE bool workoutReplayAvailable() const;
+    Q_INVOKABLE void startWorkoutReplay(const QString &filePath);
+    // the file of the replay is over: called by the fake device
+    void replayFinished();
     Q_INVOKABLE void uploadHistoricalWorkoutToStrava(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToGarmin(const QString &filePath);
     Q_INVOKABLE void uploadHistoricalWorkoutToIntervalsICU(const QString &filePath);
@@ -1100,6 +1161,10 @@ public:
     static QString tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown);
     // Edit mode of the home page (ChartTilePanel.qml): AVG and MAX of a tile, stored and shown at once
     Q_INVOKABLE void setTileAveragesShown(QObject *tile, bool shown);
+    // The setting tile_gears_drawing: "chain", anything else is "cassette"
+    static QString gearsDrawing(const QString &setting);
+    // Edit mode of the home page (ChartTilePanel.qml): the drawing of the Gears tile, stored and shown at once
+    Q_INVOKABLE void setGearsDrawing(const QString &drawing);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1392,6 +1457,8 @@ public:
     bool stravaWebVisible() { return stravaAuthWebVisible; }
     trainprogram *trainingProgram() { return trainProgram; }
     void updateGearsValue();
+    // updateGearsValue() for this tile and bike: the gear, its second line and the drawing of the modern look
+    static void updateGearsTile(DataObject *tile, bike *device);
     
     DataObject *speed;
     DataObject *inclination;
@@ -1448,6 +1515,7 @@ public:
     QPointer<bike> steeringButtonBike;
     DataObject *remaningTimeTrainingProgramCurrentRow;
     DataObject *nextRows;
+    QString nextStepText = QString(QChar(0x2013));
     DataObject *mets;
     DataObject *targetMets;
     DataObject *steeringAngle;
@@ -1519,6 +1587,7 @@ public:
     QString tileSizeName(QObject *tile) const;
     void updateTileSizes();
     void updateTileAverages();
+    void updateGearsDrawing();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
@@ -1549,6 +1618,12 @@ public:
     // equipmentName: from deviceConnected(), the driver learns its own name only after that signal
     void resumeUnfinishedWorkout(const QString &equipmentName);
     void setUnfinishedWorkoutRequested(bool value);
+    // The unfinished workout had a training program, and nothing else takes its place: no program the user opened
+    // meanwhile, no Peloton class under way, which sends its own
+    bool unfinishedProgramGoesOn() const;
+    // where the program goes on: the step and its target, or the place on the route. Empty without a program
+    QString unfinishedProgramText() const;
+    void resumeTrainingProgram();
     WorkoutSnapshot m_unfinishedWorkout;
     bool m_unfinishedWorkoutRequested = false;
     // "Continue" answered, the equipment is not connected yet
@@ -1569,6 +1644,10 @@ public:
 
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    QPointer<trainprogram> m_resumedProgram; // the program of the unfinished workout
+    bool resumedProgramGoesOn() const {
+        return m_resumedProgram && m_resumedProgram == trainProgram && !trainProgram->rows.isEmpty() && !stopped;
+    }
     // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
     QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
@@ -1582,6 +1661,7 @@ public:
     // set: info() is "<device> found" for this device, m_info is not used
     QString m_infoFoundDevice;
     bool m_labelHelp = true;
+    bool m_workoutButtonsReady = false;
     // last device found by the Bluetooth search, shown by bluetoothSearchStatus() until the equipment is connected
     QString lastFoundDevice;
     bool m_generalPopupVisible = false;
@@ -1665,6 +1745,7 @@ public:
     bool m_currentSetupShown = false;
     CurrentSetup::Snapshot currentSetupSnapshot();
     void updateCurrentSetup();
+    void trackEquipmentConnection();
     static QList<CurrentSetup::Device> loadPreviousDevices();
     void savePreviousDevices();
     QList<CurrentSetup::Device> m_previousDevices = loadPreviousDevices(); // the last used first
@@ -1744,6 +1825,7 @@ public:
     bool m_qzFolderRestorable = false;
     WorkoutModel *workoutModel = nullptr;
     int m_pelotonLoginState = -1;
+    QTimer m_pelotonAutoStart; // a class that starts by itself after its intro
     int m_pzpLoginState = -1;
     int m_zwiftLoginState = -1;
     QString stravaPelotonActivityName;
@@ -1766,6 +1848,8 @@ public:
 
     QList<QString> chartImagesFilenames;
     bool mailSent = false;
+    // the threads that send the email of a workout, null once they are done
+    QList<QPointer<QThread>> m_mailThreads;
     void removeOldWorkoutImages();
 
     bool m_autoresistance = true;
@@ -2016,6 +2100,7 @@ public:
     void startIconChanged(QString value);
     void startColorChanged(QString value);
     void stopTextChanged(QString value);
+    void workoutStateChanged();
     void stopIconChanged(QString value);
     void stopColorChanged(QString value);
     void infoChanged(QString value);
@@ -2088,7 +2173,12 @@ public:
     void instructorNameChanged(QString name);
     void startRequestedChanged(bool value);
     void stopRequestedChanged(bool value);
+    // a new workout is about to clear the data of the stopped one, whoever starts it (QZ, the console, a web page)
+    void newWorkoutStarting();
+    // QZ is closed on a PC: the pages are still there, and so is the machine
+    void quitting();
     void trainingProgramIntervalSoundRequested();
+    void sensorConnectedSoundRequested();
 
     void previewWorkoutPointsChanged(int value);
     void previewWorkoutDescriptionChanged(QString value);

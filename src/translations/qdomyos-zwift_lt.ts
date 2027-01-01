@@ -26,12 +26,25 @@
         <translation>Dydis</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Piešinys</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis dydis rodo tik reikšmę. Jei reikia VID., MAKS. ar diagramos, pasirinkite didesnį.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Rodyti VID. ir MAKS.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasetė</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Grandinė</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Pasirinkite kasetę arba jos žvaigždes, daugiausia %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Pasirinkite priekines žvaigždes, daugiausia %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -729,6 +755,11 @@ Ar norite įjungti reikiamas paslaugas?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Ar kitą kartą priminti apie Bluetooth arba vietovės paslaugų įjungimą?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>iš %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -1635,6 +1666,14 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith bėgimo takelio Bluetooth paslauga nepasiekiama. Bandoma prisijungti iš naujo; jei problema kartosis, paleiskite bėgimo takelį iš naujo.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Ieškoma: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nerastas. Įsitikinkite, kad jis įjungtas ir aktyvus.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -2086,6 +2125,57 @@ Ar norite atnaujinti QZ nustatymus?</translation>
     <message>
         <source>sec</source>
         <translation>sek.</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Jūsų dviratis</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Žvaigždžių, ant kurių uždėta grandinė, dantys. Važiuojant ji lieka ant jų. Zwift Ride: priekinė žvaigždė 42, Zwift Cog: galinė žvaigždė 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtualios pavaros</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Pasirinktinės</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standartinės (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Priekinės žvaigždės</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasetė</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ši lentelė sudaryta ne iš priekinių žvaigždžių ir kasetės. Ji liks tokia, kokia yra, kol čia neišsaugosite naujų.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Pavara %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Perdavimo santykiai</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lengviau</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Sunkiau</translation>
     </message>
 </context>
 <context>
@@ -3165,8 +3255,24 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <translation>Intervalas {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Žemėlapio fonui reikia interneto</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Bendras pakilimas</translation>
+    </message>
+</context>
+<context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Šio puslapio atverti negalima</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Šioje QZ versijoje nėra komponento tinklalapiams rodyti.</translation>
     </message>
 </context>
 <context>
@@ -3717,6 +3823,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Įkelti į Apple Health</translation>
     </message>
     <message>
+        <source>Replay Workout</source>
+        <translation>Atkurti treniruotę</translation>
+    </message>
+    <message>
         <source>Delete Workout</source>
         <translation>Ištrinti treniruotę</translation>
     </message>
@@ -4001,6 +4111,14 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Iš anksto nustatyti pavarų profiliai</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Išplėstiniai</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Kiekvienos pavaros lentelė, rato dydis ir protokolas</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Pasirinkite profilį...</translation>
     </message>
@@ -4036,12 +4154,21 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Ryšys su treniruokliu nutrūko. Kol jis neatsinaujins, treniruoklio duomenys neįrašomi.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Nėra įjungtų rodiklių</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Greitis (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nuolydis</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4180,7 +4307,7 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Vent. greitis</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -4440,6 +4567,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Pauzė</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Tęsti</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>poslinkis </translation>
     </message>
@@ -4630,7 +4761,7 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>, didžiausias pulsas </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, darbas džauliais </translation>
     </message>
     <message>
@@ -4739,6 +4870,32 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Nepavyko bendrinti šios treniruotės FIT failo</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Pirmiausia užbaikite pratęstą treniruotę</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Nepavyko perskaityti treniruotės failo</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Norėdami atkurti šią treniruotę, iš imituojamų įrenginių įjunkite tik „%1“ ir paleiskite QZ iš naujo</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Atkūrimas paruoštas: %1. Paspauskite „Pradėti“</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Atkūrimas pradėtas: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Atkūrimas baigtas, treniruotė pristabdyta</translation>
+    </message>
+    <message>
         <source>License Approved!</source>
         <translation>Licencija patvirtinta!</translation>
     </message>
@@ -4782,6 +4939,24 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <source>The workout of %1 was interrupted: %2.</source>
         <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
         <translation>Treniruotė (%1) buvo nutraukta: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Maršrutas: %1 iš %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Treniruočių programa: %1 žingsnis iš %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Treniruočių programa: %1 žingsnis iš %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Kad tęstumėte, paspauskite „Pradėti“.</translation>
     </message>
     <message>
         <source>The workout continues once the equipment is connected.</source>
@@ -6378,7 +6553,7 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
         <translation>Ventiliatorius</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -7719,8 +7894,12 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
         <translation>Tik Android ir iOS: QZ realiuoju laiku skaitys nuolydį iš programėlės Zwift ir koreguos jūsų bėgimo takelio nuolydį. Per treniruotę (workout) neveikia</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Tik kompiuteryje, kai QZ veikia tame pačiame įrenginyje kaip Zwift. Šis nustatymas įjungia QZ dirbtinį intelektą (AI), kuris skaito nuolydį iš programėlės Zwift ir koreguoja jūsų bėgimo takelio nuolydį. Apie tai praneš iššokantis langas dėl ekrano įrašymo.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift automatinis bėgimo takelio nuolydis (AI skaito ekraną)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Tik sistemoje Android ir kompiuteryje, kai QZ veikia tame pačiame įrenginyje kaip Zwift. Šis nustatymas įjungia QZ dirbtinį intelektą (AI), kuris skaito nuolydį iš programėlės Zwift ir koreguoja jūsų bėgimo takelio nuolydį. Apie tai praneš iššokantis langas dėl ekrano įrašymo.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8169,8 +8348,8 @@ Please enter it below:</source>
         <translation>Maks. nuolydis:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Pakeičia didžiausią bėgimo takelio nuolydžio reikšmę (kad nuolydžio mechanizmas judėtų mažiau). Numatyta: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Pakeičia didžiausią bėgimo takelio nuolydžio reikšmę (kad nuolydžio mechanizmas judėtų mažiau). Numatyta: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8218,7 +8397,7 @@ Please enter it below:</source>
         <translation>FTMS bėgimo takelis:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Jei turite bendrojo tipo FTMS bėgimo takelį ir pagrindiniame QZ ekrane nerodomos plytelės, čia pasirinkite savo takelio Bluetooth pavadinimą.</translation>
     </message>
     <message>
@@ -9011,7 +9190,7 @@ SVARBIOS PASTABOS:
         <translation>Siųsti tikrąjį nuolydį į virtualų tiltą</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Pagal numatytąją nuostatą QZ į virtualų Bluetooth/DIRCON tiltą siunčia dabartinį bėgimo takelio nuolydį. Įjungus šį nustatymą, bus siunčiamas nuolydis, neįvertinant nuolydžio koeficiento ir poslinkio. Numatyta: išjungta.</translation>
     </message>
     <message>
@@ -9059,7 +9238,7 @@ SVARBIOS PASTABOS:
         <translation>Nuolydžio delsa:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Sulėtina nuolydžio keitimą, įterpdama delsą tarp pakeitimų. Taikoma ne visiems bėgimo takelių ir dviračio treniruoklių modeliams. Numatyta: 0.</translation>
     </message>
     <message>
@@ -9759,8 +9938,8 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Imituojamas įrenginys (dviratis)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Imituoja, kad QZ prijungta prie dviračio treniruoklio. Kai tai įjungta, QZ skaičiuoja kcal pagal jūsų pulsą. Šio nustatymo naudojimo pavyzdžiai: ○ Įrašyti Peloton treniruočių be prijungtos įrangos (pvz., jėgos ar jogos) duomenis.. ○ Išdėstyti plyteles QZ pagrindiniame ekrane neprisijungus prie įrangos. ○ Naudoti QZ programėlę Apple Watch laikrodyje neprisijungus prie įrangos.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Imituoja, kad QZ prijungta prie dviračio treniruoklio. Kai tai įjungta, QZ skaičiuoja kcal pagal jūsų pulsą. Šio nustatymo naudojimo pavyzdžiai: ○ Įrašyti Peloton treniruočių be prijungtos įrangos (pvz., jėgos ar jogos) duomenis. ○ Išdėstyti plyteles QZ pagrindiniame ekrane neprisijungus prie įrangos. ○ Naudoti QZ programėlę Apple Watch laikrodyje neprisijungus prie įrangos.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9831,7 +10010,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Android pranešimas</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Tik Android: įjunkite, kad Android neuždarytų QZ, kai ji veikia fone</translation>
     </message>
     <message>
@@ -10230,6 +10409,14 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Ta pati paieška ieško ir pasirinktų dar neprijungtų kadencijos ir galios jutiklių (taip pat bato jutiklio).</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Jei paleidžiant QZ neranda jutiklio, pagrindiniame puslapyje palieskite plytelę „Kadencija“ arba „Žingsniai“ ir ieškokite iš naujo. Kad būtų ieškoma automatiškai, skiltyje „Pulso parinktys“ įjunkite „Paleidžiant ieškoti pulso jutiklio“.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10541,7 +10728,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Įmontuoto bėgimo takelio ventiliatoriaus greitis (tik bėgimo takeliui)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbas (kJ)</translation>
     </message>
     <message>
@@ -11441,7 +11628,7 @@ Numatyta: A = -0.96, B = 1.33</translation>
         <translation>Didžiausias pulsas</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Dabartinis darbas</translation>
     </message>
     <message>

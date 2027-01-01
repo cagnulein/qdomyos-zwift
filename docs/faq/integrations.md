@@ -45,7 +45,7 @@ Yes. QZ can use a compatible Bluetooth cadence sensor as the bike data source an
 1. Open **QZ Settings > Accessories** and select the Bluetooth sensor under **Cadence sensor**, then confirm the selection.
 2. Enable the option that uses the **cadence sensor as a bike**.
 3. Confirm that cadence is updating in QZ before opening MyWhoosh.
-4. Run MyWhoosh on a separate device and pair the virtual QZ trainer.
+4. Run MyWhoosh on a separate device and pair the virtual QZ trainer, or use the [supported iOS same-device workflow](ios.md#can-i-run-qz-together-with-zwift-or-mywhoosh-on-the-same-iphone-or-ipad) if your installed iOS build supports it.
 
 When MyWhoosh lists the virtual QZ devices, select **Wahoo KICK 0000** as the **Power Source**. If MyWhoosh also shows a separate **Controllable/Trainer** field, select **Wahoo KICK 0000** there as well.
 
@@ -54,6 +54,12 @@ When MyWhoosh lists the virtual QZ devices, select **Wahoo KICK 0000** as the **
 In a confirmed support case, selecting the external cadence sensor in QZ restored cadence immediately; the `cadence_sensor_as_bike` setting is also part of QZ's current device-discovery configuration.
 
 If QZ receives cadence and calculates speed but MyWhoosh cannot discover its virtual trainer, verify **Enable Virtual Device** and **Virtual Device Bluetooth** are both enabled in QZ's virtual-device settings. Save and restart QZ, then look for QZ under **Power Source** in MyWhoosh rather than **Speed Sensor**. In a confirmed support case, enabling the previously disabled virtual device restored the connection.
+
+### Can I also ride in Zwift with a cadence-only stationary bike?
+
+Yes. With **Cadence Sensor as a Bike** enabled and a compatible sensor supplying cadence, pair QZ's virtual bike as the Power Source in Zwift. Zwift needs speed or power to move the avatar; cadence alone is not sufficient. In the normal QZ cadence-sensor bike mode (without a model-specific or custom power calculation), QZ estimates watts from heart rate while pedaling. Without heart rate it uses an approximate cadence-based value, and it reports zero watts when cadence is zero.
+
+If you have a compatible Bluetooth chest strap, select it in **Settings > Heart Rate Options > Heart Belt Name**, restart QZ and verify live heart rate in QZ itself. Pair QZ's forwarded heart-rate sensor in Zwift if you want to display heart rate there. Under **Power from Heart Rate Options**, the **Session 1 Watt / Session 1 HR** and **Session 2 Watt / Session 2 HR** values define the estimated power-versus-heart-rate relationship; use independently measured reference values if calibrating it. These are estimates, not measured power, and do not provide remote control of a manual resistance knob. This setup is verified in QZ's current cadence-sensor driver and power calculation, not a hardware test of every cadence sensor or bike.
 
 ## My CYCPLUS C3 cadence sensor stops reconnecting to QZ when I use Incyclist. What should I do?
 
@@ -155,7 +161,7 @@ If the controllers appear connected but gear changes do not work in Kinomap, che
 
 If QZ does not detect the Zwift Ride/Play controller after enabling the option, fully restart QZ with the controller awake. The controller option is applied during QZ startup. In a confirmed support case, enabling the Zwift controller option before starting QZ restored virtual shifting in MyWhoosh; selecting **FTMS** when adding the QZ virtual trainer in Kinomap then made the same setup work there as well.
 
-**Van Rysel D500:** If QZ's virtual gear number changes and resistance changes when riding with QZ alone, but no longer changes with Kinomap controlling the trainer, update to a build containing the merged [FTMS simulation gear replay fix (#6355)](https://github.com/cagnulein/qdomyos-zwift/pull/6355). It reapplies the last accepted simulation grade immediately when a local virtual gear changes, rather than waiting for the next grade command from Kinomap. An Android D500 owner explicitly confirmed that virtual gearing worked again in Kinomap with the December 24, 2026 nightly APK. This confirms the resistance response in simulation mode, not ERG, MyWhoosh, or single-step button behavior. See the [Android test-build installation guidance](android.md).
+**Van Rysel D500:** If QZ's virtual gear number changes and resistance changes when riding with QZ alone, but no longer changes with Kinomap controlling the trainer, update to a build containing the merged [FTMS simulation gear replay fix (#6355)](https://github.com/cagnulein/qdomyos-zwift/pull/6355). It reapplies the last accepted simulation grade immediately when a local virtual gear changes, rather than waiting for the next grade command from Kinomap. An Android D500 owner explicitly confirmed that virtual gearing worked again in Kinomap with the December 24, 2026 nightly APK. This confirms the resistance response in simulation mode, not ERG or MyWhoosh. The same owner subsequently confirmed that the gears changed one at a time after following the [Buttons debouncing guidance](zwift.md#zwift-ride-or-play-shifts-more-than-one-virtual-gear-per-press-what-can-i-try), with resistance still working. See the [Android test-build installation guidance](android.md).
 
 ## How do I connect an ART.IS Cross AS6 (ChangYow SM5081E BLE) to ROUVY through QZ over Wi-Fi?
 
@@ -289,6 +295,10 @@ The RENPHO physical knob can also be used first to tune and test the virtual gea
 
 If using a Bluetooth media/volume remote instead, QZ handles volume-up and volume-down key events as gear controls when the corresponding option is enabled. On Android, the system volume overlay may still briefly appear when those keys are pressed; that does not prevent QZ from using the key presses as gear changes.
 
+### Confirmed Tacx Flux 2 + ROUVY + Zwift Click V2 setup
+
+A rider using QZ and ROUVY on separate Android phones reported that ROUVY connected to QZ's **ELITE AVANTI** virtual trainer and that QZ detected the Click V2 after it was first woken using the Zwift app. For QZ-owned shifting, close Zwift after waking the controller so QZ can connect to it. The rider had been advised to update from QZ 2.20.29 to the current Android beta; the exact installed build was not reported. The report confirms the connection and controller setup, not the calibration of the lowest gear or equivalence to outdoor gear ratios.
+
 ## Can I keep my ProForm TDF bike's physical gears under manual control while ROUVY changes its incline?
 
 On a supported ProForm TDF bike with independently adjustable physical incline and electronic resistance, try disabling **Zwift Force Resistance** in QZ's **Experimental Settings**. Despite the setting name, this can affect the ROUVY bridge as well.
@@ -310,6 +320,14 @@ If you only see the bike's normal resistance value:
 For example, a bike whose native resistance stops at level 32 does not need to be remapped so that its normal tile reaches 40 or another Peloton number. The Peloton Resistance tile is the converted value intended for that purpose.
 
 In a confirmed support case, enabling the Peloton Resistance tile immediately exposed the converted Peloton-scale value while the bike's normal resistance remained on its native scale.
+
+### How do regular Peloton classes differ from Power Zone classes on a Tacx NEO trainer?
+
+In a Power Zone ride, QZ derives target watts from the instructor's zones and your configured FTP, and a compatible trainer can use ERG control to follow them. In a regular resistance/cadence class, QZ instead follows the available Peloton resistance/cadence ranges. **T.Power(W)** represents target watts, while **FTP Zone** is calculated from your actual watts relative to FTP; a high displayed FTP zone in a regular class does not mean QZ is commanding that zone.
+
+On the dedicated Tacx NEO driver with **Peloton Configuration** enabled under **Tacx Neo Options**, the Peloton-scale conversion uses **Conversion Gain** and **Conversion Offset** under Peloton Options. A regular class's mapped resistance is applied as simulated grade rather than direct watt targets. Increasing a positive gain reduces the physical grade requested for the same Peloton resistance target (with offset unchanged); a lower gain makes the grade steeper. Physical bike gearing also changes the load felt at that grade. A NEO 2T owner confirmed that selecting an easier physical gear made the regular rides substantially easier; the comparable warm-up tests used the same conversion gain and simulated grade. Gain and physical gearing should be adjusted for a comfortable baseline, not treated as universal calibration values.
+
+Keep the **Peloton Resistance**, **Target Peloton Resistance**, **Watts**, **Cadence**, **FTP Zone** and **T.Power(W)** tiles relevant to your class type visible as needed. This is specific to the documented Tacx conversion path, not a universal rule for all bikes or a confirmation that a particular gain works for everyone.
 
 ## Peloton login from QZ stays on a spinning screen on an Echelon console. What should I try?
 
@@ -408,6 +426,8 @@ This is a **Bluetooth Cycling Power** connection, **not ANT+**: an iPhone cannot
 
 **If the watch detects QZ but will not pair**, try the temporary phone-disconnect step above first. A previous Garmin Epix Pro Gen 2 report found QZ but could not complete pairing; the watch-specific workaround was not confirmed for that model. If live sensor pairing still does not work, QZ can instead record the workout and upload the completed **FIT activity** to **Garmin Connect** using its Garmin Connect / Garmin Upload integration. That alternative transfers workout metrics *after* the ride, without recording them natively on the watch.
 
+**Garmin Edge 550:** an Echelon EX5 owner found that the Edge repeatedly reconnected to the phone running QZ, interrupting live power. Moving QZ and the bike connection to a dedicated iPad resolved that problem. Use the Garmin Bluetooth Sensor mode above, pair the Edge with **PWR - QZ**, and start/end the indoor ride on the Edge itself. Disable QZ's Garmin and Strava uploads on the iPad if the Edge handles syncing, to avoid duplicate activities. The owner confirmed continuous use of QZ as a power sensor and the Edge's native activity syncing to Garmin Connect and Strava. This does not independently verify every Garmin training metric.
+
 ## Can QZ and ROUVY run on the same Android tablet and connect through QZ's virtual Bluetooth trainer?
 
 **Not with the usual QZ virtual-Bluetooth-to-ROUVY pairing workflow.** In a reported Android tablet setup, both apps could launch, but ROUVY did not discover QZ's virtual trainer on that same tablet. The established working arrangement used **QZ on an Android phone** and **ROUVY on a separate computer**.
@@ -498,6 +518,8 @@ To run a scheduled Garmin workout in QZ itself, also enable **Fetch Garmin Worko
 
 If QZ retrieves and converts the workout successfully, it saves the training program and offers to start it. Check the imported targets and enable automatic resistance if the connected equipment supports the requested control. Successful login alone does not establish that a workout was downloaded or that the machine can execute its targets.
 
+A Garmin Coach Base Run was explicitly confirmed as retrieved by QZ on iOS 2.21.6. The owner opened a separately converted copy of the workout (using SportIA) in QZ and confirmed the expected speed and incline in the preview. This verifies retrieval of that scheduled Garmin Coach session and the converted workout preview, not native conversion of every Garmin Coach workout or physical treadmill control.
+
 This is verified against the current QZ settings and Garmin download/upload implementation. A BKOOL rider subsequently confirmed that scheduled workouts loaded after enabling **Enable Garmin Upload**, even though Garmin authentication and **Fetch Garmin Workouts on Startup** had already succeeded or been enabled. Completed Garmin activities are not imported as training programs. If the startup-fetch option is missing, check whether your installed QZ build contains it before troubleshooting authentication. Enabling Garmin Upload also enables completed-activity uploads. For missing workouts, see the [Garmin planned-workout diagnostic intake](../support-diagnostics/training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear).
 
 ## Can I keep the treadmill's speed but use cadence from a separate running sensor?
@@ -519,6 +541,8 @@ Yes. After connecting your Strava account, open **Settings > Advanced Settings >
 These modes affect the upload, not local FIT recording. If you want the virtual route, map and elevation from a Zwift ride, disable QZ's Strava upload and keep the Zwift-to-Strava connection enabled. Finish and save the ride in Zwift. This also avoids two competing activity uploads.
 
 The current QZ code saves the workout and then applies the Strava upload mode. Garmin Connect uses its own Enable Garmin Upload switch; in the reviewed build, that integration does not have the same per-workout request mode. Disabling Garmin Upload also prevents the automatic Garmin workout fetch described above.
+
+**Can Suffix activity insert the name of the loaded training program?** In current QZ code, **Settings > Advanced Settings > Suffix activity** (default `#QZ`) is literal text, not a template. It does not expand a tag into the XML or imported training-program name. You can set fixed text or rename an activity in Strava after upload. The existing Peloton title/instructor handling is separate.
 
 ## Can I record treadmill speed and distance live on a COROS PACE 4 using QZ?
 
@@ -555,3 +579,27 @@ An owner of a Taurus IC90 Pro / iConsole bike confirmed that QZ **2.22.0** on an
 If you need speed and distance on the watch itself, QZ's ANT+ cycling sensor path is a separate option on Android devices with compatible ANT+ transmission support. The exact tablet/dongle combination was not tested in this case. Without additional hardware, recording in QZ and [uploading the finished FIT activity to Garmin Connect](#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch) is an alternative to native live recording on the watch. Avoid duplicate uploads if recording in both places.
 
 Before buying a USB ANT+ stick, check that the required Android ANT USB Service, ANT Radio Service and ANT+ Plugins Service are available for your device. The owner of a Samsung Galaxy Tab A9 (SM-X110) reported that Google Play did not offer any of these services and chose to keep the confirmed Bluetooth power/cadence setup. No USB ANT+ stick was tested on that tablet; this is not proof that all Galaxy Tab A9 variants or all Android tablets lack ANT+ support.
+
+## Can QZ forward heart rate to VZfit on a Meta Quest headset?
+
+VZfit's [April 2022 release notes](https://virzoom.com/vzfit-update-april-2022/) explicitly document heart-rate display from FTMS equipment and support for using QZ to add FTMS heart-rate data. To use QZ as the bridge:
+
+1. Connect the bike to QZ on a separate phone or tablet, and close other apps that connect directly to the bike.
+2. Select your compatible Bluetooth chest strap under **Settings > Heart Rate Options > Heart Belt Name**. Confirm that both the bike metrics and heart rate update in QZ.
+3. Enable **Enable Virtual Device** and **Virtual Device Bluetooth** in QZ's Experimental Features, restart QZ and select its virtual FTMS bike in VZfit instead of the physical bike.
+
+QZ can include heart rate in its virtual FTMS bike data. Before relying on the setup, check that the chest strap exposes the standard Bluetooth Heart Rate service (`0x180D`), for example using nRF Connect, then close that scanner to free the sensor connection. A Decathlon strap owner confirmed the standard service and a scanner connection; the complete YESOUL G1M Plus + iPhone + Meta Quest 2 VZfit pairing was not tested. This is documented capability, not a hardware compatibility guarantee.
+
+## Will uploading indoor cycling activities from QZ make Garmin calculate Training Load or Training Status?
+
+An imported FIT activity can contain power and heart rate and still not qualify for Garmin's training metrics. Garmin's [third-party activity guidance](https://support.garmin.com/en-CA/?faq=7ZzrBvVky79ktNeANR0vP8) lists specific supported platforms and requirements for compatible devices; an arbitrary imported activity is not guaranteed to count.
+
+For new QZ workouts, you can configure the [direct Garmin Connect upload](#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch). In **Settings > Garmin Options**, **Use Garmin device in the FIT file** enables device identification in newly exported activities, and **Garmin device for FIT file** includes a **Tacx** option. The **Garmin device UNIT ID** setting documents leaving the default placeholder for Acute Load, rather than entering your watch's real ID if your aim is Acute Load. These settings are implemented in the current FIT exporter; they change the identifying metadata, not Garmin's rules for computing the metrics. Do not assume that Garmin will recognize the resulting activity for Training Load, Training Status, Training Effect or VO2 max. They do not retroactively convert imported Strava activities.
+
+Alternatively, if your Garmin watch supports the relevant live cycling sensors, pair it directly with the bike or use QZ's supported virtual power sensor, and record an indoor cycling activity on the watch. This lets Garmin process its own recording subject to the watch's requirements. The QZ Garmin Companion app is not required for direct uploads or for ordinary compatible sensor pairing. Avoid duplicate uploads.
+
+## My Garmin Forerunner shows treadmill cadence, but QZ's cadence remains at zero. What should I try on Android?
+
+If QZ recognizes the watch and QZ Companion is installed but the phone receives no cadence, use an Android build containing the merged [Garmin Connect IQ compatibility fix (#6350)](https://github.com/cagnulein/qdomyos-zwift/pull/6350). Check that Garmin Connect is allowed to run in the background (on Samsung, exclude it from sleeping apps and allow unrestricted battery use if necessary). Fully restart **both** the phone and watch, then open QZ and the watch's QZ Companion and verify running cadence.
+
+A Forerunner 955 owner on a Samsung Galaxy A15 confirmed that the phone received running cadence again throughout a 30-minute treadmill workout after restarting both devices with a combined test build containing #6350 and #6313. The phone had also received a system update, and Garmin Connect was already unrestricted. These changes were not tested separately; the result confirms the working combination, not that any one change independently fixes all missing Garmin messages.
