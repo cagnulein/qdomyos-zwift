@@ -39,6 +39,25 @@
         <translation>AVG और MAX दिखाएँ</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>रूप</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>बाकी</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>पूरा किया</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>रिंग</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>कैसेट</translation>
     </message>
@@ -828,6 +847,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>गति लक्ष्य बदलें</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>लक्ष्य बदलें</translation>
     </message>
 </context>
 <context>
@@ -3707,6 +3730,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>मिनट</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>लक्ष्य:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>दूरी</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>घटाएँ</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>बढ़ाएँ</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>“लक्ष्य” टाइल दिखाती है कि कितना बाकी है। लक्ष्य वर्कआउट को नहीं रोकता।</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>सहेजें</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>कोई लक्ष्य नहीं</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5422,6 +5492,64 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>लक्ष्य कैडेंस (छलांग/मि)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>%1 में से</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 बाकी</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>लक्ष्य पूरा हुआ</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>बाकी</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%2 में से %1</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>लगभग %1 मिनट बाकी</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 मिनट</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>लक्ष्य: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% पूरा</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>लक्ष्य पूरा हुआ: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>लक्ष्य सहेज लिया गया है। उपकरण कनेक्ट होने पर इसकी टाइल दिखाई देगी।</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“लक्ष्य” टाइल होम पेज पर जोड़ दी गई है।</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5968,6 +6096,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
     </message>
 </context>
 <context>
@@ -11306,6 +11438,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>केवल ट्रेडमिल के लिए। चुनी गई अवधि में लक्ष्य औसत तक पहुँचने के लिए आवश्यक गति दिखाता है। लक्ष्य बदलने के लिए टाइल पर टैप करें; यह ट्रेडमिल को नियंत्रित नहीं करता।</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>वर्कआउट के लक्ष्य में कितना बाकी है, दूरी या समय। लक्ष्य मेनू में “वर्कआउट का लक्ष्य” से या टाइल पर टैप करके चुनें।</translation>
     </message>
 </context>
 <context>

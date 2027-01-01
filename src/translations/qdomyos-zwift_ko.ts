@@ -39,6 +39,25 @@
         <translation>평균 및 최대 표시</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>모양</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>남은 양</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>완료한 양</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>링</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>카세트</translation>
     </message>
@@ -848,6 +867,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>속도 목표 수정</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>목표 수정</translation>
     </message>
 </context>
 <context>
@@ -3751,6 +3774,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>목표:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>거리</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>감소</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>증가</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>‘목표’ 타일에 남은 양이 표시됩니다. 목표에 도달해도 운동은 멈추지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>목표 없음</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5488,6 +5558,64 @@ QZ를 다시 시작하세요</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>목표 케이던스(회/분)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 남음</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>목표 달성</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>남음</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>약 %1분 남음</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 분</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>목표: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% 완료</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>목표 달성: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>목표가 저장되었습니다. 기구가 연결되면 타일이 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>‘목표’ 타일이 홈 화면에 추가되었습니다.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -6092,6 +6220,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Build %1 UTC</source>
         <translation>빌드 %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
     </message>
 </context>
 <context>
@@ -11477,6 +11609,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>러닝머신 전용입니다. 선택한 시간에 목표 평균 속도에 도달하는 데 필요한 속도를 표시합니다. 타일을 눌러 목표를 변경할 수 있으며 러닝머신을 제어하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>운동 목표(거리 또는 시간)까지 남은 양입니다. 메뉴의 ‘운동 목표’ 또는 타일을 탭하여 목표를 선택하세요.</translation>
     </message>
 </context>
 <context>

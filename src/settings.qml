@@ -3333,6 +3333,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool virtual_treadmill_uphill_speed: false
             property string tile_gears_drawing: "cassette"
             property bool domyos_elliptical_direct_levels: false
+            property bool tile_workout_goal_enabled: false
+            property int tile_workout_goal_order: 0
+            property string tile_workout_goal_look: "left"
+            property string workout_goal_type: "distance"
+            property real workout_goal_distance: 5.0
+            property int workout_goal_minutes: 30
             property string settings_machine: ""
 
         }

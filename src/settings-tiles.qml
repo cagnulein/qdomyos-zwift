@@ -1229,6 +1229,41 @@ ScrollView {
         }
 
         AccordionCheckElement {
+            id: workoutGoalEnabledAccordion
+            title: qsTr("Workout Goal")
+            linkedBoolSetting: "tile_workout_goal_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelWorkoutGoalOrder
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: workoutGoalOrderTextField
+                    Accessible.name: workoutGoalEnabledAccordion.title + ", " + labelWorkoutGoalOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_workout_goal_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: displayText = workoutGoalOrderTextField.currentValue
+                }
+                UiButton {
+                    id: okWorkoutGoalOrderButton
+                    text: qsTr("OK")
+                    enabled: workoutGoalOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: { settings.tile_workout_goal_order = workoutGoalOrderTextField.displayText; toast.show(qsTr("Setting saved!")) }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: pelotonResistanceEnabledAccordion
             title: qsTr("Peloton Resistance")
             linkedBoolSetting: "tile_peloton_resistance_enabled"
