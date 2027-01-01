@@ -1525,6 +1525,8 @@ const QString QZSettings::workout_goal_type = QStringLiteral("workout_goal_type"
 const QString QZSettings::default_workout_goal_type = QStringLiteral("distance");
 const QString QZSettings::workout_goal_distance = QStringLiteral("workout_goal_distance");
 const QString QZSettings::workout_goal_minutes = QStringLiteral("workout_goal_minutes");
+const QString QZSettings::workout_goal_calories = QStringLiteral("workout_goal_calories");
+const QString QZSettings::workout_goal_elevation = QStringLiteral("workout_goal_elevation");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2736,6 +2738,8 @@ QVariant allSettings[][2] = {
     {QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes},
     {QZSettings::settings_machine, QZSettings::default_settings_machine},
     {QZSettings::tile_resistance_drawing, QZSettings::default_tile_resistance_drawing},
+    {QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories},
+    {QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

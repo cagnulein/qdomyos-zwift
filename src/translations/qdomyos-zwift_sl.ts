@@ -3788,12 +3788,24 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Čas</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorije</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Vzpon</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Zmanjšaj</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Povečaj</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Vzpon se šteje samo, ko je nastavljen naklon.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ in znova zaženite QZ</translation>
         <translation>še približno %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5587,11 @@ in znova zaženite QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Cilj: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Vzpon: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11535,8 +11556,8 @@ Privzeto: A = -0.96, B = 1.33</translation>
         <translation>Cilj vadbe</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Koliko še preostane do cilja vadbe, razdalja ali čas. Cilj izberete z »Cilj vadbe« v meniju ali z dotikom ploščice.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Koliko še preostane do cilja vadbe: razdalja, čas, kalorije ali vzpon. Cilj izberete z »Cilj vadbe« v meniju ali z dotikom ploščice.</translation>
     </message>
 </context>
 <context>

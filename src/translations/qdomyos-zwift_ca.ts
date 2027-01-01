@@ -3788,12 +3788,24 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Temps</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Desnivell positiu</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Redueix</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Augmenta</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>El desnivell només es compta mentre hi ha inclinació.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ i reinicia QZ</translation>
         <translation>falten uns %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5587,11 @@ i reinicia QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Objectiu: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Desnivell: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11543,8 +11564,8 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <translation>Objectiu de l’entrenament</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>El que queda de l’objectiu de l’entrenament, una distància o un temps. Trieu l’objectiu a «Objectiu de l’entrenament» del menú o amb un toc al mosaic.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>El que queda de l’objectiu de l’entrenament: una distància, un temps, calories o desnivell positiu. Trieu l’objectiu a «Objectiu de l’entrenament» del menú o amb un toc al mosaic.</translation>
     </message>
 </context>
 <context>

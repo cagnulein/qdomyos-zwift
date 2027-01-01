@@ -3816,12 +3816,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>時間</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>カロリー</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>獲得標高</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>減らす</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>増やす</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>獲得標高は傾斜があるときだけ加算されます。</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5618,6 +5630,10 @@ QZを再起動してください</translation>
         <translation>あと約%1分</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 分</translation>
     </message>
@@ -5625,6 +5641,11 @@ QZを再起動してください</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>目標：%1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>獲得標高：%1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11707,8 +11728,8 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>ワークアウトの目標</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>ワークアウトの目標（距離または時間）までの残り。目標はメニューの「ワークアウトの目標」またはタイルのタップで選びます。</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ワークアウトの目標（距離、時間、カロリー、獲得標高のいずれか）までの残り。目標はメニューの「ワークアウトの目標」またはタイルのタップで選びます。</translation>
     </message>
 </context>
 <context>

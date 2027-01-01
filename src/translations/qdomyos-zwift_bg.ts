@@ -3788,12 +3788,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Време</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Калории</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Изкачване</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Намали</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Увеличи</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Изкачването се отчита само когато има наклон.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5567,6 +5579,10 @@ and restart QZ</source>
         <translation>още около %1 мин</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 мин</translation>
     </message>
@@ -5574,6 +5590,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Цел: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Изкачване: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11538,8 +11559,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Цел на тренировката</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Колко остава до целта на тренировката – разстояние или време. Изберете целта от „Цел на тренировката“ в менюто или с докосване на плочката.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Колко остава до целта на тренировката: разстояние, време, калории или изкачване. Изберете целта от „Цел на тренировката“ в менюто или с докосване на плочката.</translation>
     </message>
 </context>
 <context>

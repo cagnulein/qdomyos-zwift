@@ -3788,12 +3788,24 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Aika</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorit</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Nousumetrit</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Pienennä</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Suurenna</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Nousumetrit lasketaan vain, kun kaltevuutta on.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ ja käynnistä QZ uudelleen</translation>
         <translation>vielä noin %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5587,11 @@ ja käynnistä QZ uudelleen</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Tavoite: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Nousu: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11543,8 +11564,8 @@ Oletus: A = -0.96, B = 1.33</translation>
         <translation>Harjoituksen tavoite</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Paljonko harjoituksen tavoitteesta on jäljellä, matka tai aika. Valitse tavoite valikon kohdasta ”Harjoituksen tavoite” tai napauttamalla ruutua.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Paljonko harjoituksen tavoitteesta on jäljellä: matka, aika, kalorit tai nousumetrit. Valitse tavoite valikon kohdasta ”Harjoituksen tavoite” tai napauttamalla ruutua.</translation>
     </message>
 </context>
 <context>

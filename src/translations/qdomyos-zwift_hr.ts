@@ -3788,12 +3788,24 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Vrijeme</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorije</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Uspon</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Smanji</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Povećaj</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Uspon se broji samo dok postoji nagib.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ i ponovno pokrenite QZ</translation>
         <translation>još oko %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5587,11 @@ i ponovno pokrenite QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Cilj: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Uspon: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11535,8 +11556,8 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Cilj treninga</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Koliko je preostalo do cilja treninga, udaljenost ili vrijeme. Cilj odaberite stavkom „Cilj treninga” u izborniku ili dodirom pločice.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Koliko je preostalo do cilja treninga: udaljenost, vrijeme, kalorije ili uspon. Cilj odaberite stavkom „Cilj treninga” u izborniku ili dodirom pločice.</translation>
     </message>
 </context>
 <context>

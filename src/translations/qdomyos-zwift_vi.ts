@@ -3788,12 +3788,24 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Thời gian</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calo</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Độ cao tích lũy</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Giảm</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Tăng</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Độ cao tích lũy chỉ được tính khi có độ dốc.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ rồi khởi động lại QZ</translation>
         <translation>còn khoảng %1 phút</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 phút</translation>
     </message>
@@ -5571,6 +5587,11 @@ rồi khởi động lại QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Mục tiêu: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Leo dốc: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11543,8 +11564,8 @@ Mặc định: A = -0.96, B = 1.33</translation>
         <translation>Mục tiêu buổi tập</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Phần còn lại của mục tiêu buổi tập, là quãng đường hoặc thời gian. Chọn mục tiêu bằng “Mục tiêu buổi tập” trong menu hoặc chạm vào ô.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Phần còn lại của mục tiêu buổi tập: quãng đường, thời gian, calo hoặc độ cao tích lũy. Chọn mục tiêu bằng “Mục tiêu buổi tập” trong menu hoặc chạm vào ô.</translation>
     </message>
 </context>
 <context>

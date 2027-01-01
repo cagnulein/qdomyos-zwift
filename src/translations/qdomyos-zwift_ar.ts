@@ -3772,12 +3772,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>الوقت</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>السعرات الحرارية</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>الارتفاع المكتسب</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>إنقاص</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>زيادة</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>لا يُحتسب الارتفاع إلا عند وجود ميل.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5544,6 +5556,10 @@ and restart QZ</source>
         <translation>يتبقى نحو %1 دقيقة</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>سعرة</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 دقيقة</translation>
     </message>
@@ -5551,6 +5567,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>الهدف: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>الصعود: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11464,8 +11485,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>هدف التمرين</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>ما تبقى من هدف التمرين: مسافة أو وقت. اختر الهدف من «هدف التمرين» في القائمة أو بالنقر على المربع.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ما تبقى من هدف التمرين: مسافة أو وقت أو سعرات حرارية أو ارتفاع مكتسب. اختر الهدف من «هدف التمرين» في القائمة أو بالنقر على المربع.</translation>
     </message>
 </context>
 <context>

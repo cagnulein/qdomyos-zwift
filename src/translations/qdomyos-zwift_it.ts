@@ -3816,12 +3816,24 @@ Le seguenti domande personalizzeranno QZ per la tua attrezzatura e i tuoi obiett
         <translation>Tempo</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calorie</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Dislivello</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Diminuisci</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Aumenta</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Il dislivello si conta solo quando c’è un’inclinazione.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5621,6 +5633,10 @@ e riavvia QZ</translation>
         <translation>ancora circa %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5628,6 +5644,11 @@ e riavvia QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Obiettivo: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Dislivello: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11666,8 +11687,8 @@ Predefinito: A = -0.96, B = 1.33</translation>
         <translation>Obiettivo dell’allenamento</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Quanto manca all’obiettivo dell’allenamento, una distanza o un tempo. Scegli l’obiettivo con &quot;Obiettivo dell’allenamento&quot; nel menu o con un tocco sul riquadro.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Quanto manca all’obiettivo dell’allenamento: una distanza, un tempo, calorie o dislivello. Scegli l’obiettivo con &quot;Obiettivo dell’allenamento&quot; nel menu o con un tocco sul riquadro.</translation>
     </message>
 </context>
 <context>

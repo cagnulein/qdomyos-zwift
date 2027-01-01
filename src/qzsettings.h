@@ -3877,7 +3877,7 @@ class QZSettings {
 
     /**
      * @brief The goal of the workout, workoutgoal.h: on with its tile, which shows what is left ("left"), what is done
-     * ("done") or a ring ("ring"). The type is "distance" (km) or "time" (minutes)
+     * ("done") or a ring ("ring"). The type is "distance" (km), "time" (minutes), "calories" or "elevation" (m)
      */
     static const QString tile_workout_goal_enabled;
     static constexpr bool default_tile_workout_goal_enabled = false;
@@ -3891,6 +3891,10 @@ class QZSettings {
     static constexpr double default_workout_goal_distance = 5.0;
     static const QString workout_goal_minutes;
     static constexpr int default_workout_goal_minutes = 30;
+    static const QString workout_goal_calories;
+    static constexpr int default_workout_goal_calories = 300;
+    static const QString workout_goal_elevation;
+    static constexpr double default_workout_goal_elevation = 300.0;
 
     /**
      * @brief The kind of machine the settings pages show the settings for: "bike", "treadmill", "rower", "elliptical" or

@@ -3788,12 +3788,24 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Laiks</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorijas</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Kāpums</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Samazināt</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Palielināt</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Kāpums tiek skaitīts tikai tad, kad ir slīpums.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5576,10 @@ un restartējiet QZ</translation>
         <translation>vēl apmēram %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5587,11 @@ un restartējiet QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Mērķis: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Kāpums: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11535,8 +11556,8 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <translation>Treniņa mērķis</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Cik atlicis līdz treniņa mērķim – attālums vai laiks. Izvēlieties mērķi izvēlnē ar „Treniņa mērķis” vai pieskaroties flīzei.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Cik atlicis līdz treniņa mērķim: attālums, laiks, kalorijas vai kāpums. Izvēlieties mērķi izvēlnē ar „Treniņa mērķis” vai pieskaroties flīzei.</translation>
     </message>
 </context>
 <context>

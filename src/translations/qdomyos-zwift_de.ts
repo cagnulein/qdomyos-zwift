@@ -3816,12 +3816,24 @@ Die folgenden Fragen passen QZ an Ihre Ausrüstung und Ziele an.</translation>
         <translation>Zeit</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorien</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Höhenmeter</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Verringern</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Erhöhen</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Höhenmeter werden nur bei einer Neigung gezählt.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5621,6 +5633,10 @@ und QZ neu starten</translation>
         <translation>noch etwa %1 Min.</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 Min.</translation>
     </message>
@@ -5628,6 +5644,11 @@ und QZ neu starten</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Ziel: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Anstieg: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11670,8 +11691,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Trainingsziel</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Was vom Ziel des Trainings noch übrig ist, eine Distanz oder eine Zeit. Das Ziel wird über „Trainingsziel“ im Menü oder durch Tippen auf die Kachel gewählt.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Was vom Ziel des Trainings noch übrig ist: eine Distanz, eine Zeit, Kalorien oder Höhenmeter. Das Ziel wird über „Trainingsziel“ im Menü oder durch Tippen auf die Kachel gewählt.</translation>
     </message>
 </context>
 <context>

@@ -3772,12 +3772,24 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>समय</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>कैलोरी</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>कुल चढ़ाई</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>घटाएँ</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>बढ़ाएँ</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>चढ़ाई तभी गिनी जाती है जब ढलान हो।</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5544,6 +5556,10 @@ and restart QZ</source>
         <translation>लगभग %1 मिनट बाकी</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 मिनट</translation>
     </message>
@@ -5551,6 +5567,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>लक्ष्य: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>चढ़ाई: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11464,8 +11485,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>वर्कआउट का लक्ष्य</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>वर्कआउट के लक्ष्य में कितना बाकी है, दूरी या समय। लक्ष्य मेनू में “वर्कआउट का लक्ष्य” से या टाइल पर टैप करके चुनें।</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>वर्कआउट के लक्ष्य में कितना बाकी है: दूरी, समय, कैलोरी या कुल चढ़ाई। लक्ष्य मेनू में “वर्कआउट का लक्ष्य” से या टाइल पर टैप करके चुनें।</translation>
     </message>
 </context>
 <context>
