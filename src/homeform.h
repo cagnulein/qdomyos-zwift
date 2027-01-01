@@ -1457,6 +1457,8 @@ public:
     bool stravaWebVisible() { return stravaAuthWebVisible; }
     trainprogram *trainingProgram() { return trainProgram; }
     void updateGearsValue();
+    // updateGearsValue() for this tile and bike: the gear, its second line and the drawing of the modern look
+    static void updateGearsTile(DataObject *tile, bike *device);
     
     DataObject *speed;
     DataObject *inclination;

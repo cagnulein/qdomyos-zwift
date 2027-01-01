@@ -3872,6 +3872,14 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
     }
 }
 
+// Only the gear command of the Zwift Play service carries a ratio of the table, see update(). Without it the gear is an
+// offset of the slope or the resistance
+bool ftmsbike::usesGearTable() const {
+    QSettings settings;
+    return !toputureFitShowMode && zwiftPlayServiceAvailable() &&
+           settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+}
+
 double ftmsbike::maxGears() {
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();

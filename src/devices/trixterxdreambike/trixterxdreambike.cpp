@@ -300,6 +300,12 @@ resistance_t trixterxdreambike::resistanceFromPowerRequest(uint16_t power) {
     return item;
 }
 
+// see get_footToRoadRatio()
+bool trixterxdreambike::usesGearTable() const {
+    QSettings settings;
+    return !settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+}
+
 double trixterxdreambike::maxGears() {
     QSettings settings;
 

@@ -3,6 +3,11 @@
 #include <QSettings>
 
 #include "Tools/testsettings.h"
+#include "devices/fakebike/fakebike.h"
+#include "devices/ftmsbike/ftmsbike.h"
+#include "devices/renphobike/renphobike.h"
+#include "devices/trixterxdreambike/trixterxdreambike.h"
+#include "devices/wahookickrsnapbike/wahookickrsnapbike.h"
 #include "homeform.h"
 #include "wheelcircumference.h"
 
@@ -113,4 +118,204 @@ TEST(GearsDrawingTest, TheTileTellsOnlyOfAChange) {
     tile.setDrawing(QStringLiteral("chain"));
     EXPECT_EQ(1, drawings);
     EXPECT_EQ(QStringLiteral("chain"), tile.property("drawing").toString());
+}
+
+// Hardware states of the bikes below, there is no trainer in the tests
+class GearsTileTestAccess {
+  public:
+    static void setSnap(wahookickrsnapbike &bike) { bike.KICKR_SNAP = true; }
+    static void setToputure(ftmsbike &bike) { bike.toputureFitShowMode = true; }
+    static QByteArray slopeFrame(ftmsbike &bike, const QByteArray &frame) {
+        bike.lastGearValue = bike.gears();
+        return bike.simulationFrameWithGears(frame);
+    }
+    // The commands the KICKR gets for a grade, kept in the queue as if a write were running
+    static QList<QByteArray> gradeCommands(wahookickrsnapbike &bike, double grade) {
+        bike.isWriting = true;
+        bike.writeQueue.clear();
+        bike.lastGrade = 999;
+        bike.inclinationChanged(grade, grade);
+        return takeCommands(bike);
+    }
+    static QList<QByteArray> initCommands(wahookickrsnapbike &bike) {
+        bike.isWriting = true;
+        bike.writeQueue.clear();
+        bike.initRequest = true;
+        bike.update();
+        return takeCommands(bike);
+    }
+    static QByteArray wheelCommand(wahookickrsnapbike &bike, double gear) {
+        return bike.setWheelCircumference(wheelCircumference::gearsToWheelDiameter(gear));
+    }
+    static QByteArray gradeCommand(wahookickrsnapbike &bike, double grade) { return bike.setSimGrade(grade); }
+
+  private:
+    static QList<QByteArray> takeCommands(wahookickrsnapbike &bike) {
+        QList<QByteArray> commands;
+        while (!bike.writeQueue.isEmpty())
+            commands.append(bike.writeQueue.dequeue().data);
+        return commands;
+    }
+};
+
+namespace {
+class ZwiftPlayBike : public ftmsbike {
+  public:
+    explicit ZwiftPlayBike(bool service) : ftmsbike(false, false, 0, 1.0), service(service) {}
+
+  private:
+    bool zwiftPlayServiceAvailable() const override { return service; }
+    const bool service;
+};
+
+// What homeform::updateGearsValue() shows for a bike: it calls updateGearsTile() with the tile and the device
+class GearsTileTest : public GearsDriveTest {
+  protected:
+    DataObject tile{QString(), QString(), QStringLiteral("0"), true, QStringLiteral("gears"), 48, 16};
+
+    static void set(const QString &key, const QVariant &value) {
+        QSettings settings;
+        settings.setValue(key, value);
+    }
+    void show(bike &device) { homeform::updateGearsTile(&tile, &device); }
+    void expectTeeth(bike &device, int ring, int cog) {
+        show(device);
+        EXPECT_EQ(QStringLiteral("%1/%2").arg(ring).arg(cog), tile.secondLine());
+        EXPECT_EQ(ring, tile.drive().value(QStringLiteral("ring")).toInt());
+        EXPECT_EQ(cog, tile.drive().value(QStringLiteral("cog")).toInt());
+    }
+    void expectOnlyTheNumber(bike &device, const char *number) {
+        show(device);
+        EXPECT_EQ(QString::fromLatin1(number), tile.value());
+        EXPECT_EQ(QString(), tile.secondLine());
+        EXPECT_TRUE(tile.drive().isEmpty());
+    }
+};
+} // namespace
+
+TEST_F(GearsTileTest, WahooShowsTheTeethOfTheWheelDiameterMode) {
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    kickr.setGears(6);
+    expectTeeth(kickr, 38, 21);
+    EXPECT_EQ(QStringLiteral("6"), tile.value());
+    // the gain does not change what the table means
+    set(QZSettings::gears_gain, 0.5);
+    expectTeeth(kickr, 38, 21);
+}
+
+TEST_F(GearsTileTest, WahooWithoutTheWheelDiameterShowsTheNumber) {
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    kickr.setGears(6);
+    expectTeeth(kickr, 38, 21);
+    // the setting of a running bike changes: the teeth leave the tile
+    set(QZSettings::wahoo_without_wheel_diameter, true);
+    expectOnlyTheNumber(kickr, "6");
+}
+
+TEST_F(GearsTileTest, KickrSnapAddsTheGearToTheGrade) {
+    wahookickrsnapbike snap(false, false, 0, 1.0);
+    GearsTileTestAccess::setSnap(snap);
+    snap.setGears(6);
+    expectOnlyTheNumber(snap, "6");
+}
+
+TEST_F(GearsTileTest, FtmsShowsTheTeethOnlyWithTheRatioCommand) {
+    ZwiftPlayBike withService(true), withoutService(false);
+    withService.setGears(6);
+    withoutService.setGears(6);
+    expectOnlyTheNumber(withService, "6");
+    expectOnlyTheNumber(withoutService, "6");
+
+    set(QZSettings::gears_zwift_ratio, true);
+    expectTeeth(withService, 38, 21);
+    expectOnlyTheNumber(withoutService, "6");
+
+    // this transport sends no gear command
+    GearsTileTestAccess::setToputure(withService);
+    expectOnlyTheNumber(withService, "6");
+}
+
+TEST_F(GearsTileTest, OffsetBikesShowTheNumber) {
+    renphobike renpho(false, false);
+    renpho.setGears(6);
+    expectOnlyTheNumber(renpho, "6");
+    set(QZSettings::gears_zwift_ratio, true);
+    expectOnlyTheNumber(renpho, "6");
+    set(QZSettings::gears_zwift_ratio, false);
+    set(QZSettings::gears_gain, 0.5);
+    expectOnlyTheNumber(renpho, "6.0");
+
+    fakebike fake(false, false, false);
+    fake.setGears(6);
+    expectOnlyTheNumber(fake, "6");
+}
+
+TEST_F(GearsTileTest, TrixterUsesTheTableUnlessTheZwiftRatiosReplaceIt) {
+    trixterxdreambike trixter(false, false, true);
+    trixter.setGears(6);
+    expectTeeth(trixter, 38, 21);
+    set(QZSettings::gears_zwift_ratio, true);
+    expectOnlyTheNumber(trixter, "6");
+}
+
+TEST_F(GearsTileTest, TheCustomTableShowsItsOffset) {
+    set(QZSettings::gears_custom_table_enabled, true);
+    set(QZSettings::gears_custom_table, QStringLiteral("5|1.5\n6|2.5"));
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    renphobike renpho(false, false);
+    for (bike *device : {static_cast<bike *>(&kickr), static_cast<bike *>(&renpho)}) {
+        device->setGears(6);
+        show(*device);
+        EXPECT_EQ(QStringLiteral("6"), tile.value());
+        EXPECT_EQ(homeform::tr("offset ") + QStringLiteral("2.5"), tile.secondLine());
+        EXPECT_TRUE(tile.drive().isEmpty());
+    }
+}
+
+TEST_F(GearsTileTest, TheRouvyGearingShowsItsRatio) {
+    set(QZSettings::rouvy_compatibility, true);
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    renphobike renpho(false, false);
+    for (bike *device : {static_cast<bike *>(&kickr), static_cast<bike *>(&renpho)}) {
+        device->setGears(6);
+        show(*device);
+        EXPECT_EQ(wheelCircumference::gearsInfo(6), tile.secondLine());
+        EXPECT_FALSE(tile.secondLine().contains(QLatin1Char('/')));
+        EXPECT_TRUE(tile.drive().isEmpty());
+    }
+    // before the first shift there is no ratio, and no 0/0 of a table the bike does not use
+    renphobike still(false, false);
+    expectOnlyTheNumber(still, "0");
+}
+
+// The tile only reads the bike: the commands of a shift are the same before and after it
+TEST_F(GearsTileTest, TheKickrCommandsStayTheSame) {
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    using Access = GearsTileTestAccess;
+    kickr.setGears(3);
+    for (int i = 0; i < 2; ++i) {
+        EXPECT_EQ(QList<QByteArray>{Access::gradeCommand(kickr, 2)}, Access::gradeCommands(kickr, 2));
+        show(kickr);
+    }
+    EXPECT_TRUE(Access::initCommands(kickr).contains(Access::wheelCommand(kickr, 3)));
+
+    set(QZSettings::wahoo_without_wheel_diameter, true);
+    for (int i = 0; i < 2; ++i) {
+        EXPECT_EQ(QList<QByteArray>{Access::gradeCommand(kickr, 5)}, Access::gradeCommands(kickr, 2));
+        show(kickr);
+    }
+    EXPECT_FALSE(Access::initCommands(kickr).contains(Access::wheelCommand(kickr, 3)));
+    EXPECT_EQ(3, kickr.gears());
+}
+
+TEST_F(GearsTileTest, TheFtmsSlopeStaysTheSame) {
+    ZwiftPlayBike bike(false);
+    bike.setGears(2);
+    // 0 % and two gears of 0.5 %
+    const QByteArray flat = QByteArray::fromHex("11000000002122");
+    for (int i = 0; i < 2; ++i) {
+        EXPECT_EQ(QByteArray::fromHex("11000064002122"), GearsTileTestAccess::slopeFrame(bike, flat));
+        show(bike);
+    }
+    EXPECT_EQ(2, bike.gears());
 }

@@ -47,6 +47,7 @@ class wahookickrsnapbike : public bike {
     bool inclinationAvailableBySoftware() override { return true; }
     double maxGears() override;
     double minGears() override;
+    bool usesGearTable() const override;
 
 
     enum OperationCode : uint8_t {
@@ -71,6 +72,7 @@ class wahookickrsnapbike : public bike {
 
   private:
     friend class FirstCrankPacketTestAccess;
+    friend class GearsTileTestAccess;
     // Structure for async write queue
     struct WriteRequest {
         QByteArray data;

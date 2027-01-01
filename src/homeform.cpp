@@ -9950,34 +9950,42 @@ void homeform::updateGearsValue() {
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     const QString previousGearValue = this->gears->value();
 #endif
-    QSettings settings;
-    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
-    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
-    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
-    double gear = ((bike *)bluetoothManager->device())->gears();
-    double maxGearDefault = ((bike *)bluetoothManager->device())->defaultMaxGears();
-    double maxGear = ((bike *)bluetoothManager->device())->maxGears();
-    if(zwift_gear_ui_aligned && bluetoothManager && bluetoothManager->device() && ((bike *)bluetoothManager->device())->VirtualBike())
-        gear = ((bike *)bluetoothManager->device())->VirtualBike()->currentGear();
-    if (gears_custom_table_enabled) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(tr("offset ") + QString::number(((bike *)bluetoothManager->device())->gearsModifier(), 'f', 1));
-        this->gears->setDrive(QVariantMap());
-    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
-        this->gears->setValue(QString::number(gear));
-        this->gears->setSecondLine(wheelCircumference::gearsInfo(gear));
-        this->gears->setDrive(wheelCircumference::gearsDrive(gear));
-    } else {
-        this->gears->setValue(QString::number(gear, 'f', 1));
-        this->gears->setSecondLine(QStringLiteral(""));
-        this->gears->setDrive(QVariantMap());
-    }
+    updateGearsTile(this->gears, (bike *)bluetoothManager->device());
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
     // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
     if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
         updateFloatingMetrics();
 #endif
+}
+
+void homeform::updateGearsTile(DataObject *tile, bike *device) {
+    QSettings settings;
+    bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+    bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+    bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
+    double gear = device->gears();
+    double maxGearDefault = device->defaultMaxGears();
+    double maxGear = device->maxGears();
+    if (zwift_gear_ui_aligned && device->VirtualBike())
+        gear = device->VirtualBike()->currentGear();
+    if (gears_custom_table_enabled) {
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(tr("offset ") + QString::number(device->gearsModifier(), 'f', 1));
+        tile->setDrive(QVariantMap());
+    } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
+        // teeth only for a bike that shifts with the table; the Rouvy ratio is of its own protocol, for any bike
+        const bool table = device->usesGearTable();
+        const bool rouvyRatio = gear >= 1 && gear <= RouvyGearing::GearCount &&
+            settings.value(QZSettings::rouvy_compatibility, QZSettings::default_rouvy_compatibility).toBool();
+        tile->setValue(QString::number(gear));
+        tile->setSecondLine(table || rouvyRatio ? wheelCircumference::gearsInfo(gear) : QString());
+        tile->setDrive(table ? wheelCircumference::gearsDrive(gear) : QVariantMap());
+    } else {
+        tile->setValue(QString::number(gear, 'f', 1));
+        tile->setSecondLine(QStringLiteral(""));
+        tile->setDrive(QVariantMap());
+    }
 }
 
 QString homeform::signal() {
