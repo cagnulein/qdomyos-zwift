@@ -475,6 +475,26 @@ TEST_F(ChosenDirconTests, WaitsForTheLastOfTwoSensors) {
     end(bt);
 }
 
+// This sensor is a bike itself: it is in the same check, and is not connected as a second machine
+TEST_F(ChosenDirconTests, WaitsForTheSpeedSensorUsedAsABike) {
+    testSettings.qsettings.setValue(QZSettings::speed_sensor_name, QStringLiteral("SPEED 0001"));
+    testSettings.qsettings.setValue(QZSettings::speed_sensor_as_bike, true);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    int machines = 0;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt, [&machines]() { ++machines; });
+    showUp(bt);
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("", connected(bt)) << "it does not wait for the sensor";
+    found(bt, QStringLiteral("SPEED 0001"));
+    EXPECT_EQ("wahoodirconbike", connected(bt)) << "it waits for the end of the search";
+    ready(bt);
+    found(bt, QStringLiteral("SPEED 0001"));
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    EXPECT_EQ(1, machines);
+    end(bt);
+}
+
 // These two have no setting, so nothing waits for them: the search that goes on finds them
 TEST_F(ChosenDirconTests, MoxyAndCoreAreConnectedAfterTheMachine) {
     bluetooth bt(chosen());
