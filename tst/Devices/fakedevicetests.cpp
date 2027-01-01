@@ -4,6 +4,7 @@
 
 #include "Tools/testsettings.h"
 #include "bluetooth.h"
+#include "currentsetup.h"
 #include "devices/dircon/dircondiscovery.h"
 #include "discoveryoptions.h"
 #include "qzsettings.h"
@@ -274,6 +275,25 @@ class ChosenDirconTests : public FakeDeviceTests {
     std::string connected(bluetooth &bt) {
         return bt.device() ? bt.device()->metaObject()->className() : "";
     }
+
+    // The machine is ready: the accessories found so far are connected
+    void ready(bluetooth &bt) {
+        ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "connectedAndDiscovered", Qt::DirectConnection));
+    }
+
+    QList<CurrentSetup::SensorKind> kinds(bluetooth &bt) {
+        QList<CurrentSetup::SensorKind> list;
+        for (const auto &accessory : bt.accessories())
+            list << accessory.first;
+        return list;
+    }
+
+    void end(bluetooth &bt) {
+        bt.restart();
+        // restart() keeps some of the controllers
+        for (const auto &accessory : bt.accessories())
+            delete accessory.second;
+    }
 };
 
 TEST_F(ChosenDirconTests, IsConnectedBeforeTheEndOfTheSearch) {
@@ -394,6 +414,110 @@ TEST_F(ChosenDirconTests, DoesNotTakeTheTurnOfTheMachinePickedInGymMode) {
     bt.stopWaitingForAccessories();
     EXPECT_EQ("", connected(bt)) << "the end of the search on Windows";
     bt.restart();
+}
+
+// Each sensor and controller the search waits for: the machine waits for it, is connected as soon as it is found, and the
+// accessory is connected next to the machine
+TEST_F(ChosenDirconTests, EachAccessoryHoldsTheMachineAndIsConnectedWithIt) {
+    struct Accessory {
+        QString key;
+        QVariant value;
+        QString name;
+        CurrentSetup::SensorKind kind;
+    };
+    const QList<Accessory> all = {
+        {QZSettings::heart_rate_belt_name, belt, belt, CurrentSetup::HeartRate},
+        {QZSettings::ftms_accessory_name, "SmartSpin2k", "SmartSpin2k", CurrentSetup::SmartSpin2k},
+        {QZSettings::cadence_sensor_name, "CADENCE 0001", "CADENCE 0001", CurrentSetup::Cadence},
+        {QZSettings::power_sensor_name, "POWER 0001", "POWER 0001", CurrentSetup::Power},
+        {QZSettings::elite_rizer_name, "RIZER 0001", "RIZER 0001", CurrentSetup::EliteRizer},
+        {QZSettings::elite_sterzo_smart_name, "STERZO 0001", "STERZO 0001", CurrentSetup::EliteSterzo},
+        {QZSettings::sram_axs_controller, true, "SRAM 0001", CurrentSetup::SramAxs},
+        {QZSettings::shimano_di2_controller, true, "RDR8150 0001", CurrentSetup::ShimanoDi2},
+        {QZSettings::cycplus_bc2_controller, true, "BC2 0001", CurrentSetup::CycplusBc2},
+        {QZSettings::thinkrider_controller, true, "THINK VS 0001", CurrentSetup::Thinkrider},
+    };
+    for (const Accessory &accessory : all) {
+        SCOPED_TRACE(accessory.key.toUtf8().constData());
+        testSettings.qsettings.setValue(accessory.key, accessory.value);
+        bluetooth bt(chosen());
+        bt.homeformLoaded = true;
+        showUp(bt);
+        found(bt, QStringLiteral("QZ nearby"));
+        EXPECT_EQ("", connected(bt)) << "the accessory would be lost";
+        found(bt, accessory.name);
+        EXPECT_EQ("wahoodirconbike", connected(bt)) << "it waits for the end of the search";
+        ready(bt);
+        EXPECT_EQ(QList<CurrentSetup::SensorKind>{accessory.kind}, kinds(bt));
+        end(bt);
+        testSettings.qsettings.remove(accessory.key);
+    }
+}
+
+TEST_F(ChosenDirconTests, WaitsForTheLastOfTwoSensors) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    testSettings.qsettings.setValue(QZSettings::cadence_sensor_name, QStringLiteral("CADENCE 0001"));
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    showUp(bt);
+    found(bt, QStringLiteral("CADENCE 0001"));
+    EXPECT_EQ("", connected(bt)) << "the belt would be lost";
+    found(bt, belt);
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    ready(bt);
+    EXPECT_EQ((QList<CurrentSetup::SensorKind>{CurrentSetup::HeartRate, CurrentSetup::Cadence}), kinds(bt));
+    end(bt);
+}
+
+// These two have no setting, so nothing waits for them: the search that goes on finds them
+TEST_F(ChosenDirconTests, MoxyAndCoreAreConnectedAfterTheMachine) {
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    showUp(bt);
+    found(bt, QStringLiteral("QZ nearby"));
+    EXPECT_EQ("wahoodirconbike", connected(bt));
+    found(bt, QStringLiteral("MOXY6 0001"));
+    found(bt, QStringLiteral("CORE 0001"));
+    EXPECT_EQ((QList<CurrentSetup::SensorKind>{CurrentSetup::Core, CurrentSetup::Moxy}), kinds(bt));
+    end(bt);
+}
+
+// Without a DirCon machine chosen nothing changes: the Bluetooth machine waits for its sensor as before, and a DirCon
+// machine on the network is not connected, neither instead of it nor next to it
+TEST_F(ChosenDirconTests, ABluetoothMachineIsConnectedAsBefore) {
+    const QList<QPair<QString, std::string>> machines = {{QStringLiteral("Domyos-TC-0001"), "domyostreadmill"},
+                                                         {QStringLiteral("PM5 0001 SKI"), "concept2skierg"}};
+    for (const auto &machine : machines) {
+        for (bool picked : {false, true}) {
+            for (bool sensor : {false, true}) {
+                SCOPED_TRACE(machine.second + (picked ? ", picked" : "") + (sensor ? ", sensor" : ""));
+                if (sensor)
+                    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+                discoveryoptions options = chosen();
+                options.deviceName = picked ? machine.first : QString();
+                bluetooth bt(options);
+                bt.homeformLoaded = true;
+                QStringList names;
+                QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt, [&names](bluetoothdevice *b) {
+                    names << QString::fromLatin1(b->metaObject()->className());
+                });
+                showUp(bt);
+                found(bt, QStringLiteral("QZ nearby"));
+                EXPECT_EQ("", connected(bt));
+                found(bt, machine.first);
+                if (sensor) {
+                    EXPECT_EQ("", connected(bt)) << "the belt would be lost";
+                    found(bt, belt);
+                    found(bt, QStringLiteral("QZ nearby 2"));
+                }
+                EXPECT_EQ(machine.second, connected(bt));
+                ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
+                EXPECT_EQ(machine.second, std::string(names.join(',').toUtf8().constData())) << "a second machine";
+                end(bt);
+                testSettings.qsettings.remove(QZSettings::heart_rate_belt_name);
+            }
+        }
+    }
 }
 
 TEST_F(FakeDeviceTests, IsMadeWhenTheChosenDirconMachineDoesNotShowUp) {

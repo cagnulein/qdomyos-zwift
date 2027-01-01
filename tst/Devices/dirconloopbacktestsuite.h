@@ -12,6 +12,7 @@ public:
     void test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients();
     void test_clients_skip_a_packet_they_do_not_accept();
     void test_stopped_discovery_ignores_a_late_service();
+    void test_chosen_machine_is_connected_during_the_bluetooth_search(bool treadmill);
 };
 
 TEST_F(DirconLoopbackTestSuite, FakeBikeDirconServerAcceptsWahooDirconBikeClient) {
@@ -40,6 +41,14 @@ TEST_F(DirconLoopbackTestSuite, ClientsSkipAPacketTheyDoNotAccept) {
 
 TEST_F(DirconLoopbackTestSuite, StoppedDiscoveryIgnoresALateService) {
     this->test_stopped_discovery_ignores_a_late_service();
+}
+
+TEST_F(DirconLoopbackTestSuite, ChosenBikeIsConnectedDuringTheBluetoothSearch) {
+    this->test_chosen_machine_is_connected_during_the_bluetooth_search(false);
+}
+
+TEST_F(DirconLoopbackTestSuite, ChosenTreadmillIsConnectedDuringTheBluetoothSearch) {
+    this->test_chosen_machine_is_connected_during_the_bluetooth_search(true);
 }
 
 #endif // DIRCONLOOPBACKTESTSUITE_H

@@ -15,12 +15,14 @@
 #include <thread>
 
 #include "Tools/testsettings.h"
+#include "bluetooth.h"
 #include "devices/dircon/dircondiscovery.h"
 #include "devices/dircon/dirconmanager.h"
 #include "devices/dircon/wahoodirconbike.h"
 #include "devices/dircon/wahoodircontreadmill.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/faketreadmill/faketreadmill.h"
+#include "discoveryoptions.h"
 #include "qmdnsengine/dns.h"
 #include "qmdnsengine/message.h"
 #include "qmdnsengine/record.h"
@@ -363,4 +365,106 @@ void DirconLoopbackTestSuite::test_stopped_discovery_ignores_a_late_service() {
     // Now, while their server and cache are there: the browsers have no parent and would outlive them
     running.stopDiscovery();
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+}
+
+// From the announcement on the network to the data of the machine: the chosen machine waits for the heart rate sensor, is
+// connected in the middle of the Bluetooth search, and the sensor is connected once the real handshake is over
+void DirconLoopbackTestSuite::test_chosen_machine_is_connected_during_the_bluetooth_search(bool treadmill) {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-chosen"));
+    testSettings.qsettings.clear();
+    testSettings.activate();
+
+    const int serverBasePort = treadmill ? 46700 : 46600;
+    configureDirconSettings(testSettings, serverBasePort, 31);
+    const QString belt = QStringLiteral("HRM 0001");
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+
+    fakebike serverBike(true, true, true);
+    faketreadmill serverTreadmill(true, true, true);
+    DirconManager dirconServer(treadmill ? static_cast<bluetoothdevice *>(&serverTreadmill) : &serverBike, 4, 1.0);
+
+    // not the name the server itself announces: only the message below is meant here
+    const QByteArray name = treadmill ? QByteArrayLiteral("Loopback TREAD") : QByteArrayLiteral("Loopback KICKR");
+    discoveryoptions options;
+    options.deviceName = QString::fromLatin1(name) + QStringLiteral(" (DirCon)");
+    options.startDiscovery = false;
+    options.logs = false;
+    {
+        bluetooth client(options);
+        client.homeformLoaded = true;
+        int machines = 0;
+        QObject::connect(&client, &bluetooth::bluetoothDeviceConnected, &client, [&machines]() { ++machines; });
+        const auto found = [&client](const QString &deviceName) {
+            client.deviceDiscovered(
+                QBluetoothDeviceInfo(QBluetoothAddress(quint64(qHash(deviceName)) + 1), deviceName, 0));
+        };
+
+        // There is no Bluetooth search in the tests, and without one the machine is connected as soon as it is announced:
+        // the announcement only puts it in the list here, as in the middle of a search
+        DirconDiscovery *discovery = client.findChild<DirconDiscovery *>();
+        ASSERT_NE(discovery, nullptr);
+        QObject::disconnect(discovery, &DirconDiscovery::deviceDiscovered, &client, nullptr);
+        discovery->startDiscovery();
+        QMdnsEngine::Server *mdns = discovery->findChild<QMdnsEngine::Server *>();
+        ASSERT_NE(mdns, nullptr);
+
+        const QByteArray type = QByteArrayLiteral("_wahoo-fitness-tnp._tcp.local.");
+        const QByteArray host = QByteArrayLiteral("qz-loopback.local.");
+        QMdnsEngine::Record ptr;
+        ptr.setName(type);
+        ptr.setType(QMdnsEngine::PTR);
+        ptr.setTtl(120);
+        ptr.setTarget(name + '.' + type);
+        QMdnsEngine::Record srv;
+        srv.setName(name + '.' + type);
+        srv.setType(QMdnsEngine::SRV);
+        srv.setTtl(120);
+        srv.setTarget(host);
+        srv.setPort(quint16(serverBasePort + (treadmill ? 3 : 0)));
+        QMdnsEngine::Record address;
+        address.setName(host);
+        address.setType(QMdnsEngine::A);
+        address.setTtl(120);
+        address.setAddress(QHostAddress(QHostAddress::LocalHost));
+        QMdnsEngine::Message message;
+        message.setResponse(true);
+        message.addRecord(ptr);
+        message.addRecord(srv);
+        message.addRecord(address);
+        emit mdns->messageReceived(message);
+        EXPECT_TRUE(waitForCondition(
+            [discovery, &options]() { return !discovery->findDeviceByName(options.deviceName).displayName.isEmpty(); },
+            3000))
+            << "The announced machine is not in the list";
+
+        found(QStringLiteral("QZ nearby"));
+        waitForCondition([]() { return false; }, 300);
+        EXPECT_EQ(client.device(), nullptr) << "The heart rate sensor would be lost";
+
+        found(belt);
+        EXPECT_TRUE(waitForCondition([&client]() { return client.device() && client.device()->connected(); }, 5000))
+            << "The machine waits for the end of the Bluetooth search";
+        EXPECT_TRUE(waitForCondition([&client]() { return client.heartRateDevice() != nullptr; }, 3000))
+            << "The heart rate sensor is not connected with the machine";
+
+        serverBike.changePower(180);
+        serverTreadmill.changeSpeed(8.5);
+        EXPECT_TRUE(waitForCondition(
+            [&client]() { return client.device() && client.device()->currentSpeed().value() > 0; }, 8000))
+            << "No data from the machine";
+
+        // the search goes on and ends
+        found(QStringLiteral("Domyos nearby"));
+        ASSERT_TRUE(QMetaObject::invokeMethod(&client, "finished", Qt::DirectConnection));
+        EXPECT_EQ(machines, 1);
+        EXPECT_TRUE(client.device() && client.device()->connected()) << "The end of the search broke the connection";
+
+        client.restart();
+        // the mDNS browser has no parent and would outlive its server and cache
+        discovery->stopDiscovery();
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    }
+
+    testSettings.qsettings.clear();
+    testSettings.deactivate();
 }
