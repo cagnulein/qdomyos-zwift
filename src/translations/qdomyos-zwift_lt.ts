@@ -26,12 +26,25 @@
         <translation>Dydis</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Piešinys</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis dydis rodo tik reikšmę. Jei reikia VID., MAKS. ar diagramos, pasirinkite didesnį.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Rodyti VID. ir MAKS.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasetė</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Grandinė</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Ar norite įjungti reikiamas paslaugas?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Ar kitą kartą priminti apie Bluetooth arba vietovės paslaugų įjungimą?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>iš %1</translation>
     </message>
     <message>
         <source>Return to app</source>

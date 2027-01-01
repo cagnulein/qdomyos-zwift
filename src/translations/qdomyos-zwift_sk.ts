@@ -26,12 +26,25 @@
         <translation>Veľkosť</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Obrázok</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Táto veľkosť zobrazuje len hodnotu. Pre priem., max. alebo graf vyberte väčšiu.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Zobraziť priem. a max.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Reťaz</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Chcete zapnúť požadované služby?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Chcete nabudúce dostať pripomienku na zapnutie Bluetooth alebo služieb určovania polohy?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>z %1</translation>
     </message>
     <message>
         <source>Return to app</source>

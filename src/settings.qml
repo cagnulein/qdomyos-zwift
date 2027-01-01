@@ -3229,6 +3229,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool sportplus_sp_mr_009_ie: false
             property bool toputure_teb5_fitshow: false
             property bool virtual_treadmill_uphill_speed: false
+            property string tile_gears_drawing: "cassette"
 
         }
 

@@ -39,6 +39,10 @@ class bike : public bluetoothdevice {
     uint16_t lastCrankEventTime() override;
     bool connected() override;
     double defaultMaxGears() { return 9999.0; }
+    // Whether the gears are the ratios of wheelCircumference::GearTable right now, with the present settings and
+    // connection. Most bikes add the gear to the resistance, the inclination or the power instead: the teeth of the
+    // table mean nothing there, and the Gears tile shows the number only
+    virtual bool usesGearTable() const { return false; }
     virtual double maxGears();
     virtual double minGears();
     virtual uint16_t watts();

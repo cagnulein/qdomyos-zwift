@@ -26,12 +26,25 @@
         <translation>Méret</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Rajz</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ez a méret csak az értéket mutatja. ÁTL, MAX vagy diagram megjelenítéséhez válasszon nagyobbat.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>ÁTL és MAX megjelenítése</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Fogaskeréksor</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Lánc</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Szeretne a következő alkalommal emlékeztetőt kapni a Bluetooth vagy a helyszolgáltatások bekapcsolásáról?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

@@ -26,12 +26,25 @@
         <translation>Grootte</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Tekening</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Dit formaat toont alleen de waarde. Kies een groter formaat voor gem., max. of een grafiek.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Gem. en max. tonen</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ketting</translation>
     </message>
 </context>
 <context>
@@ -745,6 +758,11 @@ Wil je de vereiste voorzieningen inschakelen?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Wil je de volgende keer herinnerd worden aan het inschakelen van Bluetooth of locatievoorzieningen?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>van %1</translation>
     </message>
     <message>
         <source>Return to app</source>

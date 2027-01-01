@@ -26,12 +26,25 @@
         <translation>Μέγεθος</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Σχέδιο</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Αυτό το μέγεθος δείχνει μόνο την τιμή. Για ΜΕΣΗ, ΜΕΓ. ή γράφημα επιλέξτε μεγαλύτερο.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Κασέτα</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Αλυσίδα</translation>
     </message>
 </context>
 <context>
@@ -685,6 +698,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>Ακύρωση</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>από %1</translation>
     </message>
     <message>
         <source>Return to app</source>

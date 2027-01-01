@@ -26,12 +26,25 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Risba</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ta velikost prikazuje samo vrednost. Za povp., najv. ali grafikon izberite večjo.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Prikaži povp. in najv.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaseta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Veriga</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Ali želite vklopiti zahtevane storitve?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Ali želite, da vas QZ naslednjič opomni na vklop Bluetootha ali lokacijskih storitev?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>od %1</translation>
     </message>
     <message>
         <source>Return to app</source>

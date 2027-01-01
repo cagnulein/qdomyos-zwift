@@ -26,12 +26,25 @@
         <translation>Kích thước</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Hình vẽ</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Kích thước này chỉ hiển thị giá trị. Để xem TB, MAX hoặc biểu đồ, hãy chọn kích thước lớn hơn.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Hiển thị TB và MAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Líp</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Xích</translation>
     </message>
 </context>
 <context>
@@ -685,6 +698,11 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

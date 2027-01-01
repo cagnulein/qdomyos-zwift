@@ -26,12 +26,25 @@
         <translation>الحجم</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>الرسم</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>يعرض هذا الحجم القيمة فقط. لعرض AVG أو MAX أو المخطط اختر حجمًا أكبر.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>إظهار AVG وMAX</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>الكاسيت</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>السلسلة</translation>
     </message>
 </context>
 <context>
@@ -681,6 +694,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>من %1</translation>
     </message>
     <message>
         <source>Return to app</source>

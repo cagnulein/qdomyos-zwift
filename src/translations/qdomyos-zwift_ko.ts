@@ -26,12 +26,25 @@
         <translation>크기</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>그림</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>이 크기는 값만 표시합니다. 평균, 최대 또는 그래프를 보려면 더 큰 크기를 선택하세요.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>평균 및 최대 표시</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>체인</translation>
     </message>
 </context>
 <context>
@@ -745,6 +758,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>다음에 Bluetooth 또는 위치 서비스를 켜도록 알림을 받으시겠습니까?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

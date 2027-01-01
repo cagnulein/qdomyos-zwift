@@ -26,12 +26,25 @@
         <translation>Koko</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Kuva</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Tämä koko näyttää vain arvon. Valitse suurempi, jos haluat KESKIM., MAKS. tai kaavion.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Näytä KESKIM. ja MAKS.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Takapakka</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ketju</translation>
     </message>
 </context>
 <context>
@@ -685,6 +698,11 @@ Haluatko ottaa tarvittavat palvelut käyttöön?</translation>
     <message>
         <source>Cancel</source>
         <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>

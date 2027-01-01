@@ -26,12 +26,25 @@
         <translation>Размер</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Изображение</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Този размер показва само стойността. За СР., МАКС. или графика изберете по-голям.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Показвай СР. и МАКС.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Верига</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Искате ли следващия път да ви напомним да включите Bluetooth или услугите за местоположение?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>от %1</translation>
     </message>
     <message>
         <source>Return to app</source>

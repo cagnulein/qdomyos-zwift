@@ -26,12 +26,25 @@
         <translation>Izmērs</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Zīmējums</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis izmērs rāda tikai vērtību. Lai redzētu VID., MAKS. vai grafiku, izvēlieties lielāku.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Rādīt VID. un MAKS.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ķēde</translation>
     </message>
 </context>
 <context>
@@ -729,6 +742,11 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Vai nākamreiz atgādināt, ka jāieslēdz Bluetooth vai atrašanās vietas pakalpojumi?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>no %1</translation>
     </message>
     <message>
         <source>Return to app</source>
