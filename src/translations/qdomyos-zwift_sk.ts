@@ -1635,6 +1635,14 @@ Chcete aktualizovať nastavenia QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Služba Bluetooth bežeckého pásu Kingsmith nie je dostupná. Skúša sa znova pripojiť; ak problém pretrváva, reštartujte bežecký pás.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Hľadá sa %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 sa nenašiel. Skontrolujte, či je zapnutý a aktívny.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3165,6 +3173,11 @@ Chcete aktualizovať nastavenia QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Podklad mapy potrebuje internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Celkové stúpanie</translation>
     </message>
@@ -4063,6 +4076,11 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Rýchlosť (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, sklon</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Zmeniť veľkosť okna</translation>
     </message>
@@ -4457,6 +4475,13 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Pokračovať</lengthvariant>
+            <lengthvariant>Ďalej</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>offset </source>
@@ -10296,6 +10321,14 @@ Predvolené: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Rovnaké hľadanie nájde aj vybrané snímače kadencie a výkonu (aj snímač na topánku), ktoré ešte nie sú pripojené.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ak QZ pri štarte snímač nenájde, ťuknite na domovskej stránke na dlaždicu „Kadencia“ alebo „Počet krokov“ a hľadajte znova. Na automatické hľadanie zapnite „Hľadať snímač srdcového tepu pri štarte“ v časti „Možnosti srdcového tepu“.</translation>
     </message>
 </context>
 <context>

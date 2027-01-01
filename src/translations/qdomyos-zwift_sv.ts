@@ -1635,6 +1635,14 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjänsten för Kingsmith-löpbandet är inte tillgänglig. Försöker ansluta igen. Starta om löpbandet om problemet kvarstår.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Söker efter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 hittades inte. Kontrollera att den är på och vaken.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3177,6 +3185,11 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartans bakgrund kräver internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Totalt antal höjdmeter</translation>
     </message>
@@ -4085,6 +4098,11 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Hastighet (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, lutning</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Ändra fönstrets storlek</translation>
     </message>
@@ -4397,6 +4415,13 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Pause</source>
         <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsätt</lengthvariant>
+            <lengthvariant>Vidare</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10372,6 +10397,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Samma sökning letar även efter de valda kadens- och effektsensorerna (även en fotsensor) som inte är anslutna ännu.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Om QZ inte hittar sensorn vid start trycker du på rutan ”Kadens” eller ”Antal steg” på startsidan för att söka igen. Slå på ”Sök efter en pulsmätare vid start” under ”Pulsalternativ” för att söka automatiskt.</translation>
     </message>
 </context>
 <context>

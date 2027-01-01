@@ -3227,6 +3227,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property bool toputure_teb5_fitshow: false
             property bool virtual_treadmill_uphill_speed: false
 
         }
@@ -4945,6 +4946,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     Label {
                         text: qsTr("During the first 5 minutes after the fitness machine connects, while no heart rate comes, QZ searches for a heart rate sensor once a minute: it connects the chosen heart belt as soon as it is found or, with none chosen, offers one found nearby. A tap on the heart rate tile or the Bluetooth icon on the home page searches at any time.")
+                        font.bold: !window.ui.modern
+                        font.italic: !window.ui.modern
+                        font.pixelSize: window.fontHint
+                        bottomPadding: window.hintGap
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                        Layout.fillWidth: true
+                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                    }
+
+                    Label {
+                        text: qsTr("The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -8781,6 +8796,35 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             Label {
                                 text: qsTr("Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: toputureFitShowDelegate
+                                text: qsTr("Toputure TEB5 FitShow Resistance Control")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.toputure_teb5_fitshow
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: { settings.toputure_teb5_fitshow = checked; window.settings_restart_to_apply = true; }
+                            }
+
+                            Label {
+                                text: qsTr("Use FitShow instead of native FTMS control only on the Toputure TEB5/TBE5. Keep Force Resistance enabled. Restart QZ after changing this setting.")
                                 font.bold: !window.ui.modern
                                 font.italic: !window.ui.modern
                                 font.pixelSize: window.fontHint
@@ -18505,6 +18549,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
 
+                            Label {
+                                text: qsTr("If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
                             RowLayout {
                                 spacing: 10
                                 Label {
@@ -19224,6 +19282,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             Label {
                                 text: qsTr("Leave on Disabled or select from list of found Bluetooth devices.")
+                                font.bold: !window.ui.modern
+                                font.italic: !window.ui.modern
+                                font.pixelSize: window.fontHint
+                                bottomPadding: window.hintGap
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                verticalAlignment: Text.AlignVCenter
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+                            }
+
+                            Label {
+                                text: qsTr("If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.")
                                 font.bold: !window.ui.modern
                                 font.italic: !window.ui.modern
                                 font.pixelSize: window.fontHint

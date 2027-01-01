@@ -18,7 +18,7 @@ If QZ recognizes the bike but cadence, power, speed, or other bike data are not 
 3. Fully close and restart QZ.
 4. Reconnect the bike and start pedaling.
 
-This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection. In current builds the option is named **Ant+ Bike Over Garmin Watch**. A Wahoo KICKR v4 owner confirmed that turning it off and restarting QZ restored the previously missing dashboard metrics, even though the trainer's power, cadence and speed had already appeared in the debug log. Do not enable this alternative bike source merely to upload completed workouts to Garmin Connect.
+This can restore the normal bike data stream when the Garmin ANT bike option interferes with the connection. In current builds the option is named **Ant+ Bike Over Garmin Watch**. A Wahoo KICKR v4 owner confirmed that turning it off and restarting QZ restored the previously missing dashboard metrics, even though the trainer's power, cadence and speed had already appeared in the debug log. Do not enable this alternative bike source merely to upload completed workouts to Garmin Connect. An Apex Rides owner with a Garmin Forerunner 165 also confirmed that disabling **Ant+ Bike Over Garmin Watch** and restarting restored the missing metrics. The watch can instead be configured separately as a [Bluetooth heart-rate broadcaster](heart-rate.md); its heart-rate input does not require replacing the bike's metric source.
 
 If QZ is connected but **the bike itself is transmitting zeros for all metrics**, stop the session and restart the physical bike according to its normal power/reset procedure before reconnecting QZ. In a confirmed **Zipro Rave** case, resetting the bike restored live metrics after QZ had connected but received only zeros. This was separate from a resistance-control code change being tested; restarting the bike is not a fix for every resistance-control problem.
 
@@ -121,6 +121,7 @@ Yes, on a QZ build that includes **direct Echelon unlock**. If you previously ne
 
 **Confirmed on multiple models:** An EX-7S owner reported that this setup worked after updating QZ without reopening the Echelon app. Separately, an **EX-3** owner affected by the firmware lock installed the **iOS TestFlight beta**, kept **Virtual Echelon disabled**, and confirmed that Zwift riding worked again without the second-device unlock. An EX-3 owner affected by a firmware update also confirmed that joining the Google Play beta and updating QZ worked on Android; the exact build and individual control modes were not reported. An Android beta user with an Echelon Connect Sport also confirmed that disabling Virtual Echelon restored the previously missing cadence and speed after a firmware update. Close the official Echelon app on other devices so it does not hold the Bluetooth connection. An owner who identified the bike as an Echelon 5 whose bike beeped on connection but did not supply workout metrics also reported success after installing iOS TestFlight **2.22 (1839)** and disabling **Virtual Echelon**. This confirms the direct-unlock workaround on that beta; ROUVY pairing and resistance-control modes were not separately confirmed. QZ's Echelon bike driver contains a direct unlock handshake. This does not guarantee the same behavior on older QZ builds or every Echelon model/firmware. If direct unlock is unavailable or fails, use the two-device unlock procedure above rather than assuming the bike is unsupported.
 
+**Echelon EX-4S+:** An owner of the 15.6-inch Android 9 console (controller hardware 11.00, firmware 51.16.03) explicitly confirmed live cadence, resistance and power on the December 28, 2026 standard Android nightly without first starting an Echelon session. Use the direct-unlock procedure above, keep **FTMS Bike** disabled for normal Echelon discovery, and close the stock app. This confirms live telemetry from direct initialization on that firmware, not a separate test of physical resistance changes, cold-start repeatability, or automatic control through another app.
 
 ## How do I connect a ProForm TDF 5.0 to QZ and MyWhoosh?
 
@@ -310,6 +311,8 @@ If both the on-screen gear buttons and Click change the gear number in QZ but ph
 
 A KICKR v5 owner using QZ 2.22.0 and two-piece Zwift Click V2 confirmed that this restored the effort response. In the previous mode, the trainer acknowledged wheel-circumference commands but effort did not change. The alternative uses grade-based control rather than wheel-circumference writes. This is a confirmed workaround for that symptom, not a requirement on all KICKR trainers. See [Wahoo physical gearing configuration](zwift.md).
 
+**KICKR CORE 2 with Zwift Cog and Click:** An iPhone user confirmed that watts increased during a QZ-only ride after enabling the same option and testing several successive gears at a steady cadence. A single gear step may be difficult to feel even when the trainer accepts the command. Test a few gears up and back down at a comfortable cadence before assuming shifting is broken. If you want more separation between local gear steps, use the [custom gear table](zwift.md#can-i-make-the-24-virtual-gears-non-linear-for-zwift-click-in-rouvy) in grade-based mode; increasing its offset spacing does not guarantee proportional increases in watts.
+
 ## My Merach S29 Aura reports cadence and power, but QZ cannot change resistance. What should I try?
 
 In **Settings > Advanced Settings**, enable both **Use Resistance instead of Inclination** and **Resistance Compatibility**. Restart QZ, reconnect the bike and test a few small resistance changes directly from QZ before opening a training app.
@@ -361,3 +364,25 @@ For the MYX bike with a compatible Bluetooth Cycling Power sensor advertising wi
 4. After a successful response, disconnect and close nRF Connect (leave Bluetooth enabled), reopen QZ and check power and cadence while pedalling. Only then connect MyWhoosh to QZ's virtual bike.
 
 A MYX owner confirmed that the standard calibration restored variable power in QZ on iOS and that the bike then worked with MyWhoosh. Resistance on that bike remained manually controlled by the knob. This is a sensor-specific confirmed procedure, consistent with the [MYX bridge's calibration implementation](https://github.com/bnevets27/MYX-Power-Cadence-Bridge/blob/main/src/main.cpp); do not write arbitrary commands to other sensors or repeat a successful calibration. Restoring usable readings does not establish accurate absolute power.
+
+## FortiusANT sends speed from my Tacx Bushido to QZ, but watts and cadence are missing. What should I select?
+
+FortiusANT can expose separate ANT+ trainer (FE-C), power (PWR) and speed/cadence channels. On Android QZ 2.20.29, a Bushido owner restored watts and cadence while retaining speed by selecting FortiusANT's separate power channel:
+
+1. Keep FortiusANT running and leave the existing trainer connection in place. Disconnect any unnecessary external power meters from QZ for this test.
+2. Open **Settings > Bike Options > Technogym Bike Options**, enable **Group Cycle** and set **ANT+ Bike Device Number (0=Auto)** to the separate **PWR** device number shown by your own FortiusANT installation, not its FE-C device number.
+3. Save and restart QZ. If asked to select the trainer, choose the FE-C trainer channel. Pedal and check that speed, watts and cadence update.
+
+Group Cycle selects the ANT+ metric-reading path here; it does not mean the Bushido is a Technogym bike. The owner confirmed all three live readings, but cadence could remain stale after disconnecting. This is a metrics workaround, not verification of QZ's automatic resistance control through FortiusANT.
+
+## My Sunny SF-B1805 SMART bike is detected, but its readings stay at zero. What should I try?
+
+Use the FTMS bike driver, not a standalone cycling sensor as the equipment source.
+
+1. Close SunnyFit and other apps using the bike. Under **Settings > Bike Options > FTMS Bike**, select the bike's actual Bluetooth name (normally beginning with `SF-B1805`).
+2. Disable **Cadence Sensor as a Bike** and **Speed Sensor as a Bike** if they were enabled for this setup. Remove stale external sensor selections that are not in use.
+3. If an older build connects without updating metrics, enable **Settings > Bike Options > Hammer Racer Bike Options > Enable support** for its restricted FTMS startup behavior. Save and fully restart QZ. Current development code also selects that startup behavior automatically for Bluetooth names beginning with `SF-B1805`.
+
+An iPhone owner confirmed live cadence, speed, power and displayed resistance after enabling Hammer Racer support and restarting, followed by successful data reception in Zwift. That does not establish power accuracy or automatic resistance control.
+
+The tested console sent instantaneous watts through FTMS but did not include a resistance level. QZ therefore calculated an equivalent resistance from the received power and cadence; that fallback resistance does **not** generate the watts sent to Zwift. The owner observed that the reported watts and resistance did not materially change when the physical knob was turned at similar cadence. Changing a resistance offset cannot recover the physical knob position or correct the underlying power measurement. Leave Watt Gain and Offset at their defaults unless you have a reference measurement; an independent compatible power meter is an alternative for measured watts.

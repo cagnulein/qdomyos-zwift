@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Η υπηρεσία Bluetooth του διαδρόμου Kingsmith δεν είναι διαθέσιμη. Γίνεται νέα προσπάθεια σύνδεσης· αν το πρόβλημα επιμένει, επανεκκινήστε τον διάδρομο.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Αναζήτηση %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Το %1 δεν βρέθηκε. Βεβαιωθείτε ότι είναι ενεργοποιημένο και όχι σε αδράνεια.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3133,6 +3141,11 @@ Do you want to update QZ settings?</source>
         <translation>Διάστημα {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Το υπόβαθρο του χάρτη χρειάζεται διαδίκτυο</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Μέσο ελέγχου παλμών PID</translation>
@@ -4063,6 +4076,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Ταχύτητα (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, κλίση</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Αλλαγή μεγέθους παραθύρου</translation>
     </message>
@@ -4375,6 +4393,13 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Pause</source>
         <translation>Παύση</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Συνέχεια</lengthvariant>
+            <lengthvariant>Συνέχ.</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10304,6 +10329,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Μόνο για την παλαιότερη κωπηλατική μηχανή DKN TC174. Ορίστε τα «Ποδήλατο FTMS» και «Κωπηλατικό FTMS» σε «Απενεργοποιημένο» και επανεκκινήστε το QZ. Διαγνωστική υποστήριξη μόνο για ανάγνωση.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Η ίδια αναζήτηση βρίσκει και τους επιλεγμένους αισθητήρες συχνότητας και ισχύος (και αισθητήρα παπουτσιού) που δεν έχουν συνδεθεί ακόμα.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Αν το QZ δεν βρει τον αισθητήρα κατά την εκκίνηση, πατήστε το πλακίδιο «Συχνότητα» ή «Βήματα» στην αρχική σελίδα για νέα αναζήτηση. Για αυτόματη αναζήτηση, ενεργοποιήστε το «Αναζήτηση αισθητήρα καρδιακών παλμών κατά την εκκίνηση» στο «Επιλογές καρδιακών παλμών».</translation>
     </message>
 </context>
 <context>

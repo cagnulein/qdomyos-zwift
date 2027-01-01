@@ -1635,6 +1635,14 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith skrejceliņa Bluetooth pakalpojums nav pieejams. Mēģina savienot vēlreiz; ja problēma atkārtojas, restartējiet skrejceliņu.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Meklē %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nav atrasts. Pārliecinieties, ka tas ir ieslēgts un aktīvs.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3165,6 +3173,11 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <translation>Intervāls {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartes fonam nepieciešams internets</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kopējais kāpums</translation>
     </message>
@@ -4063,6 +4076,11 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Ātrums (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, slīpums</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Mainīt loga izmēru</translation>
     </message>
@@ -4457,6 +4475,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Pause</source>
         <translation>Pauze</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Atsākt</translation>
     </message>
     <message>
         <source>offset </source>
@@ -10296,6 +10318,14 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Tā pati meklēšana meklē arī izvēlētos kadences un jaudas sensorus (arī apavu sensoru), kas vēl nav savienoti.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ja QZ palaižot neatrod sensoru, sākumlapā pieskarieties flīzei „Kadence” vai „Soļu skaits”, lai meklētu vēlreiz. Lai meklētu automātiski, sadaļā „Pulsa opcijas” ieslēdziet „Palaižot meklēt pulsa sensoru”.</translation>
     </message>
 </context>
 <context>

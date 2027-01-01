@@ -1651,6 +1651,14 @@ QZの設定を更新しますか?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith ランニングマシンの Bluetooth サービスを利用できません。再接続を試みています。問題が続く場合は、ランニングマシンを再起動してください。</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 を検索しています...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 が見つかりません。電源が入っていてスリープしていないか確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3193,6 +3201,11 @@ QZの設定を更新しますか?</translation>
         <translation>インターバル {number}、{field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地図の背景にはインターネットが必要です</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累積上昇高度</translation>
     </message>
@@ -4101,6 +4114,11 @@ This may take a few moments on first startup.</source>
         <translation>速度 (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1、傾斜</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>ウィンドウのサイズを変更</translation>
     </message>
@@ -4445,6 +4463,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>再開</translation>
     </message>
     <message>
         <source>offset </source>
@@ -10456,6 +10478,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>旧型のDKN TC174ローイングマシン専用です。「FTMS規格対応バイクの個別選択」と「FTMS ローイングマシン」を「無効」に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>同じ検索で、選択済みでまだ接続されていないケイデンスセンサーとパワーセンサー（フットポッドも）も探します。</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>開始時にセンサーが見つからない場合は、ホーム画面の「ケイデンス」または「歩数」タイルをタップすると再検索します。自動で検索するには、「心拍計・センサー設定」の「開始時に心拍センサーを探す」をオンにしてください。</translation>
     </message>
 </context>
 <context>

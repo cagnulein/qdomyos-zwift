@@ -1635,6 +1635,14 @@ Kas soovite QZ sätteid värskendada?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmithi jooksulindi Bluetooth-teenus pole saadaval. Proovitakse uuesti ühenduda; kui probleem püsib, taaskäivitage jooksulint.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Otsimine: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 ei leitud. Veenduge, et andur on sisse lülitatud ja ärkvel.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3165,6 +3173,11 @@ Kas soovite QZ sätteid värskendada?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kaardi taust vajab internetti</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kogutõus</translation>
     </message>
@@ -4063,6 +4076,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Kiirus (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, kalle</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Muuda akna suurust</translation>
     </message>
@@ -4457,6 +4475,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Pause</source>
         <translation>Paus</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Jätka</translation>
     </message>
     <message>
         <source>offset </source>
@@ -10296,6 +10318,14 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Sama otsing otsib ka valitud kadentsi- ja võimsusandureid (ka jalaandurit), mis pole veel ühendatud.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Kui QZ ei leia andurit käivitamisel, puudutage uuesti otsimiseks avalehel paani „Kadents“ või „Sammude arv“. Automaatseks otsimiseks lülitage jaotises „Pulsi valikud“ sisse „Otsi käivitamisel pulsiandurit“.</translation>
     </message>
 </context>
 <context>

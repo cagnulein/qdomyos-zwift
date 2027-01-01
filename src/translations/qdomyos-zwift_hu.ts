@@ -1635,6 +1635,14 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>A Kingsmith futópad Bluetooth-szolgáltatása nem érhető el. Újrapróbáljuk a csatlakozást; ha a probléma továbbra is fennáll, indítsa újra a futópadot.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 keresése...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nem található. Ellenőrizd, hogy be van-e kapcsolva és ébren van-e.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3177,6 +3185,11 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>{number}. szakasz, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>A térkép hátteréhez internet szükséges</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Összes szintemelkedés</translation>
     </message>
@@ -4085,6 +4098,11 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
         <translation>Sebesség(%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, emelkedés</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Ablak átméretezése</translation>
     </message>
@@ -4397,6 +4415,13 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Pause</source>
         <translation>Szünet</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Folytatás</lengthvariant>
+            <lengthvariant>Tovább</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10372,6 +10397,14 @@ Alapértelmezett: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Csak a régebbi DKN TC174 evezőgéphez. Állítsa az „FTMS-kerékpár” és az „FTMS-evezőgép” beállítást „Kikapcsolva” értékre, majd indítsa újra a QZ-t. Csak olvasási diagnosztikai támogatás.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Ugyanez a keresés a kiválasztott, még nem csatlakozott kadencia- és teljesítményérzékelőket (a lépésérzékelőt is) is keresi.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ha a QZ induláskor nem találja az érzékelőt, koppints a kezdőlapon a „Kadencia” vagy a „Lépésszám” csempére az újabb kereséshez. Az automatikus kereséshez kapcsold be ezt: „Pulzusmérő keresése induláskor” (itt: „Pulzus beállításai”).</translation>
     </message>
 </context>
 <context>

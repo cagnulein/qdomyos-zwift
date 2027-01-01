@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith 跑步機的藍牙服務無法使用。正在重新嘗試連線；若問題持續發生，請重新啟動跑步機。</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>正在搜尋 %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>找不到 %1。請確認已開啟且未處於休眠狀態。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3133,6 +3141,11 @@ Do you want to update QZ settings?</source>
         <translation>間歇 {number}，{field}：{error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地圖背景需要網路連線</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>心率 PID 致動器</translation>
@@ -4063,6 +4076,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>速度（%1/h）</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1，坡度</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>調整視窗大小</translation>
     </message>
@@ -4375,6 +4393,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Pause</source>
         <translation>暫停</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>繼續</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10304,6 +10326,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>僅適用於舊款 DKN TC174 划船機。請將「FTMS 健身車」和「FTMS 划船機」設為「已停用」，然後重新啟動 QZ。僅支援唯讀診斷。</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>同一次搜尋也會尋找已選擇但尚未連線的踏頻感測器和功率感測器（包括跑步感測器）。</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>如果 QZ 啟動時找不到感測器，請點按首頁上的「踏頻 / 步頻」或「步數」磚重新搜尋。若要自動搜尋，請在「心率選項」中開啟「啟動時搜尋心率感測器」。</translation>
     </message>
 </context>
 <context>

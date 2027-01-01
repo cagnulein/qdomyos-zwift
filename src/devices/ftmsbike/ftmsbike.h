@@ -24,12 +24,14 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "wheelcircumference.h"
 #include "devices/bike.h"
 #include "inclinationresistancetable.h"
+#include "toputurefitshow.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -143,6 +145,7 @@ class ftmsbike : public bike {
     void changeInclination(double grade, double percentage) override;
     void forgetAppCommand() override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
+    static bool usesToputureFitShowForDevice(const QString &deviceName, bool optionEnabled);
     double maxGears() override;
     double minGears() override;
     void enableManualResistancePowerAdjustment(resistance_t resistance);
@@ -164,11 +167,14 @@ class ftmsbike : public bike {
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
     friend class FtmsBikeSimulationReplayTestAccess;
+    friend class FirstCrankPacketTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
     StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
                                                                bool replayAllowed, double &grade);
     QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
+    friend class FtmsBikeLogReplayAccess;
+    void handleNotification(const QBluetoothUuid &uuid, const QByteArray &newValue, bool fromVendorService);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
@@ -349,6 +355,21 @@ class ftmsbike : public bike {
     bool USDC_D700 = false;
     bool WLT_BK = false;
     bool TOPUTURE_TEB5 = false;
+    bool toputureFitShowMode = false;
+    bool toputureFitShowSubscribed = false;
+    QLowEnergyService *toputureFitShowService = nullptr;
+    QLowEnergyCharacteristic toputureFitShowWrite;
+    QLowEnergyCharacteristic toputureFitShowNotify;
+    QElapsedTimer toputureFitShowClock;
+    ToputureFitShow::Control toputureFitShowControl;
+    bool toputureFitShowStatusSeen = false;
+    bool toputureFitShowBaseValid = false;
+    bool toputureFitShowAppConnected = false;
+    resistance_t toputureFitShowBase = 0;
+    void cancelToputureFitShowRequests();
+    void resetToputureFitShow();
+    void updateToputureFitShow();
+    void processToputureFitShow(const QByteArray &frame);
     bool SMARTBIKE_3DIGIT = false;
     bool TX_500MB_IRON = false;
     bool MOK_FITNESS = false;
@@ -374,7 +395,9 @@ class ftmsbike : public bike {
     QTimer *writeTimeoutTimer = nullptr;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
 
 #ifdef Q_OS_IOS

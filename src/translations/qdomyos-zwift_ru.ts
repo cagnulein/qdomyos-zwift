@@ -1651,6 +1651,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Служба Bluetooth беговой дорожки Kingsmith недоступна. Выполняется повторная попытка подключения; если проблема сохраняется, перезапустите дорожку.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Поиск: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Не найдено: %1. Проверьте, что датчик включён и не спит.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3193,6 +3201,11 @@ Do you want to update QZ settings?</source>
         <translation>Интервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Подложке карты нужен интернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Суммарный набор высоты</translation>
     </message>
@@ -4101,6 +4114,11 @@ This may take a few moments on first startup.</source>
         <translation>Скорость (%1/ч)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Изменить размер окна</translation>
     </message>
@@ -4263,7 +4281,7 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>След. строки</translation>
+        <translation>След. интервалы</translation>
     </message>
     <message>
         <source>METS</source>
@@ -4481,6 +4499,13 @@ This may take a few moments on first startup.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продолжить</lengthvariant>
+            <lengthvariant>Далее</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>смещ. </translation>
     </message>
@@ -4522,7 +4547,7 @@ This may take a few moments on first startup.</source>
     </message>
     <message>
         <source>Power</source>
-        <translation>Мощность</translation>
+        <translation>Быстрый</translation>
     </message>
     <message>
         <source>Chall.</source>
@@ -10401,6 +10426,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Только для старой модели гребного тренажёра DKN TC174. Выберите «Отключено» в настройках «Велотренажёр FTMS» и «Гребной тренажёр FTMS» и перезапустите QZ. Диагностическая поддержка только для чтения.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Этот же поиск находит выбранные датчики каденса и мощности (и шагомер на обуви), которые ещё не подключены.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Если при старте QZ не нашёл датчик, нажмите плитку «Каденс» или «Шаги» на главной – поиск повторится. Чтобы QZ искал сам, включите «Искать пульсометр при старте» в разделе «Параметры пульса».</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10855,7 +10888,7 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Next Rows</source>
         <extracomment>Tile title: the next steps (rows) of the loaded workout program, not a table row and not rowing.</extracomment>
-        <translation>След. строки</translation>
+        <translation>След. интервалы</translation>
     </message>
     <message>
         <source>Displays the next Peloton interval with duration and FTP Zone (in Power Zone classes) or Peloton Resistance (non–Power Zone classes).</source>

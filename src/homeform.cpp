@@ -82,6 +82,7 @@
 #include <QRegularExpression>
 #include <QXmlStreamReader>
 #include <QDataStream>
+#include <QDeadlineTimer>
 #include <algorithm>
 #include <chrono>
 #ifdef Q_OS_WIN
@@ -155,6 +156,99 @@ QString treadmillAdjustmentLine(double gain, double offset, bool offsetMode, con
                 offsetUnit;
     }
     return line;
+}
+
+// The parts of the Next Rows tile, e.g. "km/h" and "00:40", with a middle dot between them
+QString joinStepParts(const QString &first, const QString &second) {
+    if (first.isEmpty() || second.isEmpty()) {
+        return first + second;
+    }
+    return first + QLatin1Char(' ') + QChar(0x00B7) + QLatin1Char(' ') + second;
+}
+
+bool hasStepEnd(const trainrow &row) {
+    return row.duration > QTime(0, 0, 0) || row.distance != -1 || trainprogram::isBlockingTransitionRow(row);
+}
+
+// What ends a step of the training program: a distance, the Lap button, a heart rate or a time
+QString stepEnd(const trainrow &row, bool miles) {
+    if (row.distance != -1) {
+        const QString distance = QString::number(miles ? row.distance * 0.621371 : row.distance, 'f', 2);
+        return miles ? homeform::tr("%1 mi").arg(distance) : homeform::tr("%1 km").arg(distance);
+    }
+    if (row.waitForLap) {
+        return QCoreApplication::translate("settings-shortcuts", "Lap");
+    }
+    if (row.HRabove > 0) {
+        return homeform::tr("%1 bpm").arg(QLatin1Char('>') + QString::number(row.HRabove));
+    }
+    if (row.HRbelow > 0) {
+        return homeform::tr("%1 bpm").arg(QLatin1Char('<') + QString::number(row.HRbelow));
+    }
+    return row.duration.toString(row.duration.hour() > 0 ? QStringLiteral("h:mm:ss") : QStringLiteral("mm:ss"));
+}
+
+int powerZoneOf(int32_t power, double ftp) {
+    const double ftpPerc = (power / ftp) * 100.0;
+    const int upper[] = {56, 76, 91, 106, 121, 151};
+    int zone = 1;
+    for (int limit : upper) {
+        if (ftpPerc < limit) {
+            break;
+        }
+        zone++;
+    }
+    return zone;
+}
+
+// The target of a step: number and label for the tile (large and small), text for both in one line
+struct StepTarget {
+    QString number;
+    QString label;
+    QString text;
+};
+
+StepTarget stepTarget(const trainrow &row, double ftp, bool miles) {
+    StepTarget target;
+    if (row.requested_peloton_resistance != -1) {
+        target.number = QString::number(row.requested_peloton_resistance);
+        target.label = QStringLiteral("Peloton");
+        target.text = target.label + QLatin1Char(' ') + target.number;
+    } else if (row.resistance != -1) {
+        target.number = QString::number(row.resistance);
+        target.label = QCoreApplication::translate("settings-tiles", "Resistance");
+        target.text = homeform::tr("Res. %1").arg(target.number);
+    } else if (row.zoneHR != -1) {
+        target.number = QString::number(row.zoneHR);
+        target.label = QCoreApplication::translate("WebTranslations", "HR Zone");
+        target.text = homeform::tr("HR Zone %1").arg(target.number);
+    } else if (row.HRmin != -1 && row.HRmax != -1) {
+        target.number = QString::number(row.HRmin) + QLatin1Char('-') + QString::number(row.HRmax);
+        target.label = QCoreApplication::translate("WebTranslations", "bpm");
+        target.text = homeform::tr("%1 bpm").arg(target.number);
+    } else if (row.speed != -1 || row.inclination != -200) {
+        const QString incline =
+            row.inclination != -200 ? QString::number(row.inclination, 'f', 1) + QLatin1Char('%') : QString();
+        if (row.speed != -1) {
+            // the speed of a training program is always in km/h
+            const QString speed = QString::number(miles ? row.speed * 0.621371 : row.speed, 'f', 1);
+            const QString unit = miles ? QCoreApplication::translate("settings-tiles", "mph")
+                                       : QCoreApplication::translate("settings-tiles", "km/h");
+            target.number = joinStepParts(speed, incline);
+            //: Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)
+            target.label = incline.isEmpty() ? unit : homeform::tr("%1, incline").arg(unit);
+            target.text = joinStepParts(speed + QLatin1Char(' ') + unit, incline);
+        } else {
+            target.number = incline;
+            target.label = QCoreApplication::translate("settings-tiles", "Inclination");
+            target.text = target.label + QLatin1Char(' ') + incline;
+        }
+    } else if (row.power != -1) {
+        const int zone = powerZoneOf(row.power, ftp);
+        target.number = QLatin1Char('Z') + QString::number(zone);
+        target.text = homeform::tr("Zone %1").arg(zone);
+    }
+    return target;
 }
 
 QString uploadActivityLabelFromSport(FIT_SPORT sport) {
@@ -1259,6 +1353,24 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     emit tile_orderChanged(tile_order()); // NOTE: clazy-incorrecrt-emit
 
     pelotonHandler = new peloton(bl);
+    m_pelotonAutoStart.setSingleShot(true);
+    connect(&m_pelotonAutoStart, &QTimer::timeout, this, [this]() {
+        if (resumedProgramGoesOn()) {
+            // an unfinished workout goes on since the class was found: ask first
+            m_pelotonAskStart = true;
+            emit changePelotonAskStart(pelotonAskStart());
+            return;
+        }
+        if (paused) {
+            qDebug() << "starting due to peloton auto start";
+            Start_inner(true);
+        }
+        peloton_start_workout();
+    });
+    connect(this, &homeform::userProfileChanged, this, [this]() {
+        m_pelotonLoginState = -1; // until the login of this profile
+        emit pelotonLoginChanged(m_pelotonLoginState);
+    });
     connect(pelotonHandler, &peloton::workoutStarted, this, &homeform::pelotonWorkoutStarted);
     connect(pelotonHandler, &peloton::workoutChanged, this, &homeform::pelotonWorkoutChanged);
     connect(pelotonHandler, &peloton::loginState, this, &homeform::pelotonLoginState);
@@ -2058,6 +2170,10 @@ void homeform::zwiftLoginState(bool ok) {
 }
 
 
+bool homeform::pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram) {
+    return autoStart && qAbs(classStart - now) < 180 && !resumedProgram;
+}
+
 void homeform::pelotonWorkoutStarted(const QString &name, const QString &instructor) {
     pelotonAskedName = name;
     pelotonAskedInstructor = instructor;
@@ -2091,7 +2207,10 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
     QSettings settings;
     bool peloton_auto_start_with_intro = settings.value(QZSettings::peloton_auto_start_with_intro, QZSettings::default_peloton_auto_start_with_intro).toBool();
     bool peloton_auto_start_without_intro = settings.value(QZSettings::peloton_auto_start_without_intro, QZSettings::default_peloton_auto_start_without_intro).toBool();
-    if(qAbs(pelotonHandler->start_time - QDateTime::currentSecsSinceEpoch()) < 180 && (peloton_auto_start_with_intro || peloton_auto_start_without_intro)) {
+    m_pelotonAutoStart.stop();
+    if (pelotonStartsByItself(peloton_auto_start_with_intro || peloton_auto_start_without_intro,
+                              pelotonHandler->start_time, QDateTime::currentSecsSinceEpoch(),
+                              resumedProgramGoesOn())) {
         // auto start is possible!        
         int timer = 0;        
 
@@ -2109,13 +2228,8 @@ void homeform::pelotonWorkoutStarted(const QString &name, const QString &instruc
             }
             peloton_start_workout();
         } else {
-            QTimer::singleShot(timer * 1000, this, [this]() {
-                if(paused) {
-                    qDebug() << "starting due to peloton auto start";
-                    Start_inner(true);
-                }
-                peloton_start_workout();
-            });
+            // one start for all the classes found meanwhile
+            m_pelotonAutoStart.start(timer * 1000);
         }
     } else {
         m_pelotonAskStart = true;
@@ -2507,6 +2621,7 @@ void homeform::resumeTrainingProgram() {
     delete trainProgram;
     trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
     trainProgram->resume(program);
+    m_resumedProgram = trainProgram;
     if (program.isRoute()) {
         QString route = m_unfinishedWorkout.routeFile;
         if (!route.isEmpty() && !QFile::exists(route)) {
@@ -2640,6 +2755,7 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
+        emit workoutStateChanged();
     }
     if (unfinishedProgramGoesOn()) {
         const QString program = unfinishedProgramText();
@@ -3862,6 +3978,11 @@ void homeform::aboutToQuit() {
         storeWorkoutSnapshot(Qt::BlockingQueuedConnection);
     }
 
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // the summary may still wait for its charts to send the email (ChartJsTest.qml)
+    emit quitting();
+#endif
+
     // main() destroys the QML engine right after this, before bluetoothManager, and events are still delivered then:
     // a machine found at that moment reached sortTiles(), which uses the engine. What could still reach the engine
     // through this is cut off here
@@ -3888,6 +4009,28 @@ void homeform::aboutToQuit() {
     // the snapshot is written: the process restart() starts next, or the user, can take it over
     snapshotLock.reset();
 #endif
+}
+
+// The process ends right after this, and a thread that still sends the email of the workout ends with it
+void homeform::finishMailOnQuit() {
+    // a server that answers takes seconds; without an answer QZ does not stay in memory for all the attempts
+    const QDeadlineTimer deadline(30000);
+    for (const QPointer<QThread> &thread : qAsConst(m_mailThreads)) {
+        if (!thread || thread->isFinished())
+            continue;
+        qDebug() << QStringLiteral("quitting: waiting for the workout email");
+        // QZ opened again meanwhile needs the ports for the apps, and it tries this one only when it starts
+        if (MyWhooshLink::instance())
+            MyWhooshLink::instance()->stop();
+        bool sent = thread->wait(3000);
+        if (!sent) {
+            // It takes longer: free the port of the virtual device too
+            if (bluetoothManager->device())
+                bluetoothManager->device()->closeVirtualDevice();
+            sent = thread->wait(deadline);
+        }
+        qDebug() << QStringLiteral("quitting: the email thread") << (sent ? "is done" : "is still running");
+    }
 }
 
 void homeform::trainProgramSignals() {
@@ -5015,6 +5158,28 @@ QString homeform::resistancePresetTileLabel(const QString &label, const QString 
     return tr("Res. %1").arg(static_cast<resistance_t>(resistance));
 }
 
+homeform::NextStepTile homeform::nextStepTile(const trainrow &next, const trainrow &following, double ftp,
+                                              bool miles) {
+    const QString noValue = QString(QChar(0x2013));
+    if (!hasStepEnd(next)) {
+        return {noValue, QString(), noValue};
+    }
+    const QString end = stepEnd(next, miles);
+    const StepTarget target = stepTarget(next, ftp, miles);
+    if (target.number.isEmpty()) {
+        // a step without a target
+        return {end, QString(), end};
+    }
+    if (target.label.isEmpty()) {
+        // a power zone: the zone and its end are short enough for one line, the second line has the step after it
+        const QString after =
+            hasStepEnd(following) ? joinStepParts(stepTarget(following, ftp, miles).text, stepEnd(following, miles))
+                                  : noValue;
+        return {target.number + QLatin1Char(' ') + end, after, joinStepParts(target.text, end)};
+    }
+    return {target.number, joinStepParts(target.label, end), target.text};
+}
+
 double homeform::targetSpeedKmh(bluetoothdevice *device) {
     switch (device->deviceType()) {
     case TREADMILL:
@@ -5071,8 +5236,11 @@ void homeform::updateFloatingMetrics() {
     QList<iosFloatingMetrics::Metric> metrics;
     for (QObject *object : dataList) {
         DataObject *tile = static_cast<DataObject *>(object);
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
-            metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
+        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty()) {
+            // The window has no second line, and without it the value of Next Rows does not say what it is
+            const QString value = tile == nextRows ? nextStepText : tile->value();
+            metrics.append(iosFloatingMetrics::Metric{tile->name(), value, tile->valueFontColor()});
+        }
     }
     iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
 #endif
@@ -7930,6 +8098,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 stopped = true;
                 emit workoutHistoryChanged();
                 emit workoutEventStateChanged(bluetoothdevice::STOPPED);
+                emit workoutStateChanged();
             }
         }
         return;
@@ -9481,6 +9650,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
     }
+    emit workoutStateChanged();
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
@@ -9645,6 +9815,7 @@ void homeform::Stop() {
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
     }
+    emit workoutStateChanged();
 
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -9703,13 +9874,33 @@ QString homeform::startText() {
 
     QSettings settings;
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
-        if (paused || stopped) {
+        if (stopped) {
             return tr("Start");
+        } else if (paused) {
+            // update() sends the label again every second.
+            if (nothingToResume()) {
+                return tr("Start");
+            }
+            // pressing it now continues the same workout, nothing is reset (see Start_inner)
+            return tr("Resume");
         } else {
             return tr("Pause");
         }
     }
     return QLatin1String("");
+}
+
+// A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause works before the
+// equipment connects: there is nothing to resume yet. m_sessionHasData also covers equipment connected again during a
+// pause: its own time starts from zero, the workout goes on.
+bool homeform::nothingToResume() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return !m_sessionHasData && (!device || device->elapsedTime() == QTime(0, 0, 0, 0));
+}
+
+bool homeform::beltMoving() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return device && device->deviceType() == TREADMILL && device->currentSpeed().value() > 0;
 }
 
 QString homeform::startIcon() {
@@ -10001,6 +10192,8 @@ void homeform::update() {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
         emit stopColorChanged(stopColor());
+        // nothingToResume() and beltMoving() change without a press
+        emit workoutStateChanged();
     }
 
     // nothing to offer any more: the heart rate came from elsewhere (a watch app, the machine), or meanwhile a sensor
@@ -10252,106 +10445,11 @@ void homeform::update() {
             } else {
                 targetMets->setValue(noValue);
             }
-            trainrow next = trainProgram->getRowFromCurrent(1);
-            trainrow next_1 = trainProgram->getRowFromCurrent(2);
-            if (next.duration.second() != 0 || next.duration.minute() != 0 || next.duration.hour() != 0 ||
-                next.distance != -1 || next.waitForLap || next.HRabove > 0 || next.HRbelow > 0) {
-                QString duration = next.duration.toString(QStringLiteral("mm:ss"));
-                if(next.distance != -1) {
-                    duration = QString::number(next.distance, 'f' , 1);
-                } else if (next.waitForLap) {
-                    duration = QStringLiteral("Lap");
-                } else if (next.HRabove > 0) {
-                    duration = QStringLiteral(">") + QString::number(next.HRabove) + QStringLiteral(" bpm");
-                } else if (next.HRbelow > 0) {
-                    duration = QStringLiteral("<") + QString::number(next.HRbelow) + QStringLiteral(" bpm");
-                }
-                if (next.requested_peloton_resistance != -1) {
-                    nextRows->setValue(QStringLiteral("PR") + QString::number(next.requested_peloton_resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.resistance != -1) {
-                    nextRows->setValue(QStringLiteral("R") + QString::number(next.resistance));
-                    nextRows->setSecondLine(duration);
-                } else if (next.zoneHR != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.zoneHR));
-                    nextRows->setSecondLine(duration);
-                } else if (next.HRmin != -1 && next.HRmax != -1) {
-                    nextRows->setValue(QStringLiteral("HR") + QString::number(next.HRmin) + QStringLiteral("-") +
-                                       QString::number(next.HRmax));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1 && next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1) + QStringLiteral("I") +
-                                       QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.speed != -1) {
-                    nextRows->setValue(QStringLiteral("S") + QString::number(next.speed, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.inclination != -200) {
-                    nextRows->setValue(QStringLiteral("I") + QString::number(next.inclination, 'f' , 1));
-                    nextRows->setSecondLine(duration);
-                } else if (next.power != -1) {
-                    double ftpPerc = (next.power / ftpSetting) * 100.0;
-                    uint8_t ftpZone = 1;
-                    if (ftpPerc < 56) {
-                        ftpZone = 1;
-                    } else if (ftpPerc < 76) {
-                        ftpZone = 2;
-                    } else if (ftpPerc < 91) {
-                        ftpZone = 3;
-                    } else if (ftpPerc < 106) {
-                        ftpZone = 4;
-                    } else if (ftpPerc < 121) {
-                        ftpZone = 5;
-                    } else if (ftpPerc < 151) {
-                        ftpZone = 6;
-                    } else {
-                        ftpZone = 7;
-                    }
-                    nextRows->setValue(QStringLiteral("Z") + QString::number(ftpZone) + QStringLiteral(" ") +
-                                       duration);
-                    if (next_1.duration.second() != 0 || next_1.duration.minute() != 0 || next_1.duration.hour() != 0 || next_1.distance != -1) {
-                        QString duration_1 = next_1.duration.toString(QStringLiteral("mm:ss"));
-                        if(next_1.distance != -1) {
-                            duration_1 = QString::number(next_1.distance, 'f' , 1);
-                        }
-                        if (next_1.requested_peloton_resistance != -1)
-                            nextRows->setSecondLine(
-                                QStringLiteral("PR") + QString::number(next_1.requested_peloton_resistance) +
-                                QStringLiteral(" ") + duration_1);
-                        else if (next_1.resistance != -1)
-                            nextRows->setSecondLine(QStringLiteral("R") + QString::number(next_1.resistance) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        else if (next_1.power != -1) {
-                            double ftpPerc = (next_1.power / ftpSetting) * 100.0;
-                            uint8_t ftpZone = 1;
-                            if (ftpPerc < 56) {
-                                ftpZone = 1;
-                            } else if (ftpPerc < 76) {
-                                ftpZone = 2;
-                            } else if (ftpPerc < 91) {
-                                ftpZone = 3;
-                            } else if (ftpPerc < 106) {
-                                ftpZone = 4;
-                            } else if (ftpPerc < 121) {
-                                ftpZone = 5;
-                            } else if (ftpPerc < 151) {
-                                ftpZone = 6;
-                            } else {
-                                ftpZone = 7;
-                            }
-                            nextRows->setSecondLine(QStringLiteral("Z") + QString::number(ftpZone) +
-                                                    QStringLiteral(" ") +
-                                                    duration_1);
-                        }
-                    } else {
-                        nextRows->setSecondLine(noValue);
-                    }
-                }
-            } else {
-                nextRows->setValue(noValue);
-                nextRows->setSecondLine(QString());
-            }
+            const NextStepTile nextStep = nextStepTile(trainProgram->getRowFromCurrent(1),
+                                                       trainProgram->getRowFromCurrent(2), ftpSetting, miles);
+            nextRows->setValue(nextStep.value);
+            nextRows->setSecondLine(nextStep.secondLine);
+            nextStepText = nextStep.text;
         }
         mets->setValue(QString::number(bluetoothManager->device()->currentMETS().value(), 'f', 1));
         mets->setAverages(QString::number(bluetoothManager->device()->currentMETS().average(), 'f', 1),
@@ -12608,6 +12706,13 @@ void homeform::update() {
 #endif
         }
         emit workoutStartDateChanged(workoutStartDate());
+
+        // The state is settled from here: a treadmill standing still has been paused above
+        // (autoPauseWhenSpeedIsZero). Shown right at the connection, the button said Pause until this first tick
+        if (!m_workoutButtonsReady && !m_labelHelp) {
+            m_workoutButtonsReady = true;
+            emit workoutStateChanged();
+        }
     }
 
     emit changeOfdevice();
@@ -15243,6 +15348,8 @@ void homeform::peloton_logout() {
     qDebug() << "Peloton logout requested";
     if (pelotonHandler) {
         pelotonHandler->peloton_logout();
+        m_pelotonLoginState = -1; // as before a login
+        emit pelotonLoginChanged(m_pelotonLoginState);
     }
     clearWebViewCache();
 }
@@ -15835,6 +15942,8 @@ void homeform::sendMail() {
 
     MailSenderThread *mailThread = new MailSenderThread(message, filenameJPG, chartImagesFilenamesForMail, temporaryFilesForMail, this);
     QObject::connect(mailThread, &QThread::finished, mailThread, &QObject::deleteLater);
+    m_mailThreads.removeAll(nullptr);
+    m_mailThreads.append(mailThread);
     mailThread->start();
 }
 

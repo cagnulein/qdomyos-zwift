@@ -292,6 +292,11 @@ class bluetoothdevice : public QObject {
     virtualdevice *VirtualDevice();
 
     /**
+     * @brief closeVirtualDevice Ends the virtual bridge: its Bluetooth advertising and its network port are free again.
+     */
+    void closeVirtualDevice();
+
+    /**
      * @brief watts Calculates the amount of power used. Units: watts
      * @param weight The weight of the rider. Units: kg
      */

@@ -11,6 +11,7 @@
 #include "fit_file_id_mesg.hpp"
 #include "fit_record_mesg.hpp"
 #include "fit_session_mesg.hpp"
+#include "qzclock.h"
 #include "qzsettings.h"
 #include "workoutreplay.h"
 
@@ -41,6 +42,26 @@ fit::EventMesg timer(int second, FIT_EVENT_TYPE type) {
     return e;
 }
 
+const qint64 CLOCK_START = 1700000000000;
+
+// An update() that takes time: 4 ms go by at each look at the power, on the clock of the test
+template <class Device> class SlowDevice : public Device {
+  public:
+    SlowDevice() : Device(true, true, true) {}
+    uint16_t watts() override {
+        QZClock::simulate(QZClock::simulatedMs() + 4);
+        return uint16_t(this->m_watt.value());
+    }
+    double kcal() { return this->KCal.value(); }
+    // 50 updates, one every 200 ms: 10 s
+    void run10Seconds() {
+        for (int i = 1; i <= 50; i++) {
+            QZClock::simulate(CLOCK_START + i * 200);
+            ASSERT_TRUE(QMetaObject::invokeMethod(this, "update", Qt::DirectConnection));
+        }
+    }
+};
+
 } // namespace
 
 class WorkoutReplayTests : public testing::Test {
@@ -52,6 +73,7 @@ class WorkoutReplayTests : public testing::Test {
         reset();
     }
     void TearDown() override {
+        QZClock::useRealTime();
         reset();
         settings.qsettings.clear();
         settings.deactivate();
@@ -247,4 +269,29 @@ TEST_F(WorkoutReplayTests, TheFakeRowerGivesTheValuesOfTheFile) {
     EXPECT_EQ(rower.currentCadence().value(), 26);
     EXPECT_NEAR(rower.currentSpeed().value(), 12.6, 0.1);
     EXPECT_EQ(rower.currentHeart().value(), 141);
+}
+
+// the time update() itself takes is neither lost nor counted twice
+TEST_F(WorkoutReplayTests, TheReplayOnTheFakeBikeKeepsTheTimeOfTheClock) {
+    ASSERT_EQ(load(write(FIT_SPORT_CYCLING, {record(0, 200, 90, -1, 10.0), record(60, 200, 90, -1, 10.0)})),
+              WorkoutReplay::LOADED);
+    QZClock::simulate(CLOCK_START);
+    SlowDevice<fakebike> bike;
+    bike.setPaused(false);
+    bike.run10Seconds();
+    EXPECT_EQ(replay->positionSec(), 10);
+    EXPECT_NEAR(bike.currentDistance().value(), 0.1, 0.0001); // 10 s at 10 m/s
+    EXPECT_NEAR(bike.kcal(), metric::cyclingCaloriesPerMinute(200, QZSettings::default_weight) / 6, 0.001);
+}
+
+TEST_F(WorkoutReplayTests, TheReplayOnTheFakeRowerKeepsTheTimeOfTheClock) {
+    ASSERT_EQ(load(write(FIT_SPORT_ROWING, {record(0, 150, 24, -1, 4.0), record(60, 150, 24, -1, 4.0)}),
+                   WorkoutReplay::KIND_ROWER),
+              WorkoutReplay::LOADED);
+    QZClock::simulate(CLOCK_START);
+    SlowDevice<fakerower> rower;
+    rower.setPaused(false);
+    rower.run10Seconds();
+    EXPECT_EQ(replay->positionSec(), 10);
+    EXPECT_NEAR(rower.currentDistance().value(), 0.04, 0.0001); // 10 s at 4 m/s
 }

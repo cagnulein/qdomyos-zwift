@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth usluga trake Kingsmith nije dostupna. Ponovni pokušaj povezivanja; ako se problem nastavi, ponovno pokrenite traku.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Pretraživanje: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nije pronađen. Provjerite je li uključen i aktivan.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3165,6 +3173,11 @@ Do you want to update QZ settings?</source>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Za podlogu karte potreban je internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Ukupni uspon</translation>
     </message>
@@ -4063,6 +4076,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Brzina (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nagib</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Promijeni veličinu prozora</translation>
     </message>
@@ -4457,6 +4475,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Nastavi</translation>
     </message>
     <message>
         <source>offset </source>
@@ -10296,6 +10318,14 @@ Zadano: A = -0.96, B = 1.33</translation>
     <message>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Isto pretraživanje traži i odabrane senzore kadence i snage (i senzor na tenisici) koji još nisu povezani.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ako QZ ne pronađe senzor pri pokretanju, dodirnite pločicu „Kadenca” ili „Broj koraka” na početnoj stranici za ponovno pretraživanje. Za automatsko pretraživanje uključite „Traži senzor pulsa pri pokretanju” u odjeljku „Mogućnosti pulsa”.</translation>
     </message>
 </context>
 <context>

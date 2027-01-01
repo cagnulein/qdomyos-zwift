@@ -1635,6 +1635,14 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Dịch vụ Bluetooth của máy chạy bộ Kingsmith không khả dụng. Đang thử kết nối lại; nếu sự cố vẫn tiếp diễn, hãy khởi động lại máy chạy bộ.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Đang tìm %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Không tìm thấy %1. Hãy đảm bảo cảm biến đã bật và đang hoạt động.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3133,6 +3141,11 @@ Bạn có muốn cập nhật cài đặt QZ không?</translation>
         <translation>Khoảng {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Nền bản đồ cần có internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Cách giữ nhịp tim (PID)</translation>
@@ -4063,6 +4076,11 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Tốc độ (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, độ dốc</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Đổi kích thước cửa sổ</translation>
     </message>
@@ -4375,6 +4393,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     <message>
         <source>Pause</source>
         <translation>Nghỉ</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Tiếp tục</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10304,6 +10326,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Chỉ dành cho máy chèo thuyền DKN TC174 đời cũ. Đặt “Xe đạp FTMS” và “Máy chèo thuyền FTMS” thành “Tắt” rồi khởi động lại QZ. Hỗ trợ chẩn đoán chỉ đọc.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Lần tìm này cũng tìm cảm biến guồng chân và công suất đã chọn (cả cảm biến gắn giày) chưa được kết nối.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Nếu QZ không tìm thấy cảm biến khi khởi động, hãy chạm vào ô “Guồng chân” hoặc “Số bước” trên trang chủ để tìm lại. Để tự động tìm, hãy bật “Tìm cảm biến nhịp tim khi khởi động” trong “Tùy chọn nhịp tim”.</translation>
     </message>
 </context>
 <context>

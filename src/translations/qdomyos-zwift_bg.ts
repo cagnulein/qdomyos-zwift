@@ -1635,6 +1635,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth услугата на бягащата пътека Kingsmith не е налична. Повторен опит за свързване; ако проблемът продължава, рестартирайте пътеката.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Търсене на %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 не е намерен. Уверете се, че е включен и активен.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3165,6 +3173,11 @@ Do you want to update QZ settings?</source>
         <translation>Интервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>За фона на картата е нужен интернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Общо изкачване</translation>
     </message>
@@ -4063,6 +4076,11 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Скорост (%1/ч)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Промени размера на прозореца</translation>
     </message>
@@ -4399,6 +4417,13 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Pause</source>
         <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продължи</lengthvariant>
+            <lengthvariant>Напред</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>offset </source>
@@ -10296,6 +10321,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Bulgarian</source>
         <translation>Български</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Същото търсене намира и избраните сензори за каданс и мощност (също и сензор за крачки на обувката), които още не са свързани.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ако QZ не намери сензора при стартиране, докоснете плочката „Каданс“ или „Брой крачки“ на началната страница, за да търсите отново. За автоматично търсене включете „Търси сензор за пулс при стартиране“ в „Опции за пулса“.</translation>
     </message>
 </context>
 <context>

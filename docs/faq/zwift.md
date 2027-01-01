@@ -175,6 +175,8 @@ In QZ's Zwift Play/controller settings, enable **Buttons debouncing** and reconn
 
 The setting is implemented in the Zwift Ride/Play controller input handling and covered by controller tests. It is not a fix for an incorrect gear table or for mismatched gear numbers between Zwift and QZ; those are separate settings.
 
+A Van Rysel D500 owner using Zwift Click with an Android nightly containing the FTMS simulation gear replay fix subsequently confirmed both single-step shifting and a working resistance response after enabling **Settings > Accessories > Zwift Devices Options > Buttons debouncing** and restarting. The controller debounce is separate from the [Kinomap resistance-response fix](integrations.md#can-i-use-zwift-ride-virtual-gears-with-kinomap-through-qz).
+
 ## My lowest virtual gear feels too hard or each shift changes resistance too much. Can I use smaller gear steps?
 
 For QZ's **local virtual gearing**, try reducing **Gears Gain** under **QZ Settings > Bike Options** from **1.0** to **0.2**. Save the setting and test individual gear-up and gear-down presses.
@@ -210,6 +212,8 @@ For an accurate starting point:
 3. If the bike has adjustable resistance but no mechanical gears, you can enable **QZ Settings > Tiles Options > Gears** to experiment with QZ's local virtual shifting. This changes the resistance/gearing experience; it does not require a physical cassette.
 
 A support user reported much lower virtual speed after reducing Watt Gain, then reported that restoring **1.0** resolved the immediate issue. Do not change Watt Gain simply to manipulate a race result; it changes the power value delivered to the training app. For a broader explanation of console versus virtual speed, see [the public FAQ](../qz_faq_public.md).
+
+**Why does a Watt Gain above 2 have no effect on my bike?** QZ's current watt-metric code applies the gain to positive power values only when the configured gain is no greater than **2.0** for bikes (the corresponding threshold for rowing is **5.0**). A setting of 2.5 on a bike can be saved but the multiplier is skipped, rather than clamped to 2. Watt Offset remains a separate adjustment. This is a verified code limit, not a diagnosis of a particular bike's power ceiling. Use a measured reference before changing the gain.
 
 ## Can I use QZ's on-screen virtual gear buttons without Zwift Click or running Zwift?
 
@@ -272,6 +276,8 @@ The distinction is between the **physical sprocket/cassette** and the **virtual 
 **Yes.** In QZ, open **Custom Gear Table**, enable **Enable Custom Gear Table**, and edit the **Offset** for each of the 24 gears. The default offsets are linear (gear 1 = 1, gear 2 = 2, and so on), but you can make climbing gears closer together and use larger steps for higher gears. Use **Reset to Linear Defaults** to undo your custom progression.
 
 These are **QZ resistance/inclination/slope offsets**, not literal front-chainring and rear-sprocket ratios; tune them gradually to reproduce the *feel* of your bike. When the custom table is enabled, each gear press moves one table row: **Gears Gain does not scale the spacing** between custom rows. With Zwift Click connected **directly to QZ** while riding in ROUVY, leave **Get Gears from Zwift** disabled; that option is for gear events coming from Zwift. You can save a QZ profile before experimenting so you can restore your previous configuration.
+
+For a larger step in grade-based local shifting (for example with **Without Wheel Diameter Protocol** enabled on a KICKR), you can space offsets further apart, such as 1, 3, 5 instead of 1, 2, 3. Keep the remaining active rows in ascending order to avoid a sudden drop at the first unedited row. Test at an easy cadence and return to the linear defaults if the steps are too large. Larger offset spacing does not guarantee a proportional increase in watts.
 
 The 24 editable offsets, non-linear mapping, and whole-row gear steps are verified in QZ's `customgears.qml` and `bike.h` code. The support conversation established the configuration guidance but did **not** yet confirm the rider's final custom table.
 

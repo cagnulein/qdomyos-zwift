@@ -1651,6 +1651,14 @@ Aktualizovat nastavení QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Služba Bluetooth běžeckého pásu Kingsmith není dostupná. Zkouší se nové připojení; pokud problém přetrvává, restartujte běžecký pás.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Hledání: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Nenalezeno: %1. Zkontrolujte, že je snímač zapnutý a aktivní.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3193,6 +3201,11 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Podklad mapy potřebuje internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Celkové převýšení</translation>
     </message>
@@ -4101,6 +4114,11 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Rychlost (%1/h)</translation>
     </message>
     <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, sklon</translation>
+    </message>
+    <message>
         <source>Resize window</source>
         <translation>Změnit velikost okna</translation>
     </message>
@@ -4413,6 +4431,13 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Pokračovat</lengthvariant>
+            <lengthvariant>Dál</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -10396,6 +10421,14 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Pouze pro starší veslovací trenažér DKN TC174. Nastavte „Kolo FTMS“ a „Veslovací trenažér FTMS“ na „Vypnuto“ a restartujte QZ. Diagnostická podpora pouze pro čtení.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Stejné hledání najde i vybrané snímače kadence a výkonu (také snímač na botu), které ještě nejsou připojené.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Pokud QZ snímač po spuštění nenajde, klepněte na domovské stránce na dlaždici „Kadence“ nebo „Počet kroků“ a hledejte znovu. Pro automatické hledání zapněte „Hledat snímač tepu po spuštění“ v části „Možnosti tepu“.</translation>
     </message>
 </context>
 <context>

@@ -1627,6 +1627,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>שירות ה-Bluetooth של הליכון Kingsmith אינו זמין. מתבצע ניסיון חיבור מחדש; אם הבעיה נמשכת, יש להפעיל מחדש את ההליכון.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>מחפש את %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 לא נמצא. ודא שהוא מופעל ואינו במצב שינה.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -3125,6 +3133,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>לרקע המפה נדרש אינטרנט</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>מפעיל PID לדופק</translation>
@@ -4045,6 +4058,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, שיפוע</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -10229,6 +10247,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>רק למכשיר החתירה הישן DKN TC174. הגדירו את FTMS Bike ואת FTMS Rower למושבת והפעילו מחדש את QZ. תמיכה באבחון לקריאה בלבד.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>אותו חיפוש מחפש גם את חיישני הקדנס וההספק שנבחרו (גם חיישן נעל) שעדיין לא התחברו.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>אם QZ לא מוצא את החיישן בהתחלה, הקש על האריח &quot;Cadence / קדנס&quot; או &quot;Step Count&quot; בדף הבית כדי לחפש שוב. לחיפוש אוטומטי, הפעל את &quot;חפש חיישן דופק בתחילת האימון&quot; תחת &quot;Heart Rate Options&quot;.</translation>
     </message>
 </context>
 <context>
