@@ -9,7 +9,7 @@ The Workout Editor lets you create multi-device training sessions without leavin
 ## Build Intervals
 - Every interval exposes the parameters supported by the selected device.
 - Rower intervals can optionally target a resistance level; enable **Resistance** on each interval where QZ should change the machine level.
-- The slope button next to an enabled **Speed**, **Incline**, **Resistance**, **Cadence** or **Power** makes the target change gradually over the interval, from one value to another. The interval must have a duration, not a distance.
+- The slope button next to **Speed**, **Incline**, **Resistance**, **Cadence** or **Power** makes the target change gradually over the interval, from one value to another; it also switches the target on. The interval must have a duration, not a distance or **Wait for Lap**.
 - Use **Add Interval**, **Copy**, **Up/Down**, or **Del** to manage the timeline.
 - Select a block of consecutive intervals and hit **Repeat Selection** to clone it quickly (perfect for repeat sets like work/rest pairs).
 - Toggle **Show advanced parameters** to edit cadence targets, Peloton levels, heart-rate limits, GPS metadata, etc.
