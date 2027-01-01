@@ -342,6 +342,7 @@ const QString QZSettings::sole_treadmill_inclination = QStringLiteral("sole_trea
 const QString QZSettings::sole_treadmill_miles = QStringLiteral("sole_treadmill_miles");
 const QString QZSettings::sole_treadmill_f65 = QStringLiteral("sole_treadmill_f65");
 const QString QZSettings::sole_treadmill_f63 = QStringLiteral("sole_treadmill_f63");
+const QString QZSettings::sole_treadmill_passive_telemetry = QStringLiteral("sole_treadmill_passive_telemetry");
 const QString QZSettings::sole_treadmill_tt8 = QStringLiteral("sole_treadmill_tt8");
 const QString QZSettings::schwinn_bike_resistance = QStringLiteral("schwinn_bike_resistance");
 const QString QZSettings::schwinn_bike_resistance_v2 = QStringLiteral("schwinn_bike_resistance_v2");
@@ -1765,6 +1766,7 @@ QVariant allSettings[][2] = {
     {QZSettings::sole_treadmill_miles, QZSettings::default_sole_treadmill_miles},
     {QZSettings::sole_treadmill_f65, QZSettings::default_sole_treadmill_f65},
     {QZSettings::sole_treadmill_f63, QZSettings::default_sole_treadmill_f63},
+    {QZSettings::sole_treadmill_passive_telemetry, QZSettings::default_sole_treadmill_passive_telemetry},
     {QZSettings::sole_treadmill_tt8, QZSettings::default_sole_treadmill_tt8},
     {QZSettings::schwinn_bike_resistance, QZSettings::default_schwinn_bike_resistance},
     {QZSettings::schwinn_bike_resistance_v2, QZSettings::default_schwinn_bike_resistance_v2},

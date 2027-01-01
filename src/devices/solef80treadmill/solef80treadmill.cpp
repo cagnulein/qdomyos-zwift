@@ -38,6 +38,10 @@ solef80treadmill::solef80treadmill(bool noWriteResistance, bool noHeartService) 
     this->noHeartService = noHeartService;
     initDone = false;
     connect(refresh, &QTimer::timeout, this, &solef80treadmill::update);
+    passiveInitRetryTimer.setInterval(1000ms);
+    connect(&passiveInitRetryTimer, &QTimer::timeout, this, &solef80treadmill::retryPassiveInitHandshake);
+    passivePollTimer.setInterval(50ms);
+    connect(&passivePollTimer, &QTimer::timeout, this, &solef80treadmill::passivePollTick);
     refresh->start(300ms);
 }
 
@@ -49,6 +53,10 @@ void solef80treadmill::writeCharacteristic(uint8_t *data, uint8_t data_len, QStr
     bool inclination =
         settings.value(QZSettings::sole_treadmill_inclination, QZSettings::default_sole_treadmill_inclination).toBool();
 
+    if (passiveTelemetry) {
+        emit debug(QStringLiteral("Sole passive mode: legacy BLE write blocked"));
+        return;
+    }
     if (!inclination) {
         qDebug() << "inclination support disabled";
         return;
@@ -90,24 +98,19 @@ void solef80treadmill::btinit() {
 
     QSettings settings;
     bool f65 = settings.value(QZSettings::sole_treadmill_f65, QZSettings::default_sole_treadmill_f65).toBool();
-    bool f63 = settings.value(QZSettings::sole_treadmill_f63, QZSettings::default_sole_treadmill_f63).toBool();
     bool tt8 = settings.value(QZSettings::sole_treadmill_tt8, QZSettings::default_sole_treadmill_tt8).toBool();
+    // Passive profiles use the asynchronous response queue.
+    // Never replay a workout/start sequence as a side effect of BLE discovery.
+    if (passiveTelemetry)
+        return;
 
     uint8_t initData01[] = {0x5b, 0x01, 0xf0, 0x5d};
     uint8_t initData01a[] = {0x5b, 0x04, 0x00, 0x10, 0x4f, 0x4b, 0x5d};
     uint8_t initData02[] = {0x5b, 0x02, 0x03, 0x01, 0x5d};
     uint8_t initData03[] = {0x5b, 0x04, 0x00, 0x09, 0x4f, 0x4b, 0x5d};
-    uint8_t initData03_f63[] = {0x5b, 0x04, 0x00, 0x10, 0x4f, 0x4b, 0x5d};
-    uint8_t initData03b_f63[] = {0x5b, 0x04, 0x00, 0x09, 0x4f, 0x4b, 0x5d};
-    uint8_t initData03c_f63[] = {0x5b, 0x02, 0x03, 0x00, 0x5d};
-    uint8_t initData03d_f63[] = {0x5b, 0x02, 0xf1, 0x06, 0x5d};
-    uint8_t initData03e_f63[] = {0x5b, 0x04, 0x00, 0xf1, 0x4f, 0x4b, 0x5d};
-    uint8_t initData03f_f63[] = {0x5b, 0x02, 0x03, 0x01, 0x5d};
     uint8_t initData03_tt8[] = {0x5b, 0x04, 0x00, 0x10, 0x4f, 0x4b, 0x5d};
-    uint8_t initData04_f63[] = {0x5b, 0x06, 0x07, 0x00, 0x23, 0x00, 0x84, 0x40, 0x5d};
     uint8_t initData04_tt8[] = {0x5b, 0x06, 0x07, 0x01, 0x23, 0x00, 0x9b, 0x43, 0x5d};
     uint8_t initData04[] = {0x5b, 0x06, 0x07, 0x01, 0x23, 0x00, 0x9b, 0xaa, 0x5d};
-    uint8_t initData05_f63[] = {0x5b, 0x03, 0x08, 0x30, 0x07, 0x5d};
     uint8_t initData05_tt8[] = {0x5b, 0x03, 0x08, 0x20, 0x02, 0x5d};
     uint8_t initData05[] = {0x5b, 0x03, 0x08, 0x10, 0x01, 0x5d};
     uint8_t initData06[] = {0x5b, 0x05, 0x04, 0x00, 0x00, 0x00, 0x00, 0x5d};
@@ -115,12 +118,7 @@ void solef80treadmill::btinit() {
     uint8_t initData07[] = {0x5b, 0x02, 0x22, 0x09, 0x5d};
     uint8_t initData08[] = {0x5b, 0x02, 0x02, 0x02, 0x5d};
     uint8_t initData09[] = {0x5b, 0x04, 0x00, 0x40, 0x4f, 0x4b, 0x5d};
-    uint8_t initData10[] = {0x5b, 0x02, 0x03, 0x04, 0x5d};
 
-    uint8_t initData07_f63[] = {0x5b, 0x16, 0x24, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-    uint8_t initData07b_f63[] = {0x00, 0x00, 0x00, 0x00, 0x5d};
-    // uint8_t initData10[] = {0x5b, 0x02, 0x03, 0x04, 0x5d};
 
     if (gattCustomService) {
         writeCharacteristic(initData01, sizeof(initData01), QStringLiteral("init1"), false, true);
@@ -159,75 +157,6 @@ void solef80treadmill::btinit() {
 
             writeCharacteristic(initData08, sizeof(initData08), QStringLiteral("init8"), false, true);
 
-        } else if (f63) {
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData03b_f63, sizeof(initData03b_f63), QStringLiteral("init3b_f63"), false, true);
-
-            writeCharacteristic(initData03c_f63, sizeof(initData03c_f63), QStringLiteral("init3c_f63"), false, true);
-            writeCharacteristic(initData03c_f63, sizeof(initData03c_f63), QStringLiteral("init3c_f63"), false, true);
-            writeCharacteristic(initData03c_f63, sizeof(initData03c_f63), QStringLiteral("init3c_f63"), false, true);
-
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, false);
-
-            writeCharacteristic(initData03d_f63, sizeof(initData03d_f63), QStringLiteral("init3d_f63"), false, true);
-
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData03e_f63, sizeof(initData03e_f63), QStringLiteral("init3e_f63"), false, false);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData03f_f63, sizeof(initData03f_f63), QStringLiteral("init3f_f63"), false, true);
-            writeCharacteristic(initData03f_f63, sizeof(initData03f_f63), QStringLiteral("init3f_f63"), false, true);
-
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData04_f63, sizeof(initData04_f63), QStringLiteral("init4_f63"), false, true);
-
-            writeCharacteristic(initData05_f63, sizeof(initData05_f63), QStringLiteral("init5_f63"), false, true);
-
-            writeCharacteristic(initData06, sizeof(initData06), QStringLiteral("init6"), false, true);
-
-            writeCharacteristic(initData07_f63, sizeof(initData07_f63), QStringLiteral("init7a"), false, false);
-            writeCharacteristic(initData07b_f63, sizeof(initData07b_f63), QStringLiteral("init7b"), false, false);
-            writeCharacteristic(initData07_f63, sizeof(initData07_f63), QStringLiteral("init7a"), false, true);
-            writeCharacteristic(initData07b_f63, sizeof(initData07b_f63), QStringLiteral("init7b"), false, false);
-            writeCharacteristic(initData07_f63, sizeof(initData07_f63), QStringLiteral("init7a"), false, true);
-            writeCharacteristic(initData07b_f63, sizeof(initData07b_f63), QStringLiteral("init7b"), false, false);
-
-            writeCharacteristic(initData07, sizeof(initData07), QStringLiteral("init7"), false, false);
-            writeCharacteristic(initData07, sizeof(initData07), QStringLiteral("init7"), false, true);
-
-            writeCharacteristic(initData08, sizeof(initData08), QStringLiteral("init8"), false, true);
-
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData09, sizeof(initData09), QStringLiteral("init9"), false, true);
-            writeCharacteristic(initData09, sizeof(initData09), QStringLiteral("init9"), false, true);
-
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-            writeCharacteristic(initData03_f63, sizeof(initData03_f63), QStringLiteral("init3_f63"), false, true);
-
-            writeCharacteristic(initData09, sizeof(initData09), QStringLiteral("init9"), false, true);
-
-            writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-            writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-            writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-            writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-
         } else if (f65) {
             writeCharacteristic(initData01a, sizeof(initData01a), QStringLiteral("init1a"), false, false);
             writeCharacteristic(initData02, sizeof(initData02), QStringLiteral("init2"), false, true);
@@ -248,10 +177,6 @@ void solef80treadmill::btinit() {
             writeCharacteristic(initData09, sizeof(initData09), QStringLiteral("init9"), false, true);
         }
 
-        // start workout
-        /*writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-        writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);
-        writeCharacteristic(initData10, sizeof(initData10), QStringLiteral("init10"), false, true);*/
     }
 
     initDone = true;
@@ -275,6 +200,29 @@ void solef80treadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
         emit disconnected();
+        return;
+    }
+
+    if (passiveTelemetry) {
+        // Passive telemetry only: Olivier's bridge validates physical START
+        // before connecting BLE; any remote command may seize console controls.
+        if (requestStart != -1 || requestStop != -1 ||
+            requestSpeed != -1 || requestInclination != -100)
+            emit debug(QStringLiteral("Sole passive mode: remote Start/Stop/speed/incline disabled; use physical controls"));
+        requestStart = -1;
+        requestStop = -1;
+        requestSpeed = -1;
+        requestInclination = -100;
+        requestSpeedState = IDLE;
+        requestInclinationState = IDLE;
+        // An ACK or profile packet must not keep an old speed alive.
+        if (ackOnly && Speed.value() > 0 && !passiveTelemetryGuard.isFresh(QDateTime::currentMSecsSinceEpoch())) {
+            Speed = 0;
+            passivePhase = PassivePhase::Ready;
+            passiveTelemetryGuard.reset();
+        }
+        if (initDone)
+            update_metrics(true, watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()));
         return;
     }
 
@@ -417,9 +365,58 @@ void solef80treadmill::update() {
     }
 }
 
+void solef80treadmill::writePassiveFrame(const QByteArray &frame, const QString &label) {
+    if (!gattCustomService || !gattWriteCharCustomService.isValid() || !m_control ||
+        m_control->state() != QLowEnergyController::DiscoveredState)
+        return;
+    // Never enter the legacy nested QEventLoop on BM70. WriteWithoutResponse does
+    // not emit characteristicWritten and previously caused repeated 2s stalls.
+    if (gattWriteCharCustomService.properties() & QLowEnergyCharacteristic::WriteNoResponse)
+        gattCustomService->writeCharacteristic(gattWriteCharCustomService, frame,
+                                               QLowEnergyService::WriteWithoutResponse);
+    else
+        gattCustomService->writeCharacteristic(gattWriteCharCustomService, frame);
+    passiveLastWriteMs = QDateTime::currentMSecsSinceEpoch();
+    emit debug(QStringLiteral("Sole passive >> ") + frame.toHex(' ') + QStringLiteral(" // ") + label);
+}
+
+void solef80treadmill::passivePollTick() {
+    if (!initDone || passiveReplies.pendingCount() == 0)
+        return;
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    // The proven bridge serializes responses; never invent periodic status polls.
+    if (passiveLastWriteMs >= 0 && nowMs - passiveLastWriteMs < 300)
+        return;
+    const QByteArray reply = passiveReplies.nextReply(nowMs);
+    if (!reply.isEmpty())
+        writePassiveFrame(reply, QStringLiteral("solicited Sole response"));
+}
+
+void solef80treadmill::resetPassiveSession() {
+    passiveInitRetryTimer.stop();
+    passivePollTimer.stop();
+    if (ackOnly)
+        Speed = 0;
+    passiveInitRetryState.cancel();
+    passiveTelemetryGuard.reset();
+    passiveReplies.reset();
+    passiveLastWriteMs = -1;
+    passiveRxSeen = false;
+    passivePhase = PassivePhase::Handshake;
+    initRequest = false;
+    initDone = false;
+    requestStart = -1;
+    requestSpeed = -1;
+    requestInclination = -100;
+}
+
 double solef80treadmill::minStepInclination() { return 1.0; }
 
 void solef80treadmill::forceSpeed(double requestSpeed) {
+    if (passiveTelemetry) {
+        emit debug(QStringLiteral("Sole passive mode: direct motion command rejected"));
+        return;
+    }
     uint8_t up[] = {0x5b, 0x02, 0xf1, 0x02, 0x5d};
     uint8_t down[] = {0x5b, 0x02, 0xf1, 0x03, 0x5d};
 
@@ -451,6 +448,10 @@ void solef80treadmill::forceSpeed(double requestSpeed) {
 }
 
 void solef80treadmill::forceIncline(double requestIncline) {
+    if (passiveTelemetry) {
+        emit debug(QStringLiteral("Sole passive mode: direct motion command rejected"));
+        return;
+    }
     uint8_t up[] = {0x5b, 0x02, 0xf1, 0x04, 0x5d};
     uint8_t down[] = {0x5b, 0x02, 0xf1, 0x05, 0x5d};
 
@@ -503,7 +504,40 @@ void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
+    bool resumeTelemetry = false;
+    if (ackOnly && (uuid != _gattNotifyCharId || !initDone))
+        return;
     if (uuid == _gattNotifyCharId) {
+        if (passiveTelemetry) {
+            passiveRxSeen = true;
+            passiveInitRetryTimer.stop(); // never resend F0 after ANY notification
+            passiveInitRetryState.cancel();
+            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+            resumeTelemetry = ackOnly && !passiveTelemetryGuard.isFresh(nowMs);
+            passiveReplies.observe(newValue, nowMs, !ackOnly);
+            // Only the original bridge maps mode codes. On F80, 03 80 also occurs
+            // during initialization. Invalidate stale speed by telemetry age instead.
+            if (!ackOnly && newValue.size() == 5 && quint8(newValue.at(0)) == 0x5b &&
+                quint8(newValue.at(1)) == 0x02 && quint8(newValue.at(2)) == 0x03 &&
+                quint8(newValue.at(4)) == 0x5d) {
+                const quint8 mode = quint8(newValue.at(3));
+                if (mode == 3 || mode == 4) {
+                    if (passivePhase != PassivePhase::Running)
+                        emit tapeStarted();
+                    passivePhase = PassivePhase::Running;
+                } else {
+                    passivePhase = PassivePhase::Ready;
+                    Speed = 0; // invalidate stale data on pause / stop / end
+                    passiveTelemetryGuard.reset();
+                }
+            }
+            if (passiveTelemetryGuard.recordVendorPacket(newValue, nowMs) &&
+                quint8(newValue.at(10)) > 0) {
+                if (passivePhase != PassivePhase::Running)
+                    emit tapeStarted();
+                passivePhase = PassivePhase::Running;
+            }
+        }
         emit packetReceived();
         // when treadmill is in the inclination mode and it's in pause it doesn't send at all frames
         // so when you resume it, there is a huge time difference and a weird odometer will result
@@ -514,8 +548,9 @@ void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         }
     }
 
-    if (uuid == _gattNotifyCharId && newValue.length() == 18) {
-
+    if (uuid == _gattNotifyCharId && newValue.length() == 18 &&
+        (!passiveTelemetry || (quint8(newValue.at(0)) == 0x5b && quint8(newValue.at(1)) == 0x0f &&
+                  quint8(newValue.at(2)) == 0x06 && quint8(newValue.at(17)) == 0x5d))) {
         // the treadmill send the speed in miles always
         double miles = 1;
         if (settings.value(QZSettings::sole_treadmill_miles, QZSettings::default_sole_treadmill_miles).toBool())
@@ -534,24 +569,27 @@ void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
             emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
         }
 
-        Distance += ((Speed.value() / 3600000.0) * ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
+        // A sample after a gap must not add distance or calories for the gap.
+        if (!resumeTelemetry && (!ackOnly || lastRefreshCharacteristicChanged.msecsTo(now) > 0)) {
+            Distance += ((Speed.value() / 3600000.0) * ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
-        if (watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()))
-            KCal +=
-                ((((0.048 * ((double)watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) +
-                    1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
-                 (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                         // kg * 3.5) / 200 ) / 60
+            if (watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat()))
+                KCal +=
+                    ((((0.048 * ((double)watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) +
+                        1.19) *
+                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
+                      200.0) /
+                     (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
+                                    now)))); //(( (0.048* Output in watts +1.19) * body weight in
+                                             // kg * 3.5) / 200 ) / 60
+        }
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
         lastRefreshCharacteristicChanged = now;
 
     } else if ((uuid == _gattNotifyCharId && newValue.length() == 5 && newValue.at(0) == 0x5b &&
                 newValue.at(1) == 0x02 && newValue.at(2) == 0x03) &&
-               !f63) {
+               !f63 && !passiveTelemetry) {
         // stop event from the treadmill
         qDebug() << "stop/pause event detected from the treadmill";
         initRequest = true;
@@ -718,7 +756,7 @@ void solef80treadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 void solef80treadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     QSettings settings;
-    bool inclination =
+    bool inclination = ackOnly ||
         settings.value(QZSettings::sole_treadmill_inclination, QZSettings::default_sole_treadmill_inclination).toBool();
 
     QMetaEnum metaEnum = QMetaEnum::fromType<QLowEnergyService::ServiceState>();
@@ -762,7 +800,13 @@ void solef80treadmill::stateChanged(QLowEnergyService::ServiceState state) {
                     descriptor.append((char)0x01);
                     descriptor.append((char)0x00);
                     if (c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).isValid()) {
-                        s->writeDescriptor(c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration), descriptor);
+                        const QLowEnergyDescriptor cccd =
+                            c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration);
+                        if (passiveTelemetry && inclination && c.uuid() == _gattNotifyCharId) {
+                            passiveNotifyCccdDescriptor = cccd;
+                            passiveNotifyCccdWritePending = true;
+                        }
+                        s->writeDescriptor(cccd, descriptor);
                     } else {
                         qDebug() << QStringLiteral("ClientCharacteristicConfiguration") << c.uuid()
                                  << c.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration).uuid()
@@ -834,8 +878,73 @@ void solef80treadmill::changeInclinationRequested(double grade, double percentag
 void solef80treadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
 
-    initRequest = true;
+    const bool passiveModel = passiveTelemetry && (ackOnly ||
+        QSettings().value(QZSettings::sole_treadmill_inclination,
+                          QZSettings::default_sole_treadmill_inclination).toBool());
+    const bool currentPassiveNotifyCccd = passiveModel && sender() == gattCustomService && passiveNotifyCccdWritePending &&
+                                      descriptor == passiveNotifyCccdDescriptor;
+
+    if (passiveModel) {
+        if (!currentPassiveNotifyCccd)
+            return;
+
+        passiveNotifyCccdWritePending = false;
+        if (!passiveInitRetryState.beginAfterNotifyCccdWrite(passiveModel, currentPassiveNotifyCccd,
+                                                         newValue == QByteArray::fromHex("0100"))) {
+            emit debug(QStringLiteral("Sole passive notification subscription unsuccessful"));
+            return;
+        }
+        // Start receiving even if F0 identity never arrives: proven bridge does so.
+        initDone = true;
+        initRequest = false;
+        passivePhase = PassivePhase::Ready;
+        passivePollTimer.start();  // replies ONLY, never autonomous polling
+        passiveInitRetryTimer.start();
+        retryPassiveInitHandshake(); // first F0 only after CCCD success
+        emit debug(QStringLiteral("Sole passive mode ready; console controls only"));
+    } else {
+        initRequest = true;
+    }
+
     emit connectedAndDiscovered();
+}
+
+void solef80treadmill::retryPassiveInitHandshake() {
+    if (!passiveInitRetryState.shouldRetry() || passiveRxSeen || passiveInitRetryState.attemptCount() >= 3) {
+        passiveInitRetryTimer.stop();
+        return;
+    }
+    // A bounded diagnostic F0 probe, never a 300 ms infinite retry loop.
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (passiveLastWriteMs >= 0 && nowMs - passiveLastWriteMs < 1000)
+        return;
+
+    if (!m_control || m_control->state() != QLowEnergyController::DiscoveredState || !gattCustomService ||
+        !gattWriteCharCustomService.isValid()) {
+        passiveInitRetryTimer.stop();
+        passiveInitRetryState.cancel();
+        initRequest = false;
+        emit debug(QStringLiteral("Sole passive init1 retry stopped: BLE connection or custom write "
+                                 "characteristic unavailable"));
+        return;
+    }
+
+    uint8_t initData01[] = {0x5b, 0x01, 0xf0, 0x5d};
+    const QByteArray frame(reinterpret_cast<const char *>(initData01), sizeof(initData01));
+    passiveInitRetryState.recordAttempt();
+
+    if (gattWriteCharCustomService.properties() & QLowEnergyCharacteristic::WriteNoResponse) {
+        gattCustomService->writeCharacteristic(gattWriteCharCustomService, frame,
+                                               QLowEnergyService::WriteWithoutResponse);
+    } else {
+        gattCustomService->writeCharacteristic(gattWriteCharCustomService, frame);
+    }
+
+    passiveLastWriteMs = nowMs;
+    emit debug(QStringLiteral("Sole passive bounded identity attempt ") + QString::number(passiveInitRetryState.attemptCount()) +
+               QStringLiteral(" >> ") + frame.toHex(' '));
+    if (passiveInitRetryState.attemptCount() >= 3)
+        passiveInitRetryTimer.stop();
 }
 
 void solef80treadmill::descriptorRead(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
@@ -854,6 +963,22 @@ void solef80treadmill::characteristicRead(const QLowEnergyCharacteristic &charac
 
 void solef80treadmill::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
+
+    resetPassiveSession();
+    passiveNotifyCccdDescriptor = QLowEnergyDescriptor();
+    passiveNotifyCccdWritePending = false;
+    gattCustomService = nullptr;
+    gattFTMSService = nullptr;
+    gattWriteCharCustomService = QLowEnergyCharacteristic();
+    gattWriteCharControlPointId = QLowEnergyCharacteristic();
+
+    for (QLowEnergyService *service : qAsConst(gattCommunicationChannelService)) {
+        if (service) {
+            disconnect(service, nullptr, this, nullptr);
+            service->deleteLater();
+        }
+    }
+    gattCommunicationChannelService.clear();
 
     initRequest = false;
     firstStateChanged = 0;
@@ -886,6 +1011,13 @@ void solef80treadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                device.address().toString() + ')');
     {
         bluetoothDevice = device;
+        // Freeze the policy for the whole BLE session, including reconnects.
+        // F80 is the enum default for unrelated models: match the actual name.
+        ackOnly = SolePassiveReplies::useAckOnly(device.name(),
+            settings.value(QZSettings::sole_treadmill_passive_telemetry,
+                           QZSettings::default_sole_treadmill_passive_telemetry).toBool());
+        passiveTelemetry = ackOnly || (device.name().startsWith(QStringLiteral("F63"), Qt::CaseInsensitive) &&
+            settings.value(QZSettings::sole_treadmill_f63, QZSettings::default_sole_treadmill_f63).toBool());
 
         if (device.name().toUpper().startsWith(QStringLiteral("F63")))
             treadmill_type = F63;
@@ -928,6 +1060,11 @@ void solef80treadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     }
 }
 
+void solef80treadmill::stopWhenIdle() {
+    // A passive receiver must never generate an automatic motor Stop.
+    // The physical console and safety key remain authoritative.
+}
+
 bool solef80treadmill::connected() {
     if (!m_control) {
 
@@ -939,9 +1076,13 @@ bool solef80treadmill::connected() {
 void solef80treadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        resetPassiveSession();
+        passiveNotifyCccdDescriptor = QLowEnergyDescriptor();
+        passiveNotifyCccdWritePending = false;
+        initRequest = false;
+        initDone = false;
         qDebug() << QStringLiteral("trying to connect back again...");
 
-        initDone = false;
         connectBackLater();
     }
 }

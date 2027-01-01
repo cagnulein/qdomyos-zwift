@@ -140,6 +140,7 @@ SOURCES += \
         Devices/TestTargetZoneStart.cpp \
         Devices/TestTargetZoneStep.cpp \
         Devices/TestConcept2SkiErgDistance.cpp \
+        Devices/TestSoleF63InitRetry.cpp \
         VirtualRowerCadenceTest.cpp \
         main.cpp
 

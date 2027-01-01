@@ -936,6 +936,9 @@ class QZSettings {
     static const QString sole_treadmill_f63;
     static constexpr bool default_sole_treadmill_f63 = false;
 
+    static const QString sole_treadmill_passive_telemetry;
+    static constexpr bool default_sole_treadmill_passive_telemetry = false;
+
     static const QString sole_treadmill_tt8;
     static constexpr bool default_sole_treadmill_tt8 = false;
 

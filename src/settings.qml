@@ -3228,6 +3228,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
             property bool toputure_teb5_fitshow: false
+            property bool sole_treadmill_passive_telemetry: false
 
         }
 
@@ -15696,6 +15697,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.sole_treadmill_f63 = checked
+                            }
+                            IndicatorOnlySwitch {
+                                id: solePassiveTelemetryDelegate
+                                text: qsTr("Passive telemetry (F80 only, restart QZ)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.sole_treadmill_passive_telemetry
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: settings.sole_treadmill_passive_telemetry = checked
                             }
                             IndicatorOnlySwitch {
                                 id: soleF65Delegate
