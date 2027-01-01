@@ -298,7 +298,7 @@ button.ramp-toggle[aria-pressed="true"] {
     color: var(--accent-ink, var(--bg-color));
 }
 
-/* no duration, or the target is off */
+/* the interval has no duration: a tap only tells so */
 button.ramp-toggle.off {
     opacity: 0.4;
 }

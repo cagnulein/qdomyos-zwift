@@ -2800,7 +2800,7 @@ Perbarui pengaturan QZ?</translation>
     </message>
     <message>
         <source>Needs a duration: the value changes over time</source>
-        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval without a duration (it has a distance or waits for the Lap button). &quot;Duration&quot; is a field of the interval.</extracomment>
         <translation>Perlu durasi: nilai berubah seiring waktu</translation>
     </message>
     <message>

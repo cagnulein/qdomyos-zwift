@@ -111,12 +111,16 @@
         return rampOn(row, 'power') && row.powerrampunit === '% FTP';
     }
 
+    function rampNeedsDuration() {
+        return t('workoutEditor.rampNeedsDuration', 'Needs a duration: the value changes over time');
+    }
+
     function toggleRamp(index, key) {
         const row = state.intervals[index];
         const ramp = RAMPS[key];
         if (!timed(row)) {
             document.getElementById(`field-error-${index}-${key}`).textContent =
-                t('workoutEditor.rampNeedsDuration', 'Needs a duration: the value changes over time');
+                [fieldError(findField(key), row), rampNeedsDuration()].filter(Boolean).join('. ');
             return;
         }
         if (row['__enabled_' + key] === false) {
@@ -1303,11 +1307,13 @@
 
     // Slope: the target changes gradually over the interval
     function rampButton(index, field) {
-        const on = rampOn(state.intervals[index], field.key);
-        const text = `${fieldName(field)}: ${t('workoutEditor.rampToggle', 'change gradually')}`;
+        const row = state.intervals[index];
+        const on = rampOn(row, field.key);
+        const text = `${fieldName(field)}: ${t('workoutEditor.rampToggle', 'change gradually')}` +
+            (timed(row) ? '' : `. ${rampNeedsDuration()}`);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = canRamp(state.intervals[index], field.key) ? 'ramp-toggle' : 'ramp-toggle off';
+        btn.className = timed(row) ? 'ramp-toggle' : 'ramp-toggle off';
         btn.dataset.index = index;
         btn.dataset.ramp = field.key;
         btn.title = text;
