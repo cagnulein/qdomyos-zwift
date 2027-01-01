@@ -3899,6 +3899,8 @@ class QZSettings {
      */
     static const QString settings_machine;
     static const QString default_settings_machine;
+    static const QString proform_bike_generic;
+    static constexpr bool default_proform_bike_generic = false;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.
