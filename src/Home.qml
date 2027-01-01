@@ -3944,6 +3944,8 @@ HomeForm {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        // For VoiceOver too the panel lies over the page, not under it
+        onLoaded: rootItem.accessibilityStackBefore(chartPanel, homePage.contentItem)
         sourceComponent: ChartTilePanel {
             tile: chartPanelTile
             title: chartPanelTitle(tile)
