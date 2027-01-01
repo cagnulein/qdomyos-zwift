@@ -9964,7 +9964,8 @@ void homeform::updateGearsTile(DataObject *tile, bike *device) {
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
     bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
     bool zwift_gear_ui_aligned = settings.value(QZSettings::zwift_gear_ui_aligned, QZSettings::default_zwift_gear_ui_aligned).toBool();
-    double gear = device->gears();
+    const double bikeGear = device->gears();
+    double gear = bikeGear;
     double maxGearDefault = device->defaultMaxGears();
     double maxGear = device->maxGears();
     if (zwift_gear_ui_aligned && device->VirtualBike())
@@ -9974,13 +9975,16 @@ void homeform::updateGearsTile(DataObject *tile, bike *device) {
         tile->setSecondLine(tr("offset ") + QString::number(device->gearsModifier(), 'f', 1));
         tile->setDrive(QVariantMap());
     } else if (settings.value(QZSettings::gears_gain, QZSettings::default_gears_gain).toDouble() == 1.0 || gears_zwift_ratio || maxGear < maxGearDefault) {
-        // teeth only for a bike that shifts with the table; the Rouvy ratio is of its own protocol, for any bike
+        // Teeth only for a bike that shifts with the table, and of the gear the bike is in: the number can be the one of
+        // Zwift (zwift_gear_ui_aligned). The Rouvy ratio is of its own protocol, for any bike
         const bool table = device->usesGearTable();
         const bool rouvyRatio = gear >= 1 && gear <= RouvyGearing::GearCount &&
             settings.value(QZSettings::rouvy_compatibility, QZSettings::default_rouvy_compatibility).toBool();
         tile->setValue(QString::number(gear));
-        tile->setSecondLine(table || rouvyRatio ? wheelCircumference::gearsInfo(gear) : QString());
-        tile->setDrive(table ? wheelCircumference::gearsDrive(gear) : QVariantMap());
+        tile->setSecondLine(rouvyRatio ? wheelCircumference::gearsInfo(gear)
+                            : table    ? wheelCircumference::gearsInfo(bikeGear)
+                                       : QString());
+        tile->setDrive(table ? wheelCircumference::gearsDrive(bikeGear) : QVariantMap());
     } else {
         tile->setValue(QString::number(gear, 'f', 1));
         tile->setSecondLine(QStringLiteral(""));

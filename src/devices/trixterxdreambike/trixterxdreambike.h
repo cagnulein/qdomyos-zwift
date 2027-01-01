@@ -313,7 +313,8 @@ class trixterxdreambike : public bike
     double minGears() override { return 1.0; }
 
     /**
-     * @brief usesGearTable The speed comes from the gear table, unless the Zwift ratios replace it.
+     * @brief usesGearTable The speed comes from the gear table, unless the Zwift ratios replace it
+     * or a gears offset makes the shown gear another one.
      */
     bool usesGearTable() const override;
 

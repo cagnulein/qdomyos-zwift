@@ -300,10 +300,11 @@ resistance_t trixterxdreambike::resistanceFromPowerRequest(uint16_t power) {
     return item;
 }
 
-// see get_footToRoadRatio()
+// see get_footToRoadRatio(): it reads the table without the gears offset, so with one the teeth of gears() are not in use
 bool trixterxdreambike::usesGearTable() const {
     QSettings settings;
-    return !settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
+    return !settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool() &&
+           settings.value(QZSettings::gears_offset, QZSettings::default_gears_offset).toDouble() == 0;
 }
 
 double trixterxdreambike::maxGears() {

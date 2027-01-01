@@ -3,12 +3,16 @@
 #include <QSettings>
 
 #include "Tools/testsettings.h"
+#include "characteristics/characteristicnotifier0002.h"
+#include "characteristics/characteristicnotifier0004.h"
+#include "characteristics/characteristicwriteprocessor0003.h"
 #include "devices/fakebike/fakebike.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include "devices/renphobike/renphobike.h"
 #include "devices/trixterxdreambike/trixterxdreambike.h"
 #include "devices/wahookickrsnapbike/wahookickrsnapbike.h"
 #include "homeform.h"
+#include "virtualdevices/virtualbike.h"
 #include "wheelcircumference.h"
 
 // The drawing of the Gears tile: only gears with teeth have one
@@ -144,6 +148,15 @@ class GearsTileTestAccess {
         bike.update();
         return takeCommands(bike);
     }
+    // The gears Zwift sends to the virtual bike
+    static CharacteristicWriteProcessor0003 *attachZwift(wahookickrsnapbike &device) {
+        auto *v = new virtualbike(&device, false, false, 0, 1.0, false, nullptr);
+        v->notif0002 = new CharacteristicNotifier0002(&device, v);
+        v->notif0004 = new CharacteristicNotifier0004(&device, v);
+        v->writeP0003 = new CharacteristicWriteProcessor0003(1.0, 0, &device, v->notif0002, v->notif0004, v);
+        device.setVirtualDevice(v, bluetoothdevice::VIRTUAL_DEVICE_MODE::PRIMARY);
+        return v->writeP0003;
+    }
     static QByteArray wheelCommand(wahookickrsnapbike &bike, double gear) {
         return bike.setWheelCircumference(wheelCircumference::gearsToWheelDiameter(gear));
     }
@@ -217,6 +230,9 @@ TEST_F(GearsTileTest, KickrSnapAddsTheGearToTheGrade) {
     GearsTileTestAccess::setSnap(snap);
     snap.setGears(6);
     expectOnlyTheNumber(snap, "6");
+    // half a percent for a gear
+    EXPECT_EQ(QList<QByteArray>{GearsTileTestAccess::gradeCommand(snap, 5)},
+              GearsTileTestAccess::gradeCommands(snap, 2));
 }
 
 TEST_F(GearsTileTest, FtmsShowsTheTeethOnlyWithTheRatioCommand) {
@@ -256,6 +272,24 @@ TEST_F(GearsTileTest, TrixterUsesTheTableUnlessTheZwiftRatiosReplaceIt) {
     expectTeeth(trixter, 38, 21);
     set(QZSettings::gears_zwift_ratio, true);
     expectOnlyTheNumber(trixter, "6");
+    set(QZSettings::gears_zwift_ratio, false);
+    // the speed still comes from gear 6 of the table
+    set(QZSettings::gears_offset, 2);
+    expectOnlyTheNumber(trixter, "8");
+}
+
+TEST_F(GearsTileTest, TheTeethAreOfTheGearOfTheBikeNotOfZwift) {
+    set(QZSettings::virtual_device_bluetooth, false);
+    set(QZSettings::dircon_yes, false);
+    set(QZSettings::zwift_gear_ui_aligned, true);
+    wahookickrsnapbike kickr(false, false, 0, 1.0);
+    kickr.setGears(3);
+    auto *zwift = GearsTileTestAccess::attachZwift(kickr);
+    // Zwift counts from 8: its gear 10 is two shifts up for the bike
+    zwift->handleZwiftGear(QByteArray::fromHex("b09f01"));
+    ASSERT_EQ(5, kickr.gears());
+    expectTeeth(kickr, 38, 24);
+    EXPECT_EQ(QStringLiteral("10"), tile.value());
 }
 
 TEST_F(GearsTileTest, TheCustomTableShowsItsOffset) {
