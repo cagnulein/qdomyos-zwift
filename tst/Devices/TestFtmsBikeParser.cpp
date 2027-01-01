@@ -651,6 +651,13 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
 // update()/ftmsCharacteristicChanged(); Bluetooth hardware is not required.
 class FtmsBikeSimulationReplayTestAccess {
   public:
+    static bool fresh(quint64 seq, quint64 baseline, qint64 ms) {
+        return bike::freshSlopeCadence(seq, baseline, ms);
+    }
+    static void reconnectKettler(ftmsbike &bike) {
+        bike.controllerStateChanged(QLowEnergyController::ConnectedState);
+        bike.updateSlopeTargetPower(true);
+    }
     static int limited(int target, int previous, qint64 ms) {
         return bike::limitSlopeRise(target, previous, ms);
     }
@@ -899,6 +906,21 @@ TEST_F(FtmsSimulationGearReplayTest, KettlerLocalSlopeIgnoresSpeedFeedbackAndCoa
     EXPECT_EQ(88, Access::limited(365, 83, 500));
     EXPECT_EQ(93, Access::limited(365, 83, 14000));
     EXPECT_EQ(25, Access::limited(25, 365, 0));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerCadenceExpiresBySampleNotValue) {
+    EXPECT_TRUE(Access::fresh(11, 10, 1999));
+    EXPECT_FALSE(Access::fresh(11, 10, 2000));
+    EXPECT_FALSE(Access::fresh(11, 10, -1));
+    EXPECT_FALSE(Access::fresh(11, 11, 0));
+    EXPECT_TRUE(Access::fresh(12, 11, 0));
+    Access::configureTransport(device, QStringLiteral("KETTLER BIKE"), false);
+    EXPECT_EQ(25, Access::localTarget(device, 6.4, 70));
+    settings.qsettings.setValue(QZSettings::bike_power_offset, 10);
+    Access::reconnectKettler(device);
+    EXPECT_EQ(0, device.pendingPower());
+    EXPECT_EQ(0, Access::localTarget(device, 6.4, 0));
+    EXPECT_EQ(0, device.pendingPower());
 }
 
 TEST_F(FtmsSimulationGearReplayTest, KettlerReconnectDoesNotReplayOldGradeOnTopOfGear) {

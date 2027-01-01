@@ -924,6 +924,12 @@ double bike::getCurrentSpeedForSlope() {
     return speedKmh;
 }
 
+// metric::lastChanged advances on every sample, even at constant RPM.
+// The sequence fence rejects readings retained from a previous connection.
+bool bike::freshSlopeCadence(quint64 sequence, quint64 baseline, qint64 ageMs) {
+    return sequence != baseline && ageMs >= 0 && ageMs < 2000;
+}
+
 // Limit increases to 10 W/s, never banking more than one second.
 // Repeated grade callbacks (including forced updates) share the same budget.
 int bike::limitSlopeRise(int watts, int previous, qint64 elapsedMs) {
@@ -959,9 +965,13 @@ void bike::updateSlopeTargetPower(bool force) {
     // Kettler reports speed derived from the commanded watts. Feeding it
     // back into GPX power makes the load climb even as the rider slows.
     const bool cadenceDriven = cadenceDrivenSlope();
-    const double rpm = Cadence.value();
+    const double rpm = cadenceDriven ? Cadence.value() : 0.0;
+    const bool releaseLoad = cadenceDriven &&
+        (!std::isfinite(rpm) || rpm <= 0.0 ||
+         !freshSlopeCadence(Cadence.updateSequence(), slopeCadenceBaseline,
+                             Cadence.lastChanged().msecsTo(QZClock::currentDateTimeUtc())));
     const double speedKmh = cadenceDriven
-        ? (std::isfinite(rpm) ? qBound(0.0, rpm, 90.0) * 0.3 : 0.0)
+        ? (releaseLoad ? 0.0 : qMin(rpm, 90.0) * 0.3)
         : getCurrentSpeedForSlope();
 
     // Compute required power using physics model
@@ -979,8 +989,8 @@ void bike::updateSlopeTargetPower(bool force) {
                                     slopeRiseClock.isValid() ? slopeRiseClock.elapsed() : 0);
     }
 
-    // Hysteresis: avoid too frequent changes
-    if (!force) {
+    // Do not defer a transition to zero even from a 1 or 2 W target.
+    if (!force && !(releaseLoad && m_lastSlopeTargetPower != 0)) {
         if (!m_slopePowerTimer.isValid()) {
             m_slopePowerTimer.start();
         }
@@ -999,6 +1009,12 @@ void bike::updateSlopeTargetPower(bool force) {
     // Apply power change
     m_lastSlopeTargetPower = powerValue;
     m_slopePowerTimer.restart();
+    if (releaseLoad) {
+        // Bypass power offsets and sensor corrections: zero must reach FTMS unchanged.
+        RequestedPower = 0;
+        requestPower = 0;
+        return;
+    }
     m_slopePowerChangeInProgress = true;
 
     qDebug() << "updateSlopeTargetPower -> changePower:" << powerValue;

@@ -3924,6 +3924,10 @@ uint16_t ftmsbike::watts() {
 }
 
 void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState state) {
+    if ((state == QLowEnergyController::ConnectedState || state == QLowEnergyController::UnconnectedState) &&
+        bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0) {
+        slopeCadenceBaseline = Cadence.updateSequence();
+    }
     if (state == QLowEnergyController::UnconnectedState &&
         bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0) {
         kettlerManualGradeActive = false;
