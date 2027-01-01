@@ -2767,6 +2767,7 @@ void homeform::resumeUnfinishedWorkout(const QString &equipmentName) {
         m_resumedDevice = dev;
         dev->setPaused(true);
         emit workoutEventStateChanged(bluetoothdevice::PAUSED);
+        emit workoutStateChanged();
     }
     if (unfinishedProgramGoesOn()) {
         const QString program = unfinishedProgramText();
@@ -8127,6 +8128,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
                 stopped = true;
                 emit workoutHistoryChanged();
                 emit workoutEventStateChanged(bluetoothdevice::STOPPED);
+                emit workoutStateChanged();
             }
         }
         return;
@@ -9678,6 +9680,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
     }
+    emit workoutStateChanged();
 
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
@@ -9842,6 +9845,7 @@ void homeform::Stop() {
     if (bluetoothManager->device()) {
         bluetoothManager->device()->setPaused(paused | stopped);
     }
+    emit workoutStateChanged();
 
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
 
@@ -9903,13 +9907,8 @@ QString homeform::startText() {
         if (stopped) {
             return tr("Start");
         } else if (paused) {
-            // A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause
-            // works before the equipment connects: there is nothing to resume yet. m_sessionHasData also covers
-            // equipment connected again during a pause: its own time starts from zero, the workout goes on.
             // update() sends the label again every second.
-            bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-            const bool timeRuns = device && device->elapsedTime() != QTime(0, 0, 0, 0);
-            if (!m_sessionHasData && !timeRuns) {
+            if (nothingToResume()) {
                 return tr("Start");
             }
             // pressing it now continues the same workout, nothing is reset (see Start_inner)
@@ -9919,6 +9918,19 @@ QString homeform::startText() {
         }
     }
     return QLatin1String("");
+}
+
+// A treadmill standing still pauses itself before any workout (autoPauseWhenSpeedIsZero), and Pause works before the
+// equipment connects: there is nothing to resume yet. m_sessionHasData also covers equipment connected again during a
+// pause: its own time starts from zero, the workout goes on.
+bool homeform::nothingToResume() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return !m_sessionHasData && (!device || device->elapsedTime() == QTime(0, 0, 0, 0));
+}
+
+bool homeform::beltMoving() {
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    return device && device->deviceType() == TREADMILL && device->currentSpeed().value() > 0;
 }
 
 QString homeform::startIcon() {
@@ -10213,6 +10225,8 @@ void homeform::update() {
         emit startTextChanged(startText());
         emit startColorChanged(startColor());
         emit stopColorChanged(stopColor());
+        // nothingToResume() and beltMoving() change without a press
+        emit workoutStateChanged();
     }
 
     // nothing to offer any more: the heart rate came from elsewhere (a watch app, the machine), or meanwhile a sensor
@@ -12727,6 +12741,13 @@ void homeform::update() {
 #endif
         }
         emit workoutStartDateChanged(workoutStartDate());
+
+        // The state is settled from here: a treadmill standing still has been paused above
+        // (autoPauseWhenSpeedIsZero). Shown right at the connection, the button said Pause until this first tick
+        if (!m_workoutButtonsReady && !m_labelHelp) {
+            m_workoutButtonsReady = true;
+            emit workoutStateChanged();
+        }
     }
 
     emit changeOfdevice();

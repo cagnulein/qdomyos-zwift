@@ -81,6 +81,9 @@
 class fitshowtreadmill : public treadmill {
     Q_OBJECT
   public:
+    static double distanceSpeed(double legacySpeed, double correctedSpeed, double gain, double offset) {
+        return gain == 1.0 && offset == 0.0 ? legacySpeed : qMax(0.0, correctedSpeed);
+    }
     fitshowtreadmill(uint32_t poolDeviceTime = 200, bool noConsole = false, bool noHeartService = false,
                      double forceInitSpeed = 0.0, double forceInitInclination = 0.0);
     virtual ~fitshowtreadmill();
