@@ -329,6 +329,8 @@ If QZ displays the treadmill's actual speed correctly and incline control works,
 
 For the **Commercial LE with a non-touch LCD console**, disable the manually selected **FTMS Treadmill** option and select **Nordictrack Ultra LE** in QZ's NordicTrack treadmill options, then restart QZ and retest. This combination restored control in a confirmed Commercial LE support case. It is not a universal profile recommendation for other NordicTrack treadmills.
 
+**Speed and incline telemetry stops near 3 km:** For the affected Commercial LE profile, use an Android build containing [merged PR #6313](https://github.com/cagnulein/qdomyos-zwift/pull/6313). Earlier code could discard valid telemetry once the console's cumulative field exceeded 3000. A Commercial LE owner confirmed speed and incline continued updating through a 30-minute QZ workout covering more than 5 km in the combined test build for #6313/#6350. This verifies recovery of live treadmill telemetry beyond the previous threshold; it does not verify every console revision or every individual speed command.
+
 ## My Capital Sports Infinity Track connects to QZ but shows no metrics or stops unexpectedly. What should I try?
 
 The tested Capital Sports Infinity Track uses a FitShow Bluetooth protocol variant. Forcing the generic FTMS treadmill profile may result in a connection without live metrics; disabling FTMS alone may still leave the treadmill stopping unexpectedly.
@@ -476,3 +478,19 @@ The **KETTLER TREADMILL** Bluetooth name is shared across Alpha Run consoles. Ol
 - **Alpha Run 600:** with iOS TestFlight build 1848 and **Force Using FTMS** enabled, an owner confirmed clean treadmill-only discovery and correct live speed, distance, pace and calories. Physical incline accepted manual commands, but the treadmill did not report actual incline in its FTMS data, so the QZ incline tile remained at zero. The same firmware rejected the FTMS target-speed command as unsupported. Do not assume QZ can control the belt speed or report actual incline on this console just because incline commands work.
 
 These are separate hardware results, not a promise of identical control support across the Alpha Run range. Verify the available controls with the belt unoccupied, safety key attached and physical stop within reach.
+
+## My NordicTrack T6.5S (v81 profile) shows live data with the generic profile, but QZ cannot control it. What can I try?
+
+On an Android beta build containing the **ProForm/NordicTrack Generic (Experimental)** profile, a T6.5S owner who previously used the v81 profile initially obtained live speed but could not control the belt after starting on the console. The following QZ-owned startup sequence restored treadmill control in that case:
+
+1. Under **Settings > Treadmill Options > ProForm/NordicTrack Options > Specific Model**, select **ProForm/NordicTrack Generic (Experimental)**.
+2. Enable the treadmill-specific **Settings > Treadmill Options > Pause when App Starts**, save and fully restart QZ.
+3. With the belt unoccupied, safety key attached and physical stop within reach, wait for QZ to connect while the treadmill is stationary. Press **Start in QZ** once rather than starting the workout on the treadmill console. Test small adjustments and Stop; use the physical safety controls if necessary.
+
+This allows the generic profile to attempt its remote-control initialization as a QZ-started session rather than only following a console-started workout. The owner confirmed QZ control after this sequence, but whether it prevents the separate forced console cooldown was **not** verified. It is not a guarantee for every T6.5S firmware or a reason to bypass a console safety limit.
+
+## Why does my FitShow treadmill's odometer differ from my calibrated pace?
+
+On some FitShow consoles, the total distance may follow the machine's raw speed even when **Speed Gain** or **Speed Offset** changes the speed displayed by QZ and sent to a training app. In the iOS TestFlight 2.22 (1856) build associated with [open PR #6597](https://github.com/cagnulein/qdomyos-zwift/pull/6597), QZ integrates the calibrated speed when either gain or offset differs from its default.
+
+A MY-HI B50 owner confirmed that the odometer behaved as expected in a short comparison after that change. Compare displayed distance with elapsed moving time and calibrated pace; a corrected QZ distance can intentionally differ from the treadmill's raw console distance. This is a confirmed test-build outcome, not verification of absolute distance accuracy, all FitShow consoles, exported workout distance or stable-store availability.

@@ -148,6 +148,7 @@ class ftmsbike : public bike {
     static bool usesToputureFitShowForDevice(const QString &deviceName, bool optionEnabled);
     double maxGears() override;
     double minGears() override;
+    bool usesGearTable() const override;
     void enableManualResistancePowerAdjustment(resistance_t resistance);
     static resistance_t normalizedResistanceForDevice(const QString &deviceName, double rawResistance);
     static resistance_t rawResistanceForDevice(const QString &deviceName, resistance_t displayedResistance);
@@ -168,6 +169,7 @@ class ftmsbike : public bike {
     friend class TreadmillHeartRateTestAccess;
     friend class FtmsBikeSimulationReplayTestAccess;
     friend class FirstCrankPacketTestAccess;
+    friend class GearsTileTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
     StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
                                                                bool replayAllowed, double &grade);
@@ -190,6 +192,7 @@ class ftmsbike : public bike {
     // Hardware boundary: tests exercise update and control routing with no radio.
     virtual QLowEnergyController::ControllerState trainerControllerState() const;
     virtual bool trainerControlPointAvailable() const;
+    virtual bool zwiftPlayServiceAvailable() const { return zwiftPlayService != nullptr; }
     virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void writeCharacteristicZwiftPlay(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
