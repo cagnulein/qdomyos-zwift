@@ -6,7 +6,8 @@ CharacteristicNotifier2A53::CharacteristicNotifier2A53(bluetoothdevice *Bike, QO
 
 int CharacteristicNotifier2A53::notify(QByteArray &value) {
     BLUETOOTH_TYPE dt = Bike->deviceType();
-    const double speedKmh = Bike->currentSpeed().value();
+    auto *belt = qobject_cast<treadmill *>(Bike);
+    const double speedKmh = (belt ? belt->virtualSpeedKmh() : Bike->currentSpeed().value());
     const bool running = speedKmh >= 7.0;
     uint8_t cadence = Bike->currentCadence().value();
     if (garminFootPod) {

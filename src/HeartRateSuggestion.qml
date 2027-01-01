@@ -9,6 +9,8 @@ import QtQuick.Controls.Material 2.12
 // A bar at the bottom rather than a dialog: it covers only the bottom of the page, so it may show during a workout.
 // Several sensors: "Choose" opens the list. It stays until answered or the heart rate comes: on a phone left on the
 // handlebar the user is busy with the sensor, and a bar that went away by itself was missed.
+// The other use of the bar: the chosen sensor was not found or is silent, and the machine sends a heart rate
+// (homeform::machineHeartRateOffer) - one button takes it instead. Never both: sensors are offered with none chosen.
 // Classic look: a Rectangle in the Material colours with an accent outline (UiFrame draws it so); modern look: the
 // inverse colours of the other bottom bars (UiNotice) - light on a dark page, dark on a light one: a card in the page
 // colours hardly stood out from the tiles under it (1.11 : 1 in the dark theme).
@@ -17,8 +19,10 @@ UiFrame {
 
     // rootItem is set after main.qml is loaded
     readonly property var sensors: window.rootReady ? rootItem.heartRateSensorSuggestions : []
+    readonly property var machineOffer: window.rootReady ? rootItem.machineHeartRateOffer : ({})
+    readonly property bool machine: sensors.length === 0 && !!machineOffer.text
 
-    visible: sensors.length > 0
+    visible: sensors.length > 0 || machine
     // under the toasts (z: Infinity), above the pages
     z: 1000
     anchors.left: parent.left
@@ -63,8 +67,11 @@ UiFrame {
         // Modern look: the text of UiNotice (fontLabel, regular); classic: the bold app font, as before
         Label {
             width: parent.width
-            text: bar.sensors.length === 1 ? qsTr("Heart rate sensor found: %1").arg(bar.sensors[0].name)
+            text: bar.machine ? bar.machineOffer.text || ""
+                : bar.sensors.length === 1 ? qsTr("Heart rate sensor found: %1").arg(bar.sensors[0].name)
                                            : qsTr("Heart rate sensors found: %1").arg(bar.sensors.length)
+            // the heart rate in the text may change every second: the name for a screen reader keeps the first one
+            Accessible.name: bar.machine ? bar.machineOffer.spoken || "" : text
             color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
             font.weight: window.ui.modern ? Font.Normal : Font.Bold
             Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
@@ -81,6 +88,19 @@ UiFrame {
             UiButton {
                 highlighted: window.ui.modern
                 inverse: true
+                visible: bar.machine
+                // a long translation at a large text size: two lines instead of past the edge of the bar
+                width: Math.min(implicitWidth, parent.width)
+                wrapsText: true
+                wrapsScaled: true
+                text: qsTr("Use the machine")
+                onClicked: rootItem.machineHeartRateUse()
+            }
+
+            UiButton {
+                highlighted: window.ui.modern
+                inverse: true
+                visible: !bar.machine
                 text: bar.sensors.length === 1 ? qsTr("Connect") : qsTr("Choose")
                 onClicked: {
                     if (bar.sensors.length === 1) {
@@ -94,13 +114,14 @@ UiFrame {
             UiButton {
                 inverse: true
                 text: qsTr("Not now")
-                onClicked: rootItem.heartRateSensorSuggestionDismiss(false)
+                onClicked: bar.machine ? rootItem.machineHeartRateDismiss()
+                                       : rootItem.heartRateSensorSuggestionDismiss(false)
             }
 
             // turns the background search off: not on a bar the user asked for with a tap
             UiButton {
                 inverse: true
-                visible: window.rootReady && !rootItem.heartRateSensorOfferOnTap
+                visible: window.rootReady && !bar.machine && !rootItem.heartRateSensorOfferOnTap
                 text: qsTr("Don't ask again")
                 onClicked: rootItem.heartRateSensorSuggestionDismiss(true)
             }

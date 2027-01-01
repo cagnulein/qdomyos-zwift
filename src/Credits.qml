@@ -20,7 +20,7 @@ ScrollView {
         visible: !window.ui.modern
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: "<b>" + qsTr("Credits") + "</b><br><br>" + qsTr("A very big thanks to<br>all the developers<br>(alphabetical sorted):") + "<br><br>ben75020<br>d3m3vilurr<br>lifof<br>p3g4asus<br>Roberto Viola"
+        text: "<b>" + qsTr("Credits") + "</b><br><br><b>Pasha (@pasharm)</b><br>" + qsTr("A special thank you for your outstanding work on the UI and for all your other contributions to QZ.") + "<br><br>" + qsTr("A very big thanks to all the other developers (alphabetically sorted):") + "<br><br>ben75020<br>d3m3vilurr<br>lifof<br>p3g4asus<br>Roberto Viola"
         wrapMode: Label.WordWrap
     }
 
@@ -44,7 +44,24 @@ ScrollView {
 
         Label {
             Layout.fillWidth: true
-            text: qsTr("A very big thanks to<br>all the developers<br>(alphabetical sorted):").split("<br>").join(" ")
+            text: "Pasha (@pasharm)"
+            color: window.ui.textMain
+            font.pixelSize: window.ui.fontBody
+            font.weight: Font.DemiBold
+            wrapMode: Text.WordWrap
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: qsTr("A special thank you for your outstanding work on the UI and for all your other contributions to QZ.")
+            color: window.ui.textMuted
+            font.pixelSize: window.ui.fontCaption
+            wrapMode: Text.WordWrap
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: qsTr("A very big thanks to all the other developers (alphabetically sorted):")
             color: window.ui.textMuted
             font.pixelSize: window.ui.fontCaption
             wrapMode: Text.WordWrap

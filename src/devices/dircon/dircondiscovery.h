@@ -67,6 +67,12 @@ public:
      */
     DirconDeviceInfo findDeviceByName(const QString &displayName) const;
 
+    /**
+     * @brief Add a device found on the network to the list and announce it with deviceDiscovered()
+     * @param deviceInfo The device, with its display name
+     */
+    void addDevice(const DirconDeviceInfo &deviceInfo);
+
 signals:
     /**
      * @brief Emitted when a new DirCon device is discovered

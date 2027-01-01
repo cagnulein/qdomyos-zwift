@@ -23,6 +23,32 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                    cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) {
             settings.setValue(QZSettings::zwift_erg, false);
         }
+        if (dt == TREADMILL && cmd == FTMS_STOP_PAUSE) {
+            quint8 result = FTMS_INVALID_PARAMETER;
+            if (data.size() == 2 && (data.at(1) == 0x01 || data.at(1) == 0x02)) {
+                const bool pause = data.at(1) == 0x02;
+                // External workout completion follows the existing training-program end policy.
+                // Keep Pause and manual/physical Stop independent of this preference.
+                if (!pause && !settings.value(QZSettings::trainprogram_stop_at_end,
+                                              QZSettings::default_trainprogram_stop_at_end).toBool()) {
+                    // Preserve the legacy successful acknowledgement without any physical Stop.
+                    result = FTMS_SUCCESS;
+                    qDebug() << "FTMS treadmill stop ignored: Stop Treadmill at the End disabled";
+                } else if (static_cast<treadmill *>(Bike)->requestFtmsStop(pause)) {
+                    result = FTMS_SUCCESS;
+                    emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
+                    qDebug() << "FTMS treadmill stop/pause queued" << quint8(data.at(1));
+                } else {
+                    result = FTMS_NOT_SUPPORTED;
+                }
+            }
+            reply.append(quint8(FTMS_RESPONSE_CODE));
+            reply.append(quint8(FTMS_STOP_PAUSE));
+            reply.append(result);
+            if (notifier)
+                notifier->answer = reply;
+            return CP_OK;
+        }
         if (dt == BIKE || dt == ROWING) {
             emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
             if (cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
@@ -104,8 +130,11 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 int16_t sincline = a + (((int16_t)b) << 8);
                 double requestIncline = (double)sincline / 10.0;
 
-                if (dt == TREADMILL)
-                    ((treadmill *)Bike)->changeInclination(requestIncline, requestIncline);
+                if (dt == TREADMILL) {
+                    auto *belt = static_cast<treadmill *>(Bike);
+                    if (!belt->consumeVirtualGrade(requestIncline))
+                        belt->changeInclination(requestIncline, requestIncline);
+                }
                 // Resistance as incline on Sole E95s Elliptical #419
                 else if (dt == ELLIPTICAL) {
                     if(((elliptical *)Bike)->inclinationAvailableByHardware())
@@ -120,7 +149,7 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 qDebug() << QStringLiteral("request to start");
             } else if ((char)data.at(0) == 0x08) // Stop request
             {
-                // Bike->stop();
+                // Elliptical behavior is unchanged; treadmill Stop is handled above.
                 qDebug() << QStringLiteral("request to stop");
             } else if ((char)data.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) // simulation parameter
             {

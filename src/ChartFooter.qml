@@ -1,25 +1,18 @@
 import QtQuick 2.7
-import QtQuick.Layouts 1.3
-import QtQuick.Controls 2.15
-import QtQuick.Controls.Material 2.0
-import Qt.labs.settings 1.0
 
-ColumnLayout {    
+Item {
+    id: chartFooter
     anchors.fill: parent
-    Loader {
-        id: chartFooterLoader
-        sourceComponent: ChartFooterInnerJS
-        anchors.fill: parent
-        active: false
-    }
+    // The page of the chart is loaded when the chart can be shown for the first time (a program with targets is open),
+    // not at every start of QZ. So the first tap on the chart button finds it ready. Loaded once, it stays
+    readonly property bool available: window.rootReady && rootItem.chartIconVisible
+    property bool needed: false
+    onAvailableChanged: if (available) needed = true
+    Component.onCompleted: if (available) needed = true
 
     Loader {
         anchors.fill: parent
+        active: chartFooter.needed
         source: CHARTJS ? "ChartFooterInnerJS.qml":"ChartFooterInnerNoJS.qml"
-        onLoaded: {
-            if(CHARTJS) {
-                chartFooterLoader.active = true;
-            }
-        }
     }
 }

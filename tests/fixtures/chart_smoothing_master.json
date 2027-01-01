@@ -9,14 +9,14 @@
       {
        "label": "Watts",
        "cubicInterpolationMode": "monotone",
-       "points": 3151,
-       "sha256": "e7e42c569ae7c9a0fd3fc9640e561c354e00e4a20a4628594431f9fe23bc2d56"
+       "points": 4454,
+       "sha256": "b2202a845817336e49bc1dd457fa9dd4ddfc54c5e5da4866df786421569060de"
       },
       {
        "label": "Req. Watts",
        "cubicInterpolationMode": null,
-       "points": 3151,
-       "sha256": "97a5ff2c25f2e36cef57688b06a3ea4ffe909cbb6bb33c50724855a8c52ef265"
+       "points": 4454,
+       "sha256": "4d906d66a56ae67bb9bae48027372b998e354d955f02840bbc2adbebc3e7a207"
       }
      ]
     },
@@ -27,8 +27,8 @@
       {
        "label": "Heart",
        "cubicInterpolationMode": null,
-       "points": 2400,
-       "sha256": "70e6da21d8e1971ea364190d112105cde05b2410b915b0e3326b847eb0fd7af8"
+       "points": 3650,
+       "sha256": "66d06b9aa2e0128f67cb21215296069473932e3ea098b7981b2c7dfe2505488f"
       }
      ]
     },
@@ -39,14 +39,14 @@
       {
        "label": "Resistance",
        "cubicInterpolationMode": null,
-       "points": 1210,
-       "sha256": "87c196949f43975864ed4166f9c910b3be47ab61eb46f29224161dc43167cfef"
+       "points": 1833,
+       "sha256": "18a6367d143d08825609d9a3c52b6dcf87b46c7cbd5636f750146caa2a6eedb5"
       },
       {
        "label": "Target R.",
        "cubicInterpolationMode": null,
-       "points": 1210,
-       "sha256": "44e1d3e069afe15c0a6879a2823fd31973ec25385a35bda9cac81d05b29a2009"
+       "points": 1833,
+       "sha256": "0e7d49cd2e4890f87eaf56469c6ff481ef65ad68caa581ff383d1ffeadb1422a"
       }
      ]
     },
@@ -57,14 +57,14 @@
       {
        "label": "Resistance",
        "cubicInterpolationMode": null,
-       "points": 1210,
-       "sha256": "e3b0ea7328215a94747dc0676e0ae03d03eac61a497f34caa3ee674d9e163e72"
+       "points": 1833,
+       "sha256": "7a694e3ee6c951c2d393f3155ea177ee5046ca4891ef0a401a3e6aa5fb73e2b2"
       },
       {
        "label": "Target R.",
        "cubicInterpolationMode": null,
-       "points": 1210,
-       "sha256": "99c594d78247c77a9e6f7934ce9516bb6f1e77aa6335919d1329ba2089947723"
+       "points": 1833,
+       "sha256": "bd17427bfd2067a12e98b4655aa86a4d92279b510957ccd5222bfa6456a55b8c"
       }
      ]
     },
@@ -75,14 +75,14 @@
       {
        "label": "Cadence",
        "cubicInterpolationMode": null,
-       "points": 3083,
-       "sha256": "35a248809adaf862332461c3262135ec9327cece63760354a648d50b8734aff1"
+       "points": 4402,
+       "sha256": "e17368f01ccf350b10c764042376e116c232a4bed370f02c559b1f4db13d5952"
       },
       {
        "label": "Target C.",
        "cubicInterpolationMode": null,
-       "points": 3083,
-       "sha256": "47d7e9ef4aa5a8f6e30f2f27cedab6d129c6ca41ccc95ed04676c0b8d4471947"
+       "points": 4402,
+       "sha256": "70842002c312a3cce4b86b94f20f0a8b6db8fa29879fe3844200175367b4da08"
       }
      ]
     },
@@ -105,14 +105,14 @@
       {
        "label": "Speed (km/h)",
        "cubicInterpolationMode": null,
-       "points": 3177,
-       "sha256": "9d64a8d6ab49f1c76f80e83761803960582572e353629feafd0fde35ce0baeef"
+       "points": 4533,
+       "sha256": "9142735726fa875f58886c6db584e243c6c6e6fbe111096073147d10f0406003"
       },
       {
        "label": "Inclination",
        "cubicInterpolationMode": null,
-       "points": 3177,
-       "sha256": "76154c58b617995087a3d897581784fb3ee3351c3dd5b94ad943c7b3a2abf5d3"
+       "points": 4533,
+       "sha256": "c0ee0268e34fd3e1e87fc60040f22b48e56f99c8bc9dbd45048fbd462bdc2588"
       }
      ]
     },

@@ -20,7 +20,8 @@ int CharacteristicNotifier2ACD::notify(QByteArray &value) {
         //value.append((char)0x01); // heart rate available
         value.append((char)0x05); // HeartRate(8) | ElapsedTime(10)
 
-        uint16_t normalizeSpeed = (uint16_t)qRound(Bike->currentSpeed().value() * 100);
+        auto *belt = qobject_cast<treadmill *>(Bike);
+        uint16_t normalizeSpeed = (uint16_t)qRound((belt ? belt->virtualSpeedKmh() : Bike->currentSpeed().value()) * 100);
         char a = (normalizeSpeed >> 8) & 0XFF;
         char b = normalizeSpeed & 0XFF;
         QByteArray speedBytes;

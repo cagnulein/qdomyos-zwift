@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/log-replay">
+        <file alias="domyos-eb900b.csv">data/replay-domyos-eb900b.csv</file>
+        <file alias="domyos-el.csv">data/replay-domyos-el.csv</file>
+        <file alias="domyos-tc.csv">data/replay-domyos-tc.csv</file>
+        <file alias="fitshow-noblepro.csv">data/replay-fitshow-noblepro.csv</file>
+        <file alias="fitshow-trinfit-t15.csv">data/replay-fitshow-trinfit-t15.csv</file>
+        <file alias="fitshow-tunturi-t80.csv">data/replay-fitshow-tunturi-t80.csv</file>
+        <file alias="fitshow-winfita.csv">data/replay-fitshow-winfita.csv</file>
+        <file alias="ftms-bike-b94.csv">data/replay-ftms-bike-b94.csv</file>
+        <file alias="ftms-bike-kickr.csv">data/replay-ftms-bike-kickr.csv</file>
+        <file alias="ftms-bike-rave.csv">data/replay-ftms-bike-rave.csv</file>
+        <file alias="kingsmith-walkingpad.csv">data/replay-kingsmith-walkingpad.csv</file>
+        <file alias="toorx-treadmill.csv">data/replay-toorx-treadmill.csv</file>
+        <file alias="horizon-74at-ftms.csv">data/replay-horizon-74at-ftms.csv</file>
+        <file alias="kettler-alpha-run-600-ftms.csv">data/replay-kettler-alpha-run-600-ftms.csv</file>
+        <file alias="bh-iboxster-plus-ftms.csv">data/replay-bh-iboxster-plus-ftms.csv</file>
+    </qresource>
+</RCC>
