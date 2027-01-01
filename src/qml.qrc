@@ -178,6 +178,9 @@
         <file>inner_templates/chartjs/dochartliveheart.js</file>
         <file>Wizard.qml</file>
         <file>gears.qml</file>
+        <file>GearTableRules.js</file>
+        <file>GearTeethField.qml</file>
+        <file>WahooGearCards.qml</file>
         <file>customgears.qml</file>
         <file>custominclinationresistance.qml</file>
         <file>IndicatorOnlySwitch.qml</file>

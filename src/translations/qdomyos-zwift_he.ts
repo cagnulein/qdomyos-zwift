@@ -480,6 +480,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>יש לבחור קסטה או את גלגלי השיניים שלה, עד %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>יש לבחור גלגלים קדמיים, עד %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2104,6 +2117,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>שניות</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>האופניים שלך</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>מספר השיניים בגלגלים שעליהם השרשרת נמצאת בפועל. היא נשארת שם במהלך הרכיבה. Zwift Ride: גלגל שיניים קדמי 42, Zwift Cog: גלגל שיניים אחורי 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>הילוכים וירטואליים</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>מותאם אישית</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>רגיל (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>גלגלים קדמיים</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>קסטה</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>הטבלה הזו לא נוצרה מגלגלי שיניים קדמיים ומקסטה. היא תישאר כמו שהיא עד לשמירת ערכים חדשים כאן.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>הילוך %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>יחסי העברה</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>קל</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>כבד</translation>
     </message>
 </context>
 <context>
@@ -4029,6 +4093,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>מתקדם</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>טבלת ההילוכים אחד-אחד, גודל הגלגל והפרוטוקול</translation>
     </message>
     <message>
         <source>Select a profile...</source>

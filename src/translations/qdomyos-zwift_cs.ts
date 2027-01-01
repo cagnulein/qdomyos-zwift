@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Vyberte kazetu nebo její kolečka, nejvýše %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Vyberte převodníky, nejvýše %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ Aktualizovat nastavení QZ?</translation>
     <message>
         <source>sec</source>
         <translation>sekundy</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Vaše kolo</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zuby, na kterých je řetěz. Během jízdy na nich zůstává. Zwift Ride: převodník 42, Zwift Cog: pastorek 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuální převody</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Vlastní</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardní (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Převodníky</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Tato tabulka nevznikla z převodníků a kazety. Zůstane beze změny, dokud zde neuložíte nové.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Převod %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Převodové poměry</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lehčí</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Těžší</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Přednastavené profily převodů</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Pokročilé</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabulka převod po převodu, velikost kola a protokol</translation>
     </message>
     <message>
         <source>Select a profile...</source>

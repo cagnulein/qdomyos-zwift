@@ -481,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Scegli una cassetta o i suoi pignoni, max %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Scegli le corone, max %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -2140,6 +2153,57 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
     <message>
         <source>sec</source>
         <translation>secondi</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>La tua bici</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>I denti della corona e del pignone su cui si trova la catena. Resta lì mentre pedali. Zwift Ride: corona 42, Zwift Cog: pignone 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marce virtuali</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizzato</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Corone</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Cassetta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Questa tabella non è stata creata da corone e cassetta. Resta così com&apos;è finché non ne salvi di nuove qui.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Rapporto %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Rapporti di trasmissione</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Più leggero</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Più duro</translation>
     </message>
 </context>
 <context>
@@ -4083,6 +4147,14 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Profili rapporti predefiniti</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avanzato</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La tabella rapporto per rapporto, la dimensione della ruota e il protocollo</translation>
     </message>
     <message>
         <source>Select a profile...</source>
