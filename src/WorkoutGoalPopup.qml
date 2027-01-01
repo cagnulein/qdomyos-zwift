@@ -3,7 +3,8 @@ import QtQuick.Controls 2.12
 import QtQuick.Controls.Material 2.12
 import QtQuick.Layouts 1.12
 
-// The goal of the workout: a distance or a time. From the menu and from a tap on the Goal tile, in both looks
+// The goal of the workout: a distance, a time, calories or elevation gain. From the menu and from a tap on the Goal tile,
+// in both looks
 UiPopup {
     id: goalPopup
     objectName: "workoutGoalPopup"
@@ -11,45 +12,43 @@ UiPopup {
     // homeform::workoutGoalOptions() when it opened
     property var options: ({})
     property string type: "distance"
-    readonly property bool timed: type === "time"
-    readonly property string unit: timed ? qsTr("min") : options.unit || ""
-    readonly property var presets: (timed ? options.times : options.distances) || []
+    // those of this machine, and the chosen one
+    readonly property var goals: options.goals || []
+    readonly property var goal: goals.filter(one => one.type === type)[0] || ({})
+    readonly property string unit: type === "time" ? qsTr("min") : goal.unit || ""
     // of - and +
-    readonly property real stepSize: timed ? 5 : options.distanceStep || 1
+    readonly property real stepSize: goal.step || 1
+    readonly property var names: ({ distance: qsTr("Distance"), time: qsTr("Time"), calories: qsTr("Calories"),
+                                    elevation: qsTr("Elevation") })
     // the numbers typed, one for each type
-    property string distanceText: ""
-    property string minutesText: ""
+    property var texts: ({})
 
     readonly property real amount: Number(amountField.text.trim().replace(",", "."))
-    // as homeform::setWorkoutGoal(), which takes the same limits
-    readonly property bool valid: amountField.text.trim() !== "" && isFinite(amount)
-                                  && (timed ? amount >= 1 && amount <= 1439 && Math.floor(amount) === amount
-                                            : amount >= 0.1 && amount <= 1000)
+    // homeform::setWorkoutGoal() takes the same limits
+    readonly property bool valid: amountField.text.trim() !== "" && isFinite(amount) && amount >= goal.minimum
+                                  && amount <= goal.maximum && (!goal.whole || Math.floor(amount) === amount)
 
     function openGoal() {
         options = rootItem.workoutGoalOptions()
-        distanceText = String(options.distance)
-        minutesText = String(options.minutes)
+        texts = {}
+        goals.forEach(one => texts[one.type] = String(one.amount))
         type = options.type
-        amountField.text = timed ? minutesText : distanceText
+        amountField.text = texts[type]
         open()
     }
     function chooseType(name) {
         if (type === name)
             return
-        if (timed)
-            minutesText = amountField.text
-        else
-            distanceText = amountField.text
+        texts[type] = amountField.text
         type = name
-        amountField.text = timed ? minutesText : distanceText
+        amountField.text = texts[type]
     }
-    // to the next multiple of the step: 5 km on a bike, 500 m on a rower, 1 km on the others, 5 minutes
+    // to the next multiple of the step
     function step(way) {
         var size = stepSize
         var from = isFinite(amount) ? amount : 0
         var next = way > 0 ? Math.floor(from / size + 1e-6) * size + size : Math.ceil(from / size - 1e-6) * size - size
-        amountField.text = String(Math.min(next, timed ? 1439 : 1000))
+        amountField.text = String(Math.min(next, goal.maximum))
         // A screen reader stays on the button and does not say the new number by itself
         rootItem.announceForAccessibility(amountField.text + " " + unit)
     }
@@ -97,9 +96,10 @@ UiPopup {
                     width: parent.width + 8
                     base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
                     caption: qsTr("Goal:")
-                    values: [qsTr("Distance"), qsTr("Time")]
-                    current: values[goalPopup.timed ? 1 : 0]
-                    onChosen: (value) => goalPopup.chooseType(values.indexOf(value) === 1 ? "time" : "distance")
+                    closeRows: true
+                    values: goalPopup.goals.map(one => goalPopup.names[one.type])
+                    current: goalPopup.names[goalPopup.type]
+                    onChosen: (value) => goalPopup.chooseType(goalPopup.goals[values.indexOf(value)].type)
                 }
                 RowLayout {
                     width: parent.width
@@ -119,10 +119,10 @@ UiPopup {
                         horizontalAlignment: Text.AlignRight
                         font.pixelSize: window.ui.fontTitle
                         font.weight: Font.DemiBold
-                        inputMethodHints: goalPopup.timed ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
+                        inputMethodHints: goalPopup.goal.whole ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
                         selectByMouse: true
                         invalid: text.trim() !== "" && !goalPopup.valid
-                        Accessible.name: (goalPopup.timed ? qsTr("Time") : qsTr("Distance")) + ", " + text + " " + goalPopup.unit
+                        Accessible.name: goalPopup.names[goalPopup.type] + ", " + text + " " + goalPopup.unit
                     }
                     Label {
                         text: goalPopup.unit
@@ -142,14 +142,25 @@ UiPopup {
                 UiChips {
                     width: parent.width + 8
                     base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
-                    caption: goalPopup.timed ? qsTr("Time") : qsTr("Distance")
-                    values: goalPopup.presets
+                    closeRows: true
+                    caption: goalPopup.names[goalPopup.type]
+                    values: goalPopup.goal.presets || []
                     current: goalPopup.valid ? goalPopup.amount : -1
                     onChosen: (value) => amountField.text = String(value)
                 }
+                // the goal counts from the start of the workout, not from now
                 Label {
                     width: parent.width
-                    text: qsTr("The Goal tile shows how much is left. The goal does not stop the workout.")
+                    visible: !!goalPopup.goal.done
+                    text: qsTr("Done so far: %1").arg(goalPopup.goal.done || "")
+                    font.pixelSize: goalPopup.modern ? window.ui.fontLabelLarge : window.fontPx(14)
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                }
+                Label {
+                    width: parent.width
+                    text: (goalPopup.goal.needsIncline === true ? qsTr("Elevation is counted only while there is an incline.") + " " : "")
+                          + qsTr("The Goal tile shows how much is left. The goal does not stop the workout.")
                     font.pixelSize: goalPopup.modern ? window.ui.fontCaption : window.fontPx(13)
                     color: goalPopup.modern ? window.ui.textMuted : Material.foreground
                     wrapMode: Text.WordWrap

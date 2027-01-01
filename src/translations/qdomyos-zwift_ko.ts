@@ -3816,12 +3816,28 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>시간</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>칼로리</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>상승 고도</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>감소</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>증가</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>현재까지: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>상승 고도는 경사가 있을 때만 계산됩니다.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5610,6 +5626,10 @@ QZ를 다시 시작하세요</translation>
         <translation>약 %1분 남음</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 분</translation>
     </message>
@@ -5617,6 +5637,11 @@ QZ를 다시 시작하세요</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>목표: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>상승: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11635,8 +11660,8 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>운동 목표</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>운동 목표(거리 또는 시간)까지 남은 양입니다. 메뉴의 ‘운동 목표’ 또는 타일을 탭하여 목표를 선택하세요.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>운동 목표(거리, 시간, 칼로리 또는 상승 고도)까지 남은 양입니다. 메뉴의 ‘운동 목표’ 또는 타일을 탭하여 목표를 선택하세요.</translation>
     </message>
 </context>
 <context>

@@ -3816,12 +3816,28 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
         <translation>Süre</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalori</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Toplam tırmanış</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Azalt</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Artır</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Şimdiye kadar: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Tırmanış yalnızca eğim varken sayılır.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5613,6 +5629,10 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <translation>yaklaşık %1 dk kaldı</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 dk</translation>
     </message>
@@ -5620,6 +5640,11 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Hedef: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Tırmanış: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11638,8 +11663,8 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Antrenman hedefi</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Antrenman hedefinden kalan mesafe veya süre. Hedefi menüdeki “Antrenman hedefi” ile veya kutucuğa dokunarak seçin.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Antrenman hedefinden kalan: mesafe, süre, kalori veya toplam tırmanış. Hedefi menüdeki “Antrenman hedefi” ile veya kutucuğa dokunarak seçin.</translation>
     </message>
 </context>
 <context>

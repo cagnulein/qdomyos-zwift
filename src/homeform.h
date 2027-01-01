@@ -1125,13 +1125,23 @@ class homeform : public QObject {
     // The goal of the workout, workoutgoal.h. The Goal tile (GoalTile.qml): value, line, more and eta - its texts, part - 0 to 1,
     // more once the goal is behind, reached, look - "left", "done" or "ring". workoutGoalChanged() says when to ask again
     Q_INVOKABLE QVariantMap workoutGoal() const { return m_workoutGoal; }
-    // goal and done: seconds, or a distance in the unit shown. seconds: the time of the workout
+    // goal and done: seconds, kcal, or a distance or elevation gain in the unit shown. seconds: the time of the workout
     static QVariantMap workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
                                       const QString &look);
-    // For WorkoutGoalPopup.qml: on, type - "distance" or "time", distance in the unit shown, minutes, unit, distances and times
-    // to choose from, distanceStep of - and +
+    // For WorkoutGoalPopup.qml: on, type - "distance", "time", "calories" or "elevation", goals - those of this machine, of
+    // each its type, amount and unit as shown, step of - and +, presets, minimum, maximum, whole - no decimals, needsIncline,
+    // done - what the workout has of it by now, "1.2 km", empty for nothing
     Q_INVOKABLE QVariantMap workoutGoalOptions() const;
-    // amount: minutes, or a distance in the unit shown. The tile comes on the page with it and goes with clearWorkoutGoal()
+    // kind: BLUETOOTH_TYPE. stored: the amount of each type as in the settings, km and metres. done: seconds, km, kcal and metres
+    static QVariantMap workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored,
+                                             const QVariantMap &done = QVariantMap());
+    static QString workoutGoalDone(const QString &type, double done, bool miles);
+    // the stored type, or "distance" when it is not for this kind of machine
+    static QString workoutGoalTypeFor(int kind, const QString &type);
+    // not for a time: the window has its own "min"
+    static QString workoutGoalUnit(const QString &type, bool miles);
+    // amount: minutes, kcal, or a distance or elevation gain in the unit shown. The tile comes on the page with it and goes
+    // with clearWorkoutGoal()
     Q_INVOKABLE void setWorkoutGoal(const QString &type, double amount);
     Q_INVOKABLE void clearWorkoutGoal();
     // from the options of the tile (ChartTilePanel.qml): stored and shown at once
@@ -1552,8 +1562,11 @@ public:
     QVariantMap m_workoutGoal;
     QString m_goalText;
     bool m_goalReached = false;
+    int m_goalKind = UNKNOWN;
     int m_goalSeconds = 0;
     double m_goalDistance = 0; // km
+    double m_goalCalories = 0;
+    double m_goalElevation = 0; // m
     DataObject *mets;
     DataObject *targetMets;
     DataObject *steeringAngle;

@@ -3788,12 +3788,28 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Χρόνος</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Θερμίδες</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Υψομετρική άνοδος</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Μείωση</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Αύξηση</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Μέχρι τώρα: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Η άνοδος μετριέται μόνο όταν υπάρχει κλίση.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5567,6 +5583,10 @@ and restart QZ</source>
         <translation>περίπου %1 λεπτά ακόμη</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 λεπτά</translation>
     </message>
@@ -5574,6 +5594,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Στόχος: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Άνοδος: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11546,8 +11571,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Στόχος προπόνησης</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Τι απομένει από τον στόχο της προπόνησης, απόσταση ή χρόνος. Επιλέξτε τον στόχο από το «Στόχος προπόνησης» στο μενού ή με ένα πάτημα στο πλακίδιο.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Τι απομένει από τον στόχο της προπόνησης: απόσταση, χρόνος, θερμίδες ή υψομετρική άνοδος. Επιλέξτε τον στόχο από το «Στόχος προπόνησης» στο μενού ή με ένα πάτημα στο πλακίδιο.</translation>
     </message>
 </context>
 <context>

@@ -3772,12 +3772,28 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>זמן</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>קלוריות</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>עלייה מצטברת</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>הקטנה</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>הגדלה</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>הושלם עד כה: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>העלייה נספרת רק כשיש שיפוע.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5544,6 +5560,10 @@ and restart QZ</source>
         <translation>עוד כ-%1 דק׳</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>קק&quot;ל</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 דק׳</translation>
     </message>
@@ -5551,6 +5571,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>יעד: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>עלייה: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11464,8 +11489,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>יעד האימון</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>מה שנותר מיעד האימון, מרחק או זמן. בוחרים את היעד דרך &quot;יעד האימון&quot; בתפריט או בהקשה על האריח.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>מה שנותר מיעד האימון: מרחק, זמן, קלוריות או עלייה מצטברת. בוחרים את היעד דרך &quot;יעד האימון&quot; בתפריט או בהקשה על האריח.</translation>
     </message>
 </context>
 <context>

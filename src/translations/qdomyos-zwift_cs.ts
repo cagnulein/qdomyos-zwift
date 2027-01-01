@@ -3816,12 +3816,28 @@ Následující otázky přizpůsobí QZ vašemu trenažéru a cílům.</translat
         <translation>Čas</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorie</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Převýšení</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Snížit</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Zvýšit</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Zatím splněno: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Převýšení se počítá, jen když je nastaven sklon.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5613,6 +5629,10 @@ a restartujte QZ</translation>
         <translation>zbývá asi %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5620,6 +5640,11 @@ a restartujte QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Cíl: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Převýšení: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11638,8 +11663,8 @@ Výchozí: A = -0.96, B = 1.33</translation>
         <translation>Cíl tréninku</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Kolik zbývá do cíle tréninku: vzdálenost nebo čas. Cíl zvolíte položkou „Cíl tréninku“ v nabídce nebo klepnutím na dlaždici.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Kolik zbývá do cíle tréninku: vzdálenost, čas, kalorie nebo převýšení. Cíl zvolíte položkou „Cíl tréninku“ v nabídce nebo klepnutím na dlaždici.</translation>
     </message>
 </context>
 <context>

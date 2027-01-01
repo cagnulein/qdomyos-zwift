@@ -1234,7 +1234,7 @@ ScrollView {
             linkedBoolSetting: "tile_workout_goal_enabled"
             settings: settingsTilesPane.settings
             card: true
-            description: qsTr("What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.")
+            description: qsTr("What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.")
             accordionContent: RowLayout {
                 spacing: 10
                 Label {

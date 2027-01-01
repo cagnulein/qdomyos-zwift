@@ -3788,12 +3788,28 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Waktu</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalori</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Total tanjakan</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Kurangi</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Tambah</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Sudah dicapai: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Tanjakan hanya dihitung saat ada kemiringan.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5567,6 +5583,10 @@ lalu mulai ulang QZ</translation>
         <translation>sekitar %1 mnt lagi</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 mnt</translation>
     </message>
@@ -5574,6 +5594,11 @@ lalu mulai ulang QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Target: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Tanjakan: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11546,8 +11571,8 @@ Bawaan: A = -0.96, B = 1.33</translation>
         <translation>Target latihan</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Sisa dari target latihan, berupa jarak atau waktu. Pilih target lewat &quot;Target latihan&quot; di menu atau dengan mengetuk ubin.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Sisa dari target latihan: jarak, waktu, kalori, atau total tanjakan. Pilih target lewat &quot;Target latihan&quot; di menu atau dengan mengetuk ubin.</translation>
     </message>
 </context>
 <context>

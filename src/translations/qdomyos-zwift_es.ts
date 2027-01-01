@@ -3816,12 +3816,28 @@ Las siguientes preguntas personalizarán QZ para tu equipo y tus objetivos.</tra
         <translation>Tiempo</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calorías</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Elevación</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Reducir</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Aumentar</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Hecho hasta ahora: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>La elevación solo se cuenta mientras hay inclinación.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5621,6 +5637,10 @@ y reinicia QZ</translation>
         <translation>faltan unos %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5628,6 +5648,11 @@ y reinicia QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Objetivo: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Ascenso: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11682,8 +11707,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Objetivo del entrenamiento</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Lo que queda del objetivo del entrenamiento, una distancia o un tiempo. Elija el objetivo con «Objetivo del entrenamiento» en el menú o con un toque en el mosaico.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Lo que queda del objetivo del entrenamiento: una distancia, un tiempo, calorías o ganancia de elevación. Elija el objetivo con «Objetivo del entrenamiento» en el menú o con un toque en el mosaico.</translation>
     </message>
 </context>
 <context>

@@ -3788,12 +3788,28 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>เวลา</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>แคลอรี่</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>ความสูงสะสม</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>ลด</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>เพิ่ม</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>ทำไปแล้ว: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>ความสูงสะสมจะนับ​เฉพาะเมื่อมี​ความชัน</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5580,10 @@ and restart QZ</source>
         <translation>อีกประมาณ %1 นาที</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 นาที</translation>
     </message>
@@ -5571,6 +5591,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>เป้าหมาย: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>ไต่เขา: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11543,8 +11568,8 @@ Default: A = -0.96, B = 1.33</source>
         <translation>เป้าหมาย​การออกกำลังกาย</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>ส่วนที่เหลือ​ของเป้าหมาย​การออกกำลังกาย ​เป็นระยะทาง​หรือเวลา ​เลือกเป้าหมาย​ได้จาก “เป้าหมาย​การออกกำลังกาย” ​ในเมนู​หรือแตะที่ไทล์</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ส่วนที่เหลือของ​เป้าหมาย​การออกกำลังกาย: ระยะทาง เวลา แคลอรี่ หรือความสูงสะสม เลือกเป้าหมายได้​จาก “เป้าหมาย​การออกกำลังกาย” ในเมนูหรือแตะที่​ไทล์</translation>
     </message>
 </context>
 <context>

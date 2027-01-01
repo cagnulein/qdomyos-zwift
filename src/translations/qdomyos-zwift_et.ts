@@ -3788,12 +3788,28 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Aeg</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorid</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Tõus</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Vähenda</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Suurenda</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Seni tehtud: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Tõusu arvestatakse ainult siis, kui on kalle.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5580,10 @@ ja taaskäivitage QZ</translation>
         <translation>veel umbes %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5591,11 @@ ja taaskäivitage QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Eesmärk: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Tõus: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11535,8 +11560,8 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <translation>Treeningu eesmärk</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Kui palju on treeningu eesmärgini jäänud, vahemaa või aeg. Vali eesmärk menüüst „Treeningu eesmärk“ või puudutades paani.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Kui palju on treeningu eesmärgini jäänud: vahemaa, aeg, kalorid või tõus. Vali eesmärk menüüst „Treeningu eesmärk“ või puudutades paani.</translation>
     </message>
 </context>
 <context>

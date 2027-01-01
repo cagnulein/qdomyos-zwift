@@ -3800,12 +3800,28 @@ Med följande frågor anpassas QZ efter din utrustning och dina mål.</translati
         <translation>Tid</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Kalorier</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Höjdmeter</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Minska</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Öka</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Hittills: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Höjdmeter räknas bara när det finns en lutning.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5597,6 +5613,10 @@ och starta om QZ</translation>
         <translation>cirka %1 min kvar</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5604,6 +5624,11 @@ och starta om QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Mål: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Stigning: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11614,8 +11639,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Träningsmål</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Hur mycket som är kvar av träningspassets mål, en distans eller en tid. Välj målet med ”Träningsmål” i menyn eller med ett tryck på plattan.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Hur mycket som är kvar av träningspassets mål: en distans, en tid, kalorier eller höjdmeter. Välj målet med ”Träningsmål” i menyn eller med ett tryck på plattan.</translation>
     </message>
 </context>
 <context>

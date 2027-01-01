@@ -2,7 +2,7 @@
   "$schema": "https://qdomyos-zwift.local/settings-catalog.schema.json",
   "schemaVersion": 1,
   "format": "qdomyos-zwift-settings-catalog",
-  "settingCount": 1168,
+  "settingCount": 1170,
   "pages": [
     {
       "key": "page_custom_gear_table",
@@ -18294,7 +18294,7 @@
     {
       "key": "tile_workout_goal_enabled",
       "name": "Workout Goal",
-      "description": "What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.",
+      "description": "What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.",
       "parent": "Tiles Options",
       "type": "boolean",
       "qmlType": "bool",
@@ -18308,7 +18308,7 @@
     {
       "key": "tile_workout_goal_order",
       "name": "Order index",
-      "description": "What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.",
+      "description": "What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.",
       "parent": "tile_workout_goal_enabled",
       "type": "integer",
       "qmlType": "int",
@@ -18403,6 +18403,34 @@
       "visible": false,
       "defaultValue": "steps",
       "defaultExpression": "\"steps\"",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "workout_goal_calories",
+      "name": "Workout Goal Calories",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "integer",
+      "qmlType": "int",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 300,
+      "defaultExpression": "300",
+      "options": null,
+      "restartRequired": false
+    },
+    {
+      "key": "workout_goal_elevation",
+      "name": "Workout Goal Elevation (m)",
+      "description": null,
+      "parent": "Tiles Options",
+      "type": "number",
+      "qmlType": "real",
+      "control": "internal",
+      "visible": false,
+      "defaultValue": 300.0,
+      "defaultExpression": "300.0",
       "options": null,
       "restartRequired": false
     }
@@ -20669,6 +20697,8 @@
       "workout_goal_type": "settings.qml",
       "workout_goal_distance": "settings.qml",
       "workout_goal_minutes": "settings.qml",
+      "workout_goal_calories": "settings.qml",
+      "workout_goal_elevation": "settings.qml",
       "waterrower_usb": "settings.qml",
       "watt_bike_emulator": "settings.qml",
       "watt_gain": "settings.qml",

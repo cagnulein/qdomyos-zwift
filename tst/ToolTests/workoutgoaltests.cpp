@@ -80,6 +80,22 @@ TEST(WorkoutGoal, IsReachedOnce) {
     EXPECT_FALSE(justReached(false, true, 1900, 0));
 }
 
+TEST(WorkoutGoal, CaloriesThatGoDownAreNotReachedAgain) {
+    // the heart rate is lost and comes back: the calories are counted another way in between
+    bool stays = false;
+    int messages = 0, seconds = 600;
+    for (double kcal : {299.0, 301.0, 250.0, 302.0}) {
+        const bool now = at(300, kcal).reached;
+        messages += justReached(stays, now, seconds, seconds + 1) ? 1 : 0;
+        stays = staysReached(stays, now, true, seconds, seconds + 1);
+        seconds++;
+    }
+    EXPECT_EQ(1, messages);
+    // another goal and a new workout begin anew
+    EXPECT_FALSE(staysReached(true, false, false, 600, 601));
+    EXPECT_FALSE(staysReached(true, false, true, 600, 0));
+}
+
 TEST(WorkoutGoal, TextsOfADistance) {
     const QVariantMap left = distanceGoal(20, 13.6);
     EXPECT_EQ("6.4", text(left, "value"));
@@ -120,6 +136,103 @@ TEST(WorkoutGoal, ReachedShowsWhatIsDoneInEveryLook) {
         EXPECT_EQ("", text(map, "eta")) << look;
     }
     EXPECT_EQ("30:05", text(timeGoal(30, 1805), "value"));
+}
+
+TEST(WorkoutGoal, TextsOfCaloriesAndElevation) {
+    const auto goal = [](const char *type, double amount, double done, const char *unit, const char *look = "left") {
+        return homeform::workoutGoalMap(QString::fromLatin1(type), amount, done, 1200, QString::fromLatin1(unit),
+                                        QString::fromLatin1(look));
+    };
+    const QVariantMap burned = goal("calories", 300, 180.4, "kcal");
+    EXPECT_EQ("120", text(burned, "value"));
+    EXPECT_EQ("kcal left", text(burned, "line"));
+    EXPECT_EQ("180 of 300 kcal", text(burned, "more"));
+    EXPECT_EQ("about 13 min to go", text(burned, "eta"));
+    // not 0 before it is reached
+    EXPECT_EQ("1", text(goal("calories", 300, 299.9, "kcal"), "value"));
+
+    const QVariantMap climbed = goal("elevation", 300, 120.5, "m");
+    EXPECT_EQ("180", text(climbed, "value"));
+    EXPECT_EQ("m left", text(climbed, "line"));
+    EXPECT_EQ("120 of 300 m", text(climbed, "more"));
+    EXPECT_EQ("about 30 min to go", text(climbed, "eta"));
+    EXPECT_EQ("180 m left", text(goal("elevation", 300, 120.5, "m", "done"), "more"));
+    EXPECT_EQ("304", text(goal("elevation", 300, 304.2, "m"), "value"));
+}
+
+static QVariantMap offered(int kind, const char *goal, bool miles = false) {
+    const QVariantMap stored{{QStringLiteral("distance"), 5.0},
+                             {QStringLiteral("time"), 30},
+                             {QStringLiteral("calories"), 300},
+                             {QStringLiteral("elevation"), miles ? 1000 / 3.28084 : 300.0}};
+    const QVariantMap options = homeform::workoutGoalOptionsFor(kind, miles, true, QStringLiteral("elevation"), stored);
+    for (const QVariant &one : options.value(QStringLiteral("goals")).toList())
+        if (one.toMap().value(QStringLiteral("type")).toString() == QLatin1String(goal))
+            return one.toMap();
+    return QVariantMap{{QStringLiteral("instead"), options.value(QStringLiteral("type"))}};
+}
+
+TEST(WorkoutGoal, EveryMachineHasItsNumbers) {
+    const QString presets = QStringLiteral("presets"), step = QStringLiteral("step");
+    EXPECT_EQ((QVariantList{5, 10, 20, 30}), offered(BIKE, "distance").value(presets).toList());
+    EXPECT_DOUBLE_EQ(0.5, offered(ROWING, "distance").value(step).toDouble());
+    EXPECT_DOUBLE_EQ(1, offered(TREADMILL, "distance").value(step).toDouble());
+    for (int kind : {BIKE, TREADMILL, ROWING, ELLIPTICAL, JUMPROPE, STAIRCLIMBER, UNKNOWN}) {
+        EXPECT_EQ((QVariantList{100, 200, 300, 500}), offered(kind, "calories").value(presets).toList()) << kind;
+        EXPECT_DOUBLE_EQ(50, offered(kind, "calories").value(step).toDouble()) << kind;
+    }
+    EXPECT_EQ((QVariantList{100, 300, 500, 1000}), offered(BIKE, "elevation").value(presets).toList());
+    for (int kind : {TREADMILL, ELLIPTICAL, STAIRCLIMBER, UNKNOWN})
+        EXPECT_EQ((QVariantList{100, 200, 300, 500}), offered(kind, "elevation").value(presets).toList()) << kind;
+    EXPECT_DOUBLE_EQ(50, offered(BIKE, "elevation").value(step).toDouble());
+
+    const QVariantMap feet = offered(TREADMILL, "elevation", true);
+    EXPECT_EQ("ft", text(feet, "unit"));
+    EXPECT_EQ(1000, feet.value(QStringLiteral("amount")).toInt());
+    EXPECT_DOUBLE_EQ(100, feet.value(step).toDouble());
+}
+
+TEST(WorkoutGoal, NoElevationWithoutAnIncline) {
+    const QString elevation = QStringLiteral("elevation");
+    EXPECT_EQ(QStringLiteral("distance"), homeform::workoutGoalTypeFor(ROWING, elevation));
+    EXPECT_EQ(elevation, homeform::workoutGoalTypeFor(BIKE, elevation));
+    EXPECT_EQ(QStringLiteral("calories"), homeform::workoutGoalTypeFor(ROWING, QStringLiteral("calories")));
+    EXPECT_EQ(QStringLiteral("distance"), homeform::workoutGoalTypeFor(BIKE, QStringLiteral("other")));
+    EXPECT_TRUE(offered(BIKE, "elevation").value(QStringLiteral("needsIncline")).toBool());
+    EXPECT_FALSE(offered(STAIRCLIMBER, "elevation").value(QStringLiteral("needsIncline")).toBool());
+    // the window then opens with the distance
+    EXPECT_EQ("distance", text(offered(ROWING, "elevation"), "instead"));
+    EXPECT_EQ("distance", text(offered(JUMPROPE, "elevation"), "instead"));
+}
+
+TEST(WorkoutGoal, TheWindowSaysWhatIsDoneAlready) {
+    const auto done = [](const char *type, double amount, bool miles = false) {
+        return std::string(homeform::workoutGoalDone(QString::fromLatin1(type), amount, miles).toUtf8().constData());
+    };
+    EXPECT_EQ("1.2 km", done("distance", 1.29));
+    EXPECT_EQ("2 km", done("distance", 2.04));
+    EXPECT_EQ("1.2 mi", done("distance", 2, true));
+    EXPECT_EQ("7 min", done("time", 479));
+    EXPECT_EQ("80 kcal", done("calories", 80.9));
+    EXPECT_EQ("32 ft", done("elevation", 10, true));
+    // nothing yet: no line
+    EXPECT_EQ("", done("distance", 0.09));
+    EXPECT_EQ("", done("time", 59));
+    EXPECT_EQ("", done("elevation", 0));
+    EXPECT_EQ("", text(offered(BIKE, "distance"), "done"));
+
+    const QVariantMap now{{QStringLiteral("distance"), 1.29},
+                          {QStringLiteral("time"), 479},
+                          {QStringLiteral("calories"), 80.9},
+                          {QStringLiteral("elevation"), 12.5}};
+    const QVariantList goals = homeform::workoutGoalOptionsFor(BIKE, false, true, QStringLiteral("time"), QVariantMap(), now)
+                                   .value(QStringLiteral("goals"))
+                                   .toList();
+    ASSERT_EQ(4, goals.size());
+    EXPECT_EQ("1.2 km", text(goals.at(0).toMap(), "done"));
+    EXPECT_EQ("7 min", text(goals.at(1).toMap(), "done"));
+    EXPECT_EQ("80 kcal", text(goals.at(2).toMap(), "done"));
+    EXPECT_EQ("12 m", text(goals.at(3).toMap(), "done"));
 }
 
 TEST(WorkoutGoal, TheTileTakesTheWholeWidthUntilItIsSet) {

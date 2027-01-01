@@ -10325,8 +10325,9 @@ QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double do
         return QTime(0, 0, 0).addSecs(whole).toString(whole >= 3600 ? QStringLiteral("h:mm:ss") : QStringLiteral("m:ss"));
     };
     // the two numbers of the tile always add up to the goal
-    const double left = workoutgoal::shownLeft(progress.left);
-    const int decimals = progress.reached ? 1 : workoutgoal::decimals(progress.left);
+    const bool wholeNumbers = workoutgoal::isWhole(type);
+    const double left = wholeNumbers ? std::ceil(progress.left - 1e-6) : workoutgoal::shownLeft(progress.left);
+    const int decimals = wholeNumbers ? 0 : progress.reached ? 1 : workoutgoal::decimals(progress.left);
     const QString leftText = timed ? clock(progress.left) : QString::number(left, 'f', decimals);
     const QString doneText = timed ? clock(progress.done)
                                    : QString::number(progress.reached ? progress.done : qMax(0.0, goal - left), 'f', decimals);
@@ -10361,31 +10362,58 @@ QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double do
                        {QStringLiteral("look"), look}};
 }
 
+QString homeform::workoutGoalUnit(const QString &type, bool miles) {
+    if (type == QLatin1String("calories"))
+        return tr("kcal");
+    if (type == QLatin1String("elevation"))
+        return miles ? tr("ft") : tr("m", "unit: meters");
+    return miles ? tr("mi") : tr("km");
+}
+
 void homeform::updateWorkoutGoal() {
     QSettings settings;
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     const double conversion = miles ? 0.621371 : 1.0;
-    const QString type = settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString();
+    // without the machine (it was lost during the workout) its kind and the numbers stay
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (device)
+        m_goalKind = device->deviceType();
+    const QString type =
+        workoutGoalTypeFor(m_goalKind, settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString());
     const QString look = settings.value(QZSettings::tile_workout_goal_look, QZSettings::default_tile_workout_goal_look).toString();
     const bool timed = type == QLatin1String("time");
     const int minutes = settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt();
     const double distance =
         settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() * conversion;
-    const double goal = timed ? minutes * 60.0 : roundedDistance(distance);
-    const QString unit = miles ? tr("mi") : tr("km");
+    const bool burned = type == QLatin1String("calories");
+    const bool climbed = type == QLatin1String("elevation");
+    const double metres = miles ? 3.28084 : 1.0;
+    const double goal =
+        timed     ? minutes * 60.0
+        : burned  ? settings.value(QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories).toInt()
+        : climbed ? qRound(settings.value(QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation).toDouble() * metres)
+                  : roundedDistance(distance);
+    const QString unit = workoutGoalUnit(type, miles);
 
-    // without the machine (it was lost during the workout) the numbers stay
-    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
     const int secondsBefore = m_goalSeconds;
     if (device) {
         m_goalSeconds = QTime(0, 0, 0).secsTo(device->elapsedTime());
         m_goalDistance = device->odometer();
+        m_goalCalories = device->calories().value();
+        m_goalElevation = device->elevationGain().value();
     }
-    const double done = timed ? m_goalSeconds : m_goalDistance * conversion;
+    const double done = timed     ? m_goalSeconds
+                        : burned  ? m_goalCalories
+                        : climbed ? m_goalElevation * metres
+                                  : m_goalDistance * conversion;
 
     const QString goalText = timed ? tr("%1 min").arg(minutes) : QString::number(goal) + QLatin1Char(' ') + unit;
     //: Tile title: the goal of the workout, "Goal: 20 km", "Goal: 30 min"
-    workoutGoalTile->setName(tr("Goal: %1").arg(goalText));
+    QString title = tr("Goal: %1");
+    if (climbed)
+        //: Tile title: the goal of the workout is elevation gain, "Climb: 300 m"
+        title = tr("Climb: %1");
+    workoutGoalTile->setName(title.arg(goalText));
     // the classic look, half a row, a screen reader and the floating metrics show these two: always what is left
     const QVariantMap plain = workoutGoalMap(type, goal, done, m_goalSeconds, unit, QStringLiteral("left"));
     const bool reached = plain.value(QStringLiteral("reached")).toBool();
@@ -10398,12 +10426,12 @@ void homeform::updateWorkoutGoal() {
     const bool sameGoal = goalText == m_goalText;
     if (device && sameGoal && workoutgoal::justReached(m_goalReached, reached, secondsBefore, m_goalSeconds) &&
         settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()) {
-        qDebug() << "workout goal reached" << goalText << m_goalSeconds << m_goalDistance;
+        qDebug() << "workout goal reached" << goalText << m_goalSeconds << done;
         //: Message, also spoken: the goal of the workout, "Goal reached: 20 km"
         onToastRequested(tr("Goal reached: %1").arg(goalText));
     }
     m_goalText = goalText;
-    m_goalReached = reached;
+    m_goalReached = workoutgoal::staysReached(m_goalReached, reached, sameGoal, secondsBefore, m_goalSeconds);
 
     const QVariantMap map = workoutGoalMap(type, goal, done, m_goalSeconds, unit, look);
     if (map == m_workoutGoal)
@@ -10412,41 +10440,110 @@ void homeform::updateWorkoutGoal() {
     emit workoutGoalChanged();
 }
 
+QString homeform::workoutGoalTypeFor(int kind, const QString &type) {
+    // elevation gain is not a goal for a rower and a jump rope: they have no incline to set
+    const bool climbs = kind != ROWING && kind != JUMPROPE;
+    if (type == QLatin1String("time") || type == QLatin1String("calories") || (type == QLatin1String("elevation") && climbs))
+        return type;
+    return QStringLiteral("distance");
+}
+
 QVariantMap homeform::workoutGoalOptions() const {
     QSettings settings;
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    const double conversion = miles ? 0.621371 : 1.0;
     bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    const BLUETOOTH_TYPE kind = device ? device->deviceType() : UNKNOWN;
-    const QVariantList distances = kind == BIKE     ? QVariantList{5, 10, 20, 30}
-                                   : kind == ROWING ? QVariantList{2, 5, 10, 15}
-                                                    : QVariantList{3, 5, 10, 15};
-    const double distanceStep = kind == BIKE ? 5 : kind == ROWING ? 0.5 : 1;
-    return QVariantMap{
-        {QStringLiteral("on"),
-         settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()},
-        {QStringLiteral("type"),
-         settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString()},
-        {QStringLiteral("distance"),
-         roundedDistance(settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance).toDouble() *
-                         conversion)},
-        {QStringLiteral("minutes"),
-         settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt()},
-        {QStringLiteral("unit"), miles ? tr("mi") : tr("km")},
-        {QStringLiteral("distances"), distances},
-        {QStringLiteral("distanceStep"), distanceStep},
-        {QStringLiteral("times"), QVariantList{20, 30, 45, 60}}};
+    // nothing after Stop: the next Start counts from zero
+    QVariantMap done;
+    if (!stopped)
+        done = QVariantMap{{QStringLiteral("distance"), m_goalDistance},
+                           {QStringLiteral("time"), m_goalSeconds},
+                           {QStringLiteral("calories"), m_goalCalories},
+                           {QStringLiteral("elevation"), m_goalElevation}};
+    return workoutGoalOptionsFor(
+        device ? device->deviceType() : m_goalKind, miles,
+        settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool(),
+        settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString(),
+        {{QStringLiteral("distance"), settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance)},
+         {QStringLiteral("time"), settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes)},
+         {QStringLiteral("calories"), settings.value(QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories)},
+         {QStringLiteral("elevation"),
+          settings.value(QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation)}},
+        done);
+}
+
+QString homeform::workoutGoalDone(const QString &type, double done, bool miles) {
+    // rounded down: not more than there is
+    if (type == QLatin1String("time")) {
+        const int minutes = static_cast<int>(done / 60);
+        return minutes > 0 ? tr("%1 min").arg(minutes) : QString();
+    }
+    const double shown = type == QLatin1String("distance")    ? done * (miles ? 0.621371 : 1.0)
+                         : type == QLatin1String("elevation") ? done * (miles ? 3.28084 : 1.0)
+                                                              : done;
+    const double steps = workoutgoal::isWhole(type) ? 1 : 10;
+    const double rounded = std::floor(shown * steps + 1e-6) / steps;
+    return rounded > 0 ? QString::number(rounded) + QLatin1Char(' ') + workoutGoalUnit(type, miles) : QString();
+}
+
+QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored,
+                                            const QVariantMap &done) {
+    const auto goal = [miles, &done](const char *name, const QVariant &amount, double step, const QVariantList &presets,
+                                     double minimum, double maximum) {
+        const QString id = QString::fromLatin1(name);
+        return QVariantMap{{QStringLiteral("type"), id},
+                           {QStringLiteral("amount"), amount},
+                           {QStringLiteral("unit"), workoutGoalUnit(id, miles)},
+                           {QStringLiteral("step"), step},
+                           {QStringLiteral("presets"), presets},
+                           {QStringLiteral("minimum"), minimum},
+                           {QStringLiteral("maximum"), maximum},
+                           {QStringLiteral("whole"), id != QLatin1String("distance")},
+                           {QStringLiteral("done"), workoutGoalDone(id, done.value(id).toDouble(), miles)}};
+    };
+    const bool bike = kind == BIKE;
+    const bool rower = kind == ROWING;
+    QVariantList goals;
+    goals << goal("distance", roundedDistance(stored.value(QStringLiteral("distance")).toDouble() * (miles ? 0.621371 : 1.0)),
+                  bike ? 5 : rower ? 0.5 : 1,
+                  bike    ? QVariantList{5, 10, 20, 30}
+                  : rower ? QVariantList{2, 5, 10, 15}
+                          : QVariantList{3, 5, 10, 15},
+                  workoutgoal::minimumDistance, workoutgoal::maximumDistance);
+    goals << goal("time", stored.value(QStringLiteral("time")).toInt(), 5, QVariantList{20, 30, 45, 60}, workoutgoal::minimumMinutes,
+                  workoutgoal::maximumMinutes);
+    goals << goal("calories", stored.value(QStringLiteral("calories")).toInt(), 50, QVariantList{100, 200, 300, 500},
+                  workoutgoal::minimumWhole, workoutgoal::maximumWhole);
+    if (workoutGoalTypeFor(kind, QStringLiteral("elevation")) == QLatin1String("elevation")) {
+        const QVariantList metres = bike ? QVariantList{100, 300, 500, 1000} : QVariantList{100, 200, 300, 500};
+        const QVariantList feet = bike ? QVariantList{500, 1000, 2000, 3000} : QVariantList{300, 500, 1000, 1500};
+        const int amount = qRound(stored.value(QStringLiteral("elevation")).toDouble() * (miles ? 3.28084 : 1.0));
+        QVariantMap climb = goal("elevation", qMin(amount, workoutgoal::maximumWhole), miles ? 100 : 50, miles ? feet : metres,
+                                 workoutgoal::minimumWhole, workoutgoal::maximumWhole);
+        // a stair climber counts its steps
+        climb.insert(QStringLiteral("needsIncline"), kind != STAIRCLIMBER);
+        goals << climb;
+    }
+    return QVariantMap{{QStringLiteral("on"), on},
+                       {QStringLiteral("type"), workoutGoalTypeFor(kind, type)},
+                       {QStringLiteral("goals"), goals}};
 }
 
 void homeform::setWorkoutGoal(const QString &type, double amount) {
     qDebug() << "setWorkoutGoal" << type << amount;
     QSettings settings;
+    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
+    const int whole = qBound(workoutgoal::minimumWhole, qRound(amount), workoutgoal::maximumWhole);
     if (type == QLatin1String("time")) {
         settings.setValue(QZSettings::workout_goal_minutes,
                           qBound(workoutgoal::minimumMinutes, qRound(amount), workoutgoal::maximumMinutes));
         settings.setValue(QZSettings::workout_goal_type, type);
+    } else if (type == QLatin1String("calories")) {
+        settings.setValue(QZSettings::workout_goal_calories, whole);
+        settings.setValue(QZSettings::workout_goal_type, type);
+    } else if (type == QLatin1String("elevation")) {
+        settings.setValue(QZSettings::workout_goal_elevation, miles ? whole / 3.28084 : whole);
+        settings.setValue(QZSettings::workout_goal_type, type);
     } else {
-        const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
         const double shown = qBound(workoutgoal::minimumDistance, amount, workoutgoal::maximumDistance);
         settings.setValue(QZSettings::workout_goal_distance, miles ? shown / 0.621371 : shown);
         settings.setValue(QZSettings::workout_goal_type, QStringLiteral("distance"));

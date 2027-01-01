@@ -3788,12 +3788,28 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Timp</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calorii</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Diferență de nivel</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Micșorează</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Mărește</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Realizat până acum: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Diferența de nivel se contorizează doar când există înclinare.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5564,6 +5580,10 @@ and restart QZ</source>
         <translation>încă aproximativ %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5571,6 +5591,11 @@ and restart QZ</source>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Obiectiv: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Urcare: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11543,8 +11568,8 @@ Implicit: A = -0.96, B = 1.33</translation>
         <translation>Obiectivul antrenamentului</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Cât a mai rămas din obiectivul antrenamentului, o distanță sau un timp. Alege obiectivul cu „Obiectivul antrenamentului” din meniu sau cu o atingere a plăcii.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Cât a mai rămas din obiectivul antrenamentului: o distanță, un timp, calorii sau diferență de nivel pozitivă. Alege obiectivul cu „Obiectivul antrenamentului” din meniu sau cu o atingere a plăcii.</translation>
     </message>
 </context>
 <context>

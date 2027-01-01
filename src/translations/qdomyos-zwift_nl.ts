@@ -3816,12 +3816,28 @@ Met de volgende vragen stem je QZ af op je apparatuur en doelen.</translation>
         <translation>Tijd</translation>
     </message>
     <message>
+        <source>Calories</source>
+        <translation>Calorieën</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Hoogtemeters</translation>
+    </message>
+    <message>
         <source>Decrease</source>
         <translation>Verlagen</translation>
     </message>
     <message>
         <source>Increase</source>
         <translation>Verhogen</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Tot nu toe: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Hoogtemeters tellen alleen als er een helling is.</translation>
     </message>
     <message>
         <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
@@ -5613,6 +5629,10 @@ en herstart QZ</translation>
         <translation>nog ongeveer %1 min</translation>
     </message>
     <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
@@ -5620,6 +5640,11 @@ en herstart QZ</translation>
         <source>Goal: %1</source>
         <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
         <translation>Doel: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Stijging: %1</translation>
     </message>
     <message>
         <source>%1% done</source>
@@ -11638,8 +11663,8 @@ Standaard: A = -0.96, B = 1.33</translation>
         <translation>Trainingsdoel</translation>
     </message>
     <message>
-        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
-        <translation>Wat er nog rest van het doel van de training, een afstand of een tijd. Kies het doel met ‘Trainingsdoel’ in het menu of met een tik op de tegel.</translation>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Wat er nog rest van het doel van de training: een afstand, een tijd, calorieën of hoogtemeters. Kies het doel met ‘Trainingsdoel’ in het menu of met een tik op de tegel.</translation>
     </message>
 </context>
 <context>
