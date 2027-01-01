@@ -254,16 +254,20 @@ button.small {
     border-color: var(--danger-color);
 }
 
-/* The caption of a target and the button that makes it change gradually */
+/* The caption of a target and the button that makes it change gradually. The height is fixed: a caption that
+   wraps with ", from" grows into the gap above it and does not move the field */
 .field-head {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    height: 24px;
 }
 
 .field-head .field-label {
-    align-self: center;
+    align-self: flex-end;
+    min-height: 24px;
     margin-right: 6px;
+    line-height: 1.2;
 }
 
 button.ramp-toggle {
