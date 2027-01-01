@@ -108,6 +108,8 @@ class peloton : public QObject {
     int workout_retry_count = 0;
     bool peloton_credentials_wrong = false;
     bool needsReauth = false;
+    // a login that is refused again after a refresh does not ask for another one
+    bool refreshTried = false;
     QNetworkAccessManager *mgr = nullptr;
 
     QJsonDocument current_workout;
@@ -141,6 +143,8 @@ class peloton : public QObject {
     QTcpServer *pelotonDesktopRelayServer = nullptr;
     QOAuth2AuthorizationCodeFlow *peloton_connect();
     void peloton_refreshtoken();
+    bool savedTokenIsFresh(const QString &userId);
+    void requestNewToken();
     void refreshtoken_onfinish(QNetworkReply *reply, const QString &userId, const QString &sentRefreshToken);
     void startWithSavedToken();
     void startLogin();
