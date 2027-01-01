@@ -66,7 +66,7 @@ TEST(RowerWorkoutCounters, ReplaysFtmsOnlyDescriptorConfirmations) {
         EXPECT_EQ(expectedWrites, writes);
         EXPECT_EQ(expectedPending, pending);
     };
-    replay(QStringLiteral("XCX-000000"), 4, 0);
+    replay(QStringLiteral("XCX-000055"), 4, 0);
     replay(QStringLiteral("xcx-123"), 4, 0);
     replay(QStringLiteral("XCX"), 12, 2);
     replay(QStringLiteral("OTHER-XCX-"), 12, 2);

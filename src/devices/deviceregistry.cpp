@@ -649,7 +649,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                     !c.upperName.startsWith("TACX SATORI") && c.ftms_bike.contains(QZSettings::default_ftms_bike);
          }},
         {QStringLiteral("xcxbike"), BIKE, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("XCX-"));
+             return c.upperName.startsWith(QStringLiteral("XCX-")) && !c.isConfiguredFtmsRowerDevice;
          }},
         {QStringLiteral("cycleopsphantombike"), BIKE, [](const Context &c) {
              return ((c.upperName.startsWith("INDOORCYCLE")) ||

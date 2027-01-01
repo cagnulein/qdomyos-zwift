@@ -494,3 +494,41 @@ TEST(RacerSRegistryTest, PrefersRacerSBleWhenServiceIsAdvertised) {
         EXPECT_EQ(entry->id, QStringLiteral("kettlerracersbike"));
     }
 }
+
+class XcxRoutingTestSuite : public BluetoothDeviceTestSuite {};
+
+TEST_P(XcxRoutingTestSuite, OnlyExplicitRowerSelectionOverridesBike) {
+    const auto *rower = DeviceTestDataIndex::GetTestData(DeviceIndex::FTMSRower);
+    ASSERT_NE(nullptr, rower);
+    // Kingston capture: only FFF0 advertised despite FTMS being available after connection.
+    struct Case { const char *name; const char *selected; bool rowing; };
+    const Case cases[] = {
+        {"XCX-000055", "XCX-000055", true},
+        {"XCX-000055", "xcx-000055", true},
+        {"XCX-000055", nullptr, false},
+        {"XCX-001048", nullptr, false},
+        {"XCX-001048", "XCX-000055", false},
+    };
+    for (const auto &sample : cases) {
+        const QString name = QString::fromLatin1(sample.name);
+        SCOPED_TRACE(name.toStdString());
+        auto configs = this->getConfigurations(this->testParam, name, true);
+        ASSERT_FALSE(configs.empty());
+        this->testSettings.loadFrom(configs[0]);
+        this->applyCiSafeRuntimeSettings();
+        if (sample.selected)
+            this->testSettings.qsettings.setValue(QZSettings::ftms_rower, QString::fromLatin1(sample.selected));
+        else
+            this->testSettings.qsettings.remove(QZSettings::ftms_rower);
+        QBluetoothDeviceInfo info = *configs[0].DeviceInfo();
+        info.setServiceUuids({QBluetoothUuid(quint16(0xfff0))});
+        const auto *entry = DeviceRegistry::match(info);
+        ASSERT_NE(nullptr, entry);
+        EXPECT_EQ(entry->id, sample.rowing ? QStringLiteral("ftmsrower") : QStringLiteral("xcxbike"));
+        bluetooth bt(this->defaultDiscoveryOptions);
+        this->testDeviceDetection(sample.rowing ? rower : this->testParam, bt, info, true, true,
+                                  QStringLiteral("Unexpected XCX driver: {typeName}"));
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(XcxRouting, XcxRoutingTestSuite, testing::Values(DeviceIndex::XcxBike));
