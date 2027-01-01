@@ -425,6 +425,7 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         uint8_t maxRes = (uint8_t)newValue.at(3);
         if (maxRes >= 8 && maxRes <= 32) {
             max_resistance = maxRes;
+            max_resistance_known = true;
             qDebug() << QStringLiteral("max resistance from bike: ") + QString::number(max_resistance);
         }
     }
@@ -848,6 +849,7 @@ void fitplusbike::btinit() {
         writeCharacteristic(initData1, sizeof(initData2), QStringLiteral("init"), false, false);
 
         max_resistance = 32;
+        max_resistance_known = true;
 
     } else {
 
@@ -1048,6 +1050,7 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             merach_MRK = true;
             if (device.name().startsWith(QStringLiteral("MRK-S29M-"))) {
                 max_resistance = 16;
+                max_resistance_known = true;
                 qDebug() << QStringLiteral("MRK-S29M max resistance set to 16");
             }
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
@@ -1059,6 +1062,7 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");
             max_resistance = 32;
+            max_resistance_known = true;
             H9110_OSAKA = true;
         }
 

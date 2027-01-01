@@ -305,6 +305,8 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.durationZero", QT_TRANSLATE_NOOP("WebTranslations", "The duration must be longer than 0")},
     {"workoutEditor.paceFormat", QT_TRANSLATE_NOOP("WebTranslations", "Enter the pace as mm:ss, at least 1:00")},
     {"workoutEditor.fixField", QT_TRANSLATE_NOOP("WebTranslations", "Interval {number}, {field}: {error}")},
+    //: Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.
+    {"map.needsInternet", QT_TRANSLATE_NOOP("WebTranslations", "The map background needs the internet")},
 };
 } // namespace
 

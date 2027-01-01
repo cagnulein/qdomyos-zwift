@@ -3,9 +3,6 @@ name: Settings fields
 on:
   pull_request:
     paths:
-      - 'src/settings.qml'
-      - 'src/settings-treadmill-inclination-override.qml'
-      - 'src/settings-tts.qml'
       # the field components under test and the Ui* components they are built on
       - 'src/Settings*Field.qml'
       - 'src/Toast*.qml'
@@ -13,9 +10,20 @@ on:
       - 'src/DeviceComboBox.qml'
       - 'src/VirtualDeviceRules.js'
       - 'src/TileLayout.js'
+      - 'src/Machine*'
+      # fillTiles(): which tile is for which machine
+      - 'src/homeform.cpp'
+      - 'src/settings*'
+      - 'src/*Accordion*Element.qml'
+      - 'src/NewPageElement.qml'
+      - 'src/IndicatorOnlySwitch.qml'
+      - 'src/currentsetup.*'
+      - 'src/*.qrc'
       - 'src/Ui*.qml'
       - 'tools/check_settings_fields.py'
+      - 'tools/check_machine_tiles.py'
       - 'tst/qml/**'
+      - 'tst/pages/**'
       - '.github/workflows/settings-fields.yml'
   workflow_dispatch:
 
@@ -29,6 +37,9 @@ jobs:
 
       - name: Check how the settings pages use the fields
         run: python3 tools/check_settings_fields.py
+
+      - name: Check which tiles are for which machine
+        run: python3 tools/check_machine_tiles.py
 
       - name: Install Qt Quick Test
         run: |
@@ -45,3 +56,33 @@ jobs:
         run: |
           runner=$(command -v qmltestrunner || echo /usr/lib/qt5/bin/qmltestrunner)
           "$runner" -input tst/qml
+
+  settings-pages:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends g++ make qt5-qmake qtbase5-dev qtdeclarative5-dev \
+            qtdeclarative5-dev-tools qtquickcontrols2-5-dev qml-module-qttest qml-module-qtqml qml-module-qtquick2 \
+            qml-module-qtquick-controls qml-module-qtquick-controls2 qml-module-qtquick-templates2 \
+            qml-module-qtquick-window2 qml-module-qtquick-layouts qml-module-qtquick-dialogs \
+            qml-module-qtgraphicaleffects qml-module-qt-labs-settings qml-module-qt-labs-platform \
+            qml-module-qt-labs-folderlistmodel
+
+      - name: Build the test of the settings pages
+        run: |
+          mkdir build-pages
+          cd build-pages
+          /usr/lib/qt5/bin/qmake ../tst/pages/pages.pro
+          make -j"$(nproc)"
+
+      - name: Test the settings pages
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: build-pages/pages

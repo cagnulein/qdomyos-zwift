@@ -372,6 +372,10 @@ class BLEPeripheralManagerTreadmillZwift: NSObject, CBPeripheralManagerDelegate 
   
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
         if let request = requests.first, request.characteristic.uuid == wahooRunWriteUUID {
+            for item in requests {
+                let bytes = item.value?.map { String(format: "%02x", $0) }.joined(separator: " ") ?? "nil"
+                SwiftDebug.qtDebug("virtualtreadmill_zwift: Wahoo Run write offset=\(item.offset) length=\(item.value?.count ?? 0) bytes=\(bytes)")
+            }
             // Do not apply a partial batch of physical control writes.
             guard requests.count == 1, request.offset == 0, let data = request.value else {
                 peripheral.respond(to: request, withResult: .invalidAttributeValueLength)

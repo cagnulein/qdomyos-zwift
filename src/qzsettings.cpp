@@ -368,6 +368,7 @@ const QString QZSettings::power_avg_5s = QStringLiteral("power_avg_5s");
 const QString QZSettings::power_avg_3s = QStringLiteral("power_avg_3s");
 const QString QZSettings::instant_power_on_pause = QStringLiteral("instant_power_on_pause");
 const QString QZSettings::toputure_teb1 = QStringLiteral("toputure_teb1");
+const QString QZSettings::toputure_teb5_fitshow = QStringLiteral("toputure_teb5_fitshow");
 const QString QZSettings::speed_offset = QStringLiteral("speed_offset");
 const QString QZSettings::speed_gain = QStringLiteral("speed_gain");
 const QString QZSettings::filter_device = QStringLiteral("filter_device");
@@ -719,6 +720,7 @@ const QString QZSettings::trainprogram_clipboard_workout_enabled =
     QStringLiteral("trainprogram_clipboard_workout_enabled");
 const QString QZSettings::trainprogram_sound_on_segment = QStringLiteral("trainprogram_sound_on_segment");
 const QString QZSettings::domyos_elliptical_inclination = QStringLiteral("domyos_elliptical_inclination");
+const QString QZSettings::domyos_elliptical_direct_levels = QStringLiteral("domyos_elliptical_direct_levels");
 const QString QZSettings::gpx_loop = QStringLiteral("gpx_loop");
 const QString QZSettings::android_notification = QStringLiteral("android_notification");
 const QString QZSettings::kingsmith_encrypt_v4 = QStringLiteral("kingsmith_encrypt_v4");
@@ -828,6 +830,8 @@ const QString QZSettings::fit_file_saved_on_quit = QStringLiteral("fit_file_save
 const QString QZSettings::gem_module_inclination = QStringLiteral("gem_module_inclination");
 const QString QZSettings::treadmill_simulate_inclination_with_speed =
     QStringLiteral("treadmill_simulate_inclination_with_speed");
+const QString QZSettings::virtual_treadmill_uphill_speed =
+    QStringLiteral("virtual_treadmill_uphill_speed");
 const QString QZSettings::garmin_companion = QStringLiteral("garmin_companion");
 const QString QZSettings::iconcept_elliptical = QStringLiteral("iconcept_elliptical");
 const QString QZSettings::gears_gain = QStringLiteral("gears_gain");
@@ -1476,6 +1480,8 @@ const QString QZSettings::floating_height_v2 = QStringLiteral("floating_height_v
 const QString QZSettings::android_live_update_chip_metric_treadmill =
     QStringLiteral("android_live_update_chip_metric_treadmill");
 const QString QZSettings::default_android_live_update_chip_metric_treadmill = QStringLiteral("Odometer");
+const QString QZSettings::settings_machine = QStringLiteral("settings_machine");
+const QString QZSettings::default_settings_machine = QStringLiteral("");
 const QString QZSettings::console_type_hint_dismissed = QStringLiteral("console_type_hint_dismissed");
 const QString QZSettings::default_console_type_hint_dismissed = QStringLiteral("");
 const QString QZSettings::ftms_hint_device = QStringLiteral("ftms_hint_device");
@@ -1494,6 +1500,10 @@ const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
 const QString QZSettings::default_tile_sizes = QLatin1String("");
 const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
 const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
+const QString QZSettings::tile_gears_drawing = QStringLiteral("tile_gears_drawing");
+const QString QZSettings::default_tile_gears_drawing = QStringLiteral("cassette");
+const QString QZSettings::tile_resistance_drawing = QStringLiteral("tile_resistance_drawing");
+const QString QZSettings::default_tile_resistance_drawing = QStringLiteral("steps");
 
 const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
 const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
@@ -1507,6 +1517,16 @@ const QString QZSettings::tile_required_speed_3_enabled = QStringLiteral("tile_r
 const QString QZSettings::tile_required_speed_3_order = QStringLiteral("tile_required_speed_3_order");
 const QString QZSettings::required_speed_3_target_average_kmh = QStringLiteral("required_speed_3_target_average_kmh");
 const QString QZSettings::required_speed_3_target_duration_minutes = QStringLiteral("required_speed_3_target_duration_minutes");
+const QString QZSettings::tile_workout_goal_enabled = QStringLiteral("tile_workout_goal_enabled");
+const QString QZSettings::tile_workout_goal_order = QStringLiteral("tile_workout_goal_order");
+const QString QZSettings::tile_workout_goal_look = QStringLiteral("tile_workout_goal_look");
+const QString QZSettings::default_tile_workout_goal_look = QStringLiteral("left");
+const QString QZSettings::workout_goal_type = QStringLiteral("workout_goal_type");
+const QString QZSettings::default_workout_goal_type = QStringLiteral("distance");
+const QString QZSettings::workout_goal_distance = QStringLiteral("workout_goal_distance");
+const QString QZSettings::workout_goal_minutes = QStringLiteral("workout_goal_minutes");
+const QString QZSettings::workout_goal_calories = QStringLiteral("workout_goal_calories");
+const QString QZSettings::workout_goal_elevation = QStringLiteral("workout_goal_elevation");
 const QString QZSettings::proform_225_csx_PFEVEX74016_0 = QStringLiteral("proform_225_csx_PFEVEX74016_0");
 
 QVariant allSettings[][2] = {
@@ -1789,6 +1809,7 @@ QVariant allSettings[][2] = {
     {QZSettings::power_avg_3s, QZSettings::default_power_avg_3s},
     {QZSettings::instant_power_on_pause, QZSettings::default_instant_power_on_pause},
     {QZSettings::toputure_teb1, QZSettings::default_toputure_teb1},
+    {QZSettings::toputure_teb5_fitshow, QZSettings::default_toputure_teb5_fitshow},
     {QZSettings::speed_offset, QZSettings::default_speed_offset},
     {QZSettings::speed_gain, QZSettings::default_speed_gain},
     {QZSettings::filter_device, QZSettings::default_filter_device},
@@ -2062,6 +2083,7 @@ QVariant allSettings[][2] = {
      QZSettings::default_trainprogram_clipboard_workout_enabled},
     {QZSettings::trainprogram_sound_on_segment, QZSettings::default_trainprogram_sound_on_segment},
     {QZSettings::domyos_elliptical_inclination, QZSettings::default_domyos_elliptical_inclination},
+    {QZSettings::domyos_elliptical_direct_levels, QZSettings::default_domyos_elliptical_direct_levels},
     {QZSettings::gpx_loop, QZSettings::default_gpx_loop},
     {QZSettings::android_notification, QZSettings::default_android_notification},
     {QZSettings::kingsmith_encrypt_v4, QZSettings::default_kingsmith_encrypt_v4},
@@ -2158,6 +2180,8 @@ QVariant allSettings[][2] = {
     {QZSettings::gem_module_inclination, QZSettings::default_gem_module_inclination},
     {QZSettings::treadmill_simulate_inclination_with_speed,
      QZSettings::default_treadmill_simulate_inclination_with_speed},
+    {QZSettings::virtual_treadmill_uphill_speed,
+     QZSettings::default_virtual_treadmill_uphill_speed},
     {QZSettings::garmin_companion, QZSettings::default_garmin_companion},
     {QZSettings::peloton_companion_workout_ocr, QZSettings::default_companion_peloton_workout_ocr},
     {QZSettings::iconcept_elliptical, QZSettings::default_iconcept_elliptical},
@@ -2706,6 +2730,17 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
+    {QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing},
+    {QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled},
+    {QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order},
+    {QZSettings::tile_workout_goal_look, QZSettings::default_tile_workout_goal_look},
+    {QZSettings::workout_goal_type, QZSettings::default_workout_goal_type},
+    {QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance},
+    {QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes},
+    {QZSettings::settings_machine, QZSettings::default_settings_machine},
+    {QZSettings::tile_resistance_drawing, QZSettings::default_tile_resistance_drawing},
+    {QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories},
+    {QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation},
     {QZSettings::proform_225_csx_PFEVEX74016_0, QZSettings::default_proform_225_csx_PFEVEX74016_0},
 };
 

@@ -299,8 +299,8 @@ void treadmill::update_metrics(bool watt_calc, const double watts, const bool fr
     update_ios_live_activity();
 }
 
-uint16_t treadmill::wattsCalc(double weight, double speed, double inclination) {
-    uint16_t watts = 0;
+static double runningWatts(double weight, double speed, double inclination) {
+    double watts = 0;
     if (speed > 0) {
         // calc Watts ref. https://alancouzens.com/blog/Run_Power.html
         double pace = 60 / speed;
@@ -312,6 +312,48 @@ uint16_t treadmill::wattsCalc(double weight, double speed, double inclination) {
         watts = qMax(0.0, hwatts + vwatts);
     }
     return watts;
+}
+
+uint16_t treadmill::wattsCalc(double weight, double speed, double inclination) {
+    return static_cast<uint16_t>(runningWatts(weight, speed, inclination));
+}
+
+double treadmill::uphillSpeedAtEqualPower(double speedKmh, double gradePercent) {
+    if (!(speedKmh > 0) || !(gradePercent > 0) || !std::isfinite(gradePercent))
+        return speedKmh;
+    // The existing model is linear in speed. Weight cancels; keep fractional
+    // watts until after solving P(virtual, grade) = P(calibrated belt, 0).
+    const double extra = runningWatts(1, speedKmh, gradePercent) - runningWatts(1, speedKmh, 0);
+    return std::max(0.0, speedKmh - extra / runningWatts(1, 1, 0));
+}
+
+static bool virtualUphillEnabled() {
+    return QSettings().value(QZSettings::virtual_treadmill_uphill_speed,
+                             QZSettings::default_virtual_treadmill_uphill_speed).toBool();
+}
+
+bool treadmill::consumeVirtualGrade(double gradePercent) {
+    if (!virtualUphillEnabled()) {
+        clearVirtualGrade();
+        return false;
+    }
+    // Consume the route here, before the physical incline/speed controller.
+    // Keep T.Incline visible without queuing a motor target.
+    virtualGradePercent = std::isfinite(gradePercent) ? gradePercent : 0.0;
+    RequestedInclination = virtualGradePercent;
+    virtualGradeAge.start();
+    return true;
+}
+
+double treadmill::virtualSpeedKmh() {
+    const double speed = currentSpeed().value();
+    if (!virtualGradeAge.isValid())
+        return speed;
+    if (speed <= 0 || virtualGradeAge.elapsed() >= 30000 || !virtualUphillEnabled()) {
+        clearVirtualGrade();
+        return speed;
+    }
+    return uphillSpeedAtEqualPower(speed, virtualGradePercent);
 }
 
 // Treadmill energy model.

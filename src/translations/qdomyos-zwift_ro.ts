@@ -26,12 +26,59 @@
         <translation>Dimensiune</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Desen</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Această dimensiune arată doar valoarea. Pentru MED., MAX. sau un grafic, alegeți una mai mare.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Afișează MED. și MAX.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aspect</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Rămas</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Realizat</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Inel</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casetă</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Lanț</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Trepte</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Arc</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Bară</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Alege o casetă sau pinioanele ei, cel mult %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Alege foile, cel mult %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -687,6 +747,16 @@ Activezi serviciile necesare?</translation>
         <translation>Anulează</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>din %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>țintă %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Înapoi la aplicație</translation>
     </message>
@@ -802,6 +872,10 @@ Activezi serviciile necesare?</translation>
         <source>Edit speed goal</source>
         <translation>Editează obiectivul de viteză</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Editează obiectivul</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Activezi serviciile necesare?</translation>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Pornește bicicleta, banda de alergare sau aparatul de vâslit, apoi atinge pictograma Bluetooth de sus pentru a căuta din nou.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Setări pentru: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Toate</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicletă</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Bandă</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Vâslit</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptică</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Ascunde setările pentru alte aparate</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Arată setările pentru alte aparate</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Actualizezi setările QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Serviciul Bluetooth al benzii de alergare Kingsmith nu este disponibil. Se încearcă reconectarea; dacă problema persistă, repornește banda de alergare.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Se caută %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nu a fost găsit. Asigură-te că este pornit și activ.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maxim: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Opțiuni %1</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Actualizezi setările QZ?</translation>
     <message>
         <source>sec</source>
         <translation>sec</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Bicicleta ta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Dinții foii și ai pinionului pe care stă lanțul. Rămâne acolo cât pedalezi. Zwift Ride: foaie 42, Zwift Cog: pinion 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Trepte virtuale</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizat</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Foi</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casetă</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Acest tabel nu a fost creat din foi și o casetă. Rămâne așa cum este până când salvezi aici altele noi.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Treapta %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Rapoarte de transmisie</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Mai ușor</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Mai greu</translation>
     </message>
 </context>
 <context>
@@ -3133,6 +3315,11 @@ Actualizezi setările QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Fundalul hărții are nevoie de internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Menține pulsul (PID) prin</translation>
@@ -3579,6 +3766,69 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Obiectivul antrenamentului</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Obiectiv:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distanță</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Timp</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorii</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Diferență de nivel</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Micșorează</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Mărește</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Realizat până acum: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Diferența de nivel se contorizează doar când există înclinare.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Placa „Obiectiv” arată cât a mai rămas. Obiectivul nu oprește antrenamentul.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvează</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anulează</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Fără obiectiv</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4016,6 +4266,14 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Profiluri de trepte presetate</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avansat</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabelul treaptă cu treaptă, mărimea roții și protocolul</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Alege un profil...</translation>
     </message>
@@ -4061,6 +4319,11 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Speed (%1/h)</source>
         <translation>Viteză (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, înclinare</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4375,6 +4638,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
     <message>
         <source>Pause</source>
         <translation>Pauză</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reia</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5281,6 +5548,73 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cad. țintă (săr./min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>din %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 rămași</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Obiectiv atins</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>rămas</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 din %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>încă aproximativ %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Obiectiv: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Urcare: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% realizat</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Obiectiv atins: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Obiectivul este salvat. Placa lui apare după conectarea aparatului.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Placa „Obiectiv” a fost adăugată pe pagina principală.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5863,6 +6197,10 @@ Dacă alegi Nu, QZ activează Fără protocolul diametrului roții (Setări &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>Versiune compilată %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Obiectivul antrenamentului</translation>
     </message>
 </context>
 <context>
@@ -10305,6 +10643,14 @@ Implicit: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Doar pentru vechiul aparat de vâslit DKN TC174. Setează „Bicicletă FTMS” și „Aparat de vâslit FTMS” la „Dezactivat” și repornește QZ. Suport de diagnosticare doar pentru citire.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Aceeași căutare găsește și senzorii de cadență și de putere aleși (și un senzor de pantof) care nu sunt încă conectați.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Dacă QZ nu găsește senzorul la pornire, atinge dala „Cadență” sau „Număr de pași” de pe pagina principală pentru a căuta din nou. Pentru căutare automată, activează „Caută senzor de puls la pornire” în „Opțiuni puls”.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11216,6 +11562,14 @@ Implicit: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Doar pentru banda de alergare. Afișează viteza necesară pentru a atinge media dorită în durata aleasă. Atinge panoul pentru a schimba obiectivele; acesta nu controlează banda.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Obiectivul antrenamentului</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Cât a mai rămas din obiectivul antrenamentului: o distanță, un timp, calorii sau diferență de nivel pozitivă. Alege obiectivul cu „Obiectivul antrenamentului” din meniu sau cu o atingere a plăcii.</translation>
     </message>
 </context>
 <context>

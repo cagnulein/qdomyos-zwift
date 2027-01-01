@@ -34,6 +34,7 @@ class sportstechrower : public rower {
                     double bikeResistanceGain);
     bool connected() override;
     resistance_t maxResistance() override { return 24; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;    
 
   private:

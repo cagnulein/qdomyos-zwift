@@ -871,6 +871,7 @@
 		0CBC58328B13B864BBEBC59B /* fit_segment_id_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_segment_id_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_segment_id_mesg.hpp"; sourceTree = "<absolute>"; };
 		0DC4D824D91E60B5C0A374FB /* fit_exd_screen_configuration_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_exd_screen_configuration_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_exd_screen_configuration_mesg.hpp"; sourceTree = "<absolute>"; };
 		F55390000000000000000001 /* requiredspeedgoal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = requiredspeedgoal.h; path = "../src/requiredspeedgoal.h"; sourceTree = "<group>"; };
+		F14090000000000000000001 /* workoutgoal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = workoutgoal.h; path = "../src/workoutgoal.h"; sourceTree = "<group>"; };
 		0E54D576FF30E5D766DB7E68 /* homeform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = homeform.h; path = "/Users/cagnulein/qdomyos-zwift/src/homeform.h"; sourceTree = "<absolute>"; };
 		101034AAD8EFB3F400299EC9 /* fit_video_mesg_listener.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_video_mesg_listener.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_video_mesg_listener.hpp"; sourceTree = "<absolute>"; };
 		117D1FC4DDE73408BFF87152 /* fit_gps_metadata_mesg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = fit_gps_metadata_mesg.hpp; path = "/Users/cagnulein/qdomyos-zwift/src/fit-sdk/fit_gps_metadata_mesg.hpp"; sourceTree = "<absolute>"; };
@@ -3162,6 +3163,7 @@
 				5358E0030000000000000003 /* echelonunlock.h */,
 				0E54D576FF30E5D766DB7E68 /* homeform.h */,
 				F55390000000000000000001 /* requiredspeedgoal.h */,
+				F14090000000000000000001 /* workoutgoal.h */,
 				DEBF0D8A499A60123F8BC482 /* keepawakehelper.h */,
 				2F795019957FB7C633DEF96D /* macos */,
 				2E99CE78422C13B5E8F1EB53 /* qfit.h */,

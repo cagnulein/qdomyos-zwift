@@ -17,6 +17,12 @@ ColumnLayout {
     // Modern look: the element as a card of its own (the tile page: one card per tile). Off for
     // the elements nested in the settings sections
     property bool card: false
+    // The kinds of machine it is for, separated by a space (MachineFilter.qml); empty - for any
+    property string machines: ""
+    property var machineFilter: null
+    // Of another machine than the page shows: on the page only with the others brought up
+    readonly property bool otherMachine: machineFilter !== null && !machineFilter.fits(machines)
+    visible: !otherMachine || machineFilter.othersShown
     default property alias accordionContent: contentPlaceholder.data
     spacing: 0
     readonly property bool modernCard: window.ui.modern && card
@@ -106,7 +112,7 @@ ColumnLayout {
             color: modernArea.pressed ? window.ui.surfaceHigh : "transparent"
 
             Accessible.role: Accessible.CheckBox
-            Accessible.name: rootElement.title
+            Accessible.name: modernTitle.text
             Accessible.checkable: true
             Accessible.checked: rootElement.isOpen
             Accessible.onPressAction: rootElement.toggle(!rootElement.isOpen)
@@ -130,7 +136,8 @@ ColumnLayout {
                 anchors.right: modernSwitch.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                text: rootElement.title
+                // A tile of another machine, brought up on the page, says whose it is
+                text: rootElement.title + (rootElement.otherMachine ? " (" + rootElement.machineFilter.namesOf(rootElement.machines) + ")" : "")
                 wrapMode: Text.WordWrap
                 // A tile card: its title stands out, in the accent while the tile is on
                 color: rootElement.modernCard && rootElement.isOpen ? window.ui.accent : window.ui.textMain
@@ -305,11 +312,18 @@ ColumnLayout {
                 width: parent.width
                 height: rootElement.height
                 radius: rootElement.cardRadius
-                strokeWidth: 1
+                strokeWidth: rootElement.otherMachine ? 0 : 1
                 // A tile that is on (shown on the main page) in the toned-down accent: still marked,
                 // not as bright as an open section
                 stroke: rootElement.isOpen ? Qt.rgba(window.ui.accent.r, window.ui.accent.g, window.ui.accent.b, 0.4)
                                            : window.ui.outline
+            }
+            Loader {
+                active: rootElement.otherMachine
+                y: -cardFrame.y
+                width: parent.width
+                height: rootElement.height
+                sourceComponent: UiDashedFrame { radius: rootElement.cardRadius }
             }
         }
     }

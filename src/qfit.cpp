@@ -1531,9 +1531,13 @@ class Listener : public fit::FileIdMesgListener,
     void OnMesg(fit::RecordMesg &record) override {
         if (sessionOpening != nullptr) {
             SessionLine s;
-            s.heart = record.GetHeartRate();
-            s.cadence = record.GetCadence();
-            s.distance = record.GetDistance() / 1000;
+            // A field the file does not have reads as the largest value of its type: 255, 65535
+            s.heart = record.IsHeartRateValid() ? record.GetHeartRate() : 0;
+            s.cadence = record.IsCadenceValid() ? record.GetCadence() : 0;
+            // the distance and the calories are running totals: a gap keeps the last one
+            const bool firstRecord = sessionOpening->isEmpty();
+            s.distance = record.IsDistanceValid() ? record.GetDistance() / 1000
+                                                  : (firstRecord ? 0 : sessionOpening->constLast().distance);
             if (record.IsDistanceValid())
                 s.fitPreviewDistance = record.GetDistance();
             if (record.IsGradeValid())
@@ -1542,16 +1546,23 @@ class Listener : public fit::FileIdMesgListener,
                 s.fitPreviewAltitude = record.GetEnhancedAltitude();
             else if (record.IsAltitudeValid())
                 s.fitPreviewAltitude = record.GetAltitude();
-            s.speed = record.GetSpeed() * 3.6;
-            s.watt = record.GetPower();
-            s.resistance = record.GetResistance();
-            s.calories = record.GetCalories();
+            // Garmin devices write only enhanced_speed
+            s.speed = record.IsSpeedValid() ? record.GetSpeed() * 3.6
+                                            : (record.IsEnhancedSpeedValid() ? record.GetEnhancedSpeed() * 3.6 : 0);
+            s.watt = record.IsPowerValid() ? record.GetPower() : 0;
+            s.resistance = record.IsResistanceValid() ? record.GetResistance() : 0;
+            if (record.IsCaloriesValid()) {
+                s.calories = record.GetCalories();
+                recordsHaveCalories = true;
+            } else {
+                s.calories = firstRecord ? 0 : sessionOpening->constLast().calories;
+            }
             if (record.IsCoreTemperatureValid()) {
                 s.coreTemp = record.GetCoreTemperature();
             }
-            s.instantaneousStrideLengthCM = record.GetStepLength() / 10;
-            s.verticalOscillationMM = record.GetVerticalOscillation();
-            s.groundContactMS = record.GetStanceTime();
+            s.instantaneousStrideLengthCM = record.IsStepLengthValid() ? record.GetStepLength() / 10 : 0;
+            s.verticalOscillationMM = record.IsVerticalOscillationValid() ? record.GetVerticalOscillation() : 0;
+            s.groundContactMS = record.IsStanceTimeValid() ? record.GetStanceTime() : 0;
             // Missing FIT positions must not be interpreted as GPS coordinates.
             // Multiply by a floating-point factor to avoid 32-bit integer overflow.
             if (record.IsAltitudeValid()) {
@@ -1581,9 +1592,13 @@ class Listener : public fit::FileIdMesgListener,
     }
 
     double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN();
+    bool recordsHaveCalories = false;
+    double sessionCalories = 0;
 
     void OnMesg(fit::SessionMesg &mesg) override {
         printf("Session Message:\n");
+        if (mesg.IsTotalCaloriesValid())
+            sessionCalories += mesg.GetTotalCalories();
         if (mesg.IsTotalAscentValid()) {
             if (!std::isfinite(fitPreviewTotalAscent))
                 fitPreviewTotalAscent = 0.0;
@@ -1699,8 +1714,12 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
     mesgBroadcaster.AddListener((fit::SessionMesgListener &)listener);
     mesgBroadcaster.AddListener((fit::MesgListener &)listener);
     decode.Read(&s, &mesgBroadcaster, &mesgBroadcaster, &listener);
-    if (output && !output->isEmpty())
+    if (output && !output->isEmpty()) {
         output->last().fitPreviewTotalAscent = listener.fitPreviewTotalAscent;
+        // Garmin devices write the calories only into the summary of the workout
+        if (!listener.recordsHaveCalories)
+            output->last().calories = listener.sessionCalories;
+    }
 
     file.close();
 }

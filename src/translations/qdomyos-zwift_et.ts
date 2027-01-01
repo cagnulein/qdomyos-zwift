@@ -26,12 +26,59 @@
         <translation>Suurus</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Joonis</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>See suurus näitab ainult väärtust. KESKM., MAKS. või graafiku jaoks vali suurem.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Näita KESKM. ja MAKS.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Välimus</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Jäänud</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Tehtud</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Rõngas</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kett</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Astmed</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Kaar</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Riba</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Valige kassett või selle hammasrattad, kuni %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Valige eesmised hammasrattad, kuni %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +791,16 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
         <translation>Kas soovite, et teile järgmisel korral Bluetoothi või asukohateenuste sisselülitamist meelde tuletataks?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>siht %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Tagasi rakendusse</translation>
     </message>
@@ -802,6 +872,10 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
         <source>Edit speed goal</source>
         <translation>Muuda sihtkiirust</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Muuda eesmärki</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Lülitage sisse velotrenažöör, jooksulint või sõudeergomeeter ja puudutage uuesti otsimiseks ülal Bluetoothi ikooni.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Seaded: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Kõik</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Velo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Jooksulint</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Sõudmine</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellips</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Peida teiste seadmete seaded</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Näita teiste seadmete seadeid</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Kas soovite QZ sätteid värskendada?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmithi jooksulindi Bluetooth-teenus pole saadaval. Proovitakse uuesti ühenduda; kui probleem püsib, taaskäivitage jooksulint.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Otsimine: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 ei leitud. Veenduge, et andur on sisse lülitatud ja ärkvel.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Suurim: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1i valikud</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Teie ratas</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Selle eesmise ja tagumise hammasratta hammaste arv, millel kett on. Sõidu ajal jääb kett sinna. Zwift Ride: eesmine hammasratas 42, Zwift Cog: tagumine hammasratas 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuaalsed käigud</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Oma väärtused</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardne (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Eesmised hammasrattad</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>See tabel ei ole koostatud eesmiste hammasrataste ja kasseti põhjal. See jääb muutmata, kuni salvestate siin uued.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Käik %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Käigusuhted</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Kergem</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Raskem</translation>
     </message>
 </context>
 <context>
@@ -3165,6 +3347,11 @@ Kas soovite QZ sätteid värskendada?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kaardi taust vajab internetti</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kogutõus</translation>
     </message>
@@ -3576,6 +3763,69 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Workout Editor</source>
         <translation>Treeninguredaktor</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treeningu eesmärk</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Eesmärk:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Vahemaa</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Aeg</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorid</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Tõus</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Vähenda</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Suurenda</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Seni tehtud: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Tõusu arvestatakse ainult siis, kui on kalle.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Paan „Eesmärk“ näitab, kui palju on jäänud. Eesmärk ei peata treeningut.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvesta</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Loobu</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Eesmärki pole</translation>
     </message>
 </context>
 <context>
@@ -4016,6 +4266,14 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Eelseadistatud käiguprofiilid</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Täpsemalt</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabel käikude kaupa, ratta suurus ja protokoll</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Valige profiil...</translation>
     </message>
@@ -4061,6 +4319,11 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Speed (%1/h)</source>
         <translation>Kiirus (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, kalle</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4457,6 +4720,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Pause</source>
         <translation>Paus</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Jätka</translation>
     </message>
     <message>
         <source>offset </source>
@@ -5281,6 +5548,73 @@ ja taaskäivitage QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Sihtkad. (hüp/min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>%1-st</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 jäänud</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Eesmärk täidetud</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>jäänud</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>veel umbes %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Eesmärk: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Tõus: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% tehtud</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Eesmärk täidetud: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Eesmärk on salvestatud. Selle paan ilmub, kui seade on ühendatud.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Paan „Eesmärk“ on lisatud avalehele.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5859,6 +6193,10 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
     <message>
         <source>Build %1 UTC</source>
         <translation>Järk %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treeningu eesmärk</translation>
     </message>
 </context>
 <context>
@@ -10297,6 +10635,14 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Sama otsing otsib ka valitud kadentsi- ja võimsusandureid (ka jalaandurit), mis pole veel ühendatud.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Kui QZ ei leia andurit käivitamisel, puudutage uuesti otsimiseks avalehel paani „Kadents“ või „Sammude arv“. Automaatseks otsimiseks lülitage jaotises „Pulsi valikud“ sisse „Otsi käivitamisel pulsiandurit“.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -11208,6 +11554,14 @@ Vaikimisi: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Ainult jooksulindile. Kuvab kiiruse, mis on vajalik keskmise sihtkiiruse saavutamiseks valitud kestuse jooksul. Mõlema eesmärgi muutmiseks puuduta paani; paan ei juhi kunagi jooksulinti.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treeningu eesmärk</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Kui palju on treeningu eesmärgini jäänud: vahemaa, aeg, kalorid või tõus. Vali eesmärk menüüst „Treeningu eesmärk“ või puudutades paani.</translation>
     </message>
 </context>
 <context>

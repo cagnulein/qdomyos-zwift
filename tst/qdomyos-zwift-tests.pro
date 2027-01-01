@@ -52,6 +52,7 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/datelocaletests.cpp \
+        ToolTests/nextsteptiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/sessionhistorytests.cpp \
         ToolTests/windowonscreentests.cpp \
@@ -59,8 +60,12 @@ SOURCES += \
         ToolTests/workoutsnapshottests.cpp \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
+        ToolTests/gearsdrivetests.cpp \
+        ToolTests/resistanceleveltests.cpp \
         ToolTests/currentsetuptests.cpp \
+        ToolTests/pelotonstarttests.cpp \
         ToolTests/requiredspeedgoaltests.cpp \
+        ToolTests/workoutgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -78,6 +83,7 @@ SOURCES += \
         Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
+        Devices/TestEchelonStrideTelemetry.cpp \
         Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestBowflexT216TreadmillParser.cpp \
@@ -114,6 +120,7 @@ SOURCES += \
         Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
+        Devices/TestChosenSensorSearch.cpp \
         Devices/TestDirconSerialNumber.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \
@@ -129,6 +136,8 @@ SOURCES += \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
         Devices/TestLogReplay.cpp \
+        Devices/TestOctaneElliptical.cpp \
+        Devices/TestFirstCrankPacket.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \

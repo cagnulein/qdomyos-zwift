@@ -30,8 +30,8 @@ ColumnLayout {
     // The summary after Stop on a PC (Home.qml). The page sends the workout email once its charts are
     // saved, 10 s after it opened at the latest, 30 s on a PC (sendMailFallback): Qt WebEngine needs up to
     // 12 s for them there. The page a PC had before sent it within a second, so a PC does not wait when
-    // the page is left (closed, or another page opened over it) or a new workout is about to clear the
-    // data: the email goes with the pictures there are
+    // the page is left (closed, or another page opened over it), QZ is closed or a new workout is about to
+    // clear the data: the email goes with the pictures there are
     property bool mailOnLeave: false
     function finishMail() {
         if (!sendMailFallback.running)
@@ -45,6 +45,8 @@ ColumnLayout {
         target: rootItem
         // Without the flag too: the timer would send the email of the new workout, at its beginning
         function onNewWorkoutStarting() { column1.finishMail() }
+        // QZ is closed while the email waits for the charts
+        function onQuitting() { column1.finishMail() }
     }
 
     // Not from the page title: the iOS web view of Qt 5.15 sends titleChanged only when a load ends

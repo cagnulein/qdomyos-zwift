@@ -1,6 +1,5 @@
 package org.cagnulen.qdomyoszwift;
 
-import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -177,43 +176,20 @@ public class WaterRowerBridge {
             }
         }
 
-        if (context instanceof Activity) {
-            Intent intent = ((Activity) context).getIntent();
-            if (intent != null && UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction())) {
-                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                QLog.d(TAG, "getDevicePath: USB attach intent device " + describeDevice(device) +
-                        " permission=" + (device != null && manager.hasPermission(device)));
-                if (isWaterRowerDevice(device)) {
-                    QLog.d(TAG, "getDevicePath: found WaterRower device from USB attach intent at " + device.getDeviceName());
-                    return device.getDeviceName();
-                }
-            } else {
-                QLog.d(TAG, "getDevicePath: no USB attach intent available");
-            }
-        }
-
         QLog.d(TAG, "getDevicePath: WaterRower device not found");
         return "";
     }
 
-    /* Finds the attached WaterRower UsbDevice, or null if none is currently attached. */
-    private static UsbDevice findWaterRowerDevice(Context context, UsbManager manager) {
+    /* Finds the attached WaterRower UsbDevice, or null if none is currently attached. Only from the list of
+       UsbManager: the USB_DEVICE_ATTACHED intent of the activity keeps the device after it is unplugged, and
+       Android asked for the access to a device it can not open. */
+    private static UsbDevice findWaterRowerDevice(UsbManager manager) {
         HashMap<String, UsbDevice> deviceList = manager.getDeviceList();
         Iterator<UsbDevice> deviceIterator = deviceList.values().iterator();
         while (deviceIterator.hasNext()) {
             UsbDevice device = deviceIterator.next();
             if (isWaterRowerDevice(device)) {
                 return device;
-            }
-        }
-
-        if (context instanceof Activity) {
-            Intent intent = ((Activity) context).getIntent();
-            if (intent != null && UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction())) {
-                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                if (isWaterRowerDevice(device)) {
-                    return device;
-                }
             }
         }
 
@@ -231,12 +207,10 @@ public class WaterRowerBridge {
         QLog.d(TAG, "requestUsbPermissionIfNeeded: requesting USB permission for " + describeDevice(device));
 
         final CountDownLatch latch = new CountDownLatch(1);
-        final boolean[] granted = {false};
         String action = "org.cagnulen.qdomyoszwift.WATERROWER_USB_PERMISSION";
         BroadcastReceiver usbReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context ctx, Intent intent) {
-                granted[0] = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
                 latch.countDown();
             }
         };
@@ -255,8 +229,11 @@ public class WaterRowerBridge {
             context.unregisterReceiver(usbReceiver);
         }
 
-        QLog.d(TAG, "requestUsbPermissionIfNeeded: permission granted=" + granted[0]);
-        return granted[0];
+        // Ask the manager: Android can not add EXTRA_PERMISSION_GRANTED to an immutable
+        // PendingIntent, so the broadcast itself always reads as a denial.
+        boolean granted = manager.hasPermission(device);
+        QLog.d(TAG, "requestUsbPermissionIfNeeded: permission granted=" + granted);
+        return granted;
     }
 
     public static String connect(Context context, String devicePath) {
@@ -268,7 +245,7 @@ public class WaterRowerBridge {
 
         try {
             UsbManager manager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
-            UsbDevice device = findWaterRowerDevice(context, manager);
+            UsbDevice device = findWaterRowerDevice(manager);
             if (device == null) {
                 QLog.e(TAG, "connect: WaterRower USB device not found");
                 return "CONNECTION_FAILED: WaterRower USB device not found";

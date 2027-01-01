@@ -12,7 +12,7 @@ The exact Android menu names vary by device and manufacturer. On some devices, t
 
 The QZ Android Notification setting helps keep QZ active while Zwift is in the foreground, but Android's own battery management can still suspend or stop QZ in the background. In a confirmed support case, QZ repeatedly disconnected after roughly 2 to 5 minutes until the user found the additional Android battery setting and changed QZ to unrestricted battery usage. See [issue #5034](https://github.com/cagnulein/qdomyos-zwift/issues/5034).
 
-This workaround is Android-specific. **iOS uses a different background mechanism:** the newer QZ iOS beta supports running QZ with Zwift or MyWhoosh on the **same iPhone or iPad** when **Experimental Settings > iOS Background Keep Alive** is enabled. See the [iOS FAQ](ios.md).
+This workaround is Android-specific. **iOS uses a different background mechanism:** supported QZ iOS builds can run QZ with Zwift or MyWhoosh on the **same iPhone or iPad** when **Experimental Settings > iOS Background Keep Alive** is enabled. See the [iOS FAQ](ios.md).
 
 ## Debug logging is enabled, but QZ has stopped creating new log files. What should I try?
 
@@ -67,6 +67,8 @@ The Play Store app and a test APK may be signed differently, so Android may reje
 
 A Play Store update notification does not establish that the store build includes a fix from a separate test APK. Confirm that the fix is included before returning to the store version, and make a fresh backup before switching again.
 
+**Check the installed version, not just the available update:** If the QZ menu shows only a base version such as `2.22.0`, check Android **Settings > Apps > QZ Fitness > App info** for its full installed version. A Play Store page offering an update can show a different, newer version than the one actually installed. A tester found that the installed app still reported `2.22.0-internal.25` (the Play beta) despite intending to test a GitHub APK; after a clean backup/reinstall from the extracted APK, App info reported `2.22.0`. The app version alone still does not uniquely identify every GitHub build, so also retain the original artifact/run reference when testing a specific fix.
+
 ## My Echelon console running QZ disconnects from the bike about 30 seconds after connecting. Could the virtual Bluetooth device be involved?
 
 If QZ runs **directly on an older Android-based Echelon console** and already connects to/unlocks the bike, check whether its **Virtual Device Bluetooth** feature is enabled unnecessarily.
@@ -109,7 +111,7 @@ If you accidentally installed **`android-debug-fitpro-bike.apk`** on a phone or 
 
 A ProForm 225 CSX user confirmed working power readings after moving from an incorrect FitPro USB package to the correct Bluetooth test build with the above setup. The power correction was experimental, and resistance control was not verified. Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
 
-For a Bluetooth **NordicTrack RW850 rower** connected to an Android phone, likewise use the standard `android-debug.apk` rather than `android-debug-nordictrack-rower.apk`, which is intended for the iFIT console. Under **Settings > Rower Options > Proform/Nordictrack Rower Options**, keep **ProForm Rower IP** empty if connecting by Bluetooth; a nonempty address (such as `localhost`) selects the local/network iFIT rower path instead. Save the change and restart QZ. An RW850 owner confirmed that the rower connected after switching to the standard nightly APK and following these instructions. The Bluetooth bridge to a training app and individual rowing metrics were not yet verified.
+For a Bluetooth **NordicTrack RW850 rower** connected to an Android phone, likewise use the standard `android-debug.apk` rather than `android-debug-nordictrack-rower.apk`, which is intended for the iFIT console. Under **Settings > Rower Options > Proform/Nordictrack Rower Options**, keep **ProForm Rower IP** empty if connecting by Bluetooth; a nonempty address (such as `localhost`) selects the local/network iFIT rower path instead. Save the change and restart QZ. An RW850 owner confirmed that the rower connected after switching to the standard nightly APK and following these instructions. The same owner subsequently confirmed that the Android QZ connection worked with MyWhoosh on a PC. Individual rowing metrics and automatic equipment control were not separately verified.
 
 ## Can I install QZ on an Echelon Android console that cannot use Google Play?
 

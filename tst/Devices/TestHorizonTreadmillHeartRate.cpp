@@ -3,6 +3,7 @@
 #include <QBluetoothUuid>
 #include <QByteArray>
 #include <QDateTime>
+#include <QFile>
 #include <vector>
 
 #include "Tools/testsettings.h"
@@ -119,6 +120,69 @@ class HorizonTreadmillHeartRateTest : public ::testing::Test {
     void expire() { HorizonTreadmillHeartRateTestAccess::ageDeviceHeart(device, 3001); }
     double heart() { return device.currentHeart().value(); }
     void selectBelt(const QString &name) { settings.qsettings.setValue(QZSettings::heart_rate_belt_name, name); }
+
+    // Replay the unmodified packets in recorded order. The oracle is the metrics
+    // logged by QZ for those packets, not a second implementation of the parser.
+    // Time-dependent totals are deliberately not asserted (this driver still
+    // uses QDateTime); Kettler's console distance is independent of elapsed time.
+    void replayTreadmillData(const QString &name, int expectedRows, bool directDistance) {
+        settings.qsettings.setValue(QZSettings::treadmill_direct_distance, directDistance);
+        settings.qsettings.setValue(QZSettings::treadmill_direct_distance_increment, false);
+        settings.qsettings.setValue(QZSettings::horizon_treadmill_suspend_stats_pause, false);
+        settings.qsettings.setValue(QZSettings::miles_unit, false);
+        device.setPaused(false);
+
+        QFile file(QStringLiteral(":/log-replay/") + name);
+        ASSERT_TRUE(file.open(QIODevice::ReadOnly)) << qPrintable(name);
+        ASSERT_EQ(file.readLine().trimmed(), QByteArray("ms,characteristic,packet,speed,inclination,distance"));
+        int rows = 0;
+        qint64 previousMs = -1;
+        while (!file.atEnd()) {
+            const QList<QByteArray> fields = file.readLine().trimmed().split(',');
+            ASSERT_EQ(fields.size(), 6);
+            bool timeOk = false;
+            const qint64 ms = fields.at(0).toLongLong(&timeOk);
+            ASSERT_TRUE(timeOk);
+            ASSERT_GE(ms, previousMs);
+            previousMs = ms;
+            SCOPED_TRACE(::testing::Message() << qPrintable(name) << " row " << rows + 1 << " ms " << ms);
+            ASSERT_EQ(fields.at(1), QByteArray("2acd"));
+            const QByteArray packet = QByteArray::fromHex(fields.at(2));
+            ASSERT_GE(packet.size(), 2);
+            ASSERT_EQ(packet.toHex(), fields.at(2));
+            feed(TreadmillData, packet);
+            bool speedOk = false;
+            const double expectedSpeed = fields.at(3).toDouble(&speedOk);
+            ASSERT_TRUE(speedOk);
+            EXPECT_NEAR(device.currentSpeed().value(), expectedSpeed, 0.0001);
+            if (!fields.at(4).isEmpty()) {
+                bool ok = false;
+                const double expected = fields.at(4).toDouble(&ok);
+                ASSERT_TRUE(ok);
+                EXPECT_NEAR(device.currentInclination().value(), expected, 0.0001);
+            }
+            if (!fields.at(5).isEmpty()) {
+                bool ok = false;
+                const double expected = fields.at(5).toDouble(&ok);
+                ASSERT_TRUE(ok);
+                EXPECT_NEAR(device.odometer(), expected, 0.0001);
+            }
+
+            // Synthetic fault injection between successive genuine notifications:
+            // dropping all bytes or all but the first must leave telemetry intact.
+            const double speed = device.currentSpeed().value();
+            const double incline = device.currentInclination().value();
+            const double distance = device.odometer();
+            for (const QByteArray &truncated : {QByteArray(), packet.left(1)}) {
+                feed(TreadmillData, truncated);
+                EXPECT_DOUBLE_EQ(device.currentSpeed().value(), speed);
+                EXPECT_DOUBLE_EQ(device.currentInclination().value(), incline);
+                EXPECT_DOUBLE_EQ(device.odometer(), distance);
+            }
+            ++rows;
+        }
+        EXPECT_EQ(rows, expectedRows);
+    }
 };
 
 class HorizonTreadmillHeartRateCharacteristicTest : public HorizonTreadmillHeartRateTest,
@@ -396,4 +460,51 @@ TEST_F(HorizonTreadmillHeartRateTest, FtmsPhysicalStopIsOptInAndPauseNeverFinish
     settings.qsettings.setValue(QZSettings::treadmill_ftms_stop_saves_workout, false);
     feed(0x2ADA, packet("0201"));
     EXPECT_EQ(stops, 1);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers) {
+    device.setPaused(false);
+    settings.qsettings.setValue(QZSettings::treadmill_direct_distance, true);
+    // Instant speed, average speed, direct distance, inclination and ramp angle.
+    const QByteArray valid = QByteArray::fromHex("0e0064006400e8030014000000");
+    feed(TreadmillData, valid);
+    const double speed = device.currentSpeed().value();
+    const double distance = device.odometer();
+    const double incline = device.currentInclination().value();
+    EXPECT_DOUBLE_EQ(speed, 1.0);
+    EXPECT_DOUBLE_EQ(incline, 2.0);
+    const QByteArray different = QByteArray::fromHex("0e00c800c800d0070028000000");
+    // All prefixes that truncate a field the driver actually reads.
+    for (int length = 0; length < 11; ++length) {
+        feed(TreadmillData, different.left(length));
+        EXPECT_DOUBLE_EQ(device.currentSpeed().value(), speed) << length;
+        EXPECT_DOUBLE_EQ(device.odometer(), distance) << length;
+        EXPECT_DOUBLE_EQ(device.currentInclination().value(), incline) << length;
+    }
+    feed(TreadmillData, different);
+    EXPECT_DOUBLE_EQ(device.currentSpeed().value(), 2.0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().value(), 4.0);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, TwoByteMoreDataFrameStillAcceptedAfterShortPacket) {
+    feed(TreadmillData, QByteArray());
+    feed(TreadmillData, QByteArray::fromHex("01"));
+    feed(TreadmillData, noHeartPacket(TreadmillData));
+    feed(TreadmillData, heartPacket(TreadmillData, 141));
+    EXPECT_DOUBLE_EQ(heart(), 141);
+}
+
+// Real FTMS notifications from three independent support captures (Dec 26, 28, 30).
+// The 7.4AT log suspended metrics during pause; replay only notifications with
+// a logged speed so that every row actually reaches the 0x2ACD parser.
+TEST_F(HorizonTreadmillHeartRateTest, ReplayHorizon74ATFtmsCapture) {
+    replayTreadmillData(QStringLiteral("horizon-74at-ftms.csv"), 50, false);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, ReplayKettlerAlphaRun600FtmsCapture) {
+    replayTreadmillData(QStringLiteral("kettler-alpha-run-600-ftms.csv"), 82, true);
+}
+
+TEST_F(HorizonTreadmillHeartRateTest, ReplayBhIBoxsterPlusFtmsCapture) {
+    replayTreadmillData(QStringLiteral("bh-iboxster-plus-ftms.csv"), 76, false);
 }

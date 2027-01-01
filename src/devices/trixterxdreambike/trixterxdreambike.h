@@ -313,6 +313,12 @@ class trixterxdreambike : public bike
     double minGears() override { return 1.0; }
 
     /**
+     * @brief usesGearTable The speed comes from the gear table, unless the Zwift ratios replace it
+     * or a gears offset makes the shown gear another one.
+     */
+    bool usesGearTable() const override;
+
+    /**
      * @brief Attempt to connect to the specified port.
      * @param portName The name of the serial port to connect to.
      */
@@ -338,6 +344,7 @@ class trixterxdreambike : public bike
      * @brief The maximum resistance supported.
      */
     resistance_t maxResistance() override { return trixterxdreamclient::MaxResistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
 
     /**
      * @brief Map Peloton 0 to 100% resistance to the bike's range.
