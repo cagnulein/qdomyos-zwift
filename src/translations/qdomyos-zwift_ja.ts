@@ -3832,6 +3832,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>増やす</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>ここまでの実績：%1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>獲得標高は傾斜があるときだけ加算されます。</translation>
     </message>

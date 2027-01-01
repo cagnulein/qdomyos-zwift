@@ -3804,6 +3804,10 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
         <translation>Tăng</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Đã đạt được: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Độ cao tích lũy chỉ được tính khi có độ dốc.</translation>
     </message>

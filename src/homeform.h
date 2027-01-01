@@ -1129,10 +1129,13 @@ class homeform : public QObject {
     static QVariantMap workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
                                       const QString &look);
     // For WorkoutGoalPopup.qml: on, type - "distance", "time", "calories" or "elevation", goals - those of this machine, of
-    // each its type, amount and unit as shown, step of - and +, presets, minimum, maximum, whole - no decimals, needsIncline
+    // each its type, amount and unit as shown, step of - and +, presets, minimum, maximum, whole - no decimals, needsIncline,
+    // done - what the workout has of it by now, "1.2 km", empty for nothing
     Q_INVOKABLE QVariantMap workoutGoalOptions() const;
-    // kind: BLUETOOTH_TYPE. stored: the amount of each type as in the settings, km and metres
-    static QVariantMap workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored);
+    // kind: BLUETOOTH_TYPE. stored: the amount of each type as in the settings, km and metres. done: seconds, km, kcal and metres
+    static QVariantMap workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored,
+                                             const QVariantMap &done = QVariantMap());
+    static QString workoutGoalDone(const QString &type, double done, bool miles);
     // the stored type, or "distance" when it is not for this kind of machine
     static QString workoutGoalTypeFor(int kind, const QString &type);
     // not for a time: the window has its own "min"

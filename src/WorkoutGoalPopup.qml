@@ -148,6 +148,15 @@ UiPopup {
                     current: goalPopup.valid ? goalPopup.amount : -1
                     onChosen: (value) => amountField.text = String(value)
                 }
+                // the goal counts from the start of the workout, not from now
+                Label {
+                    width: parent.width
+                    visible: !!goalPopup.goal.done
+                    text: qsTr("Done so far: %1").arg(goalPopup.goal.done || "")
+                    font.pixelSize: goalPopup.modern ? window.ui.fontLabelLarge : window.fontPx(14)
+                    color: window.ui.ink(Material.foreground)
+                    wrapMode: Text.WordWrap
+                }
                 Label {
                     width: parent.width
                     text: (goalPopup.goal.needsIncline === true ? qsTr("Elevation is counted only while there is an incline.") + " " : "")

@@ -3788,6 +3788,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Aumentar</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Feito até agora: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>A elevação só é contada quando há inclinação.</translation>
     </message>

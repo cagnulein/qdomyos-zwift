@@ -3816,6 +3816,10 @@ Med följande frågor anpassas QZ efter din utrustning och dina mål.</translati
         <translation>Öka</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Hittills: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Höjdmeter räknas bara när det finns en lutning.</translation>
     </message>

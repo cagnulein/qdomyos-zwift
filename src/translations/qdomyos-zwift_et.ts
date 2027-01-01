@@ -3804,6 +3804,10 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
         <translation>Suurenda</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Seni tehtud: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Tõusu arvestatakse ainult siis, kui on kalle.</translation>
     </message>

@@ -3832,6 +3832,10 @@ Odpowiedzi na poniższe pytania pozwolą dostosować QZ do Twojego sprzętu i ce
         <translation>Zwiększ</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Dotychczas: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Przewyższenie jest liczone tylko przy nachyleniu.</translation>
     </message>

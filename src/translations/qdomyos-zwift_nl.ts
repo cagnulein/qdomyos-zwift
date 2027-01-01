@@ -3832,6 +3832,10 @@ Met de volgende vragen stem je QZ af op je apparatuur en doelen.</translation>
         <translation>Verhogen</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Tot nu toe: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Hoogtemeters tellen alleen als er een helling is.</translation>
     </message>

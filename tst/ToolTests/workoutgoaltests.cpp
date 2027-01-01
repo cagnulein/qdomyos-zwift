@@ -205,6 +205,23 @@ TEST(WorkoutGoal, NoElevationWithoutAnIncline) {
     EXPECT_EQ("distance", text(offered(JUMPROPE, "elevation"), "instead"));
 }
 
+TEST(WorkoutGoal, TheWindowSaysWhatIsDoneAlready) {
+    const auto done = [](const char *type, double amount, bool miles = false) {
+        return std::string(homeform::workoutGoalDone(QString::fromLatin1(type), amount, miles).toUtf8().constData());
+    };
+    EXPECT_EQ("1.2 km", done("distance", 1.29));
+    EXPECT_EQ("2 km", done("distance", 2.04));
+    EXPECT_EQ("1.2 mi", done("distance", 2, true));
+    EXPECT_EQ("7 min", done("time", 479));
+    EXPECT_EQ("80 kcal", done("calories", 80.9));
+    EXPECT_EQ("32 ft", done("elevation", 10, true));
+    // nothing yet: no line
+    EXPECT_EQ("", done("distance", 0.09));
+    EXPECT_EQ("", done("time", 59));
+    EXPECT_EQ("", done("elevation", 0));
+    EXPECT_EQ("", text(offered(BIKE, "distance"), "done"));
+}
+
 TEST(WorkoutGoal, TheTileTakesTheWholeWidthUntilItIsSet) {
     const QString name = QStringLiteral("workout_goal");
     EXPECT_EQ(QSizeF(2, 1), homeform::tileCells(QString(), name));

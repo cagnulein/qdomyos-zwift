@@ -3832,6 +3832,10 @@ Následující otázky přizpůsobí QZ vašemu trenažéru a cílům.</translat
         <translation>Zvýšit</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Zatím splněno: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Převýšení se počítá, jen když je nastaven sklon.</translation>
     </message>

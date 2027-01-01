@@ -3832,6 +3832,10 @@ Las siguientes preguntas personalizarán QZ para tu equipo y tus objetivos.</tra
         <translation>Aumentar</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Hecho hasta ahora: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>La elevación solo se cuenta mientras hay inclinación.</translation>
     </message>

@@ -3804,6 +3804,10 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Tambah</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Sudah dicapai: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Tanjakan hanya dihitung saat ada kemiringan.</translation>
     </message>

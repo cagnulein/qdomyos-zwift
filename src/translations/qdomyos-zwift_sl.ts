@@ -3804,6 +3804,10 @@ Naslednja vprašanja bodo QZ prilagodila vaši opremi in ciljem.</translation>
         <translation>Povečaj</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Doslej opravljeno: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Vzpon se šteje samo, ko je nastavljen naklon.</translation>
     </message>

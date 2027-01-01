@@ -3832,6 +3832,10 @@ Le seguenti domande personalizzeranno QZ per la tua attrezzatura e i tuoi obiett
         <translation>Aumenta</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Fatto finora: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Il dislivello si conta solo quando c’è un’inclinazione.</translation>
     </message>

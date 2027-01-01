@@ -3804,6 +3804,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Palielināt</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Līdz šim paveikts: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Kāpums tiek skaitīts tikai tad, kad ir slīpums.</translation>
     </message>

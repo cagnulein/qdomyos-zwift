@@ -3788,6 +3788,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>बढ़ाएँ</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>अब तक पूरा: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>चढ़ाई तभी गिनी जाती है जब ढलान हो।</translation>
     </message>

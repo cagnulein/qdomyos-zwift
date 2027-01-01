@@ -3816,6 +3816,10 @@ De neste spørsmålene tilpasser QZ til utstyret og målene dine.</translation>
         <translation>Øk</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Gjort så langt: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Høydemeter telles bare når det er stigning.</translation>
     </message>

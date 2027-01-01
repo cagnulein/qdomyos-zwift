@@ -3804,6 +3804,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>เพิ่ม</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>ทำไปแล้ว: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>ความสูงสะสมจะนับ​เฉพาะเมื่อมี​ความชัน</translation>
     </message>

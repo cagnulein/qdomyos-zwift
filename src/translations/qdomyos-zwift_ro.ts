@@ -3804,6 +3804,10 @@ Următoarele întrebări vor adapta QZ la echipamentul și obiectivele tale.</tr
         <translation>Mărește</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Realizat până acum: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Diferența de nivel se contorizează doar când există înclinare.</translation>
     </message>

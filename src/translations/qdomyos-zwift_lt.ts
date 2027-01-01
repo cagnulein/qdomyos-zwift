@@ -3804,6 +3804,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
         <translation>Padidinti</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Jau atlikta: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Pakilimas skaičiuojamas tik tada, kai yra nuolydis.</translation>
     </message>

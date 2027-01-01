@@ -3832,6 +3832,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Збільшити</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Уже виконано: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Набір висоти рахується лише за наявності нахилу.</translation>
     </message>

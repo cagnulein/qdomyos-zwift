@@ -3832,6 +3832,10 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
         <translation>Artır</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Şimdiye kadar: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Tırmanış yalnızca eğim varken sayılır.</translation>
     </message>

@@ -3804,6 +3804,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Αύξηση</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Μέχρι τώρα: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Η άνοδος μετριέται μόνο όταν υπάρχει κλίση.</translation>
     </message>

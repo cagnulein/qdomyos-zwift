@@ -3804,6 +3804,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Увеличи</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Изпълнено досега: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Изкачването се отчита само когато има наклон.</translation>
     </message>

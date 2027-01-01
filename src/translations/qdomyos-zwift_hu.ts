@@ -3816,6 +3816,10 @@ A következő kérdésekkel a QZ-t az edzőgépéhez és a céljaihoz szabhatja.
         <translation>Növelés</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Eddig teljesítve: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>A szintemelkedés csak emelkedő mellett számolódik.</translation>
     </message>

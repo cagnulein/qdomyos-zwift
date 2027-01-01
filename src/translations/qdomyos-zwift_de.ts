@@ -3832,6 +3832,10 @@ Die folgenden Fragen passen QZ an Ihre Ausrüstung und Ziele an.</translation>
         <translation>Erhöhen</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Bisher erreicht: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Höhenmeter werden nur bei einer Neigung gezählt.</translation>
     </message>

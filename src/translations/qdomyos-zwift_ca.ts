@@ -3804,6 +3804,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Augmenta</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Fet fins ara: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>El desnivell només es compta mentre hi ha inclinació.</translation>
     </message>

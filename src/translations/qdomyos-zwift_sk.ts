@@ -3804,6 +3804,10 @@ Nasledujúce otázky prispôsobia QZ vášmu zariadeniu a cieľom.</translation>
         <translation>Zvýšiť</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Zatiaľ splnené: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Stúpanie sa počíta, len keď je nastavený sklon.</translation>
     </message>

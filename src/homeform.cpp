@@ -10461,11 +10461,30 @@ QVariantMap homeform::workoutGoalOptions() const {
          {QStringLiteral("time"), settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes)},
          {QStringLiteral("calories"), settings.value(QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories)},
          {QStringLiteral("elevation"),
-          settings.value(QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation)}});
+          settings.value(QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation)}},
+        {{QStringLiteral("distance"), m_goalDistance},
+         {QStringLiteral("time"), m_goalSeconds},
+         {QStringLiteral("calories"), m_goalCalories},
+         {QStringLiteral("elevation"), m_goalElevation}});
 }
 
-QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored) {
-    const auto goal = [miles](const char *name, const QVariant &amount, double step, const QVariantList &presets, double minimum,
+QString homeform::workoutGoalDone(const QString &type, double done, bool miles) {
+    // rounded down: not more than there is
+    if (type == QLatin1String("time")) {
+        const int minutes = static_cast<int>(done / 60);
+        return minutes > 0 ? tr("%1 min").arg(minutes) : QString();
+    }
+    const double shown = type == QLatin1String("distance")    ? done * (miles ? 0.621371 : 1.0)
+                         : type == QLatin1String("elevation") ? done * (miles ? 3.28084 : 1.0)
+                                                              : done;
+    const double steps = workoutgoal::isWhole(type) ? 1 : 10;
+    const double rounded = std::floor(shown * steps + 1e-6) / steps;
+    return rounded > 0 ? QString::number(rounded) + QLatin1Char(' ') + workoutGoalUnit(type, miles) : QString();
+}
+
+QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored,
+                                            const QVariantMap &done) {
+    const auto goal = [miles, &done](const char *name, const QVariant &amount, double step, const QVariantList &presets, double minimum,
                               double maximum) {
         const QString id = QString::fromLatin1(name);
         return QVariantMap{{QStringLiteral("type"), id},
@@ -10475,7 +10494,8 @@ QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const
                            {QStringLiteral("presets"), presets},
                            {QStringLiteral("minimum"), minimum},
                            {QStringLiteral("maximum"), maximum},
-                           {QStringLiteral("whole"), id != QLatin1String("distance")}};
+                           {QStringLiteral("whole"), id != QLatin1String("distance")},
+                           {QStringLiteral("done"), workoutGoalDone(id, done.value(id).toDouble(), miles)}};
     };
     const bool bike = kind == BIKE;
     const bool rower = kind == ROWING;

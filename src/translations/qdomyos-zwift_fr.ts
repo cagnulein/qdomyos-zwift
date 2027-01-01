@@ -3832,6 +3832,10 @@ Les questions suivantes personnaliseront QZ pour votre équipement et vos object
         <translation>Augmenter</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Déjà fait : %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Le dénivelé n’est compté que lorsqu’il y a une pente.</translation>
     </message>

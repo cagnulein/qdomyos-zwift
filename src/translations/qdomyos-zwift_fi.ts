@@ -3804,6 +3804,10 @@ Seuraavien kysymysten avulla QZ mukautetaan laitteeseesi ja tavoitteisiisi.</tra
         <translation>Suurenna</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>Tehty tähän mennessä: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>Nousumetrit lasketaan vain, kun kaltevuutta on.</translation>
     </message>

@@ -3788,6 +3788,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>زيادة</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>المنجز حتى الآن: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>لا يُحتسب الارتفاع إلا عند وجود ميل.</translation>
     </message>

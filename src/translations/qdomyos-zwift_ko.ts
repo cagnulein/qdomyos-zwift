@@ -3832,6 +3832,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>증가</translation>
     </message>
     <message>
+        <source>Done so far: %1</source>
+        <translation>현재까지: %1</translation>
+    </message>
+    <message>
         <source>Elevation is counted only while there is an incline.</source>
         <translation>상승 고도는 경사가 있을 때만 계산됩니다.</translation>
     </message>
