@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <QFile>
+#include <QtMath>
 #include <QHostAddress>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -18,6 +20,9 @@
 
 class ProformWifiResistanceTestAccess {
   public:
+    static proformwifibike::ConsoleGear reportedGear(proformwifibike &device) {
+        return {device.consoleFrontGear, device.consoleRearGear};
+    }
     static void stopTimer(proformwifibike &device) { device.refresh->stop(); }
     static void tick(proformwifibike &device) {
         // Allow consecutive writes deterministically without changing production retry timing.
@@ -291,3 +296,154 @@ TEST_F(ProformWifiResistanceTest, PendingGradeWaitsForNativeConsoleTelemetry) {
     nativeConsole();
     expectGear(3, 9);
 }
+
+// Real historical WebSocket telemetry and incoming grade requests, in original order:
+// #2738, debug-Thu_Nov_7_22_08_46_2024.log (TDF 5.0 EBPF01915, 2x12)
+// #5105, debug-Thu_Sep_17_19_32_17_2026.log (TDF4 EBPF01912V1, 3x10).
+// Fixtures retain only protocol-relevant fields and relative milliseconds. Replay is immediate, not wall-clock.
+// Since the logs predate resistance-only mode, acknowledgement of a newly commanded ratio must be simulated;
+// the reported incline, original physical shifter key events and all recorded grade requests remain real.
+namespace {
+struct ProformReplayCase {
+    const char *name;
+    const char *fixture;
+    bool resistanceOnly;
+    bool consoleGears;
+    int grades;
+};
+
+class ProformWifiHistoricalReplayTest : public ProformWifiResistanceTest,
+                                        public ::testing::WithParamInterface<ProformReplayCase> {
+  protected:
+    int reportedIndex() {
+        const auto actual = Access::reportedGear(*device);
+        return proformwifibike::closestLadderIndex(ladder, front, rear, actual.front, actual.rear);
+    }
+
+    void expectNativeTarget(int targetIndex) {
+        const auto target = ladder.at(targetIndex - 1);
+        // A maximum of two commands is needed (one front, one rear). Acknowledge each separately.
+        for (int step = 0; step < 3; ++step) {
+            const int count = writes.size();
+            tick();
+            auto hasGearWrite = [&]() {
+                for (int i = count; i < writes.size(); ++i)
+                    if (writes.at(i).contains(QStringLiteral("Front Gear")) ||
+                        writes.at(i).contains(QStringLiteral("Rear Gear")))
+                        return true;
+                return false;
+            };
+            if (reportedIndex() != targetIndex)
+                ASSERT_TRUE(waitFor(hasGearWrite)) << "Missing native gear command";
+            else
+                drain();
+            bool acknowledged = false;
+            const int end = writes.size();
+            for (int i = count; i < end; ++i) {
+                const auto write = writes.at(i);
+                EXPECT_FALSE(write.contains(QStringLiteral("Incline")));
+                if (write.contains(QStringLiteral("Front Gear"))) {
+                    EXPECT_FALSE(acknowledged) << "Front and rear must not be sent together";
+                    EXPECT_EQ(write.value(QStringLiteral("Front Gear")).toString().toInt(), target.front);
+                    acknowledged = true;
+                    Access::feed(*device, {{QStringLiteral("Front Gear"), write.value(QStringLiteral("Front Gear"))}});
+                }
+                if (write.contains(QStringLiteral("Rear Gear"))) {
+                    EXPECT_FALSE(acknowledged) << "Front and rear must not be sent together";
+                    EXPECT_EQ(write.value(QStringLiteral("Rear Gear")).toString().toInt(), target.rear);
+                    acknowledged = true;
+                    Access::feed(*device, {{QStringLiteral("Rear Gear"), write.value(QStringLiteral("Rear Gear"))}});
+                }
+            }
+            if (!acknowledged)
+                break;
+        }
+        EXPECT_EQ(reportedIndex(), targetIndex);
+    }
+
+    void replay() {
+        const auto c = GetParam();
+        settings.qsettings.setValue(QZSettings::force_resistance_instead_inclination, c.resistanceOnly);
+        settings.qsettings.setValue(QZSettings::proform_use_console_gears, c.consoleGears);
+        settings.qsettings.setValue(QZSettings::gears_from_bike, true);
+        QFile file(QStringLiteral(":/log-replay/") + QString::fromLatin1(c.fixture));
+        ASSERT_TRUE(file.open(QIODevice::ReadOnly));
+        bool seenGrade = false;
+        int gradeCount = 0;
+        double lastGrade = 0;
+        int line = 0;
+        while (!file.atEnd()) {
+            ++line;
+            SCOPED_TRACE(::testing::Message() << c.name << " historical event " << line);
+            QJsonParseError error;
+            const auto row = QJsonDocument::fromJson(file.readLine(), &error).object();
+            ASSERT_EQ(error.error, QJsonParseError::NoError);
+            if (row.contains(QStringLiteral("values"))) {
+                const auto values = row.value(QStringLiteral("values")).toObject();
+                if (values.contains(QStringLiteral("Front Gearing"))) {
+                    front = proformwifibike::parseGearing(values.value(QStringLiteral("Front Gearing")).toString());
+                    rear = proformwifibike::parseGearing(values.value(QStringLiteral("Rear Gearing")).toString());
+                    ladder = proformwifibike::buildGearLadder(front, rear);
+                    ASSERT_GT(ladder.size(), 1);
+                }
+                Access::feed(*device, values);
+                if (seenGrade && c.resistanceOnly)
+                    EXPECT_DOUBLE_EQ(device->currentInclination().value(), lastGrade);
+                // The old immediate-shifter path can write on a key release; drain before the next grade.
+                if (values.contains(QStringLiteral("key")))
+                    drain();
+                continue;
+            }
+
+            ASSERT_TRUE(row.contains(QStringLiteral("grade")));
+            const double grade = row.value(QStringLiteral("grade")).toDouble();
+            const double percentage = row.value(QStringLiteral("percentage")).toDouble();
+            const double baseGear = device->gears();
+            const double gearModifier = device->gearsModifier();
+            device->changeInclination(grade, percentage);
+            if (c.resistanceOnly) {
+                // Both configurations of the #5555 setting must use the recorded console's own ladder.
+                EXPECT_EQ(device->maxGears(), double(ladder.size()));
+                const int target = qBound(1, qRound(qMax(1.0, baseGear) + qRound(grade) + 2), int(ladder.size()));
+                expectNativeTarget(target);
+                EXPECT_DOUBLE_EQ(device->gears(), baseGear); // new synthetic acknowledgements are not user shifts
+                EXPECT_DOUBLE_EQ(device->currentInclination().value(), grade);
+            } else {
+                // Legacy grade writing: #5555 enabled sends just grade, disabled adds the QZ gear modifier.
+                const double expected = qMin(20.0, qRound((grade + (c.consoleGears ? 0.0 : gearModifier)) / 0.5) * 0.5);
+                const int count = writes.size();
+                tick();
+                ASSERT_TRUE(waitFor([&]() {
+                    for (int i = count; i < writes.size(); ++i)
+                        if (writes.at(i).value(QStringLiteral("Incline")).toString() == QString::number(expected))
+                            return true;
+                    return false;
+                })) << "Missing legacy inclination command";
+            }
+            lastGrade = grade;
+            seenGrade = true;
+            ++gradeCount;
+        }
+        EXPECT_EQ(gradeCount, c.grades);
+        if (c.resistanceOnly)
+            expectNoIncline(); // includes the real console shifter events, not just slope requests
+    }
+};
+} // namespace
+
+TEST_P(ProformWifiHistoricalReplayTest, RecordedTelemetryAndGradeCommands) {
+    replay();
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    HistoricalTdfLogs, ProformWifiHistoricalReplayTest,
+    ::testing::Values(
+        ProformReplayCase{"Tdf5_BothOff", "proform-tdf5-2738.jsonl", false, false, 49},
+        ProformReplayCase{"Tdf5_ConsoleOnly", "proform-tdf5-2738.jsonl", false, true, 49},
+        ProformReplayCase{"Tdf5_ResistanceOnly", "proform-tdf5-2738.jsonl", true, false, 49},
+        ProformReplayCase{"Tdf5_BothOn", "proform-tdf5-2738.jsonl", true, true, 49},
+        ProformReplayCase{"Tdf4_BothOff", "proform-tdf4-5105.jsonl", false, false, 161},
+        ProformReplayCase{"Tdf4_ConsoleOnly", "proform-tdf4-5105.jsonl", false, true, 161},
+        ProformReplayCase{"Tdf4_ResistanceOnly", "proform-tdf4-5105.jsonl", true, false, 161},
+        ProformReplayCase{"Tdf4_BothOn", "proform-tdf4-5105.jsonl", true, true, 161}),
+    [](const ::testing::TestParamInfo<ProformReplayCase> &info) { return info.param.name; });
