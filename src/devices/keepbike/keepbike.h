@@ -56,6 +56,7 @@ class keepbike : public bike {
     keepbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     bool connected() override;
 
   private:

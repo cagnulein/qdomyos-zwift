@@ -3,7 +3,7 @@ import QtQuick.Controls 2.5
 
 // Modern look, edit mode of the home page: the size and the chart of a tile at the bottom of the page, over the tiles.
 // The chart options are the ones of the tile settings (TileChartRows); a tap stores and shows them at once
-// (homeform::setTileCells, setTileAveragesShown, setGearsDrawing, setTileChart), there is no OK. The page is not dimmed and stays usable:
+// (homeform::setTileCells, setTileAveragesShown, setGearsDrawing, setResistanceDrawing, setTileChart), there is no OK. The page is not dimmed and stays usable:
 // the tile changes in sight, a tap on another tile brings its options here
 Item {
     id: panel
@@ -34,6 +34,9 @@ Item {
     // Two cells across, one down: the Gears tile has two drawings. Not with a table without teeth (wheelCircumference::gearsDrive)
     readonly property bool hasDrawings: tile !== null && tile.identificator === "gears" && twoCells && tileColumns === 2 && tileRows === 1
                                         && tile.drive.rings !== undefined
+    // The Resistance tile has three, also two cells high. Not when the limit of the machine is not known, and not under a chart
+    readonly property bool hasLevels: tile !== null && tile.identificator === "resistance" && twoCells && tileColumns === 2
+                                      && style === "off" && tile.level.limit !== undefined
     signal closeRequested()
     signal sizeChosen(int columns, real rows)
 
@@ -41,7 +44,7 @@ Item {
     readonly property Item heading: titleText
 
     readonly property string sizeCaption: qsTr("Size")
-    //: The picture of the gears on the Gears tile: "Cassette" (the sprockets from behind) or "Chain" (side view)
+    //: The picture on the Gears tile: "Cassette" (the sprockets from behind) or "Chain" (side view); on the Resistance tile: "Steps", "Arc" or "Bar"
     readonly property string drawingCaption: qsTr("Drawing")
     readonly property string styleCaption: qsTranslate("settings-tiles", "Chart style:")
     readonly property string minutesCaption: qsTranslate("settings-tiles", "Minutes shown (all chart tiles):")
@@ -232,7 +235,7 @@ Item {
                     Accessible.onPressAction: { toggle(); clicked() }
                 }
                 Text {
-                    visible: panel.hasDrawings
+                    visible: panel.hasDrawings || panel.hasLevels
                     width: parent.width
                     topPadding: 12
                     text: panel.drawingCaption
@@ -247,13 +250,51 @@ Item {
                     spacing: 8
                     Repeater {
                         model: [{ drawing: "cassette", text: qsTr("Cassette") }, { drawing: "chain", text: qsTr("Chain") }]
-                        GearsDrawingCard {
+                        TileDrawingCard {
+                            id: gearsCard
                             width: (sizes.width - 8) / 2
-                            drawing: modelData.drawing
                             text: modelData.text
                             caption: panel.drawingCaption
-                            selected: panel.tile !== null && panel.tile.drawing === drawing
-                            onChosen: rootItem.setGearsDrawing(drawing)
+                            selected: panel.tile !== null && panel.tile.drawing === modelData.drawing
+                            onChosen: rootItem.setGearsDrawing(modelData.drawing)
+                            sampleWidth: modelData.drawing === "chain" ? 140 : 110
+                            sample: GearsDrive {
+                                drive: ({ ring: 43, cog: 17, rings: [30, 43], cogs: [36, 32, 28, 24, 21, 19, 17, 15, 13, 11, 10], count: 15 })
+                                drawing: modelData.drawing
+                                numbers: false
+                                scaleUp: 1.2
+                                surface: gearsCard.solidFill
+                            }
+                        }
+                    }
+                }
+                Row {
+                    visible: panel.hasLevels
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            //: The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk
+                            { drawing: "steps", text: qsTr("Steps") },
+                            //: The level on the Resistance tile as a dial, like a speedometer
+                            { drawing: "arc", text: qsTr("Arc") },
+                            //: The level on the Resistance tile as a straight horizontal scale
+                            { drawing: "bar", text: qsTr("Bar") }
+                        ]
+                        TileDrawingCard {
+                            id: levelCard
+                            oneLine: true
+                            width: (sizes.width - 16) / 3
+                            text: modelData.text
+                            caption: panel.drawingCaption
+                            selected: panel.tile !== null && panel.tile.drawing === modelData.drawing
+                            onChosen: rootItem.setResistanceDrawing(modelData.drawing)
+                            sampleWidth: 90
+                            sample: ResistanceLevel {
+                                level: ({ now: 6, limit: 12, target: 8 })
+                                drawing: modelData.drawing
+                                numbers: false
+                                surface: levelCard.solidFill
+                            }
                         }
                     }
                 }

@@ -27,7 +27,7 @@
     </message>
     <message>
         <source>Drawing</source>
-        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
         <translation>Dibuix</translation>
     </message>
     <message>
@@ -64,6 +64,21 @@
     <message>
         <source>Chain</source>
         <translation>Cadena</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Esglaons</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Arc</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Barra</translation>
     </message>
 </context>
 <context>
@@ -735,6 +750,11 @@ Vols activar els serveis necessaris?</translation>
         <source>of %1</source>
         <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
         <translation>de %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>objectiu %1</translation>
     </message>
     <message>
         <source>Return to app</source>

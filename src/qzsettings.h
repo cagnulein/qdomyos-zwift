@@ -3901,6 +3901,13 @@ class QZSettings {
     static const QString default_settings_machine;
 
     /**
+     * @brief What the Resistance tile of two cells across draws in the modern look: "steps", "arc" or "bar". Read by
+     * homeform::resistanceDrawing()
+     */
+    static const QString tile_resistance_drawing;
+    static const QString default_tile_resistance_drawing;
+
+    /**
      * @brief Write the QSettings values using the constants from this namespace.
      * @param showDefaults Optionally indicates if the default should be shown with the key.
      */

@@ -1050,13 +1050,30 @@ HomeForm {
             tileInfoBadge = badge
         }
     }
+    // The level of the Resistance tile in words, empty when the limit of the machine is not known: "of 32", or the target
+    // in its place while the workout asks for another level. Both for a screen reader, "of 32, target 19"
+    function levelText(level, spoken) {
+        if (level === undefined || level.limit === undefined)
+            return ""
+        var limit = qsTr("of %1").arg(level.limit)
+        if (level.target === undefined)
+            return limit
+        //: The resistance level the workout asks for, under the level of now: target 19
+        var target = qsTr("target %1").arg(level.target)
+        return spoken ? limit + ", " + target : target
+    }
     // AVG and MAX of the tile are hidden (ChartTilePanel), in the modern look only
     function tileAveragesOff(tile) {
         return window.ui.modern && !tile.averagesShown && tile.averages.maximum !== undefined
     }
     // Its second line then has the zone of the heart rate only. The same with half a row, for a screen reader and in the tiles to add
-    function tileSecondLine(tile) {
+    function tileLineText(tile) {
         return tileAveragesOff(tile) || window.ui.modern && tileRowsOf(tile) < 1 ? tile.averages.zone || "" : tile.secondLine
+    }
+    // For a screen reader: before it the level, which the Resistance tile draws
+    function tileSecondLine(tile) {
+        var level = window.ui.modern && tile.chartMetric === "" ? levelText(tile.level, true) : ""
+        return [level, tileLineText(tile)].filter(Boolean).join(". ")
     }
     // Half a row has no room for the - and + buttons, the text of a button tile and "Return to app" of T.Zone. Speed and some
     // targets have the buttons with some machines only, and before one is connected: a half one is shown in one cell then
@@ -1588,7 +1605,7 @@ HomeForm {
                                 width: hiddenCard.width - 16 * hiddenTile.zoom
                                 height: 26 * hiddenTile.zoom
                                 visible: !hiddenChart.active
-                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? tileSecondLine(hiddenTile.tile) : ""
+                                text: hiddenTile.tile && !hiddenTile.tile.largeButton ? tileLineText(hiddenTile.tile) : ""
                                 color: window.ui.textMuted
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
@@ -2482,8 +2499,18 @@ HomeForm {
                 // cassette on the left of a 2x1 tile, the value with - and + on the right, from besideX. It depends on the
                 // table, not on the gear: at a gear out of the table the buttons stay under the finger
                 readonly property bool toothed: !charted && drive !== undefined && drive.rings !== undefined
-                readonly property bool beside: toothed && wide && !tall && drawing !== "chain"
                 readonly property bool geared: !charted && drive !== undefined && drive.ring !== undefined
+                // The tile Resistance: the level against the limit of the machine (ResistanceLevel), where the limit is known.
+                // Steps and the arc on the left of a 2x1 tile; on a 2x2 one all across it, with the value in the arc or over the low
+                // steps. The bar under the value, always on a tile one cell across
+                readonly property bool leveled: !charted && !half && level !== undefined && level.limit !== undefined
+                readonly property bool levelLarge: leveled && wide && tall && drawing !== "bar"
+                readonly property bool levelDial: levelLarge && drawing === "arc"
+                readonly property bool levelBeside: leveled && wide && !tall && drawing !== "bar"
+                readonly property bool levelBar: leveled && !levelBeside && !levelLarge
+                readonly property string levelLine: levelText(level, false)
+                readonly property bool gearsBeside: toothed && wide && !tall && drawing !== "chain"
+                readonly property bool beside: gearsBeside || levelBeside
                 readonly property real besideX: beside ? 0.45 * modernCard.width : 0
                 // AVG and MAX as numbers of their own; the others have a line of text
                 readonly property bool blocks: tall && !largeButton && !id1.averagesOff && averages !== undefined && averages.maximum !== undefined
@@ -2492,21 +2519,25 @@ HomeForm {
                 // shrinking at 75 %: a smaller 1x1 tile keeps its line and its value
                 readonly property bool cornerZone: !modernTile.charted && (id1.averagesOff || !modelData.averagesShown && secondLine === "")
                                                    && (wide || tall || !editMode || zoom >= 0.75)
-                readonly property string line: cornerZone || narrow && id1.averagesOff ? "" : id1.shownLine
+                readonly property string line: cornerZone || narrow && id1.averagesOff ? "" : tileLineText(modelData)
                 // the larger value; a 1x2 tile has the room anyway (narrowEnd), - and + stay where they are
-                readonly property bool bare: cornerZone && !narrow && !writable
+                readonly property bool bare: cornerZone && !narrow && !writable && !leveled
                 // on a 1x2 tile the value is in the middle between its name and AVG with MAX, wherever these go in the edit mode
                 readonly property real narrowEnd: !blocks ? (buttonsBelow ? units - 72 - (line !== "" ? 30 : 0) : units - 60)
                                                           : buttonsBelow ? units - 120 : units - 91
                 // half a row: the value is as high as in one cell with AVG and MAX
                 readonly property real halfHeight: 50
-                readonly property real valueY: half ? (units - halfHeight) / 2 : narrow ? 42 : wide && !tall ? (bare ? 30 : 24) : tall ? 36 : 34
-                readonly property real valueHeight: half ? halfHeight : (narrow ? narrowEnd - 42 : bare ? units - valueY - 10 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
+                readonly property real valueY: half ? (units - halfHeight) / 2 : levelLarge ? (levelDial ? 66 : 28) : narrow ? 42 : wide && !tall ? (bare ? 30 : 24) : tall ? 36 : 34
+                readonly property real valueHeight: half ? halfHeight : levelLarge ? 82 : (narrow ? narrowEnd - 42 : bare ? units - valueY - 10 : buttonsBelow ? units - 102 : tall ? units - 96 : wide ? 70 : 50)
                                                     - (!modernRelease.visible ? 0 : buttonsBelow ? 36 : wide && !tall ? 8 : 0)
+                                                    // two cells high: the bar, "of 32" (or the target) or both under the value
+                                                    - (!leveled || !tall ? 0 : levelBar && wide ? 54 : 30)
                 readonly property real valueScale: half ? 1 : wide && tall ? (bare ? 3 : 2.25) : tall ? 2 : wide ? (bare ? 1.75 : 1.28) : bare ? 1.5 : 1
-                readonly property real secondY: narrow && buttonsBelow ? units - 102 : buttonsBelow ? units - 59 : tall ? units - 56 : wide ? 93 : 84
-                readonly property real secondHeight: narrow && buttonsBelow ? 30 : tall ? 46 : wide ? 24 : 26
-                readonly property real secondScale: tall ? 1.5 : wide ? 1.33 : 1
+                // one cell high: the bar or "of 32" (or the target) is over the line with AVG and MAX, which goes down for it
+                readonly property bool lowLine: leveled && !tall && (levelBar || line !== "")
+                readonly property real secondY: lowLine ? 102 : narrow && buttonsBelow ? units - 102 : buttonsBelow ? units - 59 : tall ? units - 56 : wide ? 93 : 84
+                readonly property real secondHeight: lowLine ? 16 : narrow && buttonsBelow ? 30 : tall ? 46 : wide ? 24 : 26
+                readonly property real secondScale: tall ? 1.5 : wide && !lowLine ? 1.33 : 1
                 // the circles of - and +, and their centre
                 readonly property real circle: modernTile.charted ? (modernChart.item ? modernChart.item.circle : 32)
                                                                   : tall ? 48 : wide ? 44 : 32
@@ -2614,10 +2645,12 @@ HomeForm {
                     id: modernValue
                     anchors.horizontalCenter: modernCard.horizontalCenter
                     anchors.horizontalCenterOffset: modernTile.half ? (modernTile.halfLeft - modernTile.halfRight) / 2
+                                                    : modernTile.levelLarge && !modernTile.levelDial ? 16 * modernTile.zoom + (width - modernCard.width) / 2
                                                     : modernTile.besideX / 2
                     y: modernTile.valueY * modernTile.zoom
                     // 1x1 in the edit mode: between the button of the options and the drag handle, a long value gets smaller there
                     width: modernTile.half ? modernCard.width - modernTile.halfLeft - modernTile.halfRight
+                           : modernTile.levelLarge ? 126 * modernTile.zoom
                            : modernTile.beside ? modernCard.width - modernTile.besideX - 2 * (modernTile.circle + 14) * modernTile.zoom
                            : modernTile.bare && editMode && !modernTile.wide ? modernCard.width - 2 * 38 * modernTile.badgeScale
                            : Math.max(40, modernCard.width - (writable && !modernTile.buttonsBelow ? 2 * (modernTile.circle + 18)
@@ -2625,7 +2658,7 @@ HomeForm {
                     height: modernTile.valueHeight * modernTile.zoom
                     text: value
                     color: modernTile.zoned ? window.ui.zoneInk(valueFontColor) : window.ui.textMain
-                    horizontalAlignment: Text.AlignHCenter
+                    horizontalAlignment: modernTile.levelLarge && !modernTile.levelDial ? Text.AlignLeft : Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.pointSize: valueFontSize * modernTile.valueScale * modernTile.zoom
                     fontSizeMode: Text.Fit
@@ -2696,7 +2729,7 @@ HomeForm {
                 }
 
                 Loader {
-                    active: modernTile.beside || modernTile.geared
+                    active: modernTile.gearsBeside || modernTile.geared
                     x: modernTile.beside ? 16 * modernTile.zoom : (modernCard.width - width) / 2
                     y: (modernTile.beside ? 33 : modernTile.secondY) * modernTile.zoom
                     // as the second line, which it replaces: in the edit mode between the button of the options and the handle
@@ -2715,19 +2748,69 @@ HomeForm {
                     }
                 }
 
+                // The tile Resistance: the steps or the arc beside the value or around it, the bar under it
+                Loader {
+                    active: modernTile.leveled
+                    x: modernTile.levelBeside ? 16 * modernTile.zoom : (modernCard.width - width) / 2
+                    y: (modernTile.levelLarge ? (modernTile.levelDial ? 30 : 62) : modernTile.levelBeside ? 36
+                                               : modernTile.tall ? modernTile.valueY + modernTile.valueHeight + 4 : 85) * modernTile.zoom
+                    // in the edit mode between the button of the options and the handle, as the second line
+                    width: modernTile.levelLarge ? modernCard.width - 32 * modernTile.zoom
+                           : modernTile.levelBeside ? modernTile.besideX - 24 * modernTile.zoom
+                           : modernCard.width - (editMode && !modernTile.tall ? 2 * 38 * modernTile.badgeScale
+                                                 : (modernTile.wide ? 2 * 62 : 24) * modernTile.zoom)
+                    // 2x2: down to the circles of - and +, and AVG with MAX
+                    height: (modernTile.levelLarge ? modernTile.units - (modernTile.levelDial ? 103 : 140)
+                             : modernTile.levelBeside ? (editMode ? 48 : 78) : 17) * modernTile.zoom
+                    sourceComponent: ResistanceLevel {
+                        level: modelData.level
+                        drawing: modernTile.levelBar ? "bar" : modelData.drawing
+                        zoom: modernTile.zoom
+                        // the value is there instead of the share
+                        numbers: !modernTile.levelDial
+                    }
+                }
+
+                // "of 32" or "target 19" between the value and the line with AVG and MAX, or in the place of that line. Over the
+                // steps of a 2x2 tile after the value, on its line, and only as far as they are low
+                Text {
+                    readonly property bool alone: !modernTile.tall && !modernTile.lowLine
+                    readonly property bool after: modernTile.levelLarge && !modernTile.levelDial
+                    visible: modernTile.levelBeside || modernTile.levelLarge || modernTile.levelBar && modernTile.wide && modernTile.tall
+                    x: after ? 24 * modernTile.zoom + modernValue.contentWidth : (modernCard.width + modernTile.besideX - width) / 2
+                    y: after ? modernValue.y + modernValue.baselineOffset - baselineOffset
+                             : (modernTile.levelDial ? 143
+                                : modernTile.tall ? modernTile.valueY + modernTile.valueHeight + 26 : alone ? modernTile.secondY : 86) * modernTile.zoom
+                    width: after ? 0.6 * (modernCard.width - 32 * modernTile.zoom) - 8 * modernTile.zoom - modernValue.contentWidth
+                           : modernTile.levelDial ? 130 * modernTile.zoom
+                           : modernCard.width - modernTile.besideX - (editMode && !modernTile.tall ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
+                    height: (modernTile.tall ? 26 : alone ? modernTile.secondHeight : 17) * modernTile.zoom
+                    text: modernTile.levelLine
+                    color: window.ui.textMuted
+                    horizontalAlignment: after ? Text.AlignLeft : Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font.pointSize: settings.theme_tile_secondline_textsize * (modernTile.tall ? 1.33 : 1.1) * modernTile.zoom
+                    fontSizeMode: Text.Fit
+                    minimumPointSize: 7
+                    elide: Text.ElideRight
+                    Accessible.ignored: true
+                }
+
                 Text {
                     y: modernTile.secondY * modernTile.zoom
                     anchors.horizontalCenter: modernCard.horizontalCenter
-                    anchors.horizontalCenterOffset: modernTile.besideX / 2
+                    anchors.horizontalCenterOffset: modernTile.tall ? 0 : modernTile.besideX / 2
                     // edit mode: between the button of the options and the drag handle
-                    width: modernTile.beside ? modernCard.width - modernTile.besideX - 2 * (editMode ? 38 * modernTile.badgeScale : 8 * modernTile.zoom)
+                    width: modernTile.beside && !modernTile.tall ? modernCard.width - modernTile.besideX - 2 * (editMode ? 38 * modernTile.badgeScale : 8 * modernTile.zoom)
                            : modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
                            : modernCard.width - (editMode ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
                     height: modernTile.secondHeight * modernTile.zoom
                     // the gears of the table; none out of it: a trainer can have more, and "18 of 12" is wrong
                     //: "4" is the gear in use, in large digits over this line: of 15
-                    text: modernTile.beside ? (modernTile.geared ? (drive.count !== undefined ? qsTr("of %1").arg(drive.count) + " · " : "") + "×" + (drive.ring / drive.cog).toFixed(2) : "")
-                                            : modernTile.line
+                    text: modernTile.gearsBeside ? (modernTile.geared ? (drive.count !== undefined ? qsTr("of %1").arg(drive.count) + " · " : "") + "×" + (drive.ring / drive.cog).toFixed(2) : "")
+                          // a wide bar has room for its limit, or the target
+                          : modernTile.levelBar && modernTile.wide && !modernTile.tall ? [modernTile.levelLine, modernTile.line].filter(Boolean).join(" · ")
+                          : modernTile.line
                     color: window.ui.textMuted
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -2739,7 +2822,7 @@ HomeForm {
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
                     visible: !largeButton && !modernRelease.visible && !modernTile.charted && !modernTile.blocks && !modernTile.half
                              // Gears: the chain is there, and at a gear out of the table the line would be "0/0"
-                             && (!modernTile.toothed || modernTile.beside)
+                             && (!modernTile.toothed || modernTile.gearsBeside)
                     Accessible.ignored: true
                 }
 
@@ -2808,7 +2891,7 @@ HomeForm {
                     // A touch area of 64 x 80, easier to hit while riding, around the circle as it
                     // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
                     // edge, on the value's centre
-                    x: (6 - 8) * modernTile.zoom + modernTile.besideX
+                    x: (6 - 8) * modernTile.zoom + (modernTile.tall ? 0 : modernTile.besideX)
                     // tall: down to the end of the card, not over the tile below
                     y: (modernTile.circleY + (modernTile.tall ? 0 : 3)) * modernTile.zoom - height / 2
                     width: (modernTile.circle + 32) * modernTile.zoom

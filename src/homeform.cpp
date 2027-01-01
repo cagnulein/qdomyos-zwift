@@ -679,6 +679,12 @@ void DataObject::setDrawing(const QString &drawing) {
     m_drawing = drawing;
     emit drawingChanged();
 }
+void DataObject::setLevel(const QVariantMap &level) {
+    if (m_level == level)
+        return;
+    m_level = level;
+    emit levelChanged();
+}
 // "AVG: " of the second line as the label of the chart: "AVG"
 static QString statisticLabel(const QString &text) {
     QString label = text.trimmed();
@@ -5156,6 +5162,60 @@ void homeform::updateGearsDrawing() {
         gearsDrawing(settings.value(QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing).toString()));
 }
 
+QString homeform::resistanceDrawing(const QString &setting) {
+    const QString drawing = setting.trimmed().toLower();
+    return drawing == QLatin1String("arc") || drawing == QLatin1String("bar") ? drawing : QStringLiteral("steps");
+}
+
+void homeform::setResistanceDrawing(const QString &drawing) {
+    qDebug() << "setResistanceDrawing" << drawing;
+    QSettings settings;
+    settings.setValue(QZSettings::tile_resistance_drawing, resistanceDrawing(drawing));
+    updateResistanceDrawing();
+}
+
+void homeform::updateResistanceDrawing() {
+    QSettings settings;
+    resistance->setDrawing(resistanceDrawing(
+        settings.value(QZSettings::tile_resistance_drawing, QZSettings::default_tile_resistance_drawing).toString()));
+}
+
+QVariantMap homeform::resistanceLevel(bluetoothdevice *device, bool asked) {
+    QVariantMap level;
+    const int limit = device->resistanceLimit();
+    // the numbers of the tiles Resistance and T.Resistance, which have no decimals
+    const int now = qRound(device->currentResistance().value());
+    // Over its limit: this machine is not the one the driver knows. The maximum too: near the limit the drawing would come and
+    // go, and the - button with it
+    if (limit <= 0 || qMax(now, qRound(device->currentResistance().max())) > limit)
+        return level;
+    level.insert(QStringLiteral("limit"), limit);
+    level.insert(QStringLiteral("now"), now);
+
+    double requested = 0;
+    if (device->deviceType() == BIKE)
+        requested = ((bike *)device)->lastRequestedResistance().value();
+    else if (device->deviceType() == ROWING)
+        requested = ((rower *)device)->lastRequestedResistance().value();
+    else if (device->deviceType() == ELLIPTICAL)
+        requested = ((elliptical *)device)->lastRequestedResistance().value();
+    const int target = qRound(requested);
+    if (asked && target > 0 && target <= limit && target != now)
+        level.insert(QStringLiteral("target"), target);
+    return level;
+}
+
+void homeform::updateResistanceLevel() {
+    // Only a workout has a target to keep: a level asked for with the + button, or by the app, is there in a moment, and the
+    // request stays when the level is changed on the machine after that
+    bool asked = false;
+    if (trainProgram && trainProgram->isStarted()) {
+        const trainrow row = trainProgram->currentRow();
+        asked = row.resistance >= 0 && row.power == -1;
+    }
+    resistance->setLevel(resistanceLevel(bluetoothManager->device(), asked));
+}
+
 double homeform::recordedTargetIncline(const QString &tileValue) {
     bool requested = false;
     const double incline = tileValue.toDouble(&requested);
@@ -5315,6 +5375,7 @@ void homeform::sortTiles() {
     updateTileSizes();
     updateTileAverages();
     updateGearsDrawing();
+    updateResistanceDrawing();
     dataList = list;
 
     engine->rootContext()->setContextProperty(QStringLiteral("appModel"), QVariant::fromValue(dataList));
@@ -11210,6 +11271,7 @@ void homeform::update() {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
             this->resistance->setValue(QString::number(resistance, 'f', 0));
+            updateResistanceLevel();
             updateGearsValue();
 
             this->resistance->setAverages(
@@ -11382,6 +11444,7 @@ void homeform::update() {
                 this->target_power->setSecondLine(QStringLiteral(""));
             }
             this->resistance->setValue(QString::number(resistance, 'f', 0));
+            updateResistanceLevel();
 
             this->resistance->setAverages(
                 QString::number(((rower *)bluetoothManager->device())->currentResistance().average(), 'f', 0),
@@ -11480,6 +11543,7 @@ void homeform::update() {
             this->target_peloton_resistance->setValue(QString::number(
                 ((elliptical *)bluetoothManager->device())->lastRequestedPelotonResistance().value(), 'f', 0));
             this->resistance->setValue(QString::number(resistance, 'f', 0));
+            updateResistanceLevel();
             this->peloton_resistance->setAverages(
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().average(), 'f', 0),
                 QString::number(((elliptical *)bluetoothManager->device())->pelotonResistance().max(), 'f', 0));

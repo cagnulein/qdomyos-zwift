@@ -47,6 +47,10 @@ class schwinnic4bike : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     bool ergManagedBySS2K() override { return true; }
     resistance_t maxResistance() override { return max_resistance; }
+    // the others show an estimate from the power (shouldUseBikeFtmsResistance)
+    resistance_t resistanceLimit() override {
+        return shouldUseBikeFtmsResistance(bluetoothDevice.name(), true, 1) ? max_resistance : 0;
+    }
     bool connected() override;
 
   private:
