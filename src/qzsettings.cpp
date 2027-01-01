@@ -1513,6 +1513,14 @@ const QString QZSettings::tile_required_speed_3_enabled = QStringLiteral("tile_r
 const QString QZSettings::tile_required_speed_3_order = QStringLiteral("tile_required_speed_3_order");
 const QString QZSettings::required_speed_3_target_average_kmh = QStringLiteral("required_speed_3_target_average_kmh");
 const QString QZSettings::required_speed_3_target_duration_minutes = QStringLiteral("required_speed_3_target_duration_minutes");
+const QString QZSettings::tile_workout_goal_enabled = QStringLiteral("tile_workout_goal_enabled");
+const QString QZSettings::tile_workout_goal_order = QStringLiteral("tile_workout_goal_order");
+const QString QZSettings::tile_workout_goal_look = QStringLiteral("tile_workout_goal_look");
+const QString QZSettings::default_tile_workout_goal_look = QStringLiteral("left");
+const QString QZSettings::workout_goal_type = QStringLiteral("workout_goal_type");
+const QString QZSettings::default_workout_goal_type = QStringLiteral("distance");
+const QString QZSettings::workout_goal_distance = QStringLiteral("workout_goal_distance");
+const QString QZSettings::workout_goal_minutes = QStringLiteral("workout_goal_minutes");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2716,6 +2724,12 @@ QVariant allSettings[][2] = {
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
     {QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing},
+    {QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled},
+    {QZSettings::tile_workout_goal_order, QZSettings::default_tile_workout_goal_order},
+    {QZSettings::tile_workout_goal_look, QZSettings::default_tile_workout_goal_look},
+    {QZSettings::workout_goal_type, QZSettings::default_workout_goal_type},
+    {QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance},
+    {QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

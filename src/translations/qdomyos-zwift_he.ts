@@ -39,6 +39,25 @@
         <translation>הצג AVG ו-MAX</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>מראה</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>נותר</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>בוצע</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>טבעת</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>קסטה</translation>
     </message>
@@ -828,6 +847,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>עריכת יעד המהירות</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>עריכת היעד</translation>
     </message>
 </context>
 <context>
@@ -3658,6 +3681,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>דק׳</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>יעד:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>מרחק</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>זמן</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>הקטנה</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>הגדלה</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>האריח &quot;יעד&quot; מציג כמה נותר. היעד אינו עוצר את האימון.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>שמירה</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>ביטול</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>ללא יעד</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5373,6 +5443,64 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>קדנס יעד (קפיצות/דק&apos;)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>מתוך %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 נותרו</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>היעד הושג</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>נותרו</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 מתוך %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>עוד כ-%1 דק׳</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 דק׳</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>יעד: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% הושלמו</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>היעד הושג: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>היעד נשמר. האריח שלו יופיע לאחר חיבור המכשיר.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>האריח &quot;יעד&quot; נוסף לדף הבית.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5919,6 +6047,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
     </message>
 </context>
 <context>
@@ -11257,6 +11389,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>להליכון בלבד. מציג את המהירות הנדרשת להשגת ממוצע היעד במשך הזמן שנבחר. יש להקיש על האריח כדי לשנות יעדים; הוא אינו שולט בהליכון.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>מה שנותר מיעד האימון, מרחק או זמן. בוחרים את היעד דרך &quot;יעד האימון&quot; בתפריט או בהקשה על האריח.</translation>
     </message>
 </context>
 <context>

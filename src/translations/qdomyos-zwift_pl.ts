@@ -39,6 +39,25 @@
         <translation>Pokaż śr. i maks.</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>Wygląd</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Pozostało</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Wykonano</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Pierścień</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>Kaseta</translation>
     </message>
@@ -848,6 +867,10 @@ Czy chcesz włączyć wymagane usługi?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Edytuj cel prędkości</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Edytuj cel</translation>
     </message>
 </context>
 <context>
@@ -3702,6 +3725,53 @@ Odpowiedzi na poniższe pytania pozwolą dostosować QZ do Twojego sprzętu i ce
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cel treningu</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Cel:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Dystans</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Czas</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Zmniejsz</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Zwiększ</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Kafelek „Cel” pokazuje, ile zostało. Cel nie zatrzymuje treningu.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Zapisz</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez celu</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5439,6 +5509,64 @@ i uruchom ponownie QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Doc. kad. (sk./min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>z %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 pozostało</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Cel osiągnięty</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>pozostało</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 z %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>jeszcze około %1 min</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Cel: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% wykonano</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Cel osiągnięty: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Cel zapisany. Jego kafelek pojawi się po połączeniu urządzenia.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Kafelek „Cel” został dodany do strony głównej.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -6043,6 +6171,10 @@ Zezwolić QZ na zmianę tej wartości?
     <message>
         <source>Build %1 UTC</source>
         <translation>Kompilacja %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cel treningu</translation>
     </message>
 </context>
 <context>
@@ -11428,6 +11560,14 @@ Domyślnie: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Tylko bieżnia. Pokazuje prędkość potrzebną do osiągnięcia docelowej średniej w wybranym czasie. Dotknij kafelka, aby zmienić cele; nie steruje on bieżnią.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cel treningu</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Ile zostało do celu treningu: dystans lub czas. Cel wybiera się w menu „Cel treningu” albo dotknięciem kafelka.</translation>
     </message>
 </context>
 <context>

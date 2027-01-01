@@ -862,7 +862,7 @@ HomeForm {
     // Modern look: some tile icons are plain black and some plain white, so either kind gets
     // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
     // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
-    readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "gears", "inclination",
+    readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "gears", "goal", "inclination",
                                       "joul", "jumprope", "link", "numbers", "odometer", "oscillation",
                                       "pace", "rowing", "ruler", "scale", "speed", "steering", "steps",
                                       "thermometer", "timer"]
@@ -1545,12 +1545,24 @@ HomeForm {
                                 active: hiddenTile.tile ? hiddenTile.tile.chartMetric !== "" : false
                                 width: hiddenCard.width
                                 height: hiddenCard.height
-                                sourceComponent: ChartTile {
+                                sourceComponent: hiddenTile.tile && hiddenTile.tile.chartMetric === "goal" ? hiddenGoal : hiddenCurve
+                            }
+                            Component {
+                                id: hiddenCurve
+                                ChartTile {
                                     tile: hiddenTile.tile
                                     zoom: hiddenTile.zoom
                                     badges: true
                                     sample: true
                                     infoRoom: hiddenInfo.info !== null ? 38 * hiddenInfo.s : 0
+                                }
+                            }
+                            Component {
+                                id: hiddenGoal
+                                GoalTile {
+                                    zoom: hiddenTile.zoom
+                                    badges: true
+                                    sample: true
                                 }
                             }
                             Text {
@@ -2346,6 +2358,18 @@ HomeForm {
                 }
             }
 
+            // The Goal tile: the bar or the ring. The modern look only, the classic one shows the texts of the tile
+            Component {
+                id: goalTileComponent
+                GoalTile {
+                    zoom: settings.ui_zoom / 100
+                    badges: editMode
+                    wide: id1.cell.w > 1
+                    tall: id1.cell.h > 1
+                }
+            }
+            readonly property bool hasClassicChart: chartMetric !== "" && chartMetric !== "goal"
+
             // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
             // for it (bluetoothSearchNow(), nothing with one connected), and it looks for the heart rate sensor
             // (homeform::reconnectHeartRateBelt()): the chosen one again or, with none chosen, one nearby to offer.
@@ -2397,6 +2421,20 @@ HomeForm {
                 Accessible.focusable: true
                 Accessible.ignored: !enabled
                 Accessible.onPressAction: { if (enabled) editRequiredSpeedGoal(goalIndex) }
+            }
+
+            // The Goal tile: a tap opens the goal
+            MouseArea {
+                objectName: "workoutGoalTap"
+                width: id1.width - 2 * settings.ui_zoom / 100
+                height: id1.height - 2 * settings.ui_zoom / 100
+                enabled: identificator === "workout_goal" && !window.lockTiles
+                onClicked: window.openWorkoutGoal()
+                Accessible.role: Accessible.Button
+                Accessible.name: name + ", " + value + " " + secondLine + ". " + qsTr("Edit goal")
+                Accessible.focusable: true
+                Accessible.ignored: !enabled
+                Accessible.onPressAction: { if (enabled) window.openWorkoutGoal() }
             }
 
             // Modern tile: a card with the label and a small icon on top, the value in the
@@ -2710,7 +2748,7 @@ HomeForm {
                     width: modernCard.width
                     height: modernCard.height
                     active: modernTile.charted
-                    sourceComponent: chartTileComponent
+                    sourceComponent: chartMetric === "goal" ? goalTileComponent : chartTileComponent
                 }
 
                 // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
@@ -3150,7 +3188,7 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 10
                 font.bold: true
-                visible: !largeButton && chartMetric === ""
+                visible: !largeButton && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3173,7 +3211,7 @@ HomeForm {
                 minimumPointSize: 7
                 font.bold: false
                 // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                visible: !largeButton && !targetPowerRelease.visible && chartMetric === ""
+                visible: !largeButton && !targetPowerRelease.visible && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3182,7 +3220,7 @@ HomeForm {
                 id: classicChart
                 width: rect.width
                 height: rect.height
-                active: chartMetric !== ""
+                active: id1.hasClassicChart
                 sourceComponent: chartTileComponent
             }
             // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
@@ -3912,6 +3950,7 @@ HomeForm {
                                     : Math.min(0.6 * chartPanel.parent.height,
                                                Math.max(160, chartPanel.parent.height - gridView.cardHeight(1) - 16))
             hasChart: tile !== null && rootItem.tileChartMetric(tile) !== ""
+            isGoal: tile !== null && tile.chartMetric === "goal"
             canBeHalf: tile !== null && tileCanBeHalf(tile)
             onSizeChosen: (columns, rows) => chooseTileSize(tile, columns, rows)
             onCloseRequested: closeChartPanel()

@@ -39,6 +39,25 @@
         <translation>Εμφάνιση ΜΕΣΗ και ΜΕΓ.</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>Εμφάνιση</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Υπόλοιπο</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Έγινε</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Δακτύλιος</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>Κασέτα</translation>
     </message>
@@ -832,6 +851,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>Επεξεργασία στόχου ταχύτητας</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Επεξεργασία στόχου</translation>
     </message>
 </context>
 <context>
@@ -3674,6 +3697,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>λεπτά</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Στόχος προπόνησης</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Στόχος:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Απόσταση</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Χρόνος</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Μείωση</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Αύξηση</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Το πλακίδιο «Στόχος» δείχνει πόσο απομένει. Ο στόχος δεν σταματά την προπόνηση.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Αποθήκευση</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Ακύρωση</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Χωρίς στόχο</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5396,6 +5466,64 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Στόχος συχνότητας (άλμ./λ)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>από %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 απομένουν</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Ο στόχος επιτεύχθηκε</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>απομένουν</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 από %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>περίπου %1 λεπτά ακόμη</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 λεπτά</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Στόχος: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% ολοκληρώθηκε</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Ο στόχος επιτεύχθηκε: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Ο στόχος αποθηκεύτηκε. Το πλακίδιο εμφανίζεται μόλις συνδεθεί ο εξοπλισμός.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Το πλακίδιο «Στόχος» προστέθηκε στην αρχική σελίδα.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5978,6 +6106,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>Έκδοση %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Στόχος προπόνησης</translation>
     </message>
 </context>
 <context>
@@ -11339,6 +11471,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Μόνο για διάδρομο. Εμφανίζει την ταχύτητα που απαιτείται για την επίτευξη του μέσου όρου στόχου στον επιλεγμένο χρόνο. Πατήστε το πλακίδιο για αλλαγή στόχων· δεν ελέγχει τον διάδρομο.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Στόχος προπόνησης</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Τι απομένει από τον στόχο της προπόνησης, απόσταση ή χρόνος. Επιλέξτε τον στόχο από το «Στόχος προπόνησης» στο μενού ή με ένα πάτημα στο πλακίδιο.</translation>
     </message>
 </context>
 <context>

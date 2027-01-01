@@ -39,6 +39,25 @@
         <translation>Hiển thị TB và MAX</translation>
     </message>
     <message>
+        <source>Look</source>
+        <translation>Kiểu hiển thị</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Còn lại</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Đã tập</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Vòng tròn</translation>
+    </message>
+    <message>
         <source>Cassette</source>
         <translation>Líp</translation>
     </message>
@@ -832,6 +851,10 @@ Bạn có muốn bật các dịch vụ cần thiết không?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Sửa mục tiêu tốc độ</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Sửa mục tiêu</translation>
     </message>
 </context>
 <context>
@@ -3674,6 +3697,53 @@ Các câu hỏi sau sẽ giúp tùy chỉnh QZ theo thiết bị và mục tiêu
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>phút</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Mục tiêu buổi tập</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Mục tiêu:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Quãng đường</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Thời gian</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Giảm</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Tăng</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Ô “Mục tiêu” cho biết còn lại bao nhiêu. Mục tiêu không dừng buổi tập.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Không có mục tiêu</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -5393,6 +5463,64 @@ rồi khởi động lại QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Nhịp mục tiêu (lần/ph)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 còn lại</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Đã đạt mục tiêu</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>còn lại</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>còn khoảng %1 phút</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 phút</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Mục tiêu: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>đã xong %1%</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Đã đạt mục tiêu: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Đã lưu mục tiêu. Ô mục tiêu sẽ xuất hiện khi thiết bị được kết nối.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Đã thêm ô “Mục tiêu” vào trang chủ.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5975,6 +6103,10 @@ Nếu chọn Không, QZ sẽ bật Không dùng giao thức đường kính bán
     <message>
         <source>Build %1 UTC</source>
         <translation>Bản dựng %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Mục tiêu buổi tập</translation>
     </message>
 </context>
 <context>
@@ -11336,6 +11468,14 @@ Mặc định: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Chỉ dành cho máy chạy bộ. Hiển thị tốc độ cần thiết để đạt mức trung bình mục tiêu trong thời gian đã chọn. Nhấn ô để thay đổi mục tiêu; ô không điều khiển máy chạy.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Mục tiêu buổi tập</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Phần còn lại của mục tiêu buổi tập, là quãng đường hoặc thời gian. Chọn mục tiêu bằng “Mục tiêu buổi tập” trong menu hoặc chạm vào ô.</translation>
     </message>
 </context>
 <context>
