@@ -456,9 +456,9 @@ TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
 
     trainprogram program(rows, manager);
     listen(program);
-    QList<bool> sameRamp;
-    QObject::connect(&program, &trainprogram::intervalTransitionApplied,
-                     [&sameRamp](bool same) { sameRamp.append(same); });
+    int transitions = 0, intervals = 0;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied, [&transitions]() { ++transitions; });
+    QObject::connect(&program, &trainprogram::intervalStarted, [&intervals]() { ++intervals; });
     QList<double> inclinations;
     QObject::connect(&program, &trainprogram::changeInclination,
                      [&inclinations](double grade, double) { inclinations.append(grade); });
@@ -480,7 +480,8 @@ TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
     EXPECT_EQ(rampRows, program.currentRowIndex());
     EXPECT_DOUBLE_EQ(9, speeds.last());
     EXPECT_EQ((QList<double>{2, 2}), inclinations);
-    EXPECT_EQ((QList<bool>{false, true, false}), sameRamp);
+    EXPECT_EQ(3, transitions);
+    EXPECT_EQ(2, intervals);
 }
 
 TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
@@ -490,9 +491,9 @@ TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
     const QList<trainrow> one = trainprogram::expandRamp(ramp, 200);
     trainprogram program(one + one, manager);
     listen(program);
-    QList<bool> sameRamp;
-    QObject::connect(&program, &trainprogram::intervalTransitionApplied,
-                     [&sameRamp](bool same) { sameRamp.append(same); });
+    int transitions = 0, intervals = 0;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied, [&transitions]() { ++transitions; });
+    QObject::connect(&program, &trainprogram::intervalStarted, [&intervals]() { ++intervals; });
     QList<double> inclinations;
     QObject::connect(&program, &trainprogram::changeInclination,
                      [&inclinations](double grade, double) { inclinations.append(grade); });
@@ -502,7 +503,8 @@ TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
     program.scheduler();
     EXPECT_GT(program.currentRowIndex(), one.size());
     EXPECT_EQ((QList<double>{2, 2}), inclinations);
-    EXPECT_EQ((QList<bool>{false, false}), sameRamp);
+    EXPECT_EQ(2, transitions);
+    EXPECT_EQ(2, intervals);
 }
 
 TEST_F(TrainProgramResumeTest, AnInclineRampSendsTheSpeedAgainWithoutAHeartZone) {

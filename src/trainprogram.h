@@ -259,8 +259,9 @@ private slots:
     void changeTimestamp(QTime source, QTime actual);
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
-    // sameRamp: a step inside a ramp, not a new interval
-    void intervalTransitionApplied(bool sameRamp = false);
+    void intervalTransitionApplied();
+    // as intervalTransitionApplied, without the steps inside a ramp
+    void intervalStarted();
     // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
     void programFinished();
 

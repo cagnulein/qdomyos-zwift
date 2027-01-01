@@ -987,6 +987,7 @@ void trainprogram::scheduler() {
         currentStepDistance = 0;
         lastOdometer = odometerFromTheDevice;
         emit intervalTransitionApplied();
+        emit intervalStarted();
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             if (rows.at(0).forcespeed && rows.at(0).speed) {
                 qDebug() << QStringLiteral("trainprogram change speed") + QString::number(rows.at(0).speed);
@@ -1569,7 +1570,9 @@ void trainprogram::applyCurrentStepSettings(const trainrow *rampRow) {
     const bool sameSpeed = rampRow && rampRow->speed == rows.at(currentStep).speed &&
                            (sameInclination || rows.at(currentStep).zoneHR != 0);
     const bool sameResistance = rampRow && rampRow->resistance == rows.at(currentStep).resistance;
-    emit intervalTransitionApplied(rampRow != nullptr);
+    emit intervalTransitionApplied();
+    if (!rampRow)
+        emit intervalStarted();
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         if (!sameSpeed && rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {
