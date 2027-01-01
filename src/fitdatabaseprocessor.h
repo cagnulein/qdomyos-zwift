@@ -62,6 +62,8 @@ class FitDatabaseProcessor : public QObject {
     QString makeRelativePath(const QString& absolutePath);
     QString makeAbsolutePath(const QString& relativePath);
     bool migrateOldPaths();
+    // Forgets the workouts stored with "no data" of FIT as a number, if their file is in dir: it is read again
+    void forgetMissingValues(const QDir& dir);
 
     QThread workerThread;
     QString dbPath;

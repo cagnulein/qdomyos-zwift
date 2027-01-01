@@ -61,12 +61,13 @@ domyoselliptical::domyoselliptical(bool noWriteResistance, bool noHeartService, 
 domyoselliptical::~domyoselliptical() { qDebug() << QStringLiteral("~domyoselliptical()"); }
 
 void domyoselliptical::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
-                                           bool wait_for_response) {
+                                           bool wait_for_response, DomyosControl::Reply reply) {
     WriteRequest request;
     request.data = QByteArray((const char *)data, data_len);
     request.info = info;
     request.disable_log = disable_log;
     request.wait_for_response = wait_for_response;
+    request.reply = reply;
 
     writeQueue.enqueue(request);
     processWriteQueue();
@@ -96,6 +97,7 @@ void domyoselliptical::processWriteQueue() {
     WriteRequest request = writeQueue.dequeue();
     isWriting = true;
     currentWriteWaitingForResponse = request.wait_for_response;
+    pendingReply = request.reply;
 
     if (writeBuffer) {
         delete writeBuffer;
@@ -109,7 +111,7 @@ void domyoselliptical::processWriteQueue() {
                    QStringLiteral(" // ") + request.info);
     }
 
-    writeTimeoutTimer->start(300);
+    writeTimeoutTimer->start(pendingReply.opcode ? 750 : 300);
 }
 
 void domyoselliptical::updateDisplay(uint16_t elapsed) {
@@ -163,7 +165,7 @@ void domyoselliptical::updateDisplay(uint16_t elapsed) {
 void domyoselliptical::forceInclination(int8_t requestInclination) {
     uint8_t write[] = {0xf0, 0xe3, 0x00, 0x00};
 
-    write[2] = requestInclination + 1;
+    write[2] = directLevels ? requestInclination : requestInclination + 1;
 
     for (uint8_t i = 0; i < sizeof(write) - 1; i++) {
 
@@ -171,7 +173,8 @@ void domyoselliptical::forceInclination(int8_t requestInclination) {
     }
 
     writeCharacteristic(write, sizeof(write),
-                        QStringLiteral("forceInclination ") + QString::number(requestInclination));
+                        QStringLiteral("forceInclination ") + QString::number(requestInclination), false, directLevels,
+                        directLevels ? DomyosControl::Reply(0xf3, write[2]) : DomyosControl::Reply());
 }
 
 void domyoselliptical::forceResistance(resistance_t requestResistance) {
@@ -187,7 +190,8 @@ void domyoselliptical::forceResistance(resistance_t requestResistance) {
 
     writeCharacteristic(write, 20, QStringLiteral("forceResistance ") + QString::number(requestResistance));
     writeCharacteristic(&write[20], sizeof(write) - 20,
-                        QStringLiteral("forceResistance ") + QString::number(requestResistance));
+                        QStringLiteral("forceResistance ") + QString::number(requestResistance), false, directLevels,
+                        directLevels ? DomyosControl::Reply(0xbd, write[10]) : DomyosControl::Reply());
 }
 
 void domyoselliptical::update() {
@@ -244,16 +248,21 @@ void domyoselliptical::update() {
         }
         // ********************************************************************************************************
 
-        // updating the treadmill console every second
-        if (sec1Update++ == (1000 / refresh->interval())) {
+        // Keep the legacy order unless the console needs acknowledged controls.
+        auto periodic = [&]() {
+            if (sec1Update++ == (1000 / refresh->interval())) {
 
-            sec1Update = 0;
-            updateDisplay(elapsed.value());
-        } else {
-            writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), true, true);
-        }
+                sec1Update = 0;
+                updateDisplay(elapsed.value());
+            } else {
+                writeCharacteristic(noOpData, sizeof(noOpData), QStringLiteral("noOp"), true, true);
+            }
+        };
+        if (!directLevels)
+            periodic();
 
-        if (requestResistance != -1) {
+        const bool hasResistance = requestResistance != -1;
+        if (hasResistance) {
             if (requestResistance > 15) {
                 requestResistance = 15;
             } else if (requestResistance <= 0) {
@@ -266,8 +275,11 @@ void domyoselliptical::update() {
                 forceResistance(requestResistance);
             }
             requestResistance = -1;
-        } else if (requestInclination != -100 && inclinationAvailableByHardware()) {
-            if (requestInclination > 15) {
+        }
+        if ((directLevels || !hasResistance) && requestInclination != -100 && inclinationAvailableByHardware()) {
+            if (directLevels) {
+                requestInclination = DomyosControl::directLevel(requestInclination);
+            } else if (requestInclination > 15) {
                 requestInclination = 15;
             } else if (requestInclination == 0) {
                 requestInclination = 1;
@@ -297,6 +309,8 @@ void domyoselliptical::update() {
 
             requestStop = -1;
         }
+        if (directLevels && DomyosControl::allowPeriodicWrite(isWriting, writeQueue.isEmpty()))
+            periodic();
     }
 }
 
@@ -320,7 +334,11 @@ void domyoselliptical::characteristicChanged(const QLowEnergyCharacteristic &cha
 
     emit debug(QStringLiteral(" << ") + newValue.toHex(' '));
 
-    if (newValue.length() != 20) {
+    // Do not let a late motor reply complete an unrelated display/keep-alive write.
+    const bool lateControl = directLevels && initDone && !pendingReply.opcode && newValue.size() >= 2 &&
+                             uint8_t(newValue.at(0)) == 0xf0 &&
+                             (uint8_t(newValue.at(1)) == 0xbd || uint8_t(newValue.at(1)) == 0xf3);
+    if (!lateControl && pendingReply.matches(newValue.constData(), newValue.size())) {
         emit debug(QStringLiteral("packetReceived!"));
 
         emit packetReceived();
@@ -560,6 +578,8 @@ void domyoselliptical::characteristicWritten(const QLowEnergyCharacteristic &cha
     Q_UNUSED(characteristic);
     emit debug(QStringLiteral("characteristicWritten ") + newValue.toHex(' '));
 
+    if (directLevels && (!isWriting || !writeBuffer || *writeBuffer != newValue))
+        return;
     if (!currentWriteWaitingForResponse) {
         writeTimeoutTimer->stop();
         isWriting = false;
@@ -605,6 +625,9 @@ void domyoselliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if (device.name().startsWith(QStringLiteral("Domyos-EL"), Qt::CaseInsensitive) &&
         !device.name().startsWith(QStringLiteral("DomyosBridge"), Qt::CaseInsensitive)) {
         bluetoothDevice = device;
+        // The advertised Domyos-EL suffix identifies a unit, not a model.
+        directLevels = QSettings().value(QZSettings::domyos_elliptical_direct_levels,
+                                         QZSettings::default_domyos_elliptical_direct_levels).toBool();
 
         if (device.address().toString().startsWith(QStringLiteral("57"))) {
             emit debug(QStringLiteral("domyos telink bike found"));
@@ -723,6 +746,15 @@ void domyoselliptical::controllerStateChanged(QLowEnergyController::ControllerSt
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
+        if (directLevels) {
+            writeTimeoutTimer->stop();
+            writeQueue.clear();
+            pendingReply = {};
+            currentWriteWaitingForResponse = isWriting = initRequest = false;
+            initTimeouts = 0;
+            requestInclination = -100;
+            requestResistance = -1;
+        }
         initDone = false;
         connectBackLater();
     }
