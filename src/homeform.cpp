@@ -10337,8 +10337,7 @@ QVariantMap homeform::workoutGoalMap(const QString &type, double goal, double do
     //: Goal tile: the unit under what is left of the goal, "km left", or the number with it, "6.4 km left"
     const QString leftPattern = tr("%1 left", "goal of the workout");
     const bool showDone = progress.reached || look == QLatin1String("done");
-    // the climbs of a route are not even: no time to go from the average
-    const int minutes = timed || type == QLatin1String("elevation") ? -1 : workoutgoal::minutesToGo(progress, seconds);
+    const int minutes = timed ? -1 : workoutgoal::minutesToGo(progress, seconds);
     QString line, more;
     if (progress.reached) {
         //: Goal tile: small line once the goal of the workout is behind
@@ -10453,7 +10452,7 @@ QVariantMap homeform::workoutGoalOptions() const {
     QSettings settings;
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    // after Stop and before the first Start nothing: the numbers of then go with the next Start
+    // nothing after Stop: the next Start counts from zero
     QVariantMap done;
     if (!stopped)
         done = QVariantMap{{QStringLiteral("distance"), m_goalDistance},

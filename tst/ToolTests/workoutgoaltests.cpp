@@ -155,7 +155,7 @@ TEST(WorkoutGoal, TextsOfCaloriesAndElevation) {
     EXPECT_EQ("180", text(climbed, "value"));
     EXPECT_EQ("m left", text(climbed, "line"));
     EXPECT_EQ("120 of 300 m", text(climbed, "more"));
-    EXPECT_EQ("", text(climbed, "eta"));
+    EXPECT_EQ("about 30 min to go", text(climbed, "eta"));
     EXPECT_EQ("180 m left", text(goal("elevation", 300, 120.5, "m", "done"), "more"));
     EXPECT_EQ("304", text(goal("elevation", 300, 304.2, "m"), "value"));
 }
