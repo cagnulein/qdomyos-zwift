@@ -3233,6 +3233,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool toputure_teb5_fitshow: false
             property bool virtual_treadmill_uphill_speed: false
             property string tile_gears_drawing: "cassette"
+            property bool domyos_elliptical_direct_levels: false
 
         }
 
@@ -16984,6 +16985,13 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.domyos_elliptical_inclination = checked
+                            }
+                            IndicatorOnlySwitch {
+                                id: directLevelsDelegate
+                                text: qsTr("EL900: direct levels and control replies (restart QZ)")
+                                checked: settings.domyos_elliptical_direct_levels
+                                Layout.fillWidth: true
+                                onClicked: settings.domyos_elliptical_direct_levels = checked
                             }
                         }
                     }

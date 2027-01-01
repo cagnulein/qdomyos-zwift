@@ -1948,7 +1948,9 @@ class QZSettings {
     static constexpr bool default_trainprogram_sound_on_segment = false;
 
     static const QString domyos_elliptical_inclination;
+    static const QString domyos_elliptical_direct_levels;
     static constexpr bool default_domyos_elliptical_inclination = true;
+    static constexpr bool default_domyos_elliptical_direct_levels = false;
 
     static const QString gpx_loop;
     static constexpr bool default_gpx_loop = false;

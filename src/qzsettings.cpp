@@ -720,6 +720,7 @@ const QString QZSettings::trainprogram_clipboard_workout_enabled =
     QStringLiteral("trainprogram_clipboard_workout_enabled");
 const QString QZSettings::trainprogram_sound_on_segment = QStringLiteral("trainprogram_sound_on_segment");
 const QString QZSettings::domyos_elliptical_inclination = QStringLiteral("domyos_elliptical_inclination");
+const QString QZSettings::domyos_elliptical_direct_levels = QStringLiteral("domyos_elliptical_direct_levels");
 const QString QZSettings::gpx_loop = QStringLiteral("gpx_loop");
 const QString QZSettings::android_notification = QStringLiteral("android_notification");
 const QString QZSettings::kingsmith_encrypt_v4 = QStringLiteral("kingsmith_encrypt_v4");
@@ -2067,6 +2068,7 @@ QVariant allSettings[][2] = {
      QZSettings::default_trainprogram_clipboard_workout_enabled},
     {QZSettings::trainprogram_sound_on_segment, QZSettings::default_trainprogram_sound_on_segment},
     {QZSettings::domyos_elliptical_inclination, QZSettings::default_domyos_elliptical_inclination},
+    {QZSettings::domyos_elliptical_direct_levels, QZSettings::default_domyos_elliptical_direct_levels},
     {QZSettings::gpx_loop, QZSettings::default_gpx_loop},
     {QZSettings::android_notification, QZSettings::default_android_notification},
     {QZSettings::kingsmith_encrypt_v4, QZSettings::default_kingsmith_encrypt_v4},
