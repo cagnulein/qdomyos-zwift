@@ -10454,7 +10454,7 @@ QVariantMap homeform::workoutGoalOptions() const {
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
     return workoutGoalOptionsFor(
-        device ? device->deviceType() : UNKNOWN, miles,
+        device ? device->deviceType() : m_goalKind, miles,
         settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool(),
         settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString(),
         {{QStringLiteral("distance"), settings.value(QZSettings::workout_goal_distance, QZSettings::default_workout_goal_distance)},
