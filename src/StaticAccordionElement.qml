@@ -64,7 +64,7 @@ ColumnLayout {
         color: "red"
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true;
-        height: window.textScale !== 1 ? Math.max(48, accordionText.y + accordionText.height + 13) : 48
+        height: Math.max(48, accordionText.y + accordionText.height + 13)
         Layout.preferredHeight: height
 
         // As the header of AccordionElement: a button with its state in the name (on Android Qt reads
@@ -90,9 +90,11 @@ ColumnLayout {
             color: "#FFFFFF"
             font: window.headerFont
             text: rootElement.title
-            // A bigger text can run under the arrow: a long title wraps, and the header grows
-            width: window.textScale !== 1 ? indicatImg.x - x - 8 : implicitWidth
-            wrapMode: window.labelWrap
+            // A long title wraps before the arrow at any text size, and the header grows
+            width: indicatImg.x - x - 8
+            wrapMode: Text.Wrap
+            // Beside the dot in every language: Arabic and Hebrew would go to the arrow
+            horizontalAlignment: Text.AlignLeft
         }
         Image {
             // Centred on the first line of the title, like the dot

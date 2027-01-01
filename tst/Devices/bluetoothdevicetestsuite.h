@@ -98,6 +98,22 @@ protected:
      * @return
      */
     std::vector<DeviceDiscoveryInfo> getConfigurations(const BluetoothDeviceTestData* testData, const QString& deviceName, bool enabled) const;
+
+    /**
+     * @brief Indicates if bluetooth::deviceDiscovered() would still be waiting for an accessory named or enabled in the
+     * current settings, and so would try no machine at all for the device. The DeviceRegistry has no such wait.
+     * @param deviceName The bluetooth name of the device being detected.
+     */
+    bool chainWaitsForAccessory(const QString& deviceName) const;
+
+    /**
+     * @brief Checks that DeviceRegistry::match() names the driver bluetooth::deviceDiscovered() creates, with the same
+     * device type, or no driver when it creates none. Drivers chosen in the settings (fake, serial/USB, Wi-Fi, ANT+)
+     * have no registry entry and are skipped.
+     * @param validNames Indicates if valid names should be used.
+     * @param enablingConfigs Indicates if enabling configurations should be used.
+     */
+    void test_registryMatchesDetection(const bool validNames, const bool enablingConfigs);
 public:
     BluetoothDeviceTestSuite() : testSettings("Roberto Viola", "QDomyos-Zwift Testing") {}
 
@@ -164,4 +180,20 @@ TEST_P(BluetoothDeviceTestSuite, TestDeviceNotDetectedValidNamesSettingsDisabled
 
 TEST_P(BluetoothDeviceTestSuite, TestDeviceNotDetectedInvalidNamesSettingsEnabled) {
     this->test_deviceDetection_invalidNames_enabled();
+}
+
+TEST_P(BluetoothDeviceTestSuite, TestRegistryMatchesDetectionValidNamesSettingsEnabled) {
+    this->test_registryMatchesDetection(true, true);
+}
+
+TEST_P(BluetoothDeviceTestSuite, TestRegistryMatchesDetectionValidNamesSettingsDisabled) {
+    this->test_registryMatchesDetection(true, false);
+}
+
+TEST_P(BluetoothDeviceTestSuite, TestRegistryMatchesDetectionInvalidNamesSettingsEnabled) {
+    this->test_registryMatchesDetection(false, true);
+}
+
+TEST_P(BluetoothDeviceTestSuite, TestRegistryMatchesDetectionInvalidNamesSettingsDisabled) {
+    this->test_registryMatchesDetection(false, false);
 }

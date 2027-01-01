@@ -89,6 +89,13 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         h->virtualtreadmill_zwift_ios(garmin_bluetooth_compatibility, bike_cadence_sensor, noHeartService);
         if (forwardControlPointWrites)
             h->virtualtreadmill_enableControlPointForwarding(control.speedRange, control.inclineRange);
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Speed and Cadence") : QStringLiteral("FTMS");
+        m_advertisedName = QStringLiteral("QZ");
+        m_appConnectionKnown = false;
+        m_heartRoute.inData = !garmin_bluetooth_compatibility;
+        m_heartRoute.service = !garmin_bluetooth_compatibility && !noHeartService;
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminFootPod;
     } else
 #endif
 #endif
@@ -449,6 +456,19 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                 serviceDataHR.addCharacteristic(charDataHR);
             }
 
+        m_protocol = echelon       ? QStringLiteral("Echelon")
+                     : RSCEnable() ? QStringLiteral("Speed and Cadence")
+                                   : QStringLiteral("FTMS");
+        m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
+        // Echelon has the heart rate in echelonWriteStatus(), and treadmillProvider() then leaves the service silent
+        m_heartRoute.inData = echelon || (ftmsServiceEnable() && ftmsDataSent(t->deviceType()));
+        m_heartRoute.service = !echelon && !noHeartService;
+#ifdef Q_OS_ANDROID
+        m_heartRoute.advertised = false; // BleAdvertiser.java leaves it out
+#endif
+        if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
+            m_garminUse = garminFootPod() ? CurrentSetup::GarminFootPod : CurrentSetup::GarminNotUsed;
+
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
         Q_ASSERT(leController);
@@ -488,6 +508,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         if (noHeartService == false) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
         if (serviceFTMS)
             QObject::connect(serviceFTMS, &QLowEnergyService::characteristicChanged, this,
@@ -541,6 +562,24 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         treadmillTimer.start(100ms);
     else
         treadmillTimer.start(1s);
+}
+
+// The next virtual device starts its own advertising and server: the ones of this device must not stay on air
+virtualtreadmill::~virtualtreadmill() {
+    treadmillTimer.stop();
+
+    if (leController) {
+#ifdef Q_OS_ANDROID
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
+#endif
+        leController->disconnect(this);
+        leController->stopAdvertising();
+        leController->disconnectFromDevice();
+        delete leController;
+        leController = nullptr;
+    }
 }
 
 void virtualtreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
@@ -813,6 +852,8 @@ void virtualtreadmill::wahooCharacteristicChanged(const QLowEnergyCharacteristic
 }
 
 void virtualtreadmill::reconnect() {
+    if (auto *belt = qobject_cast<treadmill *>(treadMill))
+        belt->clearVirtualGrade();
     QSettings settings;
     bool bluetooth_relaxed =
         settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool();
@@ -832,8 +873,13 @@ void virtualtreadmill::reconnect() {
 
     qDebug() << "virtualtreadmill reconnect " << treadMill->connected();
     
-    if (ftmsServiceEnable())
+    if (ftmsServiceEnable()) {
         serviceFTMS = leController->addService(serviceDataFTMS);
+        // the commands of an app come to the new service only
+        if (serviceFTMS)
+            QObject::connect(serviceFTMS, &QLowEnergyService::characteristicChanged, this,
+                             &virtualtreadmill::characteristicChanged);
+    }
     QThread::msleep(100);
     
     if (RSCEnable())
@@ -847,6 +893,9 @@ void virtualtreadmill::reconnect() {
         settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
     if (!echelon) {
         serviceWahoo = leController->addService(serviceDataWahoo);
+        if (serviceWahoo)
+            QObject::connect(serviceWahoo, &QLowEnergyService::characteristicChanged, this,
+                             &virtualtreadmill::wahooCharacteristicChanged);
         QThread::msleep(100);
     }
 
@@ -871,6 +920,7 @@ void virtualtreadmill::reconnect() {
     if (noHeartService == false) {
         serviceHR = leController->addService(serviceDataHR);
     }
+    followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);
@@ -929,7 +979,9 @@ void virtualtreadmill::treadmillProvider() {
               inclination -= offset;
               inclination /= gain;
         }
-    uint16_t normalizeSpeed = (uint16_t)qRound(treadMill->currentSpeed().value() * 100);
+        auto *belt = qobject_cast<treadmill *>(treadMill);
+        const double outputSpeed = belt ? belt->virtualSpeedKmh() : treadMill->currentSpeed().value();
+        uint16_t normalizeSpeed = (uint16_t)qRound(outputSpeed * 100);
 
     // really connected to a device
     //if (h->virtualtreadmill_updateFTMS(
@@ -985,6 +1037,8 @@ void virtualtreadmill::treadmillProvider() {
 
         if ((uint64_t)QDateTime::currentSecsSinceEpoch() < lastSlopeChanged + slopeTimeoutSecs)
             writeP2AD9->changeSlope(h->virtualtreadmill_getCurrentSlope(), 0, 0);
+        else if (belt)
+            belt->clearVirtualGrade();
         
         // Treat FTMS speed requests as edge-triggered events. A repeated value sent later
         // must still be honored, but the same request must not be re-applied on every tick.
@@ -1000,7 +1054,9 @@ void virtualtreadmill::treadmillProvider() {
         } else if (speedChanged != 0 && speedChanged != lastSpeedChanged) {
             lastSpeedChanged = speedChanged;
         }
-        }
+    } else if (belt) {
+        belt->clearVirtualGrade();
+    }
         return;
     }
 #endif
@@ -1114,7 +1170,7 @@ void virtualtreadmill::treadmillProvider() {
 
     if (noHeartService == false) {
         value.clear();
-        if (notif2A53->notify(value) == CN_OK) {
+        if (notif2A37->notify(value) == CN_OK) {
             if (!serviceHR) {
                 qDebug() << QStringLiteral("serviceFIT not available");
 

@@ -44,6 +44,7 @@ class cycleopsphantombike : public bike {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    friend class FirstCrankPacketTestAccess;
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     enum class ControlMode : uint8_t {
@@ -100,7 +101,9 @@ class cycleopsphantombike : public bike {
     bool noHeartService = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     uint16_t CrankRevsRead = 0;
 
     double lastGearValue = -1;

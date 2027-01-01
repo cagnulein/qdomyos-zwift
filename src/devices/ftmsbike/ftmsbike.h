@@ -24,12 +24,14 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
 #include "wheelcircumference.h"
 #include "devices/bike.h"
 #include "inclinationresistancetable.h"
+#include "toputurefitshow.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -126,6 +128,8 @@ class ftmsbike : public bike {
                                            resistance_t nativeLevel);
     static QByteArray ftmsResistanceTargetPacket(resistance_t targetLevel, resistance_t minimumLevel,
                                                  resistance_t maximumLevel);
+    /** @brief Target resistance as the vendor app writes it: level x 10 as one byte (capped at 255), then as two. */
+    static QList<QByteArray> dyacoResistancePackets(resistance_t requestResistance);
     static resistance_t effectiveRequestedResistance(resistance_t request, resistance_t additionalGearResistance,
                                                      bool alreadyIncludesGear);
     bool connected() override;
@@ -139,12 +143,16 @@ class ftmsbike : public bike {
     bool applyGearModifier() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
+    void forgetAppCommand() override;
     static bool usesSlopePowerForDevice(const QString &deviceName);
+    static bool usesToputureFitShowForDevice(const QString &deviceName, bool optionEnabled);
     double maxGears() override;
     double minGears() override;
+    bool usesGearTable() const override;
     void enableManualResistancePowerAdjustment(resistance_t resistance);
     static resistance_t normalizedResistanceForDevice(const QString &deviceName, double rawResistance);
     static resistance_t rawResistanceForDevice(const QString &deviceName, resistance_t displayedResistance);
+    static bool isMerachS29C(const QString &deviceName);
     static bool uses16BitResistanceForDevice(const QString &deviceName);
     static bool isMatchingFtmsControlResponse(const QBluetoothUuid &characteristicUuid,
                                               const QByteArray &response, uint8_t requestedOpcode);
@@ -159,6 +167,16 @@ class ftmsbike : public bike {
     // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
     // be created without a controller.
     friend class TreadmillHeartRateTestAccess;
+    friend class FtmsBikeSimulationReplayTestAccess;
+    friend class FirstCrankPacketTestAccess;
+    friend class GearsTileTestAccess;
+    enum class StandaloneInclinationAction { None, NewRequest, GearChange };
+    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
+                                                               bool replayAllowed, double &grade);
+    QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
+    QByteArray simulationFrameWithGears(const QByteArray &frame);
+    friend class FtmsBikeLogReplayAccess;
+    void handleNotification(const QBluetoothUuid &uuid, const QByteArray &newValue, bool fromVendorService);
     void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
     struct WriteRequest {
@@ -171,7 +189,11 @@ class ftmsbike : public bike {
         bool write_without_response = false;
     };
 
-    bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
+    // Hardware boundary: tests exercise update and control routing with no radio.
+    virtual QLowEnergyController::ControllerState trainerControllerState() const;
+    virtual bool trainerControlPointAvailable() const;
+    virtual bool zwiftPlayServiceAvailable() const { return zwiftPlayService != nullptr; }
+    virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
     void writeCharacteristicZwiftPlay(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
@@ -336,12 +358,28 @@ class ftmsbike : public bike {
     bool USDC_D700 = false;
     bool WLT_BK = false;
     bool TOPUTURE_TEB5 = false;
+    bool toputureFitShowMode = false;
+    bool toputureFitShowSubscribed = false;
+    QLowEnergyService *toputureFitShowService = nullptr;
+    QLowEnergyCharacteristic toputureFitShowWrite;
+    QLowEnergyCharacteristic toputureFitShowNotify;
+    QElapsedTimer toputureFitShowClock;
+    ToputureFitShow::Control toputureFitShowControl;
+    bool toputureFitShowStatusSeen = false;
+    bool toputureFitShowBaseValid = false;
+    bool toputureFitShowAppConnected = false;
+    resistance_t toputureFitShowBase = 0;
+    void cancelToputureFitShowRequests();
+    void resetToputureFitShow();
+    void updateToputureFitShow();
+    void processToputureFitShow(const QByteArray &frame);
     bool SMARTBIKE_3DIGIT = false;
     bool TX_500MB_IRON = false;
     bool MOK_FITNESS = false;
     bool TUNTURI_E50_168 = false;
     bool JOROTO_JH30PRO = false;
     bool SOLE_B94 = false;
+    bool DYACO_BIKE = false; // other Sole/Spirit/Xterra FTMS bikes: target resistance level in 0.1 units
     bool VIFHTR = false;
 
     uint8_t secondsToResetTimer = 5;
@@ -360,7 +398,9 @@ class ftmsbike : public bike {
     QTimer *writeTimeoutTimer = nullptr;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
 
 #ifdef Q_OS_IOS
