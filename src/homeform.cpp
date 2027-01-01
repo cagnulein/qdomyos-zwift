@@ -10300,6 +10300,7 @@ QVariantMap homeform::workoutGoalOptions() const {
     const QVariantList distances = kind == BIKE     ? QVariantList{5, 10, 20, 30}
                                    : kind == ROWING ? QVariantList{2, 5, 10, 15}
                                                     : QVariantList{3, 5, 10, 15};
+    const double distanceStep = kind == BIKE ? 5 : kind == ROWING ? 0.5 : 1;
     return QVariantMap{
         {QStringLiteral("on"),
          settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool()},
@@ -10312,6 +10313,7 @@ QVariantMap homeform::workoutGoalOptions() const {
          settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt()},
         {QStringLiteral("unit"), miles ? tr("mi") : tr("km")},
         {QStringLiteral("distances"), distances},
+        {QStringLiteral("distanceStep"), distanceStep},
         {QStringLiteral("times"), QVariantList{20, 30, 45, 60}}};
 }
 

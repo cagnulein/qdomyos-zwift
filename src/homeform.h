@@ -1108,7 +1108,7 @@ class homeform : public QObject {
     static QVariantMap workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
                                       const QString &look);
     // For WorkoutGoalPopup.qml: on, type - "distance" or "time", distance in the unit shown, minutes, unit, distances and times
-    // to choose from
+    // to choose from, distanceStep of - and +
     Q_INVOKABLE QVariantMap workoutGoalOptions() const;
     // amount: minutes, or a distance in the unit shown. The tile comes on the page with it and goes with clearWorkoutGoal()
     Q_INVOKABLE void setWorkoutGoal(const QString &type, double amount);

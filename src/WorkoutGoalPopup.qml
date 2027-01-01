@@ -14,6 +14,8 @@ UiPopup {
     readonly property bool timed: type === "time"
     readonly property string unit: timed ? qsTr("min") : options.unit || ""
     readonly property var presets: (timed ? options.times : options.distances) || []
+    // of - and +
+    readonly property real stepSize: timed ? 5 : options.distanceStep || 1
     // the numbers typed, one for each type
     property string distanceText: ""
     property string minutesText: ""
@@ -42,9 +44,9 @@ UiPopup {
         type = name
         amountField.text = timed ? minutesText : distanceText
     }
-    // to the next whole kilometre or the next five minutes
+    // to the next multiple of the step: 5 km on a bike, 500 m on a rower, 1 km on the others, 5 minutes
     function step(way) {
-        var size = timed ? 5 : 1
+        var size = stepSize
         var from = isFinite(amount) ? amount : 0
         var next = way > 0 ? Math.floor(from / size + 1e-6) * size + size : Math.ceil(from / size - 1e-6) * size - size
         amountField.text = String(Math.min(next, timed ? 1439 : 1000))
@@ -106,7 +108,7 @@ UiPopup {
                         text: "\u2212"
                         cardSurface: true
                         font.pixelSize: window.ui.fontTitle
-                        enabled: goalPopup.amount > (goalPopup.timed ? 5 : 1)
+                        enabled: goalPopup.amount > goalPopup.stepSize
                         onClicked: goalPopup.step(-1)
                         Accessible.name: qsTr("Decrease")
                     }
