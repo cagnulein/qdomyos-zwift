@@ -261,6 +261,9 @@ class ftmsbike : public bike {
     bool noHeartService = false;
 
     bool powerForced = false;
+    bool kettlerManualGradeActive = false;
+    double kettlerManualGrade = 0.0;
+    void updateKettlerManualGrade();
     resistance_t m_lastErgResistance = 0;
     resistance_t m_pendingErgResistance = -1;
     QDateTime m_pendingErgResistanceTime;

@@ -1031,6 +1031,65 @@ bool ftmsbike::trainerControlPointAvailable() const {
     return gattWriteCharControlPointId.isValid();
 }
 
+// KETTLER BIKE reports brake telemetry, not a simulation grade. Feeding that
+// value to forceResistance on leaving ERG sent +12.5% in the Box Hill trace.
+// Start a new, relative manual session instead. Never mix in the last GPX slope.
+void ftmsbike::updateKettlerManualGrade() {
+    if (autoResistance()) {
+        kettlerManualGradeActive = false;
+        return;
+    }
+    const bool entering = powerForced;
+    if (!entering && !kettlerManualGradeActive)
+        return;
+
+    if (entering) {
+        powerForced = false;
+        stopSlopePower();
+        RequestedPower = 0;
+        lastRawRequestedResistanceValue = -1;
+        kettlerManualGradeActive = true;
+        kettlerManualGrade = 0.0;
+        // Leave the in-flight write and non-load commands alone.
+        for (int i = writeQueue.size() - 1; i >= 0; --i) {
+            const auto &queued = writeQueue.at(i);
+            if (queued.service != gattFTMSService || queued.data.isEmpty() ||
+                queued.characteristic.uuid() != QBluetoothUuid((quint16)0x2ad9))
+                continue;
+            const auto opcode = static_cast<uint8_t>(queued.data.at(0));
+            if (opcode == FTMS_SET_TARGET_POWER || opcode == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+                opcode == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS)
+                writeQueue.removeAt(i);
+        }
+    }
+
+    requestPower = -1;
+    requestInclination = -100;
+    lastRawRequestedInclinationValue = -100;
+    requestResistance = -1;
+    lastPacketFromFTMS.clear();
+    const double currentGear = gears();
+    const double delta = currentGear - lastGearValue;
+    // Consume this shift here, not again in either generic gear replay path.
+    lastGearValue = currentGear;
+    if (requestStop != -1) {
+        kettlerManualGradeActive = false;
+        return;
+    }
+    if (!trainerControlPointAvailable() || !qIsFinite(delta))
+        return;
+    if (!entering && delta == 0.0)
+        return;
+    // Match the existing FTMS gear scale, relative to flat rather than the
+    // absolute gear selected in AUTO. Limit a single transition to one step.
+    const double next = entering ? 0.0 :
+        qBound(-10.0, kettlerManualGrade + 0.5 * qBound(-1.0, delta, 1.0), 10.0);
+    if (entering || next != kettlerManualGrade) {
+        kettlerManualGrade = next;
+        forceInclination(next);
+    }
+}
+
 void ftmsbike::update() {
 
     QSettings settings;
@@ -1070,6 +1129,9 @@ void ftmsbike::update() {
             // updateDisplay(elapsed);
         }
 
+        const bool kettler = bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
+        if (kettler && !resistance_lvl_mode)
+            updateKettlerManualGrade();
         if (powerForced && !autoResistance()) {
             qDebug() << QStringLiteral("disabling resistance ") << QString::number(currentResistance().value());
             powerForced = false;
@@ -1084,7 +1146,6 @@ void ftmsbike::update() {
             lastPacketFromFTMS.clear();
         bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
 
-        const bool kettler = bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
         const bool supportsSlopePower = usesSlopePowerForDevice(bluetoothDevice.name());
         if (supportsSlopePower && m_slopeControlEnabled &&
             (!autoResistance() ||
@@ -3570,6 +3631,12 @@ uint16_t ftmsbike::watts() {
 }
 
 void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState state) {
+    if (state == QLowEnergyController::UnconnectedState &&
+        bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0) {
+        kettlerManualGradeActive = false;
+        powerForced = false;
+        stopSlopePower();
+    }
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");

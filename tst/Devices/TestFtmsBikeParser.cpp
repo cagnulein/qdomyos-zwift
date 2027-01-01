@@ -638,6 +638,16 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
 // update()/ftmsCharacteristicChanged(); Bluetooth hardware is not required.
 class FtmsBikeSimulationReplayTestAccess {
   public:
+    static void prepareKettlerHandoff(ftmsbike &bike, int resistance) {
+        bike.initDone = true;
+        bike.initRequest = false;
+        bike.powerForced = true;
+        bike.resistance_lvl_mode = false;
+        bike.Resistance = resistance;
+        bike.requestPower = 5;
+        bike.requestInclination = -2.0;
+        bike.lastRawRequestedInclinationValue = -2.0;
+    }
     static QByteArray acceptedSimulation(ftmsbike &bike, const QByteArray &frame) {
         return bike.simulationFrameWithGears(frame);
     }
@@ -816,6 +826,39 @@ class FtmsSimulationGearReplayTest : public ::testing::Test {
         Access::receiveControl(device, QByteArray::fromHex(hex));
     }
 };
+}
+
+// Box Hill 14:42:02: the old path used the reported brake value as
+// resistance and sent 11 00 00 e2 04 28 19. A single minus then sent two grades.
+TEST_F(FtmsSimulationGearReplayTest, KettlerAutoOffStartsFlatThenSendsOneRelativeStep) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                 QStringLiteral("KETTLER BIKE"), 0);
+    device.hardwareReady = true;
+    Access::prepareKettlerHandoff(device, 121);
+    device.setAutoResistance(false);
+    tickExpect("11000000002819");
+    EXPECT_EQ(-1, device.pendingPower());
+    EXPECT_EQ(-100, device.pendingInclination());
+    device.changeInclination(-4.0, -4.0);
+    device.setGears(-1);
+    tickExpect("110000ceff2819");
+    device.setGears(0);
+    tickExpect("11000000002819");
+    device.setAutoResistance(true);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerHighAutoGearDoesNotBecomeManualSlope) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                 QStringLiteral("KETTLER BIKE"), 0);
+    device.hardwareReady = true;
+    device.setGears(10);
+    Access::prepareKettlerHandoff(device, 140);
+    device.setAutoResistance(false);
+    tickExpect("11000000002819");
+    device.setGears(9);
+    tickExpect("110000ceff2819");
 }
 
 TEST_F(FtmsSimulationGearReplayTest, KinomapSuitoChangesGearsBetweenSparseGradeFrames) {
