@@ -259,6 +259,12 @@ class ChosenDirconTests : public FakeDeviceTests {
         DirconDiscovery *dircon = bt.findChild<DirconDiscovery *>();
         ASSERT_NE(nullptr, dircon);
         QObject::disconnect(dircon, &DirconDiscovery::deviceDiscovered, &bt, nullptr);
+        announce(bt);
+    }
+
+    void announce(bluetooth &bt) {
+        DirconDiscovery *dircon = bt.findChild<DirconDiscovery *>();
+        ASSERT_NE(nullptr, dircon);
         DirconDeviceInfo info;
         info.name = QStringLiteral("KICKR 0001");
         info.displayName = kickr;
@@ -482,6 +488,25 @@ TEST_F(ChosenDirconTests, MoxyAndCoreAreConnectedAfterTheMachine) {
     end(bt);
 }
 
+// After a restart the search starts from the beginning: the machine waits for the sensor again, and is connected once
+TEST_F(ChosenDirconTests, IsConnectedAgainAfterARestart) {
+    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, belt);
+    bluetooth bt(chosen());
+    bt.homeformLoaded = true;
+    int machines = 0;
+    QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt, [&machines]() { ++machines; });
+    for (int round = 1; round <= 2; ++round) {
+        showUp(bt);
+        found(bt, QStringLiteral("QZ nearby"));
+        EXPECT_EQ("", connected(bt)) << round;
+        found(bt, belt);
+        EXPECT_EQ("wahoodirconbike", connected(bt)) << round;
+        EXPECT_EQ(round, machines);
+        bt.restart();
+        EXPECT_EQ("", connected(bt)) << round;
+    }
+}
+
 // Without a DirCon machine chosen nothing changes: the Bluetooth machine waits for its sensor as before, and a DirCon
 // machine on the network is not connected, neither instead of it nor next to it
 TEST_F(ChosenDirconTests, ABluetoothMachineIsConnectedAsBefore) {
@@ -501,7 +526,7 @@ TEST_F(ChosenDirconTests, ABluetoothMachineIsConnectedAsBefore) {
                 QObject::connect(&bt, &bluetooth::bluetoothDeviceConnected, &bt, [&names](bluetoothdevice *b) {
                     names << QString::fromLatin1(b->metaObject()->className());
                 });
-                showUp(bt);
+                announce(bt);
                 found(bt, QStringLiteral("QZ nearby"));
                 EXPECT_EQ("", connected(bt));
                 found(bt, machine.first);
@@ -511,6 +536,7 @@ TEST_F(ChosenDirconTests, ABluetoothMachineIsConnectedAsBefore) {
                     found(bt, QStringLiteral("QZ nearby 2"));
                 }
                 EXPECT_EQ(machine.second, connected(bt));
+                announce(bt);
                 ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
                 EXPECT_EQ(machine.second, std::string(names.join(',').toUtf8().constData())) << "a second machine";
                 end(bt);

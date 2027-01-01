@@ -65,6 +65,10 @@ private:
     // Timers
     QTimer *refresh;
     QTimer *connectionTimer;
+    // A machine just switched on may be announced on the network before it accepts connections: the first connection
+    // is tried again until it is accepted. A connection lost later is not
+    QTimer *retryTimer = nullptr;
+    bool connectionAccepted = false;
 
     // State
     bool initDone;
@@ -131,6 +135,7 @@ private slots:
     void onTcpConnected();
     void onTcpDisconnected();
     void onTcpError(QAbstractSocket::SocketError error);
+    void retryFirstConnection();
     void onTcpDataReceived();
     void update();
     void connectionTimeout();

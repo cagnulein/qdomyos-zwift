@@ -36,6 +36,10 @@ wahoodircontreadmill::wahoodircontreadmill(const DirconDeviceInfo &deviceInfo, b
     connectionTimer->setSingleShot(true);
     connect(connectionTimer, &QTimer::timeout, this, &wahoodircontreadmill::connectionTimeout);
 
+    retryTimer = new QTimer(this);
+    retryTimer->setSingleShot(true);
+    connect(retryTimer, &QTimer::timeout, this, &wahoodircontreadmill::connectToDevice);
+
     // Start connection
     connectToDevice();
 
@@ -79,6 +83,9 @@ void wahoodircontreadmill::disconnectFromDevice() {
     initDone = false;
 
     if (tcpSocket) {
+        // not accepted yet: nothing to close, and waiting for it would stop the interface for a second
+        if (tcpSocket->state() == QTcpSocket::ConnectingState)
+            tcpSocket->abort();
         tcpSocket->disconnectFromHost();
         if (tcpSocket->state() != QTcpSocket::UnconnectedState) {
             tcpSocket->waitForDisconnected(1000);
@@ -93,6 +100,7 @@ void wahoodircontreadmill::disconnectFromDevice() {
 void wahoodircontreadmill::onTcpConnected() {
     qDebug() << "WahooDirconTreadmill: TCP connected";
     connectionTimer->stop();
+    connectionAccepted = true;
     isConnected = true;
 
     // Start DirCon protocol handshake
@@ -113,6 +121,15 @@ void wahoodircontreadmill::onTcpError(QAbstractSocket::SocketError error) {
     qDebug() << "WahooDirconTreadmill: TCP error" << error << tcpSocket->errorString();
     isConnected = false;
     emit disconnected();
+    retryFirstConnection();
+}
+
+void wahoodircontreadmill::retryFirstConnection() {
+    if (connectionAccepted)
+        return;
+    qDebug() << "WahooDirconTreadmill: not accepted yet, trying again in 2 s";
+    connectionTimer->stop();
+    retryTimer->start(2000);
 }
 
 void wahoodircontreadmill::onTcpDataReceived() {
@@ -150,6 +167,7 @@ void wahoodircontreadmill::connectionTimeout() {
     qDebug() << "WahooDirconTreadmill: connection timeout";
     disconnectFromDevice();
     emit disconnected();
+    retryFirstConnection();
 }
 
 void wahoodircontreadmill::sendDiscoverServices() {

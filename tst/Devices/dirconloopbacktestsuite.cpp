@@ -12,6 +12,7 @@
 #include <functional>
 #include <future>
 #include <iostream>
+#include <memory>
 #include <thread>
 
 #include "Tools/testsettings.h"
@@ -465,6 +466,46 @@ void DirconLoopbackTestSuite::test_chosen_machine_is_connected_during_the_blueto
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     }
 
+    testSettings.qsettings.clear();
+    testSettings.deactivate();
+}
+
+// A machine just switched on may be announced before it accepts connections
+void DirconLoopbackTestSuite::test_client_waits_for_a_machine_that_is_still_starting(bool treadmill) {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-starting"));
+    testSettings.qsettings.clear();
+    testSettings.activate();
+
+    const int serverBasePort = treadmill ? 46720 : 46620;
+    configureDirconSettings(testSettings, serverBasePort, 37);
+    const DirconDeviceInfo info =
+        makeDirconDeviceInfo(QStringLiteral("Starting"), quint16(serverBasePort + (treadmill ? 3 : 0)), treadmill);
+    {
+        fakebike serverBike(true, true, true);
+        faketreadmill serverTreadmill(true, true, true);
+        int refused = 0; // before the client, which disconnects when it is deleted
+        std::unique_ptr<bluetoothdevice> client;
+        const auto count = [&refused]() { ++refused; };
+        if (treadmill) {
+            auto *machine = new wahoodircontreadmill(info, true, true);
+            QObject::connect(machine, &wahoodircontreadmill::disconnected, machine, count);
+            client.reset(machine);
+        } else {
+            auto *machine = new wahoodirconbike(info, true, true, 4, 1.0);
+            QObject::connect(machine, &wahoodirconbike::disconnected, machine, count);
+            client.reset(machine);
+        }
+        EXPECT_TRUE(waitForCondition([&refused]() { return refused > 0; }, 5000)) << "The port is not closed";
+        EXPECT_FALSE(client->connected());
+
+        DirconManager dirconServer(treadmill ? static_cast<bluetoothdevice *>(&serverTreadmill) : &serverBike, 4, 1.0);
+        EXPECT_TRUE(waitForCondition([&client]() { return client->connected(); }, 10000))
+            << "The connection is not tried again";
+        serverBike.changePower(180);
+        serverTreadmill.changeSpeed(8.5);
+        EXPECT_TRUE(waitForCondition([&client]() { return client->currentSpeed().value() > 0; }, 8000))
+            << "No data from the machine";
+    }
     testSettings.qsettings.clear();
     testSettings.deactivate();
 }
