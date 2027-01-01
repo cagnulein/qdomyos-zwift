@@ -220,6 +220,19 @@ TEST(WorkoutGoal, TheWindowSaysWhatIsDoneAlready) {
     EXPECT_EQ("", done("time", 59));
     EXPECT_EQ("", done("elevation", 0));
     EXPECT_EQ("", text(offered(BIKE, "distance"), "done"));
+
+    const QVariantMap now{{QStringLiteral("distance"), 1.29},
+                          {QStringLiteral("time"), 479},
+                          {QStringLiteral("calories"), 80.9},
+                          {QStringLiteral("elevation"), 12.5}};
+    const QVariantList goals = homeform::workoutGoalOptionsFor(BIKE, false, true, QStringLiteral("time"), QVariantMap(), now)
+                                   .value(QStringLiteral("goals"))
+                                   .toList();
+    ASSERT_EQ(4, goals.size());
+    EXPECT_EQ("1.2 km", text(goals.at(0).toMap(), "done"));
+    EXPECT_EQ("7 min", text(goals.at(1).toMap(), "done"));
+    EXPECT_EQ("80 kcal", text(goals.at(2).toMap(), "done"));
+    EXPECT_EQ("12 m", text(goals.at(3).toMap(), "done"));
 }
 
 TEST(WorkoutGoal, TheTileTakesTheWholeWidthUntilItIsSet) {

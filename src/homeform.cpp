@@ -10453,6 +10453,13 @@ QVariantMap homeform::workoutGoalOptions() const {
     QSettings settings;
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    // after Stop and before the first Start nothing: the numbers of then go with the next Start
+    QVariantMap done;
+    if (!stopped)
+        done = QVariantMap{{QStringLiteral("distance"), m_goalDistance},
+                           {QStringLiteral("time"), m_goalSeconds},
+                           {QStringLiteral("calories"), m_goalCalories},
+                           {QStringLiteral("elevation"), m_goalElevation}};
     return workoutGoalOptionsFor(
         device ? device->deviceType() : m_goalKind, miles,
         settings.value(QZSettings::tile_workout_goal_enabled, QZSettings::default_tile_workout_goal_enabled).toBool(),
@@ -10462,10 +10469,7 @@ QVariantMap homeform::workoutGoalOptions() const {
          {QStringLiteral("calories"), settings.value(QZSettings::workout_goal_calories, QZSettings::default_workout_goal_calories)},
          {QStringLiteral("elevation"),
           settings.value(QZSettings::workout_goal_elevation, QZSettings::default_workout_goal_elevation)}},
-        {{QStringLiteral("distance"), m_goalDistance},
-         {QStringLiteral("time"), m_goalSeconds},
-         {QStringLiteral("calories"), m_goalCalories},
-         {QStringLiteral("elevation"), m_goalElevation}});
+        done);
 }
 
 QString homeform::workoutGoalDone(const QString &type, double done, bool miles) {
@@ -10484,8 +10488,8 @@ QString homeform::workoutGoalDone(const QString &type, double done, bool miles) 
 
 QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const QString &type, const QVariantMap &stored,
                                             const QVariantMap &done) {
-    const auto goal = [miles, &done](const char *name, const QVariant &amount, double step, const QVariantList &presets, double minimum,
-                              double maximum) {
+    const auto goal = [miles, &done](const char *name, const QVariant &amount, double step, const QVariantList &presets,
+                                     double minimum, double maximum) {
         const QString id = QString::fromLatin1(name);
         return QVariantMap{{QStringLiteral("type"), id},
                            {QStringLiteral("amount"), amount},
