@@ -9,8 +9,10 @@
 #include <QSettings>
 #include <QThread>
 #include <QtXml>
+#include <QtMath>
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <math.h>
 
 using namespace std::chrono_literals;
@@ -84,6 +86,17 @@ proformwifibike::proformwifibike(bool noWriteResistance, bool noHeartService, in
 }
 
 void proformwifibike::connectToDevice() {
+    if (resistanceInsteadOfInclination()) {
+        // Do not write old gear coordinates to a freshly connected console.
+        consoleSupportsGears = false;
+        consoleUsesGears = false;
+        frontTeeth.clear();
+        rearTeeth.clear();
+        gearLadder.clear();
+        consoleFrontGear = consoleRearGear = 0;
+        lastSyncedLadderIndex = targetGearIndex = gearWriteTries = 0;
+        gearWriteTime = QDateTime();
+    }
     QSettings settings;
     // https://github.com/dawsontoth/zwifit/blob/e846501149a6c8fbb03af8d7b9eab20474624883/src/ifit.js
     websocket.open(QUrl("ws://" +
@@ -294,11 +307,42 @@ void proformwifibike::rebuildGearLadder() {
     qDebug() << "gear ladder size" << gearLadder.size();
 }
 
+bool proformwifibike::resistanceInsteadOfInclination() const {
+    QSettings settings;
+    return max_incline_supported > 0 &&
+           settings.value(QZSettings::force_resistance_instead_inclination,
+                          QZSettings::default_force_resistance_instead_inclination).toBool();
+}
+
+bool proformwifibike::usesConsoleGears() const {
+    return consoleUsesGears || (consoleSupportsGears && resistanceInsteadOfInclination());
+}
+
 // the console drops writes that come too close, so one at a time until it reports the gear we want
 void proformwifibike::syncGearsToConsole() {
-    if (!consoleUsesGears || gearLadder.isEmpty())
+    if (!usesConsoleGears() || gearLadder.isEmpty())
         return;
-    int idx = qBound(1, qRound(gears()), (int)gearLadder.size());
+    double gear = gears();
+    if (resistanceInsteadOfInclination()) {
+        // Wait for the console's actual gearing and position before issuing any writes.
+        if (closestLadderIndex(gearLadder, frontTeeth, rearTeeth, consoleFrontGear, consoleRearGear) == 0)
+            return;
+        if (resistanceGrade != -100) {
+            QSettings settings;
+            const double gain = settings.value(QZSettings::bike_resistance_gain_f,
+                                               QZSettings::default_bike_resistance_gain_f).toDouble();
+            const int offset = settings.value(QZSettings::bike_resistance_offset,
+                                              QZSettings::default_bike_resistance_offset).toInt();
+            // External app grades have already been calibrated by the slope processor;
+            // GPX supplies its route grade directly, as before.
+            // One native gear is one resistance step; the QZ gear is a separate 1-based baseline.
+            const double steps = resistanceGrade * gain;
+            if (!qIsFinite(steps))
+                return;
+            gear = qBound(1.0, qMax(1.0, gear) + std::round(steps) + offset, double(gearLadder.size()));
+        }
+    }
+    int idx = qBound(1, qRound(gear), (int)gearLadder.size());
     if (idx != lastSyncedLadderIndex) {
         lastSyncedLadderIndex = idx;
         targetGearIndex = idx;
@@ -329,6 +373,10 @@ void proformwifibike::syncGearsToConsole() {
 
 // must be double because it's an inclination
 void proformwifibike::forceResistance(double requestResistance) {
+
+    // Also guard the immediate physical-shifter path: never move the incline motor in this mode.
+    if (resistanceInsteadOfInclination())
+        return;
 
     if (tdf2) {
         QString send = "{\"type\":\"set\",\"values\":{\"Master State\":\"4\"}}";
@@ -414,7 +462,12 @@ void proformwifibike::innerWriteResistance() {
         setTargetWatts(r);
     }
 
-    if (!erg_mode)
+    const bool resistanceOnly = resistanceInsteadOfInclination();
+    if (!resistanceOnly || erg_mode)
+        resistanceGrade = -100;
+    if (resistanceOnly && erg_mode)
+        requestInclination = -100;
+    if (!erg_mode && !resistanceOnly)
         syncGearsToConsole();
 
     if (requestInclination != -100 && !erg_mode && inclinationAvailableByHardware()) {
@@ -423,7 +476,14 @@ void proformwifibike::innerWriteResistance() {
             setWorkoutType(last_mode);
         }
         emit debug(QStringLiteral("writing inclination ") + QString::number(requestInclination));
-        if (consoleUsesGears) {
+        if (resistanceOnly) {
+            if (qIsFinite(requestInclination)) {
+                resistanceGrade = requestInclination;
+                Inclination = resistanceGrade;
+                if (!usesConsoleGears())
+                    emit debug(QStringLiteral("Resistance-only grade: waiting for native console gears; incline write suppressed"));
+            }
+        } else if (consoleUsesGears) {
             forceResistance(requestInclination);
         } else {
             forceResistance(requestInclination + gearsModifier()); // since this bike doesn't have the concept of resistance,
@@ -431,6 +491,8 @@ void proformwifibike::innerWriteResistance() {
         }
         requestInclination = -100;
     }
+    if (!erg_mode && resistanceOnly)
+        syncGearsToConsole();
 }
 
 void proformwifibike::update() {
@@ -625,13 +687,18 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
         emit debug(QStringLiteral("Current Watt: ") + QString::number(watts()));
     }
 
-    if (!values[QStringLiteral("Actual Incline")].isUndefined()) {
+    const bool resistanceOnly = resistanceInsteadOfInclination();
+    if (resistanceOnly && resistanceGrade != -100 &&
+        !settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool()) {
+        // The frame stays still; report the virtual grade, including for the GPX incline filter.
+        Inclination = resistanceGrade;
+    } else if (!values[QStringLiteral("Actual Incline")].isUndefined()) {
         bool erg_mode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
         double incline = values[QStringLiteral("Actual Incline")].toString().toDouble();
         // if the bike has the inclination, QZ is using it to change the resistance when it's not in ERG mode.
         // so I would like to keep the real inclination value instead of showing to the user the modified inclination + gears.
         // this is very helpful when you're following a GPX for example
-        if(inclinationAvailableByHardware() && !erg_mode && !consoleUsesGears)
+        if(inclinationAvailableByHardware() && !erg_mode && !resistanceOnly && !consoleUsesGears)
             incline = incline - gearsModifier();
         Inclination = incline;
         emit debug(QStringLiteral("Current Inclination: ") + QString::number(incline));
@@ -641,7 +708,7 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
         // if the bike has the inclination, QZ is using it to change the resistance when it's not in ERG mode.
         // so I would like to keep the real inclination value instead of showing to the user the modified inclination + gears.
         // this is very helpful when you're following a GPX for example
-        if(inclinationAvailableByHardware() && !erg_mode && !consoleUsesGears)
+        if(inclinationAvailableByHardware() && !erg_mode && !resistanceOnly && !consoleUsesGears)
             incline = incline - gearsModifier();
         Inclination = incline;
         emit debug(QStringLiteral("Current Inclination: ") + QString::number(incline));
@@ -649,9 +716,10 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
 
     if (!values[QStringLiteral("Features")].isUndefined()) {
         // Opt-in for any ProForm Wi-Fi console advertising physical gear support.
+        consoleSupportsGears = values[QStringLiteral("Features")].toString().contains(QStringLiteral("Use Gears"));
         consoleUsesGears = settings.value(QZSettings::proform_use_console_gears,
-                                          QZSettings::default_proform_use_console_gears).toBool() &&
-                           values[QStringLiteral("Features")].toString().contains(QStringLiteral("Use Gears"));
+                                         QZSettings::default_proform_use_console_gears).toBool() &&
+                           consoleSupportsGears;
         qDebug() << "consoleUsesGears" << consoleUsesGears;
     }
     if (!values[QStringLiteral("Front Gearing")].isUndefined()) {
@@ -662,7 +730,9 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
         rearTeeth = parseGearing(values[QStringLiteral("Rear Gearing")].toString());
         rebuildGearLadder();
     }
-    if (consoleUsesGears) {
+    if (consoleSupportsGears || consoleUsesGears) {
+        const int previousFront = consoleFrontGear;
+        const int previousRear = consoleRearGear;
         bool changed = false;
         if (!values[QStringLiteral("Front Gear")].isUndefined()) {
             consoleFrontGear = values[QStringLiteral("Front Gear")].toString().toInt();
@@ -673,9 +743,19 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
             changed = true;
         }
         // not while we are still moving the console to the gear qz asked for
-        if (changed && targetGearIndex == 0 && !settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool()) {
+        if (usesConsoleGears() && changed && targetGearIndex == 0 &&
+            !settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool()) {
             int idx = closestLadderIndex(gearLadder, frontTeeth, rearTeeth, consoleFrontGear, consoleRearGear);
-            if (idx > 0 && qRound(gears()) != idx) {
+            if (resistanceOnly && resistanceGrade != -100) {
+                // Acknowledgements of slope-induced shifts must not change the virtual gear.
+                // A real physical shift after the previous target settled changes it relatively.
+                if (idx > 0 && lastSyncedLadderIndex > 0 && idx != lastSyncedLadderIndex &&
+                    (previousFront != consoleFrontGear || previousRear != consoleRearGear)) {
+                    const int delta = idx - lastSyncedLadderIndex;
+                    lastSyncedLadderIndex = idx;
+                    setGears(gears() + delta);
+                }
+            } else if (idx > 0 && qRound(gears()) != idx) {
                 qDebug() << "console gear changed" << consoleFrontGear << consoleRearGear << "-> qz gear" << idx;
                 lastSyncedLadderIndex = idx;
                 setGears(idx);
@@ -709,7 +789,7 @@ void proformwifibike::characteristicChanged(const QString &newValue) {
             QJsonValue held = key.value("held");
             if(held.toString().contains(QStringLiteral("-1"))) {
                 bool erg_mode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-                if (consoleUsesGears && !erg_mode) {
+                if (usesConsoleGears() && !erg_mode) {
                     // the console changes gear by itself
                 } else if(!erg_mode) {
                     double value = 0;

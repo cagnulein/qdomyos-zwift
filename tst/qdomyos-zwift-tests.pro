@@ -130,6 +130,7 @@ SOURCES += \
         Devices/TestTargetPowerRelease.cpp \
         Devices/TestHeartZoneCounters.cpp \
         Devices/TestComputrainerInclination.cpp \
+        Devices/TestProformWifiResistance.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
         Devices/TestLogReplay.cpp \
