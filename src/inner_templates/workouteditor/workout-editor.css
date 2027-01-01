@@ -259,11 +259,11 @@ button.small {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
 }
 
 .field-head .field-label {
     align-self: center;
+    margin-right: 6px;
 }
 
 button.ramp-toggle {
@@ -297,10 +297,8 @@ button.ramp-toggle::after {
 }
 
 /* The end of a ramp under its start, in one cell: the field stays where it was when the ramp is switched on */
-.ramp-pair {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.ramp-pair > * + * {
+    margin-top: 10px;
 }
 
 .field-error {

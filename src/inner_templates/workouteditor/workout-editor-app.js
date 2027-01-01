@@ -1248,7 +1248,7 @@
                     showFieldError(input, isEnabled ? fieldError(field, row) : '');
                 }
 
-                // Both ends of a ramp on one line
+                // Both ends of a ramp in one cell, the end under the start
                 const rampKey = field.rampOf || (RAMPS[field.syncWith] ? field.syncWith : field.key);
                 if (rampOn(row, rampKey)) {
                     if (!field.rampOf) {
