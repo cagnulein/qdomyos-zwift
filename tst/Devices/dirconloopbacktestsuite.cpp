@@ -498,13 +498,40 @@ void DirconLoopbackTestSuite::test_client_waits_for_a_machine_that_is_still_star
         EXPECT_TRUE(waitForCondition([&refused]() { return refused > 0; }, 5000)) << "The port is not closed";
         EXPECT_FALSE(client->connected());
 
-        DirconManager dirconServer(treadmill ? static_cast<bluetoothdevice *>(&serverTreadmill) : &serverBike, 4, 1.0);
+        {
+            // the port is open, but the machine closes the connection without an answer
+            QTcpServer notReady;
+            int closed = 0;
+            QObject::connect(&notReady, &QTcpServer::newConnection, &notReady, [&notReady, &closed]() {
+                while (QTcpSocket *socket = notReady.nextPendingConnection()) {
+                    socket->disconnectFromHost();
+                    ++closed;
+                }
+            });
+            const int before = refused;
+            ASSERT_TRUE(notReady.listen(QHostAddress::Any, info.port)) << "The port is taken";
+            EXPECT_TRUE(waitForCondition([&closed]() { return closed > 0; }, 10000))
+                << "The connection is not tried again after a refusal";
+            EXPECT_TRUE(waitForCondition([&refused, before]() { return refused > before; }, 3000));
+        }
+        EXPECT_FALSE(client->connected());
+
+        std::unique_ptr<DirconManager> dirconServer(new DirconManager(
+            treadmill ? static_cast<bluetoothdevice *>(&serverTreadmill) : &serverBike, 4, 1.0));
         EXPECT_TRUE(waitForCondition([&client]() { return client->connected(); }, 10000))
-            << "The connection is not tried again";
+            << "The connection is not tried again after the machine closed it";
         serverBike.changePower(180);
         serverTreadmill.changeSpeed(8.5);
         EXPECT_TRUE(waitForCondition([&client]() { return client->currentSpeed().value() > 0; }, 8000))
             << "No data from the machine";
+
+        // as before: a connection lost later is not tried again
+        dirconServer.reset();
+        EXPECT_TRUE(waitForCondition([&client]() { return !client->connected(); }, 5000));
+        QTcpServer again;
+        ASSERT_TRUE(again.listen(QHostAddress::Any, info.port)) << "The port is taken";
+        EXPECT_FALSE(waitForCondition([&again]() { return again.hasPendingConnections(); }, 3500))
+            << "A lost connection is tried again";
     }
     testSettings.qsettings.clear();
     testSettings.deactivate();

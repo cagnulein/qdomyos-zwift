@@ -72,7 +72,8 @@ private:
     QTimer *refresh;
     QTimer *connectionTimer;
     // A machine just switched on may be announced on the network before it accepts connections: the first connection
-    // is tried again until it is accepted. A connection lost later is not
+    // is tried again when it is refused, or closed before the first answer of the machine (on macOS Qt may say
+    // "connected" before "refused"). A connection lost later is not tried again
     QTimer *retryTimer = nullptr;
     bool connectionAccepted = false;
 

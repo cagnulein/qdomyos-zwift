@@ -94,12 +94,14 @@ void wahoodirconbike::disconnectFromDevice() {
     if (connectionTimer) {
         connectionTimer->stop();
     }
+    if (retryTimer) {
+        retryTimer->stop();
+    }
 }
 
 void wahoodirconbike::onTcpConnected() {
     qDebug() << "WahooDirconBike: TCP connected";
     connectionTimer->stop();
-    connectionAccepted = true;
     isConnected = true;
 
     // Start DirCon protocol handshake
@@ -133,6 +135,7 @@ void wahoodirconbike::retryFirstConnection() {
 
 void wahoodirconbike::onTcpDataReceived() {
     QByteArray data = tcpSocket->readAll();
+    connectionAccepted = true;
     receiveBuffer.append(data);
 
     // Parse DirCon packets from buffer
