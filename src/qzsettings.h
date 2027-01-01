@@ -3845,6 +3845,8 @@ class QZSettings {
     static constexpr double default_required_speed_3_target_average_kmh = 10.0;
     static const QString required_speed_3_target_duration_minutes;
     static constexpr int default_required_speed_3_target_duration_minutes = 60;
+    static const QString proform_225_csx_PFEVEX74016_0;
+    static constexpr bool default_proform_225_csx_PFEVEX74016_0 = false;
 
     /**
      * @brief The size of the tiles of the home page in cells, width x height: "watt:2x1,heart:1x0.5", the names as in

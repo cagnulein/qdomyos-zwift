@@ -1507,6 +1507,7 @@ const QString QZSettings::tile_required_speed_3_enabled = QStringLiteral("tile_r
 const QString QZSettings::tile_required_speed_3_order = QStringLiteral("tile_required_speed_3_order");
 const QString QZSettings::required_speed_3_target_average_kmh = QStringLiteral("required_speed_3_target_average_kmh");
 const QString QZSettings::required_speed_3_target_duration_minutes = QStringLiteral("required_speed_3_target_duration_minutes");
+const QString QZSettings::proform_225_csx_PFEVEX74016_0 = QStringLiteral("proform_225_csx_PFEVEX74016_0");
 
 QVariant allSettings[][2] = {
     {QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles},
@@ -2705,6 +2706,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
+    {QZSettings::proform_225_csx_PFEVEX74016_0, QZSettings::default_proform_225_csx_PFEVEX74016_0},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

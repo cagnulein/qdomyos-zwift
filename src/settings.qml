@@ -3227,6 +3227,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property int required_speed_3_target_duration_minutes: 60
             property bool ftms_rower_calibrated_distance: false
             property bool sportplus_sp_mr_009_ie: false
+            property bool proform_225_csx_PFEVEX74016_0: false
 
         }
 
@@ -7971,7 +7972,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     "Proform 325 CSX PFEX439210 INT.0",
                                     "NordicTrack VR21",
                                     "NordicTrack GX LE",
-                                    "NordicTrack VX450"
+                                    "NordicTrack VX450",
+                                    "Proform 225 CSX PFEVEX74016.0"
                                 ]
 
                                 // Initialize when the accordion content becomes visible
@@ -8012,7 +8014,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                                     settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
                                                     settings.nordictrack_vr21 ? 22 :
                                                     settings.nordictrack_gx_le ? 23 :
-                                                    settings.nordictrack_vx450 ? 24 : 0;
+                                                    settings.nordictrack_vx450 ? 24 :
+                                                    settings.proform_225_csx_PFEVEX74016_0 ? 25 : 0;
 
                                     console.log("bikeModelComboBox selected model: " + selectedModel);
                                     if (selectedModel >= 0) {
@@ -8051,6 +8054,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     settings.nordictrack_gx_4_5_pro = false;
                                     settings.nordictrack_gx_le = false;
                                     settings.nordictrack_vx450 = false;
+                                    settings.proform_225_csx_PFEVEX74016_0 = false;
 
                                     // Set corresponding setting for selected model
                                     switch (currentIndex) {
@@ -8078,6 +8082,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         case 22: settings.nordictrack_vr21 = true; break;
                                         case 23: settings.nordictrack_gx_le = true; break;
                                         case 24: settings.nordictrack_vx450 = true; break;
+                                        case 25: settings.proform_225_csx_PFEVEX74016_0 = true; break;
                                     }
 
                                     window.settings_restart_to_apply = true;
