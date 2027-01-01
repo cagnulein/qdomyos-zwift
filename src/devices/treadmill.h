@@ -3,6 +3,7 @@
 #include "devices/bluetoothdevice.h"
 #include "treadmillcalories.h"
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include "treadmillErgTable.h"
 #include "runnclosedloopcontroller.h"
@@ -36,6 +37,10 @@ class treadmill : public bluetoothdevice {
     metric currentStepCount() { return StepCount; }
     virtual uint16_t watts(double weight);
     static uint16_t wattsCalc(double weight, double speed, double inclination);
+    static double uphillSpeedAtEqualPower(double speedKmh, double gradePercent);
+    bool consumeVirtualGrade(double gradePercent);
+    double virtualSpeedKmh();
+    void clearVirtualGrade() { virtualGradeAge.invalidate(); }
 
     // Energy model for walking and running on a treadmill (see treadmill.cpp for sources).
     // Returns kcal/min including resting metabolism; speed km/h, incline %, weight kg,
@@ -102,6 +107,8 @@ class treadmill : public bluetoothdevice {
     bool caloriesFromConsole = false;
 
   private:
+    double virtualGradePercent = 0.0;
+    QElapsedTimer virtualGradeAge;
     bool caloriesModelEnabled();
     void accumulateCalories(double deltaTime, bool clockRunning);
     TreadmillCalories m_calories;
