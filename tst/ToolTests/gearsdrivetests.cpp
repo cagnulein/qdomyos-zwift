@@ -290,6 +290,22 @@ TEST_F(GearsTileTest, TheTeethAreOfTheGearOfTheBikeNotOfZwift) {
     ASSERT_EQ(5, kickr.gears());
     expectTeeth(kickr, 38, 24);
     EXPECT_EQ(QStringLiteral("10"), tile.value());
+    EXPECT_FALSE(tile.drive().contains(QStringLiteral("count")));
+
+    // the number of the bike again: "of 12" is back
+    set(QZSettings::zwift_gear_ui_aligned, false);
+    expectTeeth(kickr, 38, 24);
+    EXPECT_EQ(QStringLiteral("5"), tile.value());
+    EXPECT_EQ(12, tile.drive().value(QStringLiteral("count")).toInt());
+
+    // with the Zwift ratio the bike follows the number of Zwift up to the end of its table
+    set(QZSettings::zwift_gear_ui_aligned, true);
+    set(QZSettings::gears_zwift_ratio, true);
+    zwift->handleZwiftGear(QByteArray::fromHex("98a402"));
+    ASSERT_EQ(12, kickr.gears());
+    expectTeeth(kickr, 38, 10);
+    EXPECT_EQ(QStringLiteral("18"), tile.value());
+    EXPECT_FALSE(tile.drive().contains(QStringLiteral("count")));
 }
 
 TEST_F(GearsTileTest, TheCustomTableShowsItsOffset) {
