@@ -761,7 +761,9 @@ class QZSettings {
 
     // Opt-in support for physical front/rear gears on ProForm Wi-Fi consoles.
     static const QString proform_use_console_gears;
+    static const QString proform_tdf5_direct_resistance_test;
     static constexpr bool default_proform_use_console_gears = false;
+    static constexpr bool default_proform_tdf5_direct_resistance_test = false;
 
     static const QString proform_studio;
     static constexpr bool default_proform_studio = false;
@@ -1948,7 +1950,9 @@ class QZSettings {
     static constexpr bool default_trainprogram_sound_on_segment = false;
 
     static const QString domyos_elliptical_inclination;
+    static const QString domyos_elliptical_direct_levels;
     static constexpr bool default_domyos_elliptical_inclination = true;
+    static constexpr bool default_domyos_elliptical_direct_levels = false;
 
     static const QString gpx_loop;
     static constexpr bool default_gpx_loop = false;
@@ -3865,6 +3869,13 @@ class QZSettings {
      */
     static const QString tile_averages_hidden;
     static const QString default_tile_averages_hidden;
+
+    /**
+     * @brief What the Gears tile of two cells across draws in the modern look: "cassette" or "chain". Read by
+     * homeform::gearsDrawing()
+     */
+    static const QString tile_gears_drawing;
+    static const QString default_tile_gears_drawing;
 
     /**
      * @brief Write the QSettings values using the constants from this namespace.

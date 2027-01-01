@@ -28,6 +28,7 @@
 #include <QString>
 
 #include "devices/elliptical.h"
+#include "domyoscontrolreply.h"
 
 class domyoselliptical : public elliptical {
     Q_OBJECT
@@ -38,12 +39,17 @@ class domyoselliptical : public elliptical {
     bool connected() override;
     bool inclinationAvailableByHardware() override;
 
+    double minStepInclination() override { return directLevels ? 1.0 : elliptical::minStepInclination(); }
+
   private:
+    bool directLevels = false;
+    DomyosControl::Reply pendingReply;
     struct WriteRequest {
         QByteArray data;
         QString info;
         bool disable_log;
         bool wait_for_response;
+        DomyosControl::Reply reply;
     };
 
     double GetSpeedFromPacket(const QByteArray &packet);
@@ -56,7 +62,7 @@ class domyoselliptical : public elliptical {
     void btinit_changyow(bool startTape);
     void btinit_telink(bool startTape);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
-                             bool wait_for_response = false);
+                             bool wait_for_response = false, DomyosControl::Reply reply = {});
     void processWriteQueue();
     void startDiscover();
     uint16_t watts();

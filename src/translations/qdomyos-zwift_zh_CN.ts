@@ -26,12 +26,25 @@
         <translation>大小</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>图示</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>此尺寸只显示数值。要显示平均、最大或图表，请选择更大的尺寸。</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>显示平均和最大</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飞轮</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>链条</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>选择飞轮或其中的齿片，最多 %1 片</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>选择牙盘，最多 %1 片</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -745,6 +771,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>下次是否需要提醒您启用蓝牙或定位服务？</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2122,6 +2153,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>秒</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>您的自行车</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>链条实际所在的齿数。骑行时链条始终停留在该位置。Zwift Ride：牙盘 42，Zwift Cog：飞轮 14。</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>虚拟档位</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>标准 (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>牙盘</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飞轮</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>此档位表不是由牙盘和飞轮生成的。在您于此处保存新的齿数之前，它将保持不变。</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>档位 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>齿比</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>更轻</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>更重</translation>
     </message>
 </context>
 <context>
@@ -4065,6 +4147,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>预设档位配置</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>高级</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>逐档设置的档位表、轮径和协议</translation>
     </message>
     <message>
         <source>Select a profile...</source>

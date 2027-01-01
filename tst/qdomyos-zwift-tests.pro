@@ -60,6 +60,7 @@ SOURCES += \
         ToolTests/workoutsnapshottests.cpp \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
+        ToolTests/gearsdrivetests.cpp \
         ToolTests/currentsetuptests.cpp \
         ToolTests/pelotonstarttests.cpp \
         ToolTests/requiredspeedgoaltests.cpp \

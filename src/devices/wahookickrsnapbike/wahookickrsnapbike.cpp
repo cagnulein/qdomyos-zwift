@@ -1096,6 +1096,14 @@ bool wahookickrsnapbike::inclinationAvailableByHardware() {
     return KICKR_BIKE;
 }
 
+// A shift writes the wheel circumference of the table. The KICKR SNAP adds the gear to the grade also in this mode,
+// see update() and inclinationChanged()
+bool wahookickrsnapbike::usesGearTable() const {
+    QSettings settings;
+    return !KICKR_SNAP && !settings.value(QZSettings::wahoo_without_wheel_diameter,
+                                          QZSettings::default_wahoo_without_wheel_diameter).toBool();
+}
+
 double wahookickrsnapbike::maxGears() {
     QSettings settings;
     if (settings.value(QZSettings::wahoo_without_wheel_diameter, QZSettings::default_wahoo_without_wheel_diameter).toBool()) {

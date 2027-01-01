@@ -5,6 +5,7 @@
 #include <string>
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -16,6 +17,7 @@
 #include <QSslSocket>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrlQuery>
 
@@ -25,6 +27,7 @@
 #include "homeform.h"
 #include "peloton.h"
 #include "qzsettings.h"
+#include "simplecrypt.h"
 
 // The start of QZ with a saved Peloton login. The requests go to a proxy of the test, which takes the connection and
 // says nothing, as a network without the internet does; nothing leaves the computer.
@@ -71,6 +74,23 @@ class SilentProxy {
     QString requests;
     QList<QPointer<QTcpSocket>> waiting;
     bool refuse = false;
+};
+
+// The real transfer timeout of Qt, only shorter than the one QZ asks for
+class ShortTimeout : public QNetworkAccessManager {
+  public:
+    ShortTimeout(QObject *parent, QList<int> &asked) : QNetworkAccessManager(parent), asked(asked) {}
+    QNetworkReply *createRequest(Operation op, const QNetworkRequest &request, QIODevice *data) override {
+        QNetworkRequest shorter(request);
+        if (request.transferTimeout() > 0) {
+            asked.append(request.transferTimeout());
+            shorter.setTransferTimeout(1000);
+        }
+        return QNetworkAccessManager::createRequest(op, shorter, data);
+    }
+
+  private:
+    QList<int> &asked;
 };
 
 bool waitFor(const std::function<bool()> &ready, int ms = 5000) {
@@ -145,24 +165,36 @@ TEST_F(PelotonStart, WithoutALoginNothingIsAsked) {
 TEST_F(PelotonStart, TheTransferTimeoutGoesOnWithTheSavedToken) {
     SilentProxy proxy;
     QList<int> asked;
-    class ShortTimeout : public QNetworkAccessManager {
-      public:
-        ShortTimeout(QObject *parent, QList<int> &asked) : QNetworkAccessManager(parent), asked(asked) {}
-        QNetworkReply *createRequest(Operation op, const QNetworkRequest &request, QIODevice *data) override {
-            QNetworkRequest shorter(request);
-            if (request.transferTimeout() > 0) {
-                asked.append(request.transferTimeout());
-                shorter.setTransferTimeout(300);
-            }
-            return QNetworkAccessManager::createRequest(op, shorter, data);
-        }
-        QList<int> &asked;
-    };
     peloton handler(nullptr, nullptr, [&asked](QObject *parent) { return new ShortTimeout(parent, asked); });
     ASSERT_TRUE(waitFor([&]() { return proxy.asked("auth.onepeloton.com"); }));
     EXPECT_FALSE(proxy.asked("api-3p.onepeloton.com"));
     EXPECT_TRUE(waitFor([&]() { return proxy.asked("api-3p.onepeloton.com"); }));
     EXPECT_EQ(QList<int>{30000}, asked);
+}
+
+// The code of the browser, and a server that takes the connection and says nothing
+TEST_F(PelotonStart, ALoginByHandDoesNotWaitForAServerThatIsSilent) {
+    settings.qsettings.clear();
+    settings.qsettings.sync();
+    SilentProxy proxy;
+    QList<int> asked;
+    QList<QNetworkReply::NetworkError> ended;
+    peloton handler(nullptr, nullptr, [&](QObject *parent) {
+        QNetworkAccessManager *manager = new ShortTimeout(parent, asked);
+        QObject::connect(manager, &QNetworkAccessManager::finished,
+                         [&ended](QNetworkReply *reply) { ended.append(reply->error()); });
+        return manager;
+    });
+    // without the change the call returns only when the answer is there: this one ends the test then
+    QTimer::singleShot(3000, &handler, [&proxy]() { proxy.answerWithAnError(); });
+    handler.handleOAuthCallbackUrl(QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=1234")));
+    EXPECT_TRUE(ended.isEmpty()) << "the call waited for the end of the request";
+    EXPECT_TRUE(waitFor([&]() { return proxy.asked("auth.onepeloton.com"); }));
+    EXPECT_TRUE(waitFor([&]() { return !ended.isEmpty(); }, 2500));
+    EXPECT_EQ(QList<int>{30000}, asked);
+    ASSERT_EQ(1, ended.size());
+    EXPECT_NE(QNetworkReply::NoError, ended.first());
+    EXPECT_FALSE(proxy.asked("api-3p.onepeloton.com"));
 }
 
 // The login with answers. No network at all: the test answers each request when it wants, a request that QZ has dropped too
@@ -263,6 +295,11 @@ class PelotonLogin : public ::testing::Test {
         s.setValue(QZSettings::peloton_accesstoken + "_" + user, QString::fromLatin1(access));
         s.setValue(QZSettings::peloton_refreshtoken + "_" + user, QString::fromLatin1(refresh));
     }
+    // when the saved access token came
+    void saveAge(const char *user, int minutes) {
+        QSettings().setValue(QZSettings::peloton_expires + "_" + user,
+                             QDateTime::currentDateTime().addSecs(-60 * minutes));
+    }
     void choose(const char *user) { QSettings().setValue(QZSettings::peloton_current_user_id, QString::fromLatin1(user)); }
     // what loading the settings of another profile does
     void switchTo(const char *user) {
@@ -319,15 +356,18 @@ class PelotonLogin : public ::testing::Test {
         return nullptr;
     }
     void nextPoll() { QMetaObject::invokeMethod(handler.data(), "checkWorkoutStatus", Qt::DirectConnection); }
-    // the code of the browser comes back while the reply to it is answered in the event loop of the exchange
-    void manualLogin(const char *access, const char *refresh) {
-        QTimer::singleShot(0, handler.data(), [=]() {
-            const Request r = last(TOKEN);
-            EXPECT_EQ("authorization_code", plain(r.body.queryItemValue(QStringLiteral("grant_type"))));
-            answer(r, tokens(access, refresh));
-        });
-        handler->handleOAuthCallbackUrl(QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=1234")));
+    // the code of the browser comes back: the request for its tokens, on its way
+    Request sendCode(const char *code) {
+        const int before = count(TOKEN);
+        handler->handleOAuthCallbackUrl(
+            QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=") + QLatin1String(code)));
+        EXPECT_EQ(before + 1, count(TOKEN));
+        const Request r = last(TOKEN);
+        EXPECT_EQ("authorization_code", plain(r.body.queryItemValue(QStringLiteral("grant_type"))));
+        EXPECT_EQ(code, plain(r.body.queryItemValue(QStringLiteral("code"))));
+        return r;
     }
+    void manualLogin(const char *access, const char *refresh) { answer(sendCode("1234"), tokens(access, refresh)); }
 
     TestSettings settings;
     QList<Request> requests;
@@ -369,10 +409,194 @@ TEST_F(PelotonLogin, ARefreshIsSavedAndThePollingGoesOnWithIt) {
     EXPECT_EQ(1, count(TOKEN));
     EXPECT_EQ(1, count(ME));
 
-    // the next start of QZ sends the new token
+    // the next refresh sends the new token
+    saveAge("a", 13 * 60);
     requests.clear();
     start();
     EXPECT_EQ("refresh-a2", sentToken(last(TOKEN)));
+}
+
+// Each refresh puts the refresh token at risk: none while the access token is good for 12 hours more
+TEST_F(PelotonLogin, AFreshTokenIsNotRefreshed) {
+    saveAge("a", 12 * 60 - 1);
+    start();
+    EXPECT_EQ(0, count(TOKEN));
+    ASSERT_EQ(1, count(ME));
+    EXPECT_EQ("access-a", last(ME).token);
+    answer(last(ME), me("a"));
+    EXPECT_EQ(QList<bool>{true}, logins);
+    EXPECT_EQ(1, count(WORKOUTS));
+    EXPECT_EQ("refresh-a", refresh("a"));
+
+    // the user of another profile has an age of its own
+    saveAge("b", 13 * 60);
+    switchTo("b");
+    EXPECT_EQ("refresh-b", sentToken(last(TOKEN)));
+    switchTo("a");
+    EXPECT_EQ(1, count(TOKEN));
+    EXPECT_EQ("access-a", last(ME).token);
+}
+
+// A profile is saved once and loaded for months: its tokens are older than the ones of the device
+TEST_F(PelotonLogin, AProfileDoesNotBringOldTokens) {
+    saveAge("a", 60);
+    QTemporaryDir dir;
+    const QString name = dir.filePath(QStringLiteral("profile.qzs"));
+    {
+        const quint64 key = 1234;
+        QSettings().setValue(QZSettings::cryptoKeySettingsProfiles, key);
+        SimpleCrypt crypt;
+        crypt.setKey(key);
+        QSettings file(name, QSettings::IniFormat);
+        file.setValue(QZSettings::peloton_current_user_id, "a");
+        file.setValue(QZSettings::peloton_accesstoken + "_a", crypt.encryptToString(QStringLiteral("access-of-the-file")));
+        file.setValue(QZSettings::peloton_expires + "_a", QDateTime::currentDateTime().addDays(-30));
+        // a user this device does not know
+        file.setValue(QZSettings::peloton_accesstoken + "_c", crypt.encryptToString(QStringLiteral("access-c")));
+        file.setValue(QZSettings::peloton_expires + "_c", QDateTime::currentDateTime().addSecs(-3600));
+        // the token without a user, of old versions, is the one of the file
+        file.setValue(QZSettings::peloton_accesstoken, crypt.encryptToString(QString()));
+    }
+    QSettings().setValue(QZSettings::peloton_accesstoken, QStringLiteral("access-without-a-user"));
+    start();
+    answer(last(ME), me("a"));
+    homeform::loadSettings(QUrl::fromLocalFile(name));
+    handler->onUserProfileChanged();
+    EXPECT_EQ("access-a", access("a"));
+    EXPECT_EQ("", text(QZSettings::peloton_accesstoken));
+    EXPECT_EQ(0, count(TOKEN));
+    EXPECT_EQ(2, count(ME));
+    EXPECT_EQ("access-a", last(ME).token);
+
+    EXPECT_EQ("access-c", access("c"));
+    switchTo("c");
+    EXPECT_EQ(0, count(TOKEN));
+    EXPECT_EQ("access-c", last(ME).token);
+}
+
+TEST_F(PelotonLogin, AnOldTokenIsRefreshed) {
+    // in minutes: half used, a clock that was set back since, and a time that is not known
+    for (const int age : {12 * 60 + 1, -60, 0}) {
+        SCOPED_TRACE(age);
+        requests.clear();
+        SetUp();
+        if (age) {
+            saveAge("a", age);
+        }
+        start();
+        EXPECT_EQ(1, count(TOKEN));
+        EXPECT_EQ(0, count(ME));
+    }
+}
+
+TEST_F(PelotonLogin, AfterARefreshTheNextStartDoesNotAskAgain) {
+    start();
+    answer(last(TOKEN), tokens("access-a2", "refresh-a2"));
+    answer(last(ME), me("a"));
+    requests.clear();
+    start();
+    EXPECT_EQ(0, count(TOKEN));
+    EXPECT_EQ("access-a2", last(ME).token);
+}
+
+TEST_F(PelotonLogin, ARefusedFreshTokenIsRefreshedOnce) {
+    const QJsonObject refused{{"status", 401}, {"message", "Invalid or expired access token"}};
+    for (const bool works : {true, false}) {
+        SCOPED_TRACE(works);
+        requests.clear();
+        logins.clear();
+        SetUp();
+        saveAge("a", 60);
+        start();
+        answer(last(ME), refused);
+        ASSERT_EQ(1, count(TOKEN));
+        EXPECT_EQ("refresh-a", sentToken(last(TOKEN)));
+        EXPECT_TRUE(logins.isEmpty());
+        if (works) {
+            answer(last(TOKEN), tokens("access-a2", "refresh-a2"));
+            ASSERT_EQ(2, count(ME));
+            EXPECT_EQ("access-a2", last(ME).token);
+            answer(last(ME), me("a"));
+            EXPECT_EQ("refresh-a2", refresh("a"));
+        } else {
+            last(TOKEN).reply->fail();
+            ASSERT_EQ(2, count(ME));
+            answer(last(ME), refused);
+            EXPECT_EQ("refresh-a", refresh("a"));
+        }
+        EXPECT_EQ(QList<bool>{works}, logins);
+        EXPECT_EQ(1, count(TOKEN));
+        EXPECT_EQ(2, count(ME));
+    }
+}
+
+// A QZ that runs for more than a day: the polling gets no list any more, and the login is made again
+TEST_F(PelotonLogin, ATokenThatExpiresDuringThePollingIsRefreshed) {
+    const QJsonObject refused{{"status", 401}, {"message", "Invalid or expired access token"}};
+    saveAge("a", 60);
+    start();
+    answer(last(ME), me("a"));
+    answer(last(WORKOUTS), refused);
+    nextPoll();
+    ASSERT_EQ(2, count(ME));
+    answer(last(ME), refused);
+    ASSERT_EQ(1, count(TOKEN));
+    answer(last(TOKEN), tokens("access-a2", "refresh-a2"));
+    EXPECT_EQ("access-a2", last(ME).token);
+    answer(last(ME), me("a"));
+    EXPECT_EQ("access-a2", last(WORKOUTS).token);
+
+    // and the day after
+    answer(last(WORKOUTS), refused);
+    nextPoll();
+    answer(last(ME), refused);
+    ASSERT_EQ(2, count(TOKEN));
+    EXPECT_EQ("refresh-a2", sentToken(last(TOKEN)));
+}
+
+// QZ starts before the network is there: the refresh token is still good
+TEST_F(PelotonLogin, AnOldTokenIsRefreshedWhenTheNetworkComesBack) {
+    saveAge("a", 30 * 60);
+    start();
+    last(TOKEN).reply->fail();
+    last(ME).reply->answer("");
+    // what the timer of 5 seconds does
+    QMetaObject::invokeMethod(handler.data(), "startEngine", Qt::DirectConnection);
+    ASSERT_EQ(2, count(ME));
+    answer(last(ME), QJsonObject{{"status", 401}});
+    ASSERT_EQ(2, count(TOKEN));
+    EXPECT_EQ("refresh-a", sentToken(last(TOKEN)));
+    answer(last(TOKEN), tokens("access-a2", "refresh-a2"));
+    answer(last(ME), me("a"));
+    EXPECT_EQ(QList<bool>{true}, logins);
+}
+
+TEST_F(PelotonLogin, ARefusedLoginByHandDoesNotRefreshTheUserBefore) {
+    saveAge("a", 60);
+    start();
+    manualLogin("access-new", "refresh-new");
+    const int before = count(TOKEN);
+    answer(last(ME), QJsonObject{{"status", 401}});
+    EXPECT_EQ(before, count(TOKEN));
+    EXPECT_EQ(QList<bool>{false}, logins);
+    EXPECT_EQ("refresh-a", refresh("a"));
+}
+
+TEST_F(PelotonLogin, AFailedRefreshOfOneUserDoesNotStopTheOneOfAnother) {
+    saveAge("b", 60);
+    start();
+    last(TOKEN).reply->fail();
+    switchTo("b");
+    answer(last(ME), QJsonObject{{"status", 401}});
+    ASSERT_EQ(2, count(TOKEN));
+    EXPECT_EQ("refresh-b", sentToken(last(TOKEN)));
+}
+
+TEST_F(PelotonLogin, WithoutAnAccessTokenItIsRefreshed) {
+    saveTokens("a", "", "refresh-a");
+    saveAge("a", 60);
+    start();
+    EXPECT_EQ(1, count(TOKEN));
 }
 
 TEST_F(PelotonLogin, AFailedRefreshKeepsTheSavedTokens) {
@@ -514,6 +738,7 @@ TEST_F(PelotonLogin, AProfileChangedAfterAManualLoginDuringTheRefresh) {
     manualLogin("access-new", "refresh-new");
     answer(last(ME), me("a"));
     saveTokens("a", "access-of-the-file", "refresh-new");
+    saveAge("a", 20 * 60);
     switchTo("a");
     const int before = count(TOKEN);
     answer(late, tokens("access-old", "refresh-old"));
@@ -536,6 +761,48 @@ TEST_F(PelotonLogin, AManualLoginReplacesTheOneOnItsWay) {
     EXPECT_EQ("access-c", access("c"));
     EXPECT_EQ("access-a2", access("a"));
     EXPECT_EQ(1, count(WORKOUTS));
+}
+
+TEST_F(PelotonLogin, ASecondCodeReplacesTheFirst) {
+    start();
+    const Request first = sendCode("first");
+    const Request second = sendCode("second");
+    answer(first, tokens("access-1", "refresh-1"));
+    EXPECT_EQ(0, count(ME));
+    answer(second, tokens("access-2", "refresh-2"));
+    ASSERT_EQ(1, count(ME));
+    EXPECT_EQ("access-2", last(ME).token);
+    answer(last(ME), me("a"));
+    EXPECT_EQ("access-2", access("a"));
+    EXPECT_EQ("refresh-2", refresh("a"));
+}
+
+TEST_F(PelotonLogin, AFailedCodeKeepsTheSavedTokensAndTheNextOneWorks) {
+    start();
+    sendCode("1234").reply->fail();
+    EXPECT_EQ(0, count(ME));
+    EXPECT_EQ("access-a", access("a"));
+    EXPECT_EQ("refresh-a", refresh("a"));
+    sendCode("1234").reply->answer("<html>");
+    EXPECT_EQ(0, count(ME));
+    manualLogin("access-new", "refresh-new");
+    ASSERT_EQ(1, count(ME));
+    EXPECT_EQ("access-new", last(ME).token);
+}
+
+TEST_F(PelotonLogin, ALogoutWhileTheCodeIsOnItsWay) {
+    start();
+    const Request late = sendCode("1234");
+    handler->peloton_logout();
+    answer(late, tokens("access-new", "refresh-new"));
+    EXPECT_EQ(0, count(ME));
+    EXPECT_EQ("", current());
+    EXPECT_EQ("", access("a"));
+    // and a login after it works
+    manualLogin("access-c", "refresh-c");
+    answer(last(ME), me("c"));
+    EXPECT_EQ("c", current());
+    EXPECT_EQ("access-c", access("c"));
 }
 
 TEST_F(PelotonLogin, ALogoutDuringTheRefresh) {
@@ -601,6 +868,7 @@ TEST_F(PelotonLogin, AClassInProgressStartsOnce) {
     const Request dropped = last("/api/v1/instructor/i1");
 
     // the settings of a profile with the same Peloton user are loaded before the class is complete
+    saveAge("a", 13 * 60);
     switchTo("a");
     answer(dropped, QJsonObject{{"name", "Anna"}});
     EXPECT_EQ(0, started);
@@ -616,6 +884,7 @@ TEST_F(PelotonLogin, AClassInProgressStartsOnce) {
     // and again when it is under way
     nextPoll();
     poll();
+    saveAge("a", 13 * 60);
     switchTo("a");
     answer(last(TOKEN), tokens("access-a4", "refresh-a4"));
     answer(last(ME), me("a"));

@@ -23,6 +23,8 @@ class ProformWifiResistanceTestAccess {
     static proformwifibike::ConsoleGear reportedGear(proformwifibike &device) {
         return {device.consoleFrontGear, device.consoleRearGear};
     }
+    static void manualLevel(proformwifibike &device, int level) { device.requestResistance = level; }
+    static void enableDirectTest(proformwifibike &device) { device.directTestEnabled = true; }
     static void stopTimer(proformwifibike &device) { device.refresh->stop(); }
     static void tick(proformwifibike &device) {
         // Allow consecutive writes deterministically without changing production retry timing.
@@ -294,6 +296,70 @@ TEST_F(ProformWifiResistanceTest, PendingGradeWaitsForNativeConsoleTelemetry) {
         EXPECT_FALSE(write.contains(QStringLiteral("Rear Gear")));
     }
     nativeConsole();
+    expectGear(3, 9);
+}
+
+TEST_F(ProformWifiResistanceTest, DirectTestWaitsForIdentityAndSendsOnlyBoundedResistance) {
+    Access::enableDirectTest(*device);
+    settings.qsettings.setValue(QZSettings::proform_use_console_gears, true);
+    nativeConsole();
+    device->changeInclination(5, 5);
+    tick();
+    drain();
+    EXPECT_TRUE(writes.isEmpty());
+    Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01915")}});
+    tick();
+    drain();
+    EXPECT_TRUE(writes.isEmpty());
+    for (int grade : {0, 1, 2, 15, -3, 98, 120}) {
+        writes.clear();
+        device->changeInclination(grade, grade);
+        tick();
+        ASSERT_TRUE(waitFor([&]() { return !writes.isEmpty(); }));
+        ASSERT_EQ(writes.size(), 1);
+        EXPECT_EQ(writes.first().size(), 1);
+        EXPECT_TRUE(wrote(QStringLiteral("Resistance"), QString::number(qBound(1, grade + 2, 100))));
+    }
+    writes.clear();
+    device->setAutoResistance(false);
+    device->changeInclination(2, 2);
+    tick();
+    drain();
+    EXPECT_TRUE(writes.isEmpty());
+}
+
+TEST_F(ProformWifiResistanceTest, DirectTestCoversEveryDriverLevel) {
+    Access::enableDirectTest(*device);
+    Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01915")}});
+    for (int level = 1; level <= 100; ++level) {
+        Access::manualLevel(*device, level);
+        tick();
+    }
+    ASSERT_TRUE(waitFor([&]() { return writes.size() >= 100; }));
+    ASSERT_EQ(100, writes.size());
+    for (int i = 0; i < 100; ++i) {
+        EXPECT_EQ(1, writes.at(i).size());
+        EXPECT_EQ(QString::number(i + 1), writes.at(i).value(QStringLiteral("Resistance")).toString());
+    }
+}
+
+TEST_F(ProformWifiResistanceTest, DirectLevelsUseConsoleLimitAndNeverWriteGears) {
+    Access::enableDirectTest(*device);
+    Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01915")},
+                           {QStringLiteral("Maximum Resistance"), QStringLiteral("24")}});
+    nativeConsole();
+    device->changeInclination(40, 40);
+    tick();
+    ASSERT_TRUE(waitFor([&]() { return wrote(QStringLiteral("Resistance"), QStringLiteral("24")); }));
+    ASSERT_EQ(1, writes.size());
+    EXPECT_EQ(1, writes.first().size());
+}
+
+TEST_F(ProformWifiResistanceTest, DirectTestDoesNotReplaceTdf4Path) {
+    Access::enableDirectTest(*device);
+    Access::feed(*device, {{QStringLiteral("Model"), QStringLiteral("EBPF01912V1")}});
+    nativeConsole();
+    device->changeInclination(4, 4);
     expectGear(3, 9);
 }
 

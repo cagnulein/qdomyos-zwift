@@ -113,6 +113,10 @@ class proformwifibike : public bike {
     bool consoleUsesGears = false;
     bool consoleSupportsGears = false;
     double resistanceGrade = -100;
+    bool directTestEnabled = false;
+    QString directTestModel;
+    int directMaxLevel = 100;
+    bool directTestSelected() const;
     bool resistanceInsteadOfInclination() const;
     bool usesConsoleGears() const;
     QList<int> frontTeeth;

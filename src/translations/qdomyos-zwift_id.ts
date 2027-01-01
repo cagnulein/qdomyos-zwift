@@ -26,12 +26,25 @@
         <translation>Ukuran</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Gambar</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ukuran ini hanya menampilkan nilai. Untuk rata2, maks. atau grafik, pilih yang lebih besar.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Rantai</translation>
     </message>
 </context>
 <context>
@@ -468,6 +481,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Pilih kaset atau gir-girnya, maksimal %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Pilih gir depan, maksimal %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -685,6 +711,11 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>Cancel</source>
         <translation>Batal</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>dari %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2094,6 +2125,57 @@ Perbarui pengaturan QZ?</translation>
     <message>
         <source>sec</source>
         <translation>detik</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Sepeda Anda</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Jumlah mata gir depan dan belakang tempat rantai berada. Rantai tetap di sana selama Anda mengayuh. Zwift Ride: gir depan 42, Zwift Cog: gir belakang 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Gigi virtual</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Kustom</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standar (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Gir depan</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Tabel ini tidak dibuat dari gir depan dan kaset. Tabel tetap seperti ini sampai Anda menyimpan yang baru di sini.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gigi %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Rasio gigi</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lebih ringan</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Lebih berat</translation>
     </message>
 </context>
 <context>
@@ -4027,6 +4109,14 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Profil gigi preset</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Lanjutan</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabel gigi satu per satu, ukuran roda, dan protokol</translation>
     </message>
     <message>
         <source>Select a profile...</source>

@@ -356,6 +356,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 stackView.push(where.file, { settings: settings })
                 page = stackView.currentItem
                 context = where.file.replace(/\.qml$/, "")
+                // a page with parts of its own to open (gears.qml)
+                if (page.showSetting !== undefined)
+                    page.showSetting(entry.key)
             }
             // The filter is kept in searchReturn: back brings it up with its results
             changedOnly = false
@@ -3229,6 +3232,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool sportplus_sp_mr_009_ie: false
             property bool toputure_teb5_fitshow: false
             property bool virtual_treadmill_uphill_speed: false
+            property string tile_gears_drawing: "cassette"
+            property bool domyos_elliptical_direct_levels: false
+            property bool proform_tdf5_direct_resistance_test: false
 
         }
 
@@ -8129,6 +8135,24 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: {
                                     settings.proform_use_console_gears = checked
+                                    window.settings_restart_to_apply = true
+                                }
+                            }
+
+                            IndicatorOnlySwitch {
+                                id: proformTdf5DirectResistanceTestDelegate
+                                text: qsTr("TDF 5.0: direct resistance (experimental)")
+                                spacing: 0
+                                bottomPadding: 0
+                                topPadding: 0
+                                rightPadding: 0
+                                leftPadding: 0
+                                clip: false
+                                checked: settings.proform_tdf5_direct_resistance_test
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    settings.proform_tdf5_direct_resistance_test = checked
                                     window.settings_restart_to_apply = true
                                 }
                             }
@@ -16980,6 +17004,13 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 onClicked: settings.domyos_elliptical_inclination = checked
+                            }
+                            IndicatorOnlySwitch {
+                                id: directLevelsDelegate
+                                text: qsTr("EL900: direct levels and control replies (restart QZ)")
+                                checked: settings.domyos_elliptical_direct_levels
+                                Layout.fillWidth: true
+                                onClicked: settings.domyos_elliptical_direct_levels = checked
                             }
                         }
                     }

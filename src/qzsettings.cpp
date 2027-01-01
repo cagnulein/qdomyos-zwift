@@ -278,6 +278,7 @@ const QString QZSettings::proform_wheel_ratio = QStringLiteral("proform_wheel_ra
 const QString QZSettings::proform_tour_de_france_clc = QStringLiteral("proform_tour_de_france_clc");
 const QString QZSettings::proform_tdf_jonseed_watt = QStringLiteral("proform_tdf_jonseed_watt");
 const QString QZSettings::proform_use_console_gears = QStringLiteral("proform_use_console_gears");
+const QString QZSettings::proform_tdf5_direct_resistance_test = QStringLiteral("proform_tdf5_direct_resistance_test");
 const QString QZSettings::proform_studio = QStringLiteral("proform_studio");
 const QString QZSettings::proform_tdf_10 = QStringLiteral("proform_tdf_10");
 const QString QZSettings::horizon_gr7_cadence_multiplier = QStringLiteral("horizon_gr7_cadence_multiplier");
@@ -720,6 +721,7 @@ const QString QZSettings::trainprogram_clipboard_workout_enabled =
     QStringLiteral("trainprogram_clipboard_workout_enabled");
 const QString QZSettings::trainprogram_sound_on_segment = QStringLiteral("trainprogram_sound_on_segment");
 const QString QZSettings::domyos_elliptical_inclination = QStringLiteral("domyos_elliptical_inclination");
+const QString QZSettings::domyos_elliptical_direct_levels = QStringLiteral("domyos_elliptical_direct_levels");
 const QString QZSettings::gpx_loop = QStringLiteral("gpx_loop");
 const QString QZSettings::android_notification = QStringLiteral("android_notification");
 const QString QZSettings::kingsmith_encrypt_v4 = QStringLiteral("kingsmith_encrypt_v4");
@@ -1497,6 +1499,8 @@ const QString QZSettings::tile_sizes = QStringLiteral("tile_sizes");
 const QString QZSettings::default_tile_sizes = QLatin1String("");
 const QString QZSettings::tile_averages_hidden = QStringLiteral("tile_averages_hidden");
 const QString QZSettings::default_tile_averages_hidden = QLatin1String("");
+const QString QZSettings::tile_gears_drawing = QStringLiteral("tile_gears_drawing");
+const QString QZSettings::default_tile_gears_drawing = QStringLiteral("cassette");
 
 const QString QZSettings::tile_required_speed_enabled = QStringLiteral("tile_required_speed_enabled");
 const QString QZSettings::tile_required_speed_order = QStringLiteral("tile_required_speed_order");
@@ -2065,6 +2069,7 @@ QVariant allSettings[][2] = {
      QZSettings::default_trainprogram_clipboard_workout_enabled},
     {QZSettings::trainprogram_sound_on_segment, QZSettings::default_trainprogram_sound_on_segment},
     {QZSettings::domyos_elliptical_inclination, QZSettings::default_domyos_elliptical_inclination},
+    {QZSettings::domyos_elliptical_direct_levels, QZSettings::default_domyos_elliptical_direct_levels},
     {QZSettings::gpx_loop, QZSettings::default_gpx_loop},
     {QZSettings::android_notification, QZSettings::default_android_notification},
     {QZSettings::kingsmith_encrypt_v4, QZSettings::default_kingsmith_encrypt_v4},
@@ -2653,6 +2658,7 @@ QVariant allSettings[][2] = {
     {QZSettings::ui_theme_mode, QZSettings::default_ui_theme_mode},
     {QZSettings::wahoo_wheel_question_answered, QZSettings::default_wahoo_wheel_question_answered},
     {QZSettings::proform_use_console_gears, QZSettings::default_proform_use_console_gears},
+    {QZSettings::proform_tdf5_direct_resistance_test, QZSettings::default_proform_tdf5_direct_resistance_test},
     {QZSettings::resistance_compatibility, QZSettings::default_resistance_compatibility},
     {QZSettings::rouvy_virtual_gearing_profile, QZSettings::default_rouvy_virtual_gearing_profile},
     {QZSettings::strava_synthetic_gps_track, QZSettings::default_strava_synthetic_gps_track},
@@ -2711,6 +2717,7 @@ QVariant allSettings[][2] = {
     {QZSettings::tile_required_speed_3_order, QZSettings::default_tile_required_speed_3_order},
     {QZSettings::required_speed_3_target_average_kmh, QZSettings::default_required_speed_3_target_average_kmh},
     {QZSettings::required_speed_3_target_duration_minutes, QZSettings::default_required_speed_3_target_duration_minutes},
+    {QZSettings::tile_gears_drawing, QZSettings::default_tile_gears_drawing},
 };
 
 // Keep the count in sync with the actual array entries when new settings are added.

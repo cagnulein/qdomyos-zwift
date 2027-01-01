@@ -166,6 +166,8 @@
         <file>TileLayout.js</file>
         <file>TileAverages.qml</file>
         <file>TileColumns.qml</file>
+        <file>GearsDrive.qml</file>
+        <file>GearsDrawingCard.qml</file>
         <file>TileSizeCard.qml</file>
         <file>TileChartRows.qml</file>
         <file>ChartTilePanel.qml</file>
@@ -176,6 +178,9 @@
         <file>inner_templates/chartjs/dochartliveheart.js</file>
         <file>Wizard.qml</file>
         <file>gears.qml</file>
+        <file>GearTableRules.js</file>
+        <file>GearTeethField.qml</file>
+        <file>WahooGearCards.qml</file>
         <file>customgears.qml</file>
         <file>custominclinationresistance.qml</file>
         <file>IndicatorOnlySwitch.qml</file>
@@ -206,6 +211,7 @@
         <file>UiSwitchIndicator.qml</file>
         <file>UiTextField.qml</file>
         <file>WebViewNotice.qml</file>
+        <file>WebViewMissing.qml</file>
         <file>fonts/MaterialSymbolsQZ.ttf</file>
         <file>StaticAccordionElement.qml</file>
         <file>inner_templates/chartjs/dotreadmillchartlive.js</file>
