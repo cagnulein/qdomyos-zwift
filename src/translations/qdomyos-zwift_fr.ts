@@ -2426,6 +2426,11 @@ Voulez-vous mettre à jour les paramètres de QZ ?</translation>
         <translation>variation progressive</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>Une durée est nécessaire : la valeur change avec le temps</translation>
+    </message>
+    <message>
         <source>Stroke Rate</source>
         <translation>Cadence de rame</translation>
     </message>

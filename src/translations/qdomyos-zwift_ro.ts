@@ -2799,6 +2799,11 @@ Actualizezi setările QZ?</translation>
         <translation>schimbare treptată</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>Este nevoie de o durată: valoarea se schimbă în timp</translation>
+    </message>
+    <message>
         <source>Block repeated {times} times</source>
         <translation>Repetări ale blocului: {times}</translation>
     </message>

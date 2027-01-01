@@ -2799,6 +2799,11 @@ Do you want to update QZ settings?</source>
         <translation>逐漸變化</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>需要設定時長：數值隨時間變化</translation>
+    </message>
+    <message>
         <source>Block repeated {times} times</source>
         <translation>區塊已重複 {times} 次</translation>
     </message>

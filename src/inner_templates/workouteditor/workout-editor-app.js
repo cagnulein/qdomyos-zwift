@@ -86,11 +86,17 @@
         power: { to: 'powerto', rise: 80 }
     };
 
+    function hasRamp(key) {
+        return !!RAMPS[key] && isFieldValidForDevice(findField(RAMPS[key].to), state.device);
+    }
+
     // A ramp needs the length of the interval in time
+    function timed(row) {
+        return row.__enabled_duration !== false && row.waitForLap !== true;
+    }
+
     function canRamp(row, key) {
-        const ramp = RAMPS[key];
-        return !!ramp && isFieldValidForDevice(findField(ramp.to), state.device) && row['__enabled_' + key] !== false &&
-            row.__enabled_duration !== false && row.waitForLap !== true;
+        return hasRamp(key) && row['__enabled_' + key] !== false && timed(row);
     }
 
     function rampOn(row, key) {
@@ -108,6 +114,19 @@
     function toggleRamp(index, key) {
         const row = state.intervals[index];
         const ramp = RAMPS[key];
+        if (!timed(row)) {
+            document.getElementById(`field-error-${index}-${key}`).textContent =
+                t('workoutEditor.rampNeedsDuration', 'Needs a duration: the value changes over time');
+            return;
+        }
+        if (row['__enabled_' + key] === false) {
+            // the same as its checkbox, which also fills in an empty value
+            const box = selectors.intervalList.querySelector(`input[type="checkbox"][data-index="${index}"][data-key="${key}"]`);
+            if (box) {
+                box.click();
+            }
+            row['__ramp_' + key] = false;
+        }
         if (rampOn(row, key)) {
             row['__ramp_' + key] = false;
             leaveFtpUnit(row);
@@ -1122,7 +1141,7 @@
                 const labelText = document.createElement('span');
                 labelText.textContent = resolveFieldLabel(field, row);
                 labelWrap.appendChild(labelText);
-                if (canRamp(row, field.key)) {
+                if (hasRamp(field.key)) {
                     const head = document.createElement('div');
                     head.className = 'field-head';
                     head.appendChild(labelWrap);
@@ -1288,7 +1307,7 @@
         const text = `${fieldName(field)}: ${t('workoutEditor.rampToggle', 'change gradually')}`;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'ramp-toggle';
+        btn.className = canRamp(state.intervals[index], field.key) ? 'ramp-toggle' : 'ramp-toggle off';
         btn.dataset.index = index;
         btn.dataset.ramp = field.key;
         btn.title = text;

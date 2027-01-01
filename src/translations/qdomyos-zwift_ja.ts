@@ -2426,6 +2426,11 @@ QZの設定を更新しますか?</translation>
         <translation>徐々に変化</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>時間の設定が必要です：値は時間とともに変化します</translation>
+    </message>
+    <message>
         <source>Stroke Rate</source>
         <translation>ストロークレート</translation>
     </message>

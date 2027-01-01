@@ -2398,6 +2398,11 @@ Ali želite posodobiti nastavitve QZ?</translation>
         <translation>postopna sprememba</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>Potrebno je trajanje: vrednost se spreminja s časom</translation>
+    </message>
+    <message>
         <source>Stroke Rate</source>
         <translation>Zavesljaji na minuto</translation>
     </message>

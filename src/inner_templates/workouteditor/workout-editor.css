@@ -298,6 +298,11 @@ button.ramp-toggle[aria-pressed="true"] {
     color: var(--accent-ink, var(--bg-color));
 }
 
+/* no duration, or the target is off */
+button.ramp-toggle.off {
+    opacity: 0.4;
+}
+
 /* a touch area larger than the icon, short of the field under it */
 button.ramp-toggle::after {
     content: "";
@@ -310,7 +315,7 @@ button.ramp-toggle::after {
 
 /* The end of a ramp under its start, in one cell: the field stays where it was when the ramp is switched on */
 .ramp-pair > * + * {
-    margin-top: 10px;
+    margin-top: 4px;
 }
 
 .field-error {

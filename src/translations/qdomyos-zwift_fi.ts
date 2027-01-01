@@ -2799,6 +2799,11 @@ Haluatko päivittää QZ:n asetukset?</translation>
         <translation>muuttuu vähitellen</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>Tarvitaan kesto: arvo muuttuu ajan kuluessa</translation>
+    </message>
+    <message>
         <source>Block repeated {times} times</source>
         <translation>Lohko toistettu {times} kertaa</translation>
     </message>

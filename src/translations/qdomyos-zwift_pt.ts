@@ -2426,6 +2426,11 @@ Deseja atualizar as configurações do QZ?</translation>
         <translation>alteração gradual</translation>
     </message>
     <message>
+        <source>Needs a duration: the value changes over time</source>
+        <extracomment>Workout editor, shown under a target after a tap on its button &quot;change gradually&quot; in an interval that has a distance and no duration. &quot;Duration&quot; is a field of the interval.</extracomment>
+        <translation>É necessária uma duração: o valor muda ao longo do tempo</translation>
+    </message>
+    <message>
         <source>Stroke Rate</source>
         <translation>Frequência de remadas</translation>
     </message>

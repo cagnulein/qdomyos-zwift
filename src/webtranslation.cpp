@@ -87,6 +87,8 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.rampTo", QT_TRANSLATE_NOOP("WebTranslations", "to")},
     //: Workout editor, tooltip of a button next to a target, after its name: "Speed: change gradually" (from one value to another during the interval).
     {"workoutEditor.rampToggle", QT_TRANSLATE_NOOP("WebTranslations", "change gradually")},
+    //: Workout editor, shown under a target after a tap on its button "change gradually" in an interval that has a distance and no duration. "Duration" is a field of the interval.
+    {"workoutEditor.rampNeedsDuration", QT_TRANSLATE_NOOP("WebTranslations", "Needs a duration: the value changes over time")},
     {"workoutEditor.strokeRate", QT_TRANSLATE_NOOP("WebTranslations", "Stroke Rate")},
     {"workoutEditor.strokesPerMinute", QT_TRANSLATE_NOOP("WebTranslations", "Strokes/min")},
     {"workoutEditor.speedMph", QT_TRANSLATE_NOOP("WebTranslations", "Speed (mph)")},
