@@ -9984,7 +9984,11 @@ void homeform::updateGearsTile(DataObject *tile, bike *device) {
         tile->setSecondLine(rouvyRatio ? wheelCircumference::gearsInfo(gear)
                             : table    ? wheelCircumference::gearsInfo(bikeGear)
                                        : QString());
-        tile->setDrive(table ? wheelCircumference::gearsDrive(bikeGear) : QVariantMap());
+        QVariantMap drive = table ? wheelCircumference::gearsDrive(bikeGear) : QVariantMap();
+        // "of 12" belongs to the gears of the table, Zwift has 24
+        if ((int)gear != (int)bikeGear)
+            drive.remove(QStringLiteral("count"));
+        tile->setDrive(drive);
     } else {
         tile->setValue(QString::number(gear, 'f', 1));
         tile->setSecondLine(QStringLiteral(""));
