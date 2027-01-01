@@ -57,6 +57,12 @@ metric rower::lastRequestedCadence() { return RequestedCadence; }
 metric rower::lastRequestedPower() { return RequestedPower; }
 metric rower::currentResistance() { return Resistance; }
 metric rower::currentStrokesCount() { return StrokesCount; }
+
+void rower::holdCounters(bool on) {
+    bluetoothdevice::holdCounters(on);
+    StrokesCount.hold(on && !liveCadence());
+}
+
 metric rower::currentStrokesLength() { return StrokesLength; }
 uint8_t rower::fanSpeed() { return FanSpeed; }
 bool rower::connected() { return false; }
@@ -64,8 +70,15 @@ uint16_t rower::watts() { return 0; }
 metric rower::pelotonResistance() { return m_pelotonResistance; }
 resistance_t rower::pelotonToBikeResistance(int pelotonResistance) { return pelotonResistance; }
 resistance_t rower::resistanceFromPowerRequest(uint16_t power) { return power / 10; } // in order to have something
-void rower::cadenceSensor(uint8_t cadence) { Cadence.setValue(cadence); }
-void rower::powerSensor(uint16_t power) { m_watt.setValue(power, false); }
+// a replayed workout is not overwritten by the sensors
+void rower::cadenceSensor(uint8_t cadence) {
+    if (!WorkoutReplay::instance()->running())
+        Cadence.setValue(cadence);
+}
+void rower::powerSensor(uint16_t power) {
+    if (!WorkoutReplay::instance()->running())
+        m_watt.setValue(power, false);
+}
 double rower::requestedSpeed() { return requestSpeed; }
 
 double rower::calculateWattsFromPace(double paceSeconds) {
@@ -79,6 +92,23 @@ double rower::calculateWattsFromPace(double paceSeconds) {
 }
 
 BLUETOOTH_TYPE rower::deviceType() { return ROWING; }
+
+QMap<QString, bluetoothdevice::WorkoutMetric> rower::workoutMetrics() {
+    QMap<QString, WorkoutMetric> r = bluetoothdevice::workoutMetrics();
+    // its own Resistance, which hides the one of bluetoothdevice
+    r.insert(QStringLiteral("resistance"), {&Resistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("pelotonresistance"), {&m_pelotonResistance, metric::RESUME_AVERAGE});
+    r.insert(QStringLiteral("strokes"), {&StrokesCount, metric::RESUME_COUNTER});
+    r.insert(QStringLiteral("strokeslength"), {&StrokesLength, metric::RESUME_AVERAGE});
+    return r;
+}
+
+void rower::workoutResumed(const QMap<QString, metric::State> &state) {
+    Q_UNUSED(state);
+    // the pace of the last 500 m goes by the odometer, which has just jumped
+    qDeleteAll(speedLast500mValues);
+    speedLast500mValues.clear();
+}
 
 void rower::clearStats() {
 

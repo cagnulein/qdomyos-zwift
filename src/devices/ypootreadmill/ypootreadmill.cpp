@@ -103,7 +103,7 @@ void ypootreadmill::btinit() {
     requestInclination = -100;
     emit debug(QStringLiteral("YPOO M5: initialization failed; motor commands disabled"));
     if (homeform::singleton())
-        homeform::singleton()->setToastRequested(QObject::tr("YPOO M5 initialization failed; reconnect required"));
+        homeform::singleton()->setToastUntilTapped(QObject::tr("YPOO M5 initialization failed; reconnect required"), QStringLiteral("connection"));
     return;
 }
 
@@ -250,7 +250,7 @@ void ypootreadmill::processTelemetry(const QByteArray &value, qint64 now) {
         if (directDistance) {
             if (settings.value(QZSettings::treadmill_direct_distance_increment,
                                QZSettings::default_treadmill_direct_distance_increment).toBool())
-                Distance += increase;
+                Distance.addMeasured(increase);
             else
                 Distance = meters / 1000.0;
         }
@@ -285,8 +285,11 @@ void ypootreadmill::processTelemetry(const QByteArray &value, qint64 now) {
         else
             Heart = heart;
     }
-    cadenceFromAppleWatch();
-    if (Speed.value() > 0 &&
+    // The cadence of the watch or of an external sensor wins over the one estimated from speed: a value received
+    // from the sensor in the last 3 seconds is still current.
+    const bool sensorCadenceRecent =
+        lastCadenceSensorMs > 0 && QDateTime::currentMSecsSinceEpoch() - lastCadenceSensorMs < 3000;
+    if (!cadenceFromAppleWatch() && !sensorCadenceRecent && Speed.value() > 0 &&
         !settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool() &&
         settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
             .toString().startsWith(QStringLiteral("Disabled"))) {

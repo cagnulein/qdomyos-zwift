@@ -11,6 +11,8 @@ Yes. When QZ connects directly to a **right Zwift Click V2** controller, its **S
 
 **Right Shift Down** is reused for Click V2's **B** button. The right-only option is disabled by default, preserving the original discovery and button handling when off. It applies to the right Click V2 identified by its manufacturer data, not every Zwift Play/Ride controller. If **Get Gears from Zwift** is enabled, pair Click with Zwift instead of QZ; see the separate guidance below.
 
+A Van Rysel D500 owner on the Android beta reported that both the right Click's + and B buttons initially shifted up. After explicitly setting **Right Shift Up (RS1) = Gear Up**, **Right Shift Down (RS2) = Gear Down**, keeping right-only mode on and **Swap** off, the owner confirmed correct shifting. The first press after several idle minutes could still be missed. This confirms the mapping workaround, not a fix for idle reconnection or MyWhoosh's own displayed gear number.
+
 When QZ connects directly to the **right Click V2**, it can reboot the controller proactively with a single reset command after about 55 seconds without an incoming controller notification. QZ then reconnects and restores the BLE subscriptions and handshake. This is a workaround for the controller's idle timeout, **not** a continuously maintained connection: a gear change during the short reboot may be missed. The idle reset and reconnect workaround only runs when **Use Zwift Right Controller Only** is enabled. The behavior is awaiting hardware validation; if it fails, send a debug log covering at least two minutes idle and the reconnect.
 
 
@@ -173,6 +175,8 @@ In QZ's Zwift Play/controller settings, enable **Buttons debouncing** and reconn
 
 The setting is implemented in the Zwift Ride/Play controller input handling and covered by controller tests. It is not a fix for an incorrect gear table or for mismatched gear numbers between Zwift and QZ; those are separate settings.
 
+A Van Rysel D500 owner using Zwift Click with an Android nightly containing the FTMS simulation gear replay fix subsequently confirmed both single-step shifting and a working resistance response after enabling **Settings > Accessories > Zwift Devices Options > Buttons debouncing** and restarting. The controller debounce is separate from the [Kinomap resistance-response fix](integrations.md#can-i-use-zwift-ride-virtual-gears-with-kinomap-through-qz).
+
 ## My lowest virtual gear feels too hard or each shift changes resistance too much. Can I use smaller gear steps?
 
 For QZ's **local virtual gearing**, try reducing **Gears Gain** under **QZ Settings > Bike Options** from **1.0** to **0.2**. Save the setting and test individual gear-up and gear-down presses.
@@ -208,6 +212,8 @@ For an accurate starting point:
 3. If the bike has adjustable resistance but no mechanical gears, you can enable **QZ Settings > Tiles Options > Gears** to experiment with QZ's local virtual shifting. This changes the resistance/gearing experience; it does not require a physical cassette.
 
 A support user reported much lower virtual speed after reducing Watt Gain, then reported that restoring **1.0** resolved the immediate issue. Do not change Watt Gain simply to manipulate a race result; it changes the power value delivered to the training app. For a broader explanation of console versus virtual speed, see [the public FAQ](../qz_faq_public.md).
+
+**Why does a Watt Gain above 2 have no effect on my bike?** QZ's current watt-metric code applies the gain to positive power values only when the configured gain is no greater than **2.0** for bikes (the corresponding threshold for rowing is **5.0**). A setting of 2.5 on a bike can be saved but the multiplier is skipped, rather than clamped to 2. Watt Offset remains a separate adjustment. This is a verified code limit, not a diagnosis of a particular bike's power ceiling. Use a measured reference before changing the gain.
 
 ## Can I use QZ's on-screen virtual gear buttons without Zwift Click or running Zwift?
 
@@ -271,6 +277,8 @@ The distinction is between the **physical sprocket/cassette** and the **virtual 
 
 These are **QZ resistance/inclination/slope offsets**, not literal front-chainring and rear-sprocket ratios; tune them gradually to reproduce the *feel* of your bike. When the custom table is enabled, each gear press moves one table row: **Gears Gain does not scale the spacing** between custom rows. With Zwift Click connected **directly to QZ** while riding in ROUVY, leave **Get Gears from Zwift** disabled; that option is for gear events coming from Zwift. You can save a QZ profile before experimenting so you can restore your previous configuration.
 
+For a larger step in grade-based local shifting (for example with **Without Wheel Diameter Protocol** enabled on a KICKR), you can space offsets further apart, such as 1, 3, 5 instead of 1, 2, 3. Keep the remaining active rows in ascending order to avoid a sudden drop at the first unedited row. Test at an easy cadence and return to the linear defaults if the steps are too large. Larger offset spacing does not guarantee a proportional increase in watts.
+
 The 24 editable offsets, non-linear mapping, and whole-row gear steps are verified in QZ's `customgears.qml` and `bike.h` code. The support conversation established the configuration guidance but did **not** yet confirm the rider's final custom table.
 
 ## Where is the Gears tile in Spanish, and does its default value of 26 mean 26 gears?
@@ -322,3 +330,38 @@ An H2 rider explicitly confirmed working virtual shifts and hill resistance with
 When QZ offers several virtual running devices, select its **Wahoo TREAD** virtual device as the running speed source in Zwift, instead of selecting the phone's generic running sensor or a physical footpod directly. A Toorx 3500 user running QZ on an iPhone and Zwift on an iPad confirmed that incline transmission worked after changing this pairing. The same setup also used QZ's Garmin Bluetooth running sensor separately for the watch.
 
 If testing Zwift alone, close other receiving apps and verify the chosen virtual device and the resulting Zwift activity. This concerns incline sent **from QZ to Zwift**, not the separate Zwift-to-treadmill automatic incline control feature. Simultaneous recording on the Garmin and Zwift was not independently confirmed in this case.
+
+## Can I use Shimano Di2 hood buttons for QZ virtual shifting?
+
+Yes, on a QZ build containing the merged [Shimano Di2 D-FLY controller integration (#6059)](https://github.com/cagnulein/qdomyos-zwift/pull/6059).
+
+1. In Shimano E-TUBE Project, assign one hood button to **D-FLY Ch1** and one to **D-FLY Ch2**, then completely close E-TUBE so QZ can connect to the wireless Di2 unit.
+2. In QZ settings, open **Shimano Di2 Options**, enable **Shimano Di2 (D-FLY)** and restart QZ.
+3. Connect the trainer to QZ, enable the **Gears** tile and check the gear number when pressing the hood buttons. Ch1 shifts up and Ch2 shifts down; enable **Swap Ch1 / Ch2** if you prefer the opposite direction.
+
+The buttons control QZ's virtual gears, not the physical derailleur configuration. A long press counts as one shift. The implementation was tested on an Ultegra R8100 Di2 (RD-R8150) with QZ on Android, a Saris H3 and Zwift. Other groupsets and iOS hardware behavior are not established by that test. Use a build containing the change and compatible wireless D-FLY hardware.
+
+## What does the Zwift Treadmill Climb Portal option do?
+
+**Settings > Zwift Options > Zwift Treadmill Climb Portal** is a screen-reading (OCR) option, not an incline multiplier. The Windows OCR implementation selects a dedicated Climb Portal screenshot-processing script instead of the normal incline OCR script. Android also has a Zwift screen-capture OCR path; this option is not a general requirement for receiving incline data from Zwift over another connection.
+
+If QZ already receives automatic incline from Zwift without OCR, leave **Zwift Treadmill Climb Portal** off. An iPhone/iPad setup owner explicitly confirmed that enabling it stopped incline response in Zwift's Climb Portal and disabling it restored control. Restart QZ after changing the setting.
+
+For grade scaling, use **Zwift Inclination Gain** in **Advanced Settings** instead: 1 leaves the received grade unchanged, while 0.5 halves it. The same owner reported matching the displayed Climb Portal grade at gain 1 but using gain 0.5 on normal courses; these are setup-specific values, not universal targets. Check the [incline gain and offset guidance](treadmill-troubleshooting.md#zwift-incline-through-qz-feels-about-twice-as-steep-as-expected-what-should-i-change) and verify small changes safely. Separate [QZ profiles](profiles.md) can retain different gain settings if needed.
+
+## QZ finds my trainer but not Zwift Click V2. Can the timing of the Bluetooth scan matter?
+
+When QZ owns the controller rather than Zwift, enable **Zwift Click** under **Accessories > Zwift Device Options** and leave **Get Gears from Zwift** disabled. If the trainer connects but the Click is missing:
+
+1. Fully close QZ, Zwift, MyWhoosh and any Bluetooth scanner or other fitness app that could hold the controller.
+2. Keep one Click V2 close to the phone and wake it by pressing a button immediately before launching QZ. Leave the second controller asleep while testing one at a time.
+3. Open QZ immediately and continue pressing the Click buttons during the first **10–15 seconds** of device discovery.
+4. After the trainer connects, check whether QZ recognizes the Click and whether its local gear tile changes with button presses.
+
+A Wahoo KICKR CORE 2 owner on Android beta **2.22.0-internal.25** confirmed that this timing restored Click recognition and gear changes. The trainer's missing metrics had already been resolved separately by [removing the old Android pairing](bike-troubleshooting.md#my-wahoo-kickr-is-detected-but-will-not-connect-or-provide-metrics-could-an-old-bluetooth-pairing-be-involved). Long-session stability and external-app control were not yet established. If QZ cannot see the Click at all, an independent Bluetooth scan can help distinguish discovery from connection problems; disconnect the scanner before retrying QZ.
+
+## Can I keep the Gymstick Racer's physical resistance buttons working in Zwift without automatic hill resistance?
+
+Yes. On Zwift's Paired Devices screen, keep the **Gymstick Racer SB-RCR** paired as Power Source and Cadence, but disconnect it from the **Resistance / Controllable** role. A Gymstick owner confirmed this was sufficient to prevent Zwift overriding manual resistance changes, without using QZ.
+
+If you also want QZ to bridge the bike, QZ's FTMS driver recognizes the `FS-SB-RCR` model and preserves its native resistance levels (see [PR #5331](https://github.com/cagnulein/qdomyos-zwift/pull/5331), merged into master). Connect the physical bike to QZ, disable **Auto Resistance** in QZ, then pair QZ's virtual bike as Power Source and Cadence in Zwift, leaving Resistance disconnected. This is code-verified configuration guidance; the owner confirmed the direct Zwift workaround, not a separate QZ bridge test. Neither setup follows Zwift hill or ERG resistance targets automatically.

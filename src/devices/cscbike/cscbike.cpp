@@ -4,6 +4,7 @@
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
 #include <QFile>
+#include <QGuiApplication>
 #include <QMetaEnum>
 #include <QSettings>
 #include <QThread>
@@ -21,6 +22,7 @@ using namespace std::chrono_literals;
 cscbike::cscbike(bool noWriteResistance, bool noHeartService, bool noVirtualDevice, SensorMode sensorMode) {
     this->sensorMode = sensorMode;
     wheelClock.start();
+    batteryToastClock.start();
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     refresh = new QTimer(this);
@@ -222,7 +224,17 @@ data_len));
     loop.exec();
 }*/
 
+void cscbike::publishBatteryToast() {
+    auto *form = homeform::singleton();
+    if (!form || QGuiApplication::applicationState() != Qt::ApplicationActive)
+        return;
+    const int battery = batteryToastPolicy.take(batteryToastClock.elapsed(), true);
+    if (battery >= 0)
+        form->setToastRequested(QObject::tr("%1 Battery Level %2 %").arg(bluetoothDevice.name(), QString::number(battery)));
+}
+
 void cscbike::update() {
+    publishBatteryToast();
     if (!m_control)
         return;
     QSettings settings;
@@ -348,19 +360,15 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
     double _CrankRevs = 0;
     uint16_t _LastWheelEventTime = 0;
     uint32_t _WheelRevs = 0;
-    uint8_t battery = 0;
 
     charNotified = true;
 
     if (uuid == QBluetoothUuid((quint16)0x2A19)) {
-        if (newValue.isEmpty())
-            return;
-        battery = newValue.at(0);
-        if(battery != battery_level)
-            if(homeform::singleton())
-                homeform::singleton()->setToastRequested(QObject::tr("%1 Battery Level %2 %").arg(bluetoothDevice.name(), QString::number(battery)));
-        battery_level = battery;
-        qDebug() << QStringLiteral("battery: ") << battery;
+        const int battery = newValue.isEmpty() ? -1 : static_cast<quint8>(newValue.at(0));
+        if (batteryToastPolicy.observe(battery)) {
+            qDebug() << QStringLiteral("battery: ") << battery;
+            publishBatteryToast();
+        }
         return;
     }
 
@@ -499,7 +507,12 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
             deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
         }
 
-        if (CrankRevs != oldCrankRevs && deltaT) {
+        // The first packet has the turns counted before: only a start to count from. The same for the first turn after a
+        // minute, because the time of the sensor starts again every 64 seconds
+        const bool revsKnown = lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000;
+        if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+            lastRevsChanged = now;
+        if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
             double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
 
             // Cadence Validation Logic
@@ -515,9 +528,11 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
             // Part 1: (cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent)
             //         - For real crank data: applies 256 RPM limit
             //         - For wheel fallback: no limit when _CrankRevs == 0
-            // Part 2: (!CrankPresent && WheelPresent)
+            // Part 2: (cadence >= 0 && !CrankPresent && WheelPresent)
             //         - Pure speed sensors with no crank capability
-            if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) || (!CrankPresent && WheelPresent))
+            //         - The count can go back: the sensor starts from 0 again, or the wheel turns backwards
+            if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) ||
+                (cadence >= 0 && !CrankPresent && WheelPresent))
                 Cadence = cadence;
             lastGoodCadence = now;
         } else if (lastGoodCadence.msecsTo(now) > 2000) {
@@ -879,6 +894,7 @@ uint16_t cscbike::watts() {
 void cscbike::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << "controllerStateChanged" << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        batteryToastPolicy.invalidateLatest();
         qDebug() << "trying to connect back again...";
         initDone = false;
         if (isSpeedSensorBike()) {

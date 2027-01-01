@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="170" viewBox="0 0 760 170" font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+  <title>Your machine and a heart rate sensor connect to QZ, and QZ connects to Zwift or another app</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7d8590"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#7d8590" stroke-width="2">
+    <path d="M204 40H306" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M204 134H380V74" marker-end="url(#arrow)"/>
+    <path d="M454 40H556" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#6d3fc0">
+    <rect x="2" y="10" width="200" height="60" rx="10"/>
+    <rect x="308" y="10" width="144" height="60" rx="10"/>
+    <rect x="558" y="10" width="200" height="60" rx="10"/>
+    <rect x="2" y="104" width="200" height="60" rx="10"/>
+  </g>
+  <g fill="#ffffff" font-size="17" font-weight="600">
+    <text x="102" y="46">Your machine</text>
+    <text x="380" y="46">QZ</text>
+    <text x="658" y="46">Zwift or another app</text>
+    <text x="102" y="140">Heart rate sensor</text>
+  </g>
+  <g fill="#7d8590" font-size="14">
+    <text x="255" y="28">Bluetooth</text>
+    <text x="505" y="28">Bluetooth</text>
+    <text x="505" y="62">or Wi-Fi</text>
+  </g>
+</svg>

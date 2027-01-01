@@ -1,5 +1,6 @@
 #include "deviceregistry.h"
 
+#include "devices/dyacomodels.h"
 #include "devices/fitshowrower/fitshowrower.h"
 #include "devices/m3ibike/m3ibike.h"
 #include "devices/sportsplusbike/sportsplusbike.h"
@@ -10,6 +11,53 @@
 
 #include <QRegularExpression>
 #include <QStringList>
+
+bool DeviceRegistry::requiresRestrictedFtmsBikeStartup(const QString &advertisedName, bool manuallyEnabled) {
+    // The SF-B1805 SMART was verified with the existing Hammer Racer support enabled.
+    return manuallyEnabled || advertisedName.startsWith(QStringLiteral("SF-B1805"), Qt::CaseInsensitive);
+}
+
+bool DeviceRegistry::isKingsmithFtmsTreadmill(const QString &advertisedName) {
+    static const QStringList prefixes = {
+        QStringLiteral("KS-NACH-X18F3"),
+        QStringLiteral("KS-NACH-X55"),
+        QStringLiteral("KS-NACH-ELPO"),
+        QStringLiteral("KS-NA-G2"),
+        QStringLiteral("KS-EW-MX16"),
+        QStringLiteral("KS-EW-Z1"),
+        QStringLiteral("KS-EW-ZC3"),
+        QStringLiteral("KS-EW-ZF3"),
+        QStringLiteral("KS-MD-Z1H"),
+        QStringLiteral("KS-MD-BX26K"),
+        QStringLiteral("KS-MD-BX26W"),
+        QStringLiteral("KS-DJ-ERS51RU"),
+        QStringLiteral("KS-DR-CLS460"),
+        QStringLiteral("KS-MST-X4"),
+        QStringLiteral("KS-K20S"),
+        QStringLiteral("KS-PB001"),
+        QStringLiteral("KS-K50S"),
+        QStringLiteral("KS-KAP-C2S"),
+        QStringLiteral("KS-RT-C2"),
+        QStringLiteral("KS-SD-H1BF"),
+        QStringLiteral("KS-SD-H1MXBF"),
+        QStringLiteral("KS-SD-M1FUD"),
+        QStringLiteral("KS-SD-M2FUD"),
+        QStringLiteral("KS-SK-ZWORK"),
+        QStringLiteral("KS-SO-G15"),
+        QStringLiteral("KS-SO-Z1"),
+        QStringLiteral("KS-TASKTREK"),
+        QStringLiteral("KS-TM-480HA"),
+        QStringLiteral("KS-TM-BSS"),
+        QStringLiteral("KS-TM-H1"),
+        QStringLiteral("KS-TM-MT1"),
+        QStringLiteral("KS-TM-W1"),
+    };
+    for (const QString &prefix : prefixes) {
+        if (advertisedName.startsWith(prefix, Qt::CaseInsensitive))
+            return true;
+    }
+    return false;
+}
 
 // RUN 7 and RUN 71 are observed BLE names. Preserve the existing two-digit
 // model matching and accept the exact single-digit RUN 7, with an optional space.
@@ -49,6 +97,11 @@ static QString advertisedName(const QBluetoothDeviceInfo &device) {
     }
 #endif
     return device.name();
+}
+
+bool DeviceRegistry::isCardiofitRower(const QString &advertisedName, const QSettings &settings) {
+    return advertisedName.compare(QStringLiteral("CARDIOFIT"), Qt::CaseInsensitive) == 0 &&
+           settings.value(QZSettings::sportplus_sp_mr_009_ie, QZSettings::default_sportplus_sp_mr_009_ie).toBool();
 }
 
 DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
@@ -119,6 +172,7 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
             .toBool();
 
     // Flags the chain derives from the name, computed as in its loop.
+    cardiofitRower = isCardiofitRower(name, settings);
     isNumericRacerS = name.length() == 12 && upperName.endsWith(QStringLiteral(" RACER S"));
     for (int i = 0; isNumericRacerS && i < 4; ++i) {
         if (!name.at(i).isDigit())
@@ -271,6 +325,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("JFEPANDES7.1 ")) ||
                      (c.upperName.startsWith(QStringLiteral("E35")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.upperName.startsWith(QStringLiteral("E25")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
+                     isDyacoModelName(c.name, dyacoFtmsEllipticals()) ||
                      (c.name.startsWith(QStringLiteral("FS-")) && !c.fitshow_rower &&
                       (c.iconsole_elliptical ||
                        c.settings.value(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical)
@@ -518,35 +573,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("KS-ESP-"))) ||
                      (c.upperName.startsWith(QStringLiteral("KS-HD-")) &&
                       c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NACH-X18F3")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NACH-X55")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NACH-ELPO")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NA-G2")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-EW-MX16")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-EW-Z1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-EW-ZC3")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-EW-ZF3")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-MD-Z1H")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-MD-BX26K")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-MD-BX26W")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-DJ-ERS51RU")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-DR-CLS460")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-MST-X4")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-K20S")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-PB001")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-K50S")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-RT-C2")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SD-H1BF")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SD-H1MXBF")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SD-M1FUD")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SD-M2FUD")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SK-ZWORK")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SO-G15")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SO-Z1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-TM-BSS")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-TM-H1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-TM-MT1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-TM-W1")) ||
+                     isKingsmithFtmsTreadmill(c.name) ||
                      (c.upperName.startsWith(QStringLiteral("NOBLEPRO CONNECT")) &&
                       c.hasService(QBluetoothUuid((quint16)0x1826))) ||
                      (c.upperName.startsWith(QStringLiteral("TT8")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
@@ -585,6 +612,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("S77")) && !c.sole_inclination) ||
                      (c.upperName.startsWith(QStringLiteral("F89")) && !c.sole_inclination) ||
                      (c.upperName.startsWith(QStringLiteral("F80")) && !c.sole_inclination) ||
+                     isDyacoModelName(c.name, dyacoFtmsTreadmills()) ||
                      (c.upperName.startsWith(QStringLiteral("ANPLUS-"))) ||
                      (c.upperName.startsWith(QStringLiteral("RUN BT-"))) ||
                      (c.upperName.startsWith(QStringLiteral("X-T"))) ||
@@ -610,7 +638,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("MERACH-U3")));
          }},
         {QStringLiteral("tacxneo2"), BIKE, [](const Context &c) {
-             return (c.upperName.startsWith("TACX ") || c.upperName.startsWith(QStringLiteral("THINK X")) ||
+             return (c.upperName.startsWith("TACX ") || c.upperName == QStringLiteral("NEO 2T") ||
+                     c.upperName.startsWith(QStringLiteral("THINK X")) ||
                      c.upperName.startsWith(QStringLiteral("THINK-")) ||
                      c.upperName.startsWith(QStringLiteral("THINK_")) ||
                      c.upperName.startsWith(QStringLiteral("53997-")) ||
@@ -639,6 +668,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
          }},
         {QStringLiteral("ftmsbike"), BIKE, [](const Context &c) {
              return ((c.name.startsWith("FS-") && c.hammerRacerS && !c.fitshow_rower) ||
+                     requiresRestrictedFtmsBikeStartup(c.name) ||
                      c.upperName.startsWith("HS-5000L") ||
                      (c.upperName.startsWith(QStringLiteral("ICONSOLE+")) && c.toorx_ftms) ||
                      (c.upperName.startsWith("DI") && c.name.length() == 2) || (c.upperName.startsWith("AS6-")) ||
@@ -742,6 +772,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                        !c.ftms_bike.contains(QZSettings::default_ftms_bike))) ||
                      (c.upperName.startsWith("ZUMO")) || (c.upperName.startsWith("XS08-")) ||
                      (c.upperName.startsWith("B94")) || (c.upperName.startsWith("STAGES BIKE")) ||
+                     isDyacoModelName(c.name, dyacoFtmsBikes()) ||
                      (c.upperName.startsWith("NERO")) || (c.upperName.startsWith("SUITO")) ||
                      (c.upperName.startsWith("D2RIDE")) || (c.upperName.startsWith("DIRETO X")) ||
                      (c.upperName.startsWith("MERACH-667-")) || (c.upperName.startsWith("USDC-D700-")) ||
@@ -857,6 +888,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.startsWith(QStringLiteral("ROGUE CONSOLE ")) ||
                      c.upperName.startsWith(QStringLiteral("DFIT-L-R")) ||
                      c.upperName.startsWith(QStringLiteral("AIRBORNE-")) ||
+                     isDyacoModelName(c.name, dyacoFtmsRowers()) ||
                      !c.name.compare(c.ftms_rower, Qt::CaseInsensitive) ||
                      (c.upperName.startsWith(QStringLiteral("PM5")) && c.upperName.endsWith(QStringLiteral("ROW"))));
          }},
@@ -940,7 +972,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
              return c.upperName.startsWith(QStringLiteral("EW-ST-"));
          }},
         {QStringLiteral("sportsplusbike"), BIKE, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("CARDIOFIT")) ||
+             return ((c.upperName.startsWith(QStringLiteral("CARDIOFIT")) && !c.cardiofitRower) ||
                      ((c.upperName.startsWith(QStringLiteral("HT")) && c.name.length() == 10) &&
                       c.ftms_bike.contains(QZSettings::default_ftms_bike)) ||
                      (c.upperName.contains(QStringLiteral("CARE")) && c.name.length() == 11 &&
@@ -948,7 +980,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      sportsplusbike::isCareSportsPlusBike13Name(c.name));
          }},
         {QStringLiteral("sportsplusrower"), ROWING, [](const Context &c) {
-             return ((c.upperName.contains(QStringLiteral("CARE")) && c.name.length() >= 12 &&
+             return (c.cardiofitRower ||
+                     (c.upperName.contains(QStringLiteral("CARE")) && c.name.length() >= 12 &&
                       !sportsplusbike::isCareSportsPlusBike13Name(c.name) &&
                       !c.upperName.startsWith(QStringLiteral("CARE11216+"))) ||
                      (c.upperName.startsWith(QStringLiteral("VMAX"))));

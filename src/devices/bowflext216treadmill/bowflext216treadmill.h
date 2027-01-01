@@ -38,6 +38,9 @@ class bowflext216treadmill : public treadmill {
     bool autoStartWhenSpeedIsGreaterThenZero() override;
     bool canHandleSpeedChange() override { return false; }
     bool canHandleInclineChange() override { return false; }
+
+    static double inclinationFromT128T6Packet(const QByteArray &packet, double lastInclination);
+
   private:
     double GetSpeedFromPacket(const QByteArray &packet);
     double GetInclinationFromPacket(const QByteArray &packet);

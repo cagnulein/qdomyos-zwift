@@ -47,6 +47,7 @@ class wahookickrsnapbike : public bike {
     bool inclinationAvailableBySoftware() override { return true; }
     double maxGears() override;
     double minGears() override;
+    bool usesGearTable() const override;
 
 
     enum OperationCode : uint8_t {
@@ -70,6 +71,8 @@ class wahookickrsnapbike : public bike {
     void handleCharacteristicValueChanged(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
   private:
+    friend class FirstCrankPacketTestAccess;
+    friend class GearsTileTestAccess;
     // Structure for async write queue
     struct WriteRequest {
         QByteArray data;
@@ -129,7 +132,9 @@ class wahookickrsnapbike : public bike {
     bool noHeartService = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
 
     bool WAHOO_KICKR = false;
     bool KICKR_BIKE = false;

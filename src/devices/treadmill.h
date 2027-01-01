@@ -3,6 +3,7 @@
 #include "devices/bluetoothdevice.h"
 #include "treadmillcalories.h"
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QObject>
 #include "treadmillErgTable.h"
 #include "runnclosedloopcontroller.h"
@@ -36,6 +37,10 @@ class treadmill : public bluetoothdevice {
     metric currentStepCount() { return StepCount; }
     virtual uint16_t watts(double weight);
     static uint16_t wattsCalc(double weight, double speed, double inclination);
+    static double uphillSpeedAtEqualPower(double speedKmh, double gradePercent);
+    bool consumeVirtualGrade(double gradePercent);
+    double virtualSpeedKmh();
+    void clearVirtualGrade() { virtualGradeAge.invalidate(); }
 
     // Energy model for walking and running on a treadmill (see treadmill.cpp for sources).
     // Returns kcal/min including resting metabolism; speed km/h, incline %, weight kg,
@@ -48,6 +53,7 @@ class treadmill : public bluetoothdevice {
     metric totalCalories() override;
     BLUETOOTH_TYPE deviceType() override;
     void clearStats() override;
+    QMap<QString, metric::State> workoutState() override;
     void setLap() override;
     void setPaused(bool p) override;
     double lastRawSpeedRequested() {
@@ -87,16 +93,22 @@ class treadmill : public bluetoothdevice {
     void groundContactSensor(double groundContact) override;
     void verticalOscillationSensor(double verticalOscillation) override;
 
-  protected:
-    // Set by a driver when the console reports the calories: the energy model then leaves them
-    // as they are
-    bool caloriesFromConsole = false;
-
+  public:
     // Whether the watts are measured rather than estimated: an external power sensor, or the
     // device itself (strydrunpowersensor). The calorie model then leaves the power-based value
     virtual bool externalPowerMeasured() { return powerReceivedFromPowerSensor; }
 
+  protected:
+    QMap<QString, WorkoutMetric> workoutMetrics() override;
+    void workoutResumed(const QMap<QString, metric::State> &state) override;
+
+    // Set by a driver when the console reports the calories: the energy model then leaves them
+    // as they are
+    bool caloriesFromConsole = false;
+
   private:
+    double virtualGradePercent = 0.0;
+    QElapsedTimer virtualGradeAge;
     bool caloriesModelEnabled();
     void accumulateCalories(double deltaTime, bool clockRunning);
     TreadmillCalories m_calories;
@@ -138,6 +150,8 @@ class treadmill : public bluetoothdevice {
     bool callingFromFollowPower = false;  // Flag to track if change comes from followPowerBySpeed
     double targetWatts = -1;              // Target watts to maintain during power following
     double m_followPowerLastInclination = 0;
+    // the last power of the sensor was used up by the inclination added to it
+    bool m_sensorPowerLostOnDecline = false;
     double m_followPowerLastSpeedWhenTargetSet = -1;
     QDateTime m_followPowerSuppressedUntil;
 

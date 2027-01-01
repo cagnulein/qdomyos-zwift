@@ -17,6 +17,7 @@
 - Provide screenshots of the relevant sensor and manual-device settings so the selected Bluetooth names can be compared.
 - Enable QZ Debug Log, restart QZ, reproduce the discovery/startup problem, stop the session, and provide the generated log.
 - For a power-sensor-only bike, verify the actual advertised device is selected and saved in Power Sensor Name, not just that Power Sensor as a Bike is enabled. If a separate cadence accessory is required, keep the power source as the primary bike and select the cadence accessory without Cadence Sensor as a Bike. Compare power, cadence and speed before opening another app; record whether each source is actually connected and whether speed-based-on-power is enabled. See the [power-sensor setup FAQ](../faq/integrations.md).
+- For a MYX sensor on a build with dedicated MYX recognition, identify the actual startup handler before enabling generic sensor-as-bike roles. If the log shows the same sensor selected in a generic role, compare a restart with only the unintended speed/cadence/power accessory selections and their as-a-bike flags cleared, keeping other settings intact. The support comparison proposed dedicated automatic recognition with Bike Power Sensor off and power-based speed on; verify cadence and watts separately before opening a receiving app. This is a model-specific comparison, not a rule for a cadence-only bike.
 
 ### Why it matters
 
@@ -26,7 +27,9 @@
 - Verifying that the sensor works directly in another app separates a basic sensor/Bluetooth problem from a QZ device-selection or startup problem.
 - A reviewed BKOOL Air test showed live watts but zero speed/distance and no cadence notifications; a selected separate cadence sensor was absent from the log. A source-selection and wake-up comparison was requested, not yet confirmed. A MYX bike report similarly showed missing tiles after removing the cadence source; the actual saved power-sensor selection remained to be verified. Enabling a role flag does not establish that its source is connected.
 - A follow-up BKOOL Air test confirmed live watts, cadence, calculated speed and accumulating distance with the trainer selected as the primary power source and the separate cadence accessory retained. This confirms measurement and recording, not physical resistance control. In a separate power-source selection test, watts returned after selecting the actual Power Sensor device, but speed remained zero; verify speed source separately before assuming all metrics are recovered.
-
+- A FortiusANT-bridged Tacx Bushido with external Favero power pedals reported changing speed/distance but zero instantaneous watt/cadence tiles, despite nonzero activity averages and a detected accessory name. Identify the source of the nonzero historical samples before diagnosing virtual transmission. Preserve the working bridge and compare QZ-only pedaling with the external Power Sensor disabled and Use cadence from the power sensor off, then with the intended accessory selected (not used as a replacement bike). In a direct Zwift/MyWhoosh comparison, identify whether power/cadence comes from the bridge or pedals. The source-isolation and downstream retest were pending.
+- A FortiusANT/Bushido follow-up confirmed that MyWhoosh received power and cadence directly from the bridge without the external pedals. With QZ configured only for ANT+, support reported speed but zero power/cadence. Compare the bridge's broadcast source roles and QZ's actual selected ANT+ profile, not the pedals. A recent Android beta comparison using the Technogym Group Cycle setting was proposed to test metric reception, with the external power pedals removed from QZ and any nearby ANT+ power sources identified; the later source-selection comparison below confirmed acquisition, while QZ's resistance-control capability through the bridge remained unverified.
+- In the FortiusANT/Bushido follow-up, the bridge's screenshots distinguish the combined FE-C source from separately broadcast ANT+ bicycle power and speed/cadence sources. The owner confirmed QZ received speed, watts and cadence after enabling Technogym Group Cycle and selecting the bridge's separate bicycle power sensor identifier (rather than the FE-C identifier), even on the existing Android store build. Support noted cadence stayed nonzero after disconnect while speed/watts went to zero; the owner confirmed disconnect without closing QZ. Retain the working source selection and distinguish stale cadence on disconnect from live cadence. This confirms telemetry acquisition, not ANT+ FE-C resistance control or a validated stale-cadence fix.
 
 ## Cadence intermittently drops to zero while power keeps updating
 
@@ -153,3 +156,19 @@
 
 - Cadence-derived estimates and directly received sensor samples can follow different paths. A correct session total does not establish that the instantaneous stride length is correct.
 - In a reviewed BTC-1 comparison, steps continued accumulating at rest with the cadence-sensor selection; the power-sensor selection stopped counting correctly at rest and the workout was recorded in Samsung Health. A follow-up confirmed that enabling Doubling Cadence for Run with the power-sensor selection produced stable stride length and a realistic step count matching manual counting, with counting stopping at rest. The log identified the actual sensor selection despite an initial contradictory description. This is a model-specific source and cadence-convention comparison, not a universal recommendation for every footpod.
+
+## Garmin Companion displays cadence but QZ receives none
+
+### Provide first
+
+- Garmin watch model/firmware, Companion version, phone/Android version, QZ build and Garmin Connect version; note whether cadence worked on a previous build.
+- Confirm the watch displays a changing cadence in its Companion session while QZ's cadence remains zero. Separate this from a treadmill telemetry cutoff or a virtual sensor sent in the opposite direction.
+
+### If still unclear
+
+- Compare Companion installation/discovery and listener registration with actual incoming Connect IQ messages and the live QZ cadence tile; successful SDK setup does not prove message delivery.
+- Check normal Garmin Connect background permissions once. If already unrestricted and not sleeping, preserve them; compare one normal restart of watch and phone with the same build and settings. Capture the startup and movement portion of the session if it still fails.
+
+### Why it matters
+
+- A reviewed Forerunner 955 capture had repeated zero QZ cadence readings and no logged incoming message callback, while the rider reported correct cadence on the watch. SDK initialization and Companion discovery were reported, distinguishing the inbound delivery path from a demonstrated cadence calculation fault. The [Garmin Companion FAQ](../faq/integrations.md#my-garmin-forerunner-shows-treadmill-cadence-but-qzs-cadence-remains-at-zero-what-should-i-try-on-android) records the subsequent confirmed recovery and its combined-build/restart/OS-update limitations. The follow-up log contained successful callbacks, nonzero cadence during running and independently updated native treadmill speed/incline beyond the previous cutoff. Assess these two telemetry paths separately if either recurs; a correct watch reading alone is insufficient.

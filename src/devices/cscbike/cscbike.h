@@ -28,6 +28,7 @@
 #include <QString>
 
 #include "devices/bike.h"
+#include "devices/strydrunpowersensor/strydbatterytoastpolicy.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -84,7 +85,9 @@ class cscbike : public bike {
     uint8_t firstStateChanged = 0;
     bool charNotified = false;
 
-    uint8_t battery_level = 0;
+    StrydBatteryToastPolicy batteryToastPolicy;
+    QElapsedTimer batteryToastClock;
+    void publishBatteryToast();
 
     bool initDone = false;
     bool initRequest = false;
@@ -105,7 +108,9 @@ class cscbike : public bike {
     bool readMethod = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a sensor without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

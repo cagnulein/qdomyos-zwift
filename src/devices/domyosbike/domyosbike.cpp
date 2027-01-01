@@ -356,7 +356,7 @@ void domyosbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 }
 
 void domyosbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
-    QDateTime now = QDateTime::currentDateTime();
+    QDateTime now = QZClock::currentDateTime();
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
     QSettings settings;
@@ -756,7 +756,7 @@ void domyosbike::serviceScanDone(void) {
             settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
             qDebug() << "forcing FTMS bike since it has FTMS service but not the main domyos service";
             if(homeform::singleton())
-                homeform::singleton()->setToastRequested(QObject::tr("FTMS bike found, restart the app to apply the change"));
+                homeform::singleton()->requestRestartToApply(QObject::tr("FTMS bike found, restart the app to apply the change"));
             delete ftmsService;
         }
         return;

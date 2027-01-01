@@ -68,6 +68,8 @@ To skip the rest of the warm-up or current interval during an active time-based 
 
 **Next Rows is not limited to Peloton workouts.** A treadmill user confirmed that the interval preview works with QZ's structured training program, including the Garmin workout workflow. The interval-skipping action above was not part of that confirmation.
 
+To see the time remaining in the entire loaded XML (or other supported structured workout), also enable **Peloton Remaining** in **Tiles Options**. Despite its name, the dashboard's **Peloton Rem.** tile uses the loaded QZ training program's remaining time, not just Peloton classes. For an eligible running program with speed/incline or other supported chart targets, select the **Chart** (zigzag line) action on the main dashboard; in the current interface it may be in the three-dot menu. This displays the live workout chart. If no compatible program is loaded or the chart targets are absent, this action may not be visible. These behaviors are verified in the current dashboard and training-program chart code.
+
 ## How often does a heart-rate-controlled XML workout adjust treadmill speed?
 
 Set the `looptimehr` attribute, in seconds, on each HR-controlled XML row. For example, `looptimehr="3"` evaluates the heart-rate target about every three seconds, rather than every two seconds with `looptimehr="2"`. Less frequent updates can reduce competing commands but also slow the HR response; this setting does not change the speed step size.
@@ -97,6 +99,14 @@ A running ZWO export can contain relative pace percentages rather than absolute 
 
 QZ's current ZWO parser maps `pace="2"` to the 10 km pace setting. A Horizon T101-08 user confirmed the preview became correct after aligning the reference pace; a subsequent physical workout at the corrected targets was not yet confirmed. This is distinct from a treadmill reporting the wrong live speed. See also [Intervals.icu workout downloads](integrations.md#can-qz-download-planned-workouts-from-intervalsicu-or-only-upload-completed-activities).
 
+## Can I set treadmill incline in an Intervals.icu running workout using its interval description?
+
+Yes, in a QZ build containing [PR #6533](https://github.com/cagnulein/qdomyos-zwift/pull/6533), which is merged into master. Add a single incline marker to the description of each steady-state running interval in Intervals.icu, for example `Hill (inc:1.5)` for a 1.5% grade or `(inc:0)` for flat terrain. Sync the workout normally and check the imported QZ workout preview before using automatic treadmill control.
+
+This works when the downloaded running ZWO contains the marker in a `SteadyState` interval's `textevent` message at the beginning of the interval (no `timeoffset`, or `timeoffset="0"`). The marker expresses a percentage; the explicit ZWO `Incline` attribute instead uses a fractional grade, for example `Incline="0.015"` for 1.5%. If there is any explicit `Incline` attribute in the file, QZ uses the explicit incline data rather than the description fallback throughout that workout. Other arbitrary incline descriptions are not interpreted as commands.
+
+A Horizon T101 owner confirmed the Android test build automatically applied 0%, 1%, 1.5%, 3% and 0% on the physical treadmill while keeping the programmed speed approximately constant (2 mph). This verifies both speed and fractional incline on that setup, not every treadmill or the stable store release. Check the preview and test at a low speed with the belt unoccupied first; use the treadmill's physical safety controls if its behavior is unexpected.
+
 ## Why does bike resistance fall when I pedal faster during a QZ workout?
 
 If the workout has a **target power in watts (ERG mode)**, this is expected: the controller changes resistance to keep power near the target. At a higher cadence it generally needs less resistance; when you slow down it increases resistance. This is different from a workout that holds a specified **resistance level**.
@@ -117,6 +127,8 @@ The **Open GPX** menu and GPX/map support are present in QZ's current UI and REA
 **Can the treadmill follow the GPX elevation automatically?** Yes, if QZ can control the machine's physical incline. Leave automatic control enabled (the locked state of the main-screen control); unlocking it for manual adjustment disables automatic incline requests. Use a GPX file containing elevation data, start a QZ session and test a route with an uphill section at a comfortable walking speed. Set the minimum incline to 0% if the machine cannot decline. QZ averages the upcoming route gradient over approximately 100 metres and applies the configured inclination filter and treadmill limits.
 
 A ProForm Sport 7.0 support log showed the incline dropping from 1% to 0% at the start of a downhill route. A short test that ends before the first uphill section may therefore show little or no incline increase even though GPX processing is working. The same ProForm Sport 7.0 owner subsequently confirmed that a new route created with GPX-Studio, starting with a substantial climb, correctly controlled the physical incline throughout the route. If a GPX route appears flat or does not exercise the incline, try a short known uphill route exported with elevation data from another mapping tool. This confirms the GPX incline capability, not a defect in the original route exporter. Keep the treadmill's physical stop control accessible.
+
+**Optional route video:** To make a local companion video available, place the GPX route and an MP4 file with the same base filename in QZ's GPX folder (for example `route.gpx` and `route.mp4` in `Documents/QZ/gpx` on Android). Open the GPX route first, then use **Video** in the main menu. QZ checks for a matching MP4 next to the GPX file and exposes the video option. An Android user confirmed the Video option appeared with this pairing. Its presence does not guarantee playback of every MP4 or prove compatibility with a particular video codec; the video did not play in that test, so playback compatibility remains unverified.
 
 ## Why does my treadmill not stop automatically when a QZ interval program finishes?
 
@@ -146,6 +158,8 @@ In **QZ Settings > Tiles Options**, enable **Peloton Offset** and **Remaining Ti
 - Press **-** if QZ's transitions are **ahead**.
 
 A treadmill user explicitly confirmed that the **Peloton Offset** tile aligned the transitions of a QZ workout with a workout in Zwift. The tile adjusts QZ's interval timing; it does **not** eliminate Bluetooth/network latency between Zwift, QZ and the treadmill, and it does not change the external workout itself.
+
+For Peloton Power Zone classes, first check whether QZ and Peloton start together. Under **Settings > Peloton Options**, enable **Auto Start (with intro)** if you watch the introduction, or **Auto Start (without intro)** if you skip it. Open QZ, connect the trainer and leave QZ paused; then start the class in Peloton and let QZ start automatically. Start with **Peloton Offset** at zero, and adjust it only if the interval callouts still differ. A Tacx NEO 2T owner confirmed that enabling Auto Start synchronized a Power Zone ride that previously ran behind the instructor. The exact intro mode was not specified. This confirms timeline alignment, not resistance conversion in regular non-Power Zone classes.
 
 ## Does switching on Auto Resistance by itself make a bike change resistance during an interval workout?
 
@@ -182,3 +196,20 @@ If QZ controls your bike using gradient commands, changing **Resistance Gain** m
 On compatible bikes using gradient-based local virtual gearing, downshifting reduces the effective gradient sent to the trainer; it does not change the elevation profile of the GPX file. This is separate from changing the reported watts with Watt Gain.
 
 A Toputure TEB5 rider reported that everything worked after receiving these instructions together with a separate MyWhoosh power-setting correction. This is a confirmed configuration workaround for that setup, not a guarantee that every trainer uses the same gradient/gear control path. See [local virtual gear controls](zwift.md#can-i-use-qzs-on-screen-virtual-gear-buttons-without-zwift-click-or-running-zwift).
+
+
+## Can QZ show the speed I need to reach a target average at a specified workout time?
+
+In a build containing [PR #5539](https://github.com/cagnulein/qdomyos-zwift/pull/5539), now merged into master, enable one or more of the three **Required Speed (Target Average)** tiles in **Settings > Tiles Options** (the additional tiles have suffixes **2** and **3**). Tap each tile to set its own desired average speed and total workout duration in minutes. QZ calculates the speed required over the remaining time from the distance already covered and session elapsed time, independently for each goal.
+
+An Android test-build user initially confirmed the single tile and editing its goal during a run, and later explicitly confirmed that all three tiles appeared and worked. These tiles are advisory only: they do not command the treadmill. A displayed required speed may exceed your machine's limits or your safe running speed. The test confirms the feature in an Android build, not its availability in the stable store release.
+
+## Can I run a fixed-resistance interval workout on a Hammer E3500 elliptical, including a Garmin workout adapted for an elliptical?
+
+A **Hammer E3500** owner using QZ on iOS 2.21 confirmed automatic resistance changes with a simple workout created in QZ's **Workout Editor**.
+
+1. In the QZ side menu, open **Workout Editor** and select **Elliptical**.
+2. Create two short intervals, for example one minute at resistance level 3 followed by one minute at level 5. Use levels suitable for your own machine.
+3. Select **Save & Start**, start the QZ session and enable automatic resistance control. Check that the actual resistance changes at the interval boundary.
+
+The owner also confirmed today's Garmin workout appeared after enabling **Enable Garmin Upload** alongside **Fetch Garmin Workouts on Startup** (see [Garmin setup](integrations.md#how-do-i-download-todays-garmin-connect-workout-into-qz-or-upload-a-completed-qz-workout-without-pairing-my-garmin-watch)). A heart-rate-based running workout can import with a flat resistance graph because it contains heart-rate targets rather than explicit resistance levels. For a fixed-resistance elliptical session, create or load a workout in the editor, select Elliptical, preserve the interval durations and assign explicit resistance values. Remove HR targets if fixed resistance, rather than HR-based control, is intended. Save the result under a different name. The editor supports elliptical device profiles and resistance targets; editing that specific Garmin workout was not tested. See the [Workout Editor guide](../workout-editor.md).

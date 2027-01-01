@@ -1,6 +1,7 @@
 #ifndef BLUETOOTHDEVICETYPE_H
 #define BLUETOOTHDEVICETYPE_H
 
+// The numbers are saved (CurrentSetup::Device): a new one goes to the end
 enum BLUETOOTH_TYPE { UNKNOWN = 0, TREADMILL, BIKE, ROWING, ELLIPTICAL, JUMPROPE, STAIRCLIMBER };
 
 #endif // BLUETOOTHDEVICETYPE_H

@@ -223,10 +223,11 @@ ApplicationWindow {
     // The modal QML popups open now. On Android a WebView is a native view drawn over
     // everything QML draws (QTBUG-58365): a popup opened while a page with one is shown (the
     // Strava question after Stop, under the charts) stayed under it, and its dimming blocked the
-    // header. The web views move off the screen meanwhile (nativeViewOffset). Android only: the
-    // defect is seen there, on iOS the Strava question was reported to work
+    // header. The web views move off the screen meanwhile (nativeViewOffset). Android, where the
+    // defect is seen, and macOS, whose WebView is a native view too; on iOS the Strava question was
+    // reported to work
     property var popupsOverNativeViews: []
-    readonly property real nativeViewOffset: Qt.platform.os === "android" && popupsOverNativeViews.length > 0
+    readonly property real nativeViewOffset: (Qt.platform.os === "android" || Qt.platform.os === "osx") && popupsOverNativeViews.length > 0
                                              ? Screen.width + Screen.height : 0
     // From aboutToShow (before the enter transition) to aboutToHide, and on destruction: a popup
     // destroyed while open would keep the web views away
@@ -239,6 +240,9 @@ ApplicationWindow {
         if (popupsOverNativeViews.indexOf(popup) !== -1)
             popupsOverNativeViews = popupsOverNativeViews.filter(function(p) { return p !== popup })
     }
+    // Modern look: from Stop to the answer to "How was this workout?" (Home.qml), after which the screenshot of
+    // the workout is taken. The question about the clipboard workout waits: open under that card, it was in it
+    property bool workoutRatingPending: false
     // The support button "?" (SupportHelpButton) is in the bottom right corner of the home page
     readonly property bool supportHelpShown: supportHelpButton.shown
     property bool settings_restart_to_apply: false
@@ -371,8 +375,8 @@ ApplicationWindow {
         readonly property bool modern: uiLookSettings.ui_modern
 
         // Appearance: "auto" follows the night mode of the phone (dark on Android before 10 and
-        // iOS before 13, which have no dark theme), "dark" and "light" are fixed. The classic look
-        // is always dark.
+        // iOS before 13, which have no dark theme) and the app mode of Windows, "dark" and "light"
+        // are fixed. The classic look is always dark.
         readonly property string themeMode: uiLookSettings.ui_theme_mode
         property bool systemDark: true
         readonly property bool dark: !modern || themeMode === "dark" || (themeMode !== "light" && systemDark)
@@ -745,6 +749,8 @@ ApplicationWindow {
       source:"GoogleMap.qml";
       active: false
       onLoaded: { console.log("googleMapUI loaded"); stackView.push(googleMapUI.item); }
+      // no QtWebView module: see webPageLoads()
+      onStatusChanged: { if (status === Loader.Error) stackView.push("WebViewMissing.qml"); }
     }
 
     // here in order to cache everything for the SwagBagView
@@ -775,10 +781,6 @@ ApplicationWindow {
             transaction.finalize();
             pageStack.pop();
         }
-    }
-
-    ToastManager {
-        id: toast
     }
 
     property bool lapPromptVisible: false
@@ -843,22 +845,32 @@ ApplicationWindow {
         onTriggered: window.lapPromptVisible = false
     }
 
-    Timer {
-        interval: 1
-        repeat: false
-        running: (rootItem.toastRequested !== "")
-        onTriggered: {
-            if (window.isLapPromptMessage(rootItem.toastRequested)) {
-                window.lapPromptText = rootItem.toastRequested;
+    // Every message of homeform, in their order: two in a row are two toasts
+    function showPendingToasts() {
+        var pending = rootItem ? rootItem.takeToasts() : []
+        for (var i = 0; i < pending.length; i++) {
+            var message = pending[i].text
+            if (message === "") {
+                toast.clear(pending[i].series)
+                continue
+            }
+            if (window.isLapPromptMessage(message)) {
+                window.lapPromptText = message;
                 window.lapPromptVisible = true;
                 lapPromptAutoClose.restart();
                 // the lap prompt is drawn by QML only, like a toast (ToastManager.show())
-                rootItem.announceForAccessibility(rootItem.toastRequested);
+                rootItem.announceForAccessibility(message);
             } else {
-                toast.show(rootItem.toastRequested);
+                toast.show(message, 0, pending[i].series, pending[i].untilTapped);
             }
-            rootItem.toastRequested = "";
         }
+    }
+
+    // callLater: the messages of the start are shown once the window runs, not while homeform is being made
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onToastAdded() { Qt.callLater(window.showPendingToasts) }
     }
 
     Timer {
@@ -897,6 +909,37 @@ ApplicationWindow {
             toast.show("This important message has been shown " + (++i) + " times.", 5000);
         }
     }*/
+
+    // A page with a web view can't be loaded in a build without the QtWebView module (Windows MinGW).
+    // To be asked before push(): a push() of such a page returns the page already shown
+    // (qquickstackview.cpp v5.15.2:619-621) and leaves an empty entry in the stack (qquickstackview_p.cpp:176-187)
+    function webPageLoads(page) {
+        var component = Qt.createComponent(page)
+        if (component.status !== Component.Error)
+            return true
+        console.log(component.errorString())
+        return false
+    }
+
+    // Opens a page with a web view, or a notice in its place. Returns null when the page can't be opened
+    function openWebPage(stack, page, properties) {
+        if (webPageLoads(page))
+            return stack.push(page, properties || {})
+        stack.push("WebViewMissing.qml")
+        return null
+    }
+
+    // The same for the sign-in pages. Where the sign-in goes through the browser of the system
+    // (homeform::onStravaAuthorizeWithBrowser() and the like) it works without the page, so no notice
+    function openSignInPage(stack, page) {
+        if (webPageLoads(page))
+            return stack.push(page)
+        var inBrowser = Qt.platform.os === "windows" || Qt.platform.os === "osx" ||
+                String(settings.value("strava_auth_external_webbrowser", false)) === "true"
+        if (!inBrowser)
+            stack.push("WebViewMissing.qml")
+        return null
+    }
 
     // Shared by the toolbar "◄" button and the Android back button.
     // stepInsidePage: pages with their own inner navigation (Wizard, training programs
@@ -990,6 +1033,21 @@ ApplicationWindow {
         text: qsTr("Program has been loaded correctly. Press start to begin!")
     }
 
+    UiNotice {
+        id: popupGpxRoute
+        property bool started: false
+        text: started ? qsTr("Route started") : popup.text
+    }
+
+    Connections {
+        target: rootItem
+        ignoreUnknownSignals: true
+        function onGpxRouteOpened(started) {
+            popupGpxRoute.started = started
+            popupGpxRoute.open()
+        }
+    }
+
     UiMessageDialog {
            id: popupPelotonAuth
            text: qsTr("Peloton Authentication Change")
@@ -998,7 +1056,7 @@ ApplicationWindow {
            onYesClicked: {
                pelotonLoginSettings.peloton_username = "username"
                pelotonLoginSettings.peloton_password = "password"
-               stackView.push("WebPelotonAuth.qml")
+               window.openSignInPage(stackView, "WebPelotonAuth.qml")
                peloton_connect_clicked()
            }
            onNoClicked: this.visible = false
@@ -1019,7 +1077,7 @@ ApplicationWindow {
 
     UiInfoPopup {
         id: popupClassificaHelper
-        onClosed: stackView.push("Classifica.qml");
+        onClosed: window.openWebPage(stackView, "Classifica.qml");
         text: qsTr("QZ Classifica is a realtime viewer about the actual\neffort of every QZ users! If you want to join in,\nchoose a nickname in the general settings\nand enable the QZ Classifica setting in the\nexperimental settings section and\nrestart the app.")
     }
 
@@ -1149,19 +1207,29 @@ ApplicationWindow {
                 }
 
                 Label {
-                    width: Math.min(implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
+                    width: Math.min(gymModeStatusUnwrapped.implicitWidth, gymModeColumn.width - (popupGymMode.bluetoothOff ? gymModeOffMark.width + 8 : 0))
                     // Bluetooth is off: the one thing to do here, so larger and bold (modern: Title
                     // Small, under the Title of the window, and Body of the type scale). appFontPx: the
                     // size of the controls this label had before (on iOS the app font is bigger)
                     font.pixelSize: popupGymMode.modern ? (popupGymMode.bluetoothOff ? window.ui.fontTitleSmall : window.ui.fontBody)
                                     : window.fontPx(popupGymMode.bluetoothOff ? window.appFontPx + 6 : window.appFontPx)
                     font.bold: popupGymMode.bluetoothOff
-                    text: popupGymMode.bluetoothOff ? qsTranslate("homeform", "Bluetooth is off")
+                    // or Nearby devices is not allowed (Android 12 and newer)
+                    text: popupGymMode.bluetoothOff ? rootItem.bluetoothSearchStatus()
                           : popupGymMode.devices.length === 0 ? qsTranslate("homeform", "Searching for the device...")
                           : qsTr("QZ found the nearby Bluetooth trainers. Choose the machine you want to use for this session.")
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
                     color: window.ui.ink(Material.foreground)
+                    // the width of the longest line: a wrapped Text of Qt 5 adds up the widths of its
+                    // lines in implicitWidth, and two short ones would stand apart from the mark
+                    Text {
+                        id: gymModeStatusUnwrapped
+                        visible: false
+                        text: parent.text
+                        font: parent.font
+                        Accessible.ignored: true
+                    }
                 }
             }
 
@@ -1268,10 +1336,12 @@ ApplicationWindow {
         // the address is only named: "not affiliated with ... website"
         links: false
          onClosed: {
-             stackView.push("WebEngineTest.qml")
+             var page = window.openWebPage(stackView, "WebEngineTest.qml")
              drawer.close()
-             stackView.currentItem.trainprogram_zwo_loaded.connect(trainprogram_zwo_loaded)
-             stackView.currentItem.trainprogram_zwo_loaded.connect(function(s) {
+             if (!page)
+                 return
+             page.trainprogram_zwo_loaded.connect(trainprogram_zwo_loaded)
+             page.trainprogram_zwo_loaded.connect(function(s) {
                  stackView.pop();
               });
          }
@@ -1419,6 +1489,8 @@ ApplicationWindow {
     // layer is shown (isBlockedByPopup, qquickshortcutcontext.cpp in Qt 5.15 and 6), and a remote
     // that acts as a keyboard must still stop the workout
     readonly property bool blackScreenShown: blackScreenLayer.opened
+    // Android: the status and navigation bars are lit over the layer, so they go away with it
+    onBlackScreenShownChanged: AndroidStatusBar.setSystemBarsHidden(blackScreenShown)
     // The scene can stop one pixel short of the edge of the window (the emulator at 1440 px: the
     // last column and the first row stayed light), and that edge is cleared with the colour of the
     // window - Material.backgroundColor, the binding of the Material ApplicationWindow (Qt 5.15 and
@@ -1561,6 +1633,11 @@ ApplicationWindow {
         target: rootItem
         ignoreUnknownSignals: true
         function onRestartToApplyRequested(message) {
+            // one question at a time: the restart is the same
+            if (popupRestartAppDetected.visible) {
+                toast.show(message, 0, "", true);
+                return;
+            }
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
@@ -1632,7 +1709,7 @@ ApplicationWindow {
         onYesClicked: rootItem.clipboard_delete_finished_workout()
         onNoClicked: rootItem.clipboard_keep_finished_workout()
         backAnswersNo: window.ui.modern
-        visible: rootItem.clipboardWorkoutDeletePromptRequested
+        visible: rootItem.clipboardWorkoutDeletePromptRequested && !window.workoutRatingPending
     }
 
     UiMessageDialog {
@@ -1911,12 +1988,14 @@ ApplicationWindow {
                 console.log("coordinate is valid for map");
                 if(googleMapUI.status === Loader.Ready)
                     stackView.push(googleMapUI.item);
+                else if(googleMapUI.status === Loader.Error)
+                    stackView.push("WebViewMissing.qml");
                 else
                     googleMapUI.active = true;
 
             } else {
                 console.log("coordinate is NOT valid for map");
-                rootItem.toastRequested = qsTr("To see the map, connect your equipment and open a GPX route.")
+                toast.show(qsTr("To see the map, connect your equipment and open a GPX route."))
             }
         }
         function loadVideo() {
@@ -1969,7 +2048,7 @@ ApplicationWindow {
         function moreItems() {
             var list = []
             if (floatingShown)
-                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: false, active: false, icon: "picture_in_picture_alt" })
+                list.push({ key: "floating", label: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window"), toggle: OS_VERSION === "Android", active: window.rootReady && rootItem.floatingWindowOpen, icon: "picture_in_picture_alt" })
             if (chartShown)
                 list.push({ key: "chart", label: qsTr("Chart"), toggle: true, active: rootItem.chartFooterVisible, icon: "show_chart" })
             if (mapsShown)
@@ -2177,7 +2256,7 @@ ApplicationWindow {
         /*ToolButton {
             id: toolClassifica
             icon.source: "icons/icons/chart.png"
-            onClicked: {  if(settings.classifica_enable) stackView.push("Classifica.qml"); else popupClassificaHelper.open(); }
+            onClicked: {  if(settings.classifica_enable) window.openWebPage(stackView, "Classifica.qml"); else popupClassificaHelper.open(); }
             anchors.right: toolButtonAutoResistance.left
         }*/
 
@@ -2531,13 +2610,22 @@ ApplicationWindow {
         // buttons the bar had; the Material MenuItem tints them with its foreground (the accent
         // of an item that is on)
         Controls2.MenuItem {
+            // Android only: iOS can close its Picture in Picture without QZ
+            readonly property bool active: window.rootReady && rootItem.floatingWindowOpen
             text: OS_VERSION === "iOS" ? qsTr("Floating Metrics (Picture in Picture)") : qsTr("Floating window")
             icon.source: "icons/icons/mini-display.png"
+            checkable: OS_VERSION === "Android"
+            checked: active
+            indicator: null
             Accessible.name: text
             Accessible.onPressAction: triggered()
+            Material.foreground: active ? moreMenuClassic.Material.accent : moreMenuClassic.Material.foreground
             visible: headerToolbar.floatingShown
             height: visible ? implicitHeight : 0
-            onTriggered: headerToolbar.moreAction("floating")
+            onTriggered: {
+                headerToolbar.moreAction("floating")
+                checked = Qt.binding(function() { return active })
+            }
         }
         Controls2.MenuItem {
             readonly property bool active: window.rootReady && rootItem.chartFooterVisible
@@ -2708,6 +2796,18 @@ ApplicationWindow {
             stackView.currentItem.openSetting(key)
     }
 
+    // The goal of the workout, from the menu and from a tap on its tile. Made on the first use
+    Loader {
+        id: workoutGoalLoader
+        active: false
+        source: "WorkoutGoalPopup.qml"
+    }
+    function openWorkoutGoal() {
+        workoutGoalLoader.active = true
+        if (workoutGoalLoader.item)
+            workoutGoalLoader.item.openGoal()
+    }
+
     // Drawer entries, shared by the classic and the modern drawer
     function drawerAction(key) {
         switch (key) {
@@ -2723,6 +2823,12 @@ ApplicationWindow {
             toolButtonSaveSettings.visible = true;
             stackView.push("settings.qml")
             break
+        case "currentsetup":
+            // A closing drawer still takes a second tap: of two pages the lower one, leaving, would then say
+            // that none is shown
+            if (!(stackView.currentItem && stackView.currentItem.isCurrentSetup))
+                stackView.push("CurrentSetup.qml")
+            break
         case "history":
             stackView.push("WorkoutsHistory.qml")
             stackView.currentItem.fitfile_preview_clicked.connect(fitfile_preview_clicked)
@@ -2732,10 +2838,16 @@ ApplicationWindow {
             break
         case "charts":
             console.log(CHARTJS)
-            if(CHARTJS)
+            if(CHARTJS) {
+                // A start by a key or a web page stays requested when no page took it: the charts page
+                // (chartJscheckStartFromWeb) would close itself at once
+                rootItem.startRequested = false
                 stackView.push("ChartJsTest.qml")
-            else
+            } else
                 stackView.push("ChartsEndWorkout.qml")
+            break
+        case "goal":
+            openWorkoutGoal()
             break
         case "opengpx":
             stackView.push("GPXList.qml")
@@ -2744,7 +2856,6 @@ ApplicationWindow {
             stackView.currentItem.trainprogram_preview.connect(gpxpreview_open_clicked)
             stackView.currentItem.trainprogram_open_clicked.connect(function(url) {
                 stackView.pop();
-                popup.open();
              });
             break
         case "trainprogram":
@@ -2785,7 +2896,7 @@ ApplicationWindow {
                     break
                 }
             }
-            var editorPage = stackView.push("WorkoutEditor.qml")
+            var editorPage = openWebPage(stackView, "WorkoutEditor.qml")
             if (editorPage) {
                 editorPage.closeRequested.connect(function() {
                     stackView.pop()
@@ -2822,7 +2933,7 @@ ApplicationWindow {
             if (rootItem.isStravaLoggedIn()) {
                 stravaLogoutConfirm.visible = true
             } else {
-                stackView.push("WebStravaAuth.qml")
+                openSignInPage(stackView, "WebStravaAuth.qml")
                 strava_connect_clicked()
             }
             break
@@ -2830,10 +2941,12 @@ ApplicationWindow {
             if (rootItem.isPelotonLoggedIn()) {
                 pelotonLogoutConfirm.visible = true
             } else {
-                stackView.push("WebPelotonAuth.qml")
-                stackView.currentItem.goBack.connect(function() {
-                    stackView.pop();
-                })
+                var pelotonPage = openSignInPage(stackView, "WebPelotonAuth.qml")
+                if (pelotonPage) {
+                    pelotonPage.goBack.connect(function() {
+                        stackView.pop();
+                    })
+                }
                 peloton_connect_clicked()
             }
             break
@@ -2851,7 +2964,7 @@ ApplicationWindow {
             if (rootItem.isIntervalsICULoggedIn()) {
                 intervalsICULogoutConfirm.visible = true
             } else {
-                stackView.push("WebIntervalsICUAuth.qml")
+                openSignInPage(stackView, "WebIntervalsICUAuth.qml")
                 intervalsicu_connect_clicked()
             }
             break
@@ -2921,6 +3034,13 @@ ApplicationWindow {
                     width: parent.width
                     onClicked: drawerAction("settings")
                 }
+                ItemDelegate {
+                    text: qsTr("Current setup")
+                    width: parent.width
+                    onClicked: drawerAction("currentsetup")
+                    // Qt 5.15: the double tap of the screen reader does not send clicked()
+                    Accessible.onPressAction: clicked()
+                }
 
                 // The question of the home page again (Home.qml), for those who said no. The only text
                 // entry with an icon, so it is noticed: 24 and 12 to the label, as UiDrawerItem
@@ -2971,6 +3091,12 @@ ApplicationWindow {
                     text: qsTr("Charts")
                     width: parent.width
                     onClicked: drawerAction("charts")
+                }
+                ItemDelegate {
+                    text: qsTr("Workout Goal")
+                    width: parent.width
+                    onClicked: drawerAction("goal")
+                    Accessible.onPressAction: clicked()
                 }
                 ItemDelegate {
                     id: gpx_open
@@ -3119,7 +3245,6 @@ ApplicationWindow {
                              console.log("You chose: " + fileDialogGPX.fileUrl)
                               gpx_open_clicked(fileDialogGPX.fileUrl)
                               fileDialogGPX.close()
-                              popup.open()
                             }
                          onRejected: {
                              console.log("Canceled")
@@ -3294,6 +3419,7 @@ ApplicationWindow {
                 }
 
                 Loader { property string title: qsTr("Workout"); sourceComponent: drawerSectionHeader }
+                UiDrawerItem { text: qsTr("Workout Goal"); iconName: "target"; onClicked: drawerAction("goal") }
                 UiDrawerItem { text: qsTr("Open Train Program"); iconName: "list_alt"; onClicked: drawerAction("trainprogram") }
                 UiDrawerItem { text: qsTr("Workout Editor"); iconName: "edit_note"; onClicked: drawerAction("editor") }
                 UiDrawerItem { text: qsTr("Open GPX"); iconName: "route"; onClicked: drawerAction("opengpx") }
@@ -3306,6 +3432,7 @@ ApplicationWindow {
 
                 Loader { property string title: qsTr("App"); sourceComponent: drawerSectionHeader }
                 UiDrawerItem { text: qsTr("Settings"); iconName: "settings"; onClicked: drawerAction("settings") }
+                UiDrawerItem { text: qsTr("Current setup"); iconName: "devices_other"; onClicked: drawerAction("currentsetup") }
                 UiDrawerItem { text: qsTr("Wizard"); iconName: "rocket_launch"; onClicked: drawerAction("wizard") }
                 UiDrawerItem { text: qsTr("Swag Bag"); iconName: "redeem"; onClicked: drawerAction("swagbag") }
                 UiDrawerItem { text: qsTr("Help"); iconName: "help"; external: true; onClicked: drawerAction("help") }
@@ -3419,10 +3546,12 @@ ApplicationWindow {
                     if (rootItem.isPelotonLoggedIn()) {
                         pelotonLogoutConfirm.visible = true
                     } else {
-                        stackView.push("WebPelotonAuth.qml")
-                        stackView.currentItem.goBack.connect(function() {
-                            stackView.pop();
-                        })
+                        var pelotonPage = window.openSignInPage(stackView, "WebPelotonAuth.qml")
+                        if (pelotonPage) {
+                            pelotonPage.goBack.connect(function() {
+                                stackView.pop();
+                            })
+                        }
                         peloton_connect_clicked()
                     }
                 }
@@ -3520,6 +3649,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16 + window.getRightPadding()
             anchors.bottomMargin: 16 + window.getBottomPadding()
+            covered: consoleTypeHint.asksType
         }
     }
 
@@ -3527,9 +3657,14 @@ ApplicationWindow {
     // items from the last declared to the first, whatever their z (Qt 5.15; Qt 6.10.3 and 6.11
     // take the drawing order, QTBUG-137823, qtdeclarative 292896c799). Declared before the pages, a
     // touch on the bar reached the tile or the support button under it. Anything else with buttons drawn
-    // over the pages and not in a Popup goes here too (the toasts and the lap prompt above have none).
+    // over the pages and not in a Popup goes here too (the lap prompt above has none).
     HeartRateSuggestion { id: heartRateSuggestion }
-    ConsoleTypeHint { above: heartRateSuggestion }
+    ConsoleTypeHint {
+        id: consoleTypeHint
+        above: heartRateSuggestion
+        onHelpClicked: supportHelpButton.openReport()
+    }
+    ToastManager { id: toast }
 }
 
 /*##^##
