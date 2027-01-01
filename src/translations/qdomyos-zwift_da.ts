@@ -5624,7 +5624,7 @@ og genstart QZ</translation>
     <message>
         <source>Climb: %1</source>
         <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
-        <translation>Højde: %1</translation>
+        <translation>Højdemeter: %1</translation>
     </message>
     <message>
         <source>%1% done</source>

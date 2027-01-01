@@ -5624,7 +5624,7 @@ og start QZ på nytt</translation>
     <message>
         <source>Climb: %1</source>
         <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
-        <translation>Høyde: %1</translation>
+        <translation>Høydemeter: %1</translation>
     </message>
     <message>
         <source>%1% done</source>

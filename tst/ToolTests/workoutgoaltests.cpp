@@ -80,6 +80,22 @@ TEST(WorkoutGoal, IsReachedOnce) {
     EXPECT_FALSE(justReached(false, true, 1900, 0));
 }
 
+TEST(WorkoutGoal, CaloriesThatGoDownAreNotReachedAgain) {
+    // the heart rate is lost and comes back: the calories are counted another way in between
+    bool stays = false;
+    int messages = 0, seconds = 600;
+    for (double kcal : {299.0, 301.0, 250.0, 302.0}) {
+        const bool now = at(300, kcal).reached;
+        messages += justReached(stays, now, seconds, seconds + 1) ? 1 : 0;
+        stays = staysReached(stays, now, true, seconds, seconds + 1);
+        seconds++;
+    }
+    EXPECT_EQ(1, messages);
+    // another goal and a new workout begin anew
+    EXPECT_FALSE(staysReached(true, false, false, 600, 601));
+    EXPECT_FALSE(staysReached(true, false, true, 600, 0));
+}
+
 TEST(WorkoutGoal, TextsOfADistance) {
     const QVariantMap left = distanceGoal(20, 13.6);
     EXPECT_EQ("6.4", text(left, "value"));
@@ -177,6 +193,13 @@ TEST(WorkoutGoal, EveryMachineHasItsNumbers) {
 }
 
 TEST(WorkoutGoal, NoElevationWithoutAnIncline) {
+    const QString elevation = QStringLiteral("elevation");
+    EXPECT_EQ(QStringLiteral("distance"), homeform::workoutGoalTypeFor(ROWING, elevation));
+    EXPECT_EQ(elevation, homeform::workoutGoalTypeFor(BIKE, elevation));
+    EXPECT_EQ(QStringLiteral("calories"), homeform::workoutGoalTypeFor(ROWING, QStringLiteral("calories")));
+    EXPECT_EQ(QStringLiteral("distance"), homeform::workoutGoalTypeFor(BIKE, QStringLiteral("other")));
+    EXPECT_TRUE(offered(BIKE, "elevation").value(QStringLiteral("needsIncline")).toBool());
+    EXPECT_FALSE(offered(STAIRCLIMBER, "elevation").value(QStringLiteral("needsIncline")).toBool());
     // the window then opens with the distance
     EXPECT_EQ("distance", text(offered(ROWING, "elevation"), "instead"));
     EXPECT_EQ("distance", text(offered(JUMPROPE, "elevation"), "instead"));

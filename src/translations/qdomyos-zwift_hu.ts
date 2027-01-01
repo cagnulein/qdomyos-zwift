@@ -5624,7 +5624,7 @@ majd indítsa újra a QZ-t</translation>
     <message>
         <source>Climb: %1</source>
         <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
-        <translation>Szint: %1</translation>
+        <translation>Szintem.: %1</translation>
     </message>
     <message>
         <source>%1% done</source>

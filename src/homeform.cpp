@@ -10375,7 +10375,12 @@ void homeform::updateWorkoutGoal() {
     QSettings settings;
     const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
     const double conversion = miles ? 0.621371 : 1.0;
-    const QString type = settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString();
+    // without the machine (it was lost during the workout) its kind and the numbers stay
+    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+    if (device)
+        m_goalKind = device->deviceType();
+    const QString type =
+        workoutGoalTypeFor(m_goalKind, settings.value(QZSettings::workout_goal_type, QZSettings::default_workout_goal_type).toString());
     const QString look = settings.value(QZSettings::tile_workout_goal_look, QZSettings::default_tile_workout_goal_look).toString();
     const bool timed = type == QLatin1String("time");
     const int minutes = settings.value(QZSettings::workout_goal_minutes, QZSettings::default_workout_goal_minutes).toInt();
@@ -10391,8 +10396,6 @@ void homeform::updateWorkoutGoal() {
                   : roundedDistance(distance);
     const QString unit = workoutGoalUnit(type, miles);
 
-    // without the machine (it was lost during the workout) the numbers stay
-    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
     const int secondsBefore = m_goalSeconds;
     if (device) {
         m_goalSeconds = QTime(0, 0, 0).secsTo(device->elapsedTime());
@@ -10429,13 +10432,21 @@ void homeform::updateWorkoutGoal() {
         onToastRequested(tr("Goal reached: %1").arg(goalText));
     }
     m_goalText = goalText;
-    m_goalReached = reached;
+    m_goalReached = workoutgoal::staysReached(m_goalReached, reached, sameGoal, secondsBefore, m_goalSeconds);
 
     const QVariantMap map = workoutGoalMap(type, goal, done, m_goalSeconds, unit, look);
     if (map == m_workoutGoal)
         return;
     m_workoutGoal = map;
     emit workoutGoalChanged();
+}
+
+QString homeform::workoutGoalTypeFor(int kind, const QString &type) {
+    // elevation gain is not a goal for a rower and a jump rope: they have no incline to set
+    const bool climbs = kind != ROWING && kind != JUMPROPE;
+    if (type == QLatin1String("time") || type == QLatin1String("calories") || (type == QLatin1String("elevation") && climbs))
+        return type;
+    return QStringLiteral("distance");
 }
 
 QVariantMap homeform::workoutGoalOptions() const {
@@ -10479,18 +10490,18 @@ QVariantMap homeform::workoutGoalOptionsFor(int kind, bool miles, bool on, const
                   workoutgoal::maximumMinutes);
     goals << goal("calories", stored.value(QStringLiteral("calories")).toInt(), 50, QVariantList{100, 200, 300, 500},
                   workoutgoal::minimumWhole, workoutgoal::maximumWhole);
-    // a rower and a jump rope have no incline: their elevation gain stays at 0
-    if (!rower && kind != JUMPROPE) {
+    if (workoutGoalTypeFor(kind, QStringLiteral("elevation")) == QLatin1String("elevation")) {
         const QVariantList metres = bike ? QVariantList{100, 300, 500, 1000} : QVariantList{100, 200, 300, 500};
         const QVariantList feet = bike ? QVariantList{500, 1000, 2000, 3000} : QVariantList{300, 500, 1000, 1500};
-        goals << goal("elevation", qRound(stored.value(QStringLiteral("elevation")).toDouble() * (miles ? 3.28084 : 1.0)),
-                      miles ? 100 : 50, miles ? feet : metres, workoutgoal::minimumWhole, workoutgoal::maximumWhole);
+        const int amount = qRound(stored.value(QStringLiteral("elevation")).toDouble() * (miles ? 3.28084 : 1.0));
+        QVariantMap climb = goal("elevation", qMin(amount, workoutgoal::maximumWhole), miles ? 100 : 50, miles ? feet : metres,
+                                 workoutgoal::minimumWhole, workoutgoal::maximumWhole);
+        // a stair climber counts its steps
+        climb.insert(QStringLiteral("needsIncline"), kind != STAIRCLIMBER);
+        goals << climb;
     }
-    bool offered = false;
-    for (const QVariant &one : qAsConst(goals))
-        offered = offered || one.toMap().value(QStringLiteral("type")).toString() == type;
     return QVariantMap{{QStringLiteral("on"), on},
-                       {QStringLiteral("type"), offered ? type : QStringLiteral("distance")},
+                       {QStringLiteral("type"), workoutGoalTypeFor(kind, type)},
                        {QStringLiteral("goals"), goals}};
 }
 

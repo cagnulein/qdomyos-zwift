@@ -150,7 +150,7 @@ UiPopup {
                 }
                 Label {
                     width: parent.width
-                    text: (goalPopup.type === "elevation" ? qsTr("Elevation is counted only while there is an incline.") + " " : "")
+                    text: (goalPopup.goal.needsIncline === true ? qsTr("Elevation is counted only while there is an incline.") + " " : "")
                           + qsTr("The Goal tile shows how much is left. The goal does not stop the workout.")
                     font.pixelSize: goalPopup.modern ? window.ui.fontCaption : window.fontPx(13)
                     color: goalPopup.modern ? window.ui.textMuted : Material.foreground

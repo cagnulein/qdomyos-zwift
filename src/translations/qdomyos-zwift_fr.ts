@@ -5648,7 +5648,7 @@ et redémarrez QZ</translation>
     <message>
         <source>Climb: %1</source>
         <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
-        <translation>Dénivelé : %1</translation>
+        <translation>Montée : %1</translation>
     </message>
     <message>
         <source>%1% done</source>
