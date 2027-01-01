@@ -118,7 +118,7 @@ Choose bounds that reflect your fitness level. Tight bounds (e.g., ±1 km/h) giv
 
 ### 5. Speed Ramps
 
-Speed ramps (`speedfrom`/`speedto`) are expanded internally by QZ into 1-second micro-rows with 0.1 km/h increments, each with `forcespeed` set automatically. This means:
+Speed ramps (`speedfrom`/`speedto`) are expanded internally by QZ into micro-rows of one second or more with 0.1 km/h increments, each with `forcespeed` set automatically. This means:
 
 - You **must** include `forcespeed="1"` on the original ramp row in your XML — QZ copies this flag to the expanded micro-rows.
 - **Ramp duration affects smoothness.** QZ splits ramps into 0.1 km/h steps. If the duration is long enough, each step gets multiple seconds (smooth). If the duration is short relative to the speed delta, multiple steps are packed per second (still works, just feels more abrupt).

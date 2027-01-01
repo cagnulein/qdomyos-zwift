@@ -456,6 +456,9 @@ TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
 
     trainprogram program(rows, manager);
     listen(program);
+    QList<bool> sameRamp;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied,
+                     [&sameRamp](bool same) { sameRamp.append(same); });
     QList<double> inclinations;
     QObject::connect(&program, &trainprogram::changeInclination,
                      [&inclinations](double grade, double) { inclinations.append(grade); });
@@ -477,6 +480,7 @@ TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
     EXPECT_EQ(rampRows, program.currentRowIndex());
     EXPECT_DOUBLE_EQ(9, speeds.last());
     EXPECT_EQ((QList<double>{2, 2}), inclinations);
+    EXPECT_EQ((QList<bool>{false, true, false}), sameRamp);
 }
 
 TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
@@ -486,6 +490,9 @@ TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
     const QList<trainrow> one = trainprogram::expandRamp(ramp, 200);
     trainprogram program(one + one, manager);
     listen(program);
+    QList<bool> sameRamp;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied,
+                     [&sameRamp](bool same) { sameRamp.append(same); });
     QList<double> inclinations;
     QObject::connect(&program, &trainprogram::changeInclination,
                      [&inclinations](double grade, double) { inclinations.append(grade); });
@@ -495,10 +502,11 @@ TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
     program.scheduler();
     EXPECT_GT(program.currentRowIndex(), one.size());
     EXPECT_EQ((QList<double>{2, 2}), inclinations);
+    EXPECT_EQ((QList<bool>{false, false}), sameRamp);
 }
 
-TEST_F(TrainProgramResumeTest, AnInclineRampHoldsTheSpeedWithoutAHeartZone) {
-    // zonehr="0": homeform compensates the speed for each change of the incline, the program brings it back
+TEST_F(TrainProgramResumeTest, AnInclineRampSendsTheSpeedAgainWithoutAHeartZone) {
+    // zonehr="0": homeform compensates the speed for a change of the incline, the next step sends it again
     trainrow ramp = step(60, 8);
     ramp.zoneHR = 0;
     ramp.inclination = 1;
@@ -510,4 +518,19 @@ TEST_F(TrainProgramResumeTest, AnInclineRampHoldsTheSpeedWithoutAHeartZone) {
     program.increaseElapsedTime(20);
     program.scheduler();
     EXPECT_EQ((QList<double>{8, 8}), speeds);
+}
+
+TEST_F(TrainProgramResumeTest, ARampWithoutInclineKeepsTheSpeedOfTheRunner) {
+    trainrow ramp = step(60, 8);
+    ramp.zoneHR = 0;
+    ramp.cadence = 80;
+    ramp.rampCadenceTo = 90;
+    trainprogram program(trainprogram::expandRamp(ramp, 200), manager);
+    listen(program);
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(20);
+    program.scheduler();
+    EXPECT_GT(program.currentRowIndex(), 0);
+    EXPECT_EQ(QList<double>{8}, speeds);
 }

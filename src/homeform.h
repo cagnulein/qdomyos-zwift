@@ -2029,7 +2029,7 @@ public:
     void bluetoothDeviceConnected(bluetoothdevice *b);
     void bluetoothDeviceDisconnected();
     void onToastRequested(QString message);
-    void onTrainingProgramIntervalTransition();
+    void onTrainingProgramIntervalTransition(bool sameRamp);
     void strava_upload_file_prepare();
     void garmin_upload_file_prepare();
     void garmin_download_todays_workout();

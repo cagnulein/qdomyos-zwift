@@ -132,7 +132,8 @@ class trainprogram : public QObject {
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
     // rampRow: the row before the current one in the same ramp. The targets that are the same in both are not sent
-    // again, so a change the user made to them during the ramp stays, as it does in a plain interval
+    // again, so a change the user made to them during the ramp stays, as it does in a plain interval. The speed with
+    // zoneHR 0 is sent again with every step of the incline
     void applyCurrentStepSettings(const trainrow *rampRow = nullptr);
     // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
     // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
@@ -258,7 +259,8 @@ private slots:
     void changeTimestamp(QTime source, QTime actual);
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
-    void intervalTransitionApplied();
+    // sameRamp: a step inside a ramp, not a new interval
+    void intervalTransitionApplied(bool sameRamp = false);
     // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
     void programFinished();
 

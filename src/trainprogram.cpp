@@ -1564,12 +1564,12 @@ void trainprogram::applyCurrentStepSettings(const trainrow *rampRow) {
 
     QSettings settings;
     auto setErgMode = [&settings](bool enabled) { settings.setValue(QZSettings::zwift_erg, enabled); };
-    // zoneHR 0: the speed is compensated for a change of the incline (homeform::update()), so it is sent again
-    const bool sameSpeed =
-        rampRow && rampRow->speed == rows.at(currentStep).speed && rows.at(currentStep).zoneHR != 0;
     const bool sameInclination = rampRow && rampRow->inclination == rows.at(currentStep).inclination;
+    // zoneHR 0: the speed is compensated for a change of the incline (homeform::update()), so it is sent again
+    const bool sameSpeed = rampRow && rampRow->speed == rows.at(currentStep).speed &&
+                           (sameInclination || rows.at(currentStep).zoneHR != 0);
     const bool sameResistance = rampRow && rampRow->resistance == rows.at(currentStep).resistance;
-    emit intervalTransitionApplied();
+    emit intervalTransitionApplied(rampRow != nullptr);
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
         if (!sameSpeed && rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {

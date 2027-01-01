@@ -4336,9 +4336,8 @@ void homeform::accessibilityFocus(QObject *item) {
 #endif
 }
 
-void homeform::onTrainingProgramIntervalTransition() {
-    // a step of a ramp is not a new interval
-    if (trainProgram && trainProgram->currentRow().rampElapsed != QTime(0, 0, 0))
+void homeform::onTrainingProgramIntervalTransition(bool sameRamp) {
+    if (sameRamp)
         return;
 
     QSettings settings;
