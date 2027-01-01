@@ -67,7 +67,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
     notif2AD9 = new CharacteristicNotifier2AD9(t, this);
     notif2AD2 = new CharacteristicNotifier2AD2(t, this);
     notif2ACD = new CharacteristicNotifier2ACD(t, this);
-    notif2A53 = new CharacteristicNotifier2A53(t, this);
+    notif2A53 = new CharacteristicNotifier2A53(t, this, garminFootPod());
     notif2A37 = new CharacteristicNotifier2A37(t, this);
     writeP2AD9 = new CharacteristicWriteProcessor2AD9(bikeResistanceGain, bikeResistanceOffset, t, notif2AD9, this);
     connect(writeP2AD9, SIGNAL(changeInclination(double, double)), this, SIGNAL(changeInclination(double, double)));
@@ -89,6 +89,13 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         h->virtualtreadmill_zwift_ios(garmin_bluetooth_compatibility, bike_cadence_sensor, noHeartService);
         if (forwardControlPointWrites)
             h->virtualtreadmill_enableControlPointForwarding(control.speedRange, control.inclineRange);
+        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Speed and Cadence") : QStringLiteral("FTMS");
+        m_advertisedName = QStringLiteral("QZ");
+        m_appConnectionKnown = false;
+        m_heartRoute.inData = !garmin_bluetooth_compatibility;
+        m_heartRoute.service = !garmin_bluetooth_compatibility && !noHeartService;
+        if (garmin_bluetooth_compatibility)
+            m_garminUse = CurrentSetup::GarminFootPod;
     } else
 #endif
 #endif
@@ -394,7 +401,8 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                charData.setUuid(QBluetoothUuid::CharacteristicType::RSCFeature);
                charData.setProperties(QLowEnergyCharacteristic::Read);
                QByteArray value;
-               value.append((char)0x02); // Total Distance Measurement Supported
+               // Total Distance Measurement Supported, plus Walking or Running Status for a Garmin foot pod
+               value.append((char)(garminFootPod() ? 0x06 : 0x02));
                value.append((char)0x00);
                charData.setValue(value);
 
@@ -448,6 +456,19 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                 serviceDataHR.addCharacteristic(charDataHR);
             }
 
+        m_protocol = echelon       ? QStringLiteral("Echelon")
+                     : RSCEnable() ? QStringLiteral("Speed and Cadence")
+                                   : QStringLiteral("FTMS");
+        m_advertisedName = echelon ? echelonAdvertisingName : nameOnAir(advertisingData.localName());
+        // Echelon has the heart rate in echelonWriteStatus(), and treadmillProvider() then leaves the service silent
+        m_heartRoute.inData = echelon || (ftmsServiceEnable() && ftmsDataSent(t->deviceType()));
+        m_heartRoute.service = !echelon && !noHeartService;
+#ifdef Q_OS_ANDROID
+        m_heartRoute.advertised = false; // BleAdvertiser.java leaves it out
+#endif
+        if (settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool())
+            m_garminUse = garminFootPod() ? CurrentSetup::GarminFootPod : CurrentSetup::GarminNotUsed;
+
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
         Q_ASSERT(leController);
@@ -487,6 +508,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         if (noHeartService == false) {
             serviceHR = leController->addService(serviceDataHR);
         }
+        followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
         if (serviceFTMS)
             QObject::connect(serviceFTMS, &QLowEnergyService::characteristicChanged, this,
@@ -518,7 +540,8 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
                 QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
         } else {
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                     "startAdvertisingTreadmill",
+                                                     garminFootPod() ? "startAdvertisingFootPod"
+                                                                     : "startAdvertisingTreadmill",
                                                      "(Landroid/content/Context;)V",
                                                      QtAndroid::androidContext().object());
         }
@@ -539,6 +562,24 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
         treadmillTimer.start(100ms);
     else
         treadmillTimer.start(1s);
+}
+
+// The next virtual device starts its own advertising and server: the ones of this device must not stay on air
+virtualtreadmill::~virtualtreadmill() {
+    treadmillTimer.stop();
+
+    if (leController) {
+#ifdef Q_OS_ANDROID
+        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
+                                                  "(Landroid/content/Context;)V",
+                                                  QtAndroid::androidContext().object());
+#endif
+        leController->disconnect(this);
+        leController->stopAdvertising();
+        leController->disconnectFromDevice();
+        delete leController;
+        leController = nullptr;
+    }
 }
 
 void virtualtreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
@@ -830,8 +871,13 @@ void virtualtreadmill::reconnect() {
 
     qDebug() << "virtualtreadmill reconnect " << treadMill->connected();
     
-    if (ftmsServiceEnable())
+    if (ftmsServiceEnable()) {
         serviceFTMS = leController->addService(serviceDataFTMS);
+        // the commands of an app come to the new service only
+        if (serviceFTMS)
+            QObject::connect(serviceFTMS, &QLowEnergyService::characteristicChanged, this,
+                             &virtualtreadmill::characteristicChanged);
+    }
     QThread::msleep(100);
     
     if (RSCEnable())
@@ -845,6 +891,9 @@ void virtualtreadmill::reconnect() {
         settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
     if (!echelon) {
         serviceWahoo = leController->addService(serviceDataWahoo);
+        if (serviceWahoo)
+            QObject::connect(serviceWahoo, &QLowEnergyService::characteristicChanged, this,
+                             &virtualtreadmill::wahooCharacteristicChanged);
         QThread::msleep(100);
     }
 
@@ -869,6 +918,7 @@ void virtualtreadmill::reconnect() {
     if (noHeartService == false) {
         serviceHR = leController->addService(serviceDataHR);
     }
+    followApps({serviceFTMS, serviceRSC, serviceWahoo, serviceEchelon, serviceEchelonDFU, serviceHR});
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);
@@ -885,7 +935,8 @@ void virtualtreadmill::reconnect() {
                 QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
         } else {
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                     "startAdvertisingTreadmill",
+                                                     garminFootPod() ? "startAdvertisingFootPod"
+                                                                     : "startAdvertisingTreadmill",
                                                      "(Landroid/content/Context;)V",
                                                      QtAndroid::androidContext().object());
         }
@@ -938,7 +989,7 @@ void virtualtreadmill::treadmillProvider() {
     uint16_t swiftSpeed = normalizeSpeed;
     uint16_t swiftCadence = (uint16_t)(((treadmill *)treadMill)->currentCadence().value() * cadence_multiplier);
     uint8_t swiftResistance = 0;
-    uint16_t swiftWatt = (uint16_t)((treadmill *)treadMill)->wattsMetric().value();
+    uint16_t swiftWatt = (uint16_t)((treadmill *)treadMill)->wattsMetricforUI();
     uint16_t swiftInclination = forwardControlPointWrites
         ? static_cast<uint16_t>(static_cast<int16_t>(qRound(inclination * 10.0)))
         : (uint16_t)(inclination * 10.0);
@@ -1111,7 +1162,7 @@ void virtualtreadmill::treadmillProvider() {
 
     if (noHeartService == false) {
         value.clear();
-        if (notif2A53->notify(value) == CN_OK) {
+        if (notif2A37->notify(value) == CN_OK) {
             if (!serviceHR) {
                 qDebug() << QStringLiteral("serviceFIT not available");
 
@@ -1156,7 +1207,7 @@ bool virtualtreadmill::ftmsServiceEnable() {
     if (settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool()) {
         return false;
     }
-    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool();
+    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool() || garminFootPod();
     if (!cadence)
         return true;
     if (noHeartService == false)
@@ -1169,7 +1220,7 @@ bool virtualtreadmill::ftmsTreadmillEnable() {
     if (settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool()) {
         return false;
     }
-    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool();
+    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool() || garminFootPod();
     if (!cadence)
         return true;
     return false;
@@ -1177,10 +1228,23 @@ bool virtualtreadmill::ftmsTreadmillEnable() {
 
 bool virtualtreadmill::RSCEnable() {
     QSettings settings;
-    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool();
+    bool cadence = settings.value(QZSettings::run_cadence_sensor, QZSettings::default_run_cadence_sensor).toBool() || garminFootPod();
     if (cadence)
         return true;
     return false;
+}
+
+// A Garmin watch does not accept FTMS as a sensor, but it pairs with RSC as a foot pod.
+// Treadmills only: rowers, ellipticals and the other machines that also use the virtual treadmill keep FTMS.
+bool virtualtreadmill::garminFootPod() const {
+#ifdef Q_OS_ANDROID
+    QSettings settings;
+    return treadMill->deviceType() == TREADMILL &&
+           settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool() &&
+           !settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
+#else
+    return false;
+#endif
 }
 
 void virtualtreadmill::dirconChangedInclination(double grade, double percentage) {

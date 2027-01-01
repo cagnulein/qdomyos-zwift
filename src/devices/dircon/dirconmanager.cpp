@@ -142,7 +142,7 @@ enum {
                 P2,                                                                                                    \
                 QString(QStringLiteral(NAME))                                                                          \
                     .replace(QStringLiteral("$uuid_hex$"), dircon_id),                                                 \
-                server_base_port + DM_MACHINE_##DESC, rouvy_compatibility ? dircon_id : QString(QStringLiteral("%1")).arg(DM_MACHINE_##DESC), mac,       \
+                server_base_port + DM_MACHINE_##DESC, rouvy_compatibility ? dircon_id : serialNumber(dircon_id_int, DM_MACHINE_##DESC), mac,       \
                 this);                                                                                                 \
             QString servdesc;                                                                                          \
             foreach (DirconProcessorService *s, P2) { servdesc += *s + QStringLiteral(","); }                          \
@@ -153,6 +153,12 @@ enum {
             }                                                                                                          \
         }                                                                                                              \
     }
+
+QString DirconManager::serialNumber(int dirconId, int machine) {
+    if (dirconId <= 0)
+        return QString::number(machine);
+    return QString::number(qint64(dirconId) * 10 + machine);
+}
 
 QString DirconManager::getMacAddress() {
     QSettings settings;
@@ -242,6 +248,17 @@ DirconManager::DirconManager(bluetoothdevice *Bike, int8_t bikeResistanceOffset,
     } else {
         DM_MACHINE_OP(DM_MACHINE_INIT_OP, services, proc_services, type)
     }
+    foreach (DirconProcessor *processor, processors) {
+        connect(processor, &DirconProcessor::clientDisconnected, this, [this]() {
+            // an app may keep more than one service open (the trainer and the HRM): only the last one closing counts
+            foreach (DirconProcessor *p, processors) {
+                if (p->hasClients()) {
+                    return;
+                }
+            }
+            emit clientDisconnected();
+        });
+    }
     
     if (zwift_play_emulator || settings.value(QZSettings::race_mode, QZSettings::default_race_mode).toBool())
         bikeTimer.start(50ms);
@@ -272,6 +289,15 @@ void DirconManager::bikeProvider() {
     foreach (DirconProcessor *processor, processors) {
         DM_CHAR_NOTIF_OP(DM_CHAR_NOTIF_NOTIF2_OP, processor, 0, 0)
     }
+}
+
+const DirconProcessor *DirconManager::serviceInUse() const {
+    const DirconProcessor *inUse = processors.value(0);
+    for (const DirconProcessor *processor : processors) {
+        if (processor->clientsCount() > inUse->clientsCount())
+            inUse = processor;
+    }
+    return inUse;
 }
 
 double DirconManager::currentGear() {

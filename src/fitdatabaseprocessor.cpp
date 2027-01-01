@@ -153,7 +153,11 @@ void FitDatabaseProcessor::importFiles(const QStringList& filePaths) {
     }
     // the counts are workouts, not files: copies of one workout (same bytes) count once
     QSet<QString> seenHashes;
+    const int total = filePaths.size();
+    int done = 0;
     for (const QString& filePath : filePaths) {
+        // the file under way, as the copy out of a folder counts it
+        emit progress(++done, total);
         const QString hash = getFileHash(filePath);
         if (!hash.isEmpty()) {
             if (seenHashes.contains(hash)) {
@@ -421,22 +425,33 @@ void FitDatabaseProcessor::doWork() {
 
     QDir dir(currentDirPath);
     QStringList fitFiles = dir.entryList(QStringList() << "*.fit" << "*.FIT", QDir::Files);
-    int totalFiles = fitFiles.size();
-    int processedFiles = 0;
 
+    // the files already in the history first: on most starts that is all of them, and the
+    // progress counts only the files really added (the history page shows it)
+    QStringList newFiles;
     for (const QString& fileName : fitFiles) {
         if (stopRequested.loadAcquire()) {
             break;
         }
+        if (!isFileProcessed(dir.absoluteFilePath(fileName))) {
+            newFiles << fileName;
+        }
+    }
+    // a line on every start, as the progress of every file was before: how many workouts the folder has
+    qDebug() << "FitDatabaseProcessor:" << fitFiles.size() << "files," << newFiles.size() << "new";
 
-        QString filePath = dir.absoluteFilePath(fileName);
-
-        if (processFitFile(filePath)) {
-            emit fileProcessed(fileName);
+    const int totalFiles = newFiles.size();
+    int processedFiles = 0;
+    for (const QString& fileName : newFiles) {
+        if (stopRequested.loadAcquire()) {
+            break;
         }
 
-        processedFiles++;
-        emit progress(processedFiles, totalFiles);
+        // the file under way, as the copy out of a folder counts it
+        emit progress(++processedFiles, totalFiles);
+        if (processFitFile(dir.absoluteFilePath(fileName))) {
+            emit fileProcessed(fileName);
+        }
     }
 
     emit processingStopped();
@@ -451,7 +466,8 @@ QString FitDatabaseProcessor::makeRelativePath(const QString& absolutePath) {
 
     // If the path doesn't start with basePath, try to extract just the fit/filename part
     // This handles cases where the Application Container ID has changed on iOS
-    int fitIndex = absolutePath.indexOf("/fit/");
+    // The last one: QZ itself can be in a folder with this name
+    int fitIndex = absolutePath.lastIndexOf("/fit/");
     if (fitIndex != -1) {
         // Extract everything from "fit/" onwards
         return absolutePath.mid(fitIndex + 1); // +1 to skip the leading '/'
@@ -501,8 +517,8 @@ bool FitDatabaseProcessor::migrateOldPaths() {
         qint64 id = selectQuery.value(0).toLongLong();
         QString oldPath = selectQuery.value(1).toString();
 
-        // Check if path is already relative (doesn't start with /)
-        if (!oldPath.startsWith('/')) {
+        // Check if path is already relative (an absolute one starts with a drive letter on Windows)
+        if (QDir::isRelativePath(oldPath)) {
             continue; // Already relative, skip
         }
 

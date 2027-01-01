@@ -32,7 +32,7 @@
 #include "treadmill.h"
 
 // Gate motion commands on fresh vendor telemetry, not just ATT acknowledgements.
-class SoleF63TelemetryGuard {
+class SoleTelemetryGuard {
   public:
     bool recordVendorPacket(const QByteArray &packet, qint64 nowMs) {
         if (packet.size() != 18 || packet.at(0) != char(0x5b) || packet.at(1) != char(0x0f) ||
@@ -50,7 +50,7 @@ class SoleF63TelemetryGuard {
     qint64 lastTelemetryMs = -1;
 };
 
-class SoleF63InitRetryState {
+class SoleInitRetryState {
   public:
     void begin() {
         waitingForResponse = true;
@@ -58,8 +58,8 @@ class SoleF63InitRetryState {
         attempts = 0;
     }
 
-    bool beginAfterNotifyCccdWrite(bool f63Model, bool currentNotifyCccd, bool notificationsEnabled) {
-        if (!f63Model || !currentNotifyCccd || !notificationsEnabled)
+    bool beginAfterNotifyCccdWrite(bool passiveModel, bool currentNotifyCccd, bool notificationsEnabled) {
+        if (!passiveModel || !currentNotifyCccd || !notificationsEnabled)
             return false;
 
         begin();
@@ -105,14 +105,20 @@ class SoleF63InitRetryState {
 
 // Mirrors the proven passive F63 bridge: respond only to incoming vendor frames.
 // No unsolicited mode/Start/Stop/motion commands are ever generated here.
-class SoleF63PassiveReplies {
+class SolePassiveReplies {
   public:
-    void observe(const QByteArray &frame, qint64 nowMs) {
+    static bool useAckOnly(const QString &name, bool enabled) {
+        return enabled && name.compare(QStringLiteral("F80"), Qt::CaseInsensitive) == 0;
+    }
+    void observe(const QByteArray &frame, qint64 nowMs, bool allowModeEcho = true) {
         if (frame.size() < 5 || quint8(frame.at(0)) != 0x5b ||
             frame.size() != quint8(frame.at(1)) + 3 || quint8(frame.at(frame.size() - 1)) != 0x5d)
             return;
         const quint8 type = quint8(frame.at(2));
         if (type == 0x03 && frame.size() == 5) {
+            // Some 03 frames are also motor commands. Never echo them on ACK-only consoles.
+            if (!allowModeEcho)
+                return;
             // A later mode supersedes the previous state echo.
             pending.remove(type);
             const quint8 mode = quint8(frame.at(3));
@@ -162,33 +168,40 @@ class solef80treadmill : public treadmill {
     double minStepInclination() override;
 
   private:
+    // The heart rate regression tests feed notifications by UUID: a QLowEnergyCharacteristic with a UUID cannot
+    // be created without a controller.
+    friend class TreadmillHeartRateTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
+
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
                              bool wait_for_response = false);
     void waitForAPacket();
     void startDiscover();
     void btinit();
-    void writeF63Frame(const QByteArray &frame, const QString &label);
-    void f63PollTick();
-    void resetF63Session();
+    void writePassiveFrame(const QByteArray &frame, const QString &label);
+    void passivePollTick();
+    void resetPassiveSession();
 
     QTimer *refresh;
-    QTimer f63InitRetryTimer;
-    SoleF63InitRetryState f63InitRetryState;
-    SoleF63TelemetryGuard f63TelemetryGuard;
-    enum class F63Phase { Handshake, Ready, Running };
-    F63Phase f63Phase = F63Phase::Handshake;
-    QTimer f63PollTimer;
-    SoleF63PassiveReplies f63Replies;
-    qint64 f63LastWriteMs = -1;
-    bool f63RxSeen = false;
+    bool passiveTelemetry = false;
+    bool ackOnly = false;
+    QTimer passiveInitRetryTimer;
+    SoleInitRetryState passiveInitRetryState;
+    SoleTelemetryGuard passiveTelemetryGuard;
+    enum class PassivePhase { Handshake, Ready, Running };
+    PassivePhase passivePhase = PassivePhase::Handshake;
+    QTimer passivePollTimer;
+    SolePassiveReplies passiveReplies;
+    qint64 passiveLastWriteMs = -1;
+    bool passiveRxSeen = false;
 
     QList<QLowEnergyService *> gattCommunicationChannelService;
     QLowEnergyCharacteristic gattWriteCharControlPointId;
     QLowEnergyService *gattFTMSService = nullptr;
     QLowEnergyCharacteristic gattWriteCharCustomService;
     QLowEnergyService *gattCustomService = nullptr;
-    QLowEnergyDescriptor f63NotifyCccdDescriptor;
-    bool f63NotifyCccdWritePending = false;
+    QLowEnergyDescriptor passiveNotifyCccdDescriptor;
+    bool passiveNotifyCccdWritePending = false;
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
@@ -241,7 +254,7 @@ class solef80treadmill : public treadmill {
     void serviceDiscovered(const QBluetoothUuid &gatt);
     void serviceScanDone(void);
     void update();
-    void retryF63InitHandshake();
+    void retryPassiveInitHandshake();
     void error(QLowEnergyController::Error err);
     void errorService(QLowEnergyService::ServiceError);
 };

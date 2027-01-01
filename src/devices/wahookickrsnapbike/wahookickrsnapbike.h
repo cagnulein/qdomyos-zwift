@@ -70,6 +70,7 @@ class wahookickrsnapbike : public bike {
     void handleCharacteristicValueChanged(const QBluetoothUuid &uuid, const QByteArray &newValue);
 
   private:
+    friend class FirstCrankPacketTestAccess;
     // Structure for async write queue
     struct WriteRequest {
         QByteArray data;
@@ -129,13 +130,18 @@ class wahookickrsnapbike : public bike {
     bool noHeartService = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a trainer without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
 
     bool WAHOO_KICKR = false;
     bool KICKR_BIKE = false;
     bool KICKR_SNAP = false;
+    // first connection: the init and every write wait for the wheel circumference question
+    bool waitForWheelQuestion(bool withoutWheelDiameter);
     
     bool lastCommandErgMode = false;
+    bool lastCommandResistanceMode = false;
 
     volatile int notificationSubscribed = 0;
 

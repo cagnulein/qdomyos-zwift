@@ -869,9 +869,13 @@ void lifefitnesstreadmill::sendLifeFitnessWorkout(int index) {
 
 void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                  const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void lifefitnesstreadmill::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     double heart = 0; // NOTE : Should be initialized with a value to shut clang-analyzer's
                       // UndefinedBinaryOperatorResult
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
+    // qDebug() << "characteristicChanged" << uuid << newValue << newValue.length();
 
     bool distanceEval = false;
     QSettings settings;
@@ -879,25 +883,23 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
     // QZSettings::default_horizon_paragon_x).toBool();
     bool disable_hr_frommachinery =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
-    emit debug(QStringLiteral(" << ") + characteristic.uuid().toString() + " " + QString::number(newValue.length()) +
+    emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
-    if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("5da55aa8-9cb2-11e5-8994-feff819cdc9f"))) {
+    if (uuid == QBluetoothUuid(QStringLiteral("5da55aa8-9cb2-11e5-8994-feff819cdc9f"))) {
         int index = -1;
         if (lifefitnessworkout::parseSelectionEvent(newValue, &index))
             sendLifeFitnessWorkout(index);
         return;
     }
 
-    if (characteristic.uuid() == gattCurrentStateCharacteristic.uuid()) {
+    if (uuid == gattCurrentStateCharacteristic.uuid()) {
         lastLifeFitnessState = newValue;
         emit lifeFitnessStateChanged(newValue);
     }
 
-    if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("4a8ff3f1-c933-11e3-9c1a-0800200c9a66")) && newValue.length() == 40) {
+    if (uuid == QBluetoothUuid(QStringLiteral("4a8ff3f1-c933-11e3-9c1a-0800200c9a66")) && newValue.length() == 40) {
         Speed = ((double)newValue.at(32)) / 10.0;
         Inclination = ((double)newValue.at(27)) / 10.0;
         distanceEval = true;
@@ -922,7 +924,7 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
             Heart = (uint8_t)KeepAwakeHelper::heart();
 #endif
 
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         lastPacket = newValue;
         const FtmsTreadmillData data = parseFtmsTreadmillData(newValue);
         if (!data.valid) {
@@ -951,6 +953,7 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
             emit debug(QStringLiteral("Current Inclination: ") + QString::number(Inclination.value()));
         }
         if (data.hasEnergy) {
+            caloriesFromConsole = true; // the console reports the calories (treadmill calorie model)
             KCal = data.totalEnergyKcal;
         } else if (firstDistanceCalculated && watts(settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) {
             KCal += ((((0.048 *
@@ -973,7 +976,7 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
         if (data.hasElapsedTime)
             emit debug(QStringLiteral("Elapsed Time: ") + QString::number(data.elapsedSeconds));
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACE)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACE)) {
         union flags {
             struct {
                 uint32_t moreData : 1;
@@ -1090,6 +1093,7 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
 
         if (Flags.expEnergy && newValue.length() > index + 1) {
+            caloriesFromConsole = true; // the console reports the calories (treadmill calorie model)
             KCal = ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) |
                              (uint16_t)((uint8_t)newValue.at(index))));
             index += 2;
@@ -1124,13 +1128,13 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
 #endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
-                Heart = ((double)(((uint8_t)newValue.at(index))));
+                // Heart is set at the end of the function, as for 0x2ACD
+                heart = ((double)(((uint8_t)newValue.at(index))));
                 // index += 1; // NOTE: clang-analyzer-deadcode.DeadStores
-                emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
+                emit debug(QStringLiteral("Current Heart: ") + QString::number(heart));
             } else {
                 Flags.heartRate = false;
             }
-            heart = Flags.heartRate;
         }
 
         if (Flags.metabolicEq) {
@@ -1146,14 +1150,8 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
     }
 
-    if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
-        if (heart == 0.0 ||
-            settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool()) {
-            update_hr_from_external();
-        } else {
-            Heart = heart;
-        }
-    }
+    // The heart rate comes only in 0x2ACD and 0x2ACE, not in the Life Fitness packets
+    updateHeartFromDeviceOrExternal(heart);
 
     if (Speed.value() > 0)
         lastStart = 0;
@@ -1165,7 +1163,8 @@ void lifefitnesstreadmill::characteristicChanged(const QLowEnergyCharacteristic 
         lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
     }
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    // m_control is null only when notifications are fed without a controller (regression tests)
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }

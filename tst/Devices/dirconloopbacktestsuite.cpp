@@ -1,0 +1,366 @@
+#include "dirconloopbacktestsuite.h"
+
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QEvent>
+#include <QEventLoop>
+#include <QSettings>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <chrono>
+#include <cstdlib>
+#include <functional>
+#include <future>
+#include <iostream>
+#include <thread>
+
+#include "Tools/testsettings.h"
+#include "devices/dircon/dircondiscovery.h"
+#include "devices/dircon/dirconmanager.h"
+#include "devices/dircon/wahoodirconbike.h"
+#include "devices/dircon/wahoodircontreadmill.h"
+#include "devices/fakebike/fakebike.h"
+#include "devices/faketreadmill/faketreadmill.h"
+#include "qmdnsengine/dns.h"
+#include "qmdnsengine/message.h"
+#include "qmdnsengine/record.h"
+#include "qzsettings.h"
+#include "virtualdevices/virtualtreadmill.h"
+
+namespace {
+
+bool waitForCondition(const std::function<bool()> &predicate, int timeoutMs) {
+    const QDateTime endTime = QDateTime::currentDateTime().addMSecs(timeoutMs);
+    while (QDateTime::currentDateTime() < endTime) {
+        if (predicate()) {
+            return true;
+        }
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    }
+    return predicate();
+}
+
+void configureDirconSettings(TestSettings &testSettings, int serverBasePort, int dirconId) {
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, true);
+    testSettings.qsettings.setValue(QZSettings::dircon_server_base_port, serverBasePort);
+    testSettings.qsettings.setValue(QZSettings::dircon_id, dirconId);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    testSettings.qsettings.setValue(QZSettings::zwift_play_emulator, false);
+    testSettings.qsettings.setValue(QZSettings::rouvy_compatibility, false);
+    // Exercise the real subscription handshake instead of permissive unsolicited broadcasts.
+    testSettings.qsettings.setValue(QZSettings::wahoo_rgt_dircon, true);
+}
+
+DirconDeviceInfo makeDirconDeviceInfo(const QString &name, quint16 port, bool isTreadmill) {
+    DirconDeviceInfo deviceInfo;
+    deviceInfo.name = name;
+    deviceInfo.displayName = name + QStringLiteral(" (DirCon)");
+    deviceInfo.address = QStringLiteral("127.0.0.1");
+    deviceInfo.port = port;
+    deviceInfo.isTreadmill = isTreadmill;
+    return deviceInfo;
+}
+
+} // namespace
+
+void DirconLoopbackTestSuite::test_fakebike_dircon_server_accepts_wahoodirconbike_client() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-loopback"));
+    testSettings.activate();
+
+    constexpr int kServerBasePort = 46000;
+    configureDirconSettings(testSettings, kServerBasePort, 1);
+
+    fakebike serverBike(true, true, true);
+    DirconManager dirconServer(&serverBike, 4, 1.0);
+
+    const DirconDeviceInfo deviceInfo = makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0001"),
+                                                             static_cast<quint16>(kServerBasePort), false);
+
+    wahoodirconbike clientBike(deviceInfo, true, true, 4, 1.0);
+    int readySignalCount = 0;
+    QObject::connect(&clientBike, &bluetoothdevice::connectedAndDiscovered, &clientBike,
+                     [&readySignalCount]() { ++readySignalCount; });
+
+    const bool connected = waitForCondition([&clientBike]() { return clientBike.connected(); }, 5000);
+    EXPECT_TRUE(connected) << "DirCon client failed to complete handshake against local fakebike DirCon server";
+    EXPECT_EQ(readySignalCount, 1) << "DirCon bike must report readiness exactly once";
+    EXPECT_EQ(clientBike.VirtualDevice(), nullptr)
+        << "Virtual bike must remain disabled when the virtual-device setting is off";
+
+    // Drive the fakebike with target power to force metric updates on the DirCon server side,
+    // then verify the client receives non-zero telemetry through notifications.
+    serverBike.changePower(180);
+
+    const bool receivedTelemetry = waitForCondition(
+        [&clientBike]() {
+            return clientBike.wattsMetric().value() > 0 &&
+                   clientBike.currentCadence().value() > 0 &&
+                   clientBike.currentSpeed().value() > 0;
+        },
+        8000);
+    EXPECT_TRUE(receivedTelemetry)
+        << "DirCon client connected but did not receive expected bike telemetry (watt/cadence/speed)";
+
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_faketreadmill_dircon_server_accepts_wahoodircontreadmill_client() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-loopback-treadmill"));
+    testSettings.activate();
+
+    constexpr int kServerBasePort = 46100;
+    constexpr quint16 kTreadmillPortOffset = 3;
+    configureDirconSettings(testSettings, kServerBasePort, 7);
+
+    faketreadmill serverTreadmill(true, true, true);
+    DirconManager dirconServer(&serverTreadmill, 4, 1.0);
+
+    const DirconDeviceInfo deviceInfo =
+        makeDirconDeviceInfo(QStringLiteral("Wahoo TREAD 0007"),
+                             static_cast<quint16>(kServerBasePort + kTreadmillPortOffset), true);
+
+    wahoodircontreadmill clientTreadmill(deviceInfo, true, true);
+
+    const bool connected = waitForCondition([&clientTreadmill]() { return clientTreadmill.connected(); }, 5000);
+    EXPECT_TRUE(connected) << "DirCon treadmill client failed to complete handshake against local fake treadmill";
+    EXPECT_EQ(clientTreadmill.VirtualDevice(), nullptr)
+        << "Virtual treadmill must remain disabled when the virtual-device setting is off";
+
+    serverTreadmill.changeSpeed(8.5);
+    serverTreadmill.changeInclination(4.0, 4.0);
+
+    const bool receivedTelemetry = waitForCondition(
+        [&clientTreadmill]() {
+            return clientTreadmill.currentSpeed().value() > 0.0 &&
+                   clientTreadmill.currentInclination().value() > 0.0;
+        },
+        8000);
+    EXPECT_TRUE(receivedTelemetry)
+        << "DirCon treadmill client connected but did not receive expected speed/inclination telemetry";
+
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_wahoodircontreadmill_creates_virtual_treadmill_when_enabled() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-virtual-treadmill"));
+    testSettings.activate();
+
+    constexpr int kServerBasePort = 46300;
+    constexpr quint16 kTreadmillPortOffset = 3;
+    configureDirconSettings(testSettings, kServerBasePort, 17);
+
+    faketreadmill serverTreadmill(true, true, true);
+    DirconManager dirconServer(&serverTreadmill, 4, 1.0);
+
+    // Emulate phone settings without a BLE adapter or a second DirCon server:
+    // construct and register the virtual device, but don't start BLE advertising.
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, true);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_force_bike, false);
+
+    const DirconDeviceInfo deviceInfo =
+        makeDirconDeviceInfo(QStringLiteral("Wahoo TREAD 0017"),
+                             static_cast<quint16>(kServerBasePort + kTreadmillPortOffset), true);
+    wahoodircontreadmill clientTreadmill(deviceInfo, true, true);
+
+    EXPECT_TRUE(waitForCondition([&clientTreadmill]() { return clientTreadmill.connected(); }, 5000))
+        << "DirCon treadmill client failed to initialize";
+    auto *virtualTreadmill = qobject_cast<virtualtreadmill *>(clientTreadmill.VirtualDevice());
+    EXPECT_NE(virtualTreadmill, nullptr)
+        << "The DirCon client should register QZ's FTMS virtual treadmill once its handshake completes";
+
+    serverTreadmill.changeSpeed(7.0);
+    EXPECT_TRUE(waitForCondition([&clientTreadmill]() { return clientTreadmill.currentSpeed().value() > 0; }, 8000))
+        << "The DirCon client must continue receiving telemetry with the virtual treadmill enabled";
+    EXPECT_EQ(clientTreadmill.VirtualDevice(), virtualTreadmill)
+        << "Repeated telemetry must not replace the already-created virtual treadmill";
+
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_wahoodirconbike_creates_virtual_bike_when_enabled() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-virtual-bike"));
+    testSettings.activate();
+
+    constexpr int kServerBasePort = 46400;
+    configureDirconSettings(testSettings, kServerBasePort, 19);
+
+    fakebike serverBike(true, true, true);
+    DirconManager dirconServer(&serverBike, 4, 1.0);
+
+    // Exercise the FTMS virtual-bike bridge without BLE advertising or a second DirCon listener.
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, true);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+
+    const DirconDeviceInfo deviceInfo =
+        makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0019"), static_cast<quint16>(kServerBasePort), false);
+    wahoodirconbike clientBike(deviceInfo, true, true, 4, 1.0);
+
+    int readySignalCount = 0;
+    QObject::connect(&clientBike, &bluetoothdevice::connectedAndDiscovered, &clientBike,
+                     [&readySignalCount]() { ++readySignalCount; });
+
+    EXPECT_TRUE(waitForCondition([&clientBike]() { return clientBike.connected(); }, 5000))
+        << "DirCon bike client failed to initialize";
+    auto *virtualBike = qobject_cast<virtualbike *>(clientBike.VirtualDevice());
+    EXPECT_NE(virtualBike, nullptr) << "DirCon bike must expose an FTMS virtual bike when enabled";
+    EXPECT_EQ(readySignalCount, 1) << "DirCon bike must report readiness exactly once";
+
+    serverBike.changePower(170);
+    EXPECT_TRUE(waitForCondition([&clientBike]() { return clientBike.wattsMetric().value() > 0; }, 8000))
+        << "DirCon bike must keep receiving telemetry with its virtual bike enabled";
+    EXPECT_EQ(clientBike.VirtualDevice(), virtualBike)
+        << "Repeated bike telemetry must not replace the virtual bike";
+
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-two-instances"));
+    testSettings.activate();
+
+    constexpr int kFirstServerBasePort = 46200;
+    constexpr int kSecondServerBasePort = 46210;
+
+    configureDirconSettings(testSettings, kFirstServerBasePort, 11);
+    fakebike firstServerBike(true, true, true);
+    DirconManager firstDirconServer(&firstServerBike, 4, 1.0);
+
+    configureDirconSettings(testSettings, kSecondServerBasePort, 12);
+    fakebike secondServerBike(true, true, true);
+    DirconManager secondDirconServer(&secondServerBike, 4, 1.0);
+
+    const DirconDeviceInfo firstDeviceInfo =
+        makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0011"), static_cast<quint16>(kFirstServerBasePort), false);
+    const DirconDeviceInfo secondDeviceInfo =
+        makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0012"), static_cast<quint16>(kSecondServerBasePort), false);
+
+    wahoodirconbike firstClient(firstDeviceInfo, true, true, 4, 1.0);
+    wahoodirconbike secondClient(secondDeviceInfo, true, true, 4, 1.0);
+
+    EXPECT_TRUE(waitForCondition([&firstClient]() { return firstClient.connected(); }, 5000))
+        << "First DirCon bike client failed to connect";
+    EXPECT_TRUE(waitForCondition([&secondClient]() { return secondClient.connected(); }, 5000))
+        << "Second DirCon bike client failed to connect";
+
+    firstServerBike.changePower(170);
+    secondServerBike.changePower(220);
+
+    EXPECT_TRUE(waitForCondition([&firstClient]() { return firstClient.wattsMetric().value() > 0; }, 8000))
+        << "First DirCon bike client did not receive telemetry";
+    EXPECT_TRUE(waitForCondition([&secondClient]() { return secondClient.wattsMetric().value() > 0; }, 8000))
+        << "Second DirCon bike client did not receive telemetry";
+
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
+    TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-skip-packet"));
+    testSettings.activate();
+    configureDirconSettings(testSettings, 46900, 29);
+
+    // A client that parses the same packet forever never returns to this test: end the whole run instead of hanging
+    std::promise<void> finished;
+    std::thread watchdog([done = finished.get_future()]() {
+        if (done.wait_for(std::chrono::seconds(30)) == std::future_status::timeout) {
+            std::cerr << "A DirCon client hangs on a packet it does not accept" << std::endl;
+            std::_Exit(EXIT_FAILURE);
+        }
+    });
+
+    // The reply of a KICKR to a write of the control point: only the UUID, without data
+    DirconPacket reply;
+    reply.Identifier = DPKT_MSGID_WRITE_CHARACTERISTIC;
+    reply.uuid = 0x2AD9;
+    const QByteArray writeReply = reply.encode(1);
+    EXPECT_EQ(writeReply.size(), DPKT_MESSAGE_HEADER_LENGTH + 16);
+
+    const auto check = [&writeReply](QTcpServer &server, bluetoothdevice &client, quint16 dataUuid) {
+        EXPECT_TRUE(waitForCondition([&server]() { return server.hasPendingConnections(); }, 3000));
+        QTcpSocket *socket = server.nextPendingConnection();
+        if (!socket) {
+            return;
+        }
+        // Indoor Bike Data and Treadmill Data both start with the flags and the speed
+        const auto speedFrame = [dataUuid](const char *data) {
+            DirconPacket packet;
+            packet.Identifier = DPKT_MSGID_UNSOLICITED_CHARACTERISTIC_NOTIFICATION;
+            packet.uuid = dataUuid;
+            packet.additional_data = QByteArray::fromHex(data);
+            return packet.encode(0);
+        };
+
+        socket->write(writeReply + speedFrame("0000e803"));
+        EXPECT_TRUE(waitForCondition([&client]() { return client.currentSpeed().value() == 10.0; }, 3000))
+            << "The packet after the skipped one, in the same read, must be parsed";
+
+        socket->write(writeReply);
+        waitForCondition([]() { return false; }, 300);
+        socket->write(speedFrame("0000b004"));
+        EXPECT_TRUE(waitForCondition([&client]() { return client.currentSpeed().value() == 12.0; }, 3000))
+            << "The packet after the skipped one, in the next read, must be parsed";
+    };
+
+    {
+        QTcpServer server;
+        EXPECT_TRUE(server.listen(QHostAddress::LocalHost));
+        wahoodirconbike client(makeDirconDeviceInfo(QStringLiteral("Wahoo KICKR 0029"), server.serverPort(), false),
+                               true, true, 4, 1.0);
+        check(server, client, 0x2AD2);
+    }
+    {
+        QTcpServer server;
+        EXPECT_TRUE(server.listen(QHostAddress::LocalHost));
+        wahoodircontreadmill client(
+            makeDirconDeviceInfo(QStringLiteral("Wahoo TREAD 0029"), server.serverPort(), true), true, true);
+        check(server, client, 0x2ACD);
+    }
+
+    finished.set_value();
+    watchdog.join();
+    testSettings.deactivate();
+}
+
+void DirconLoopbackTestSuite::test_stopped_discovery_ignores_a_late_service() {
+    const QByteArray type = QByteArrayLiteral("_wahoo-fitness-tnp._tcp.local.");
+    const QByteArray name = QByteArrayLiteral("Late KICKR.") + type;
+
+    QMdnsEngine::Record ptr;
+    ptr.setName(type);
+    ptr.setType(QMdnsEngine::PTR);
+    ptr.setTtl(120);
+    ptr.setTarget(name);
+    QMdnsEngine::Record srv;
+    srv.setName(name);
+    srv.setType(QMdnsEngine::SRV);
+    srv.setTtl(120);
+    srv.setTarget(QByteArrayLiteral("late-kickr.local."));
+    srv.setPort(36866);
+    QMdnsEngine::Message message;
+    message.setResponse(true);
+    message.addRecord(ptr);
+    message.addRecord(srv);
+
+    // The same message makes a resolver while the discovery runs, so it does announce a service
+    DirconDiscovery running;
+    running.startDiscovery();
+    QMdnsEngine::Server *runningServer = running.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(runningServer, nullptr);
+    emit runningServer->messageReceived(message);
+    EXPECT_EQ(running.findChildren<QMdnsEngine::Resolver *>().size(), 1);
+
+    // After the stop the server and the browser live until the event loop gets to deleteLater()
+    DirconDiscovery stopped;
+    stopped.startDiscovery();
+    QMdnsEngine::Server *stoppedServer = stopped.findChild<QMdnsEngine::Server *>();
+    ASSERT_NE(stoppedServer, nullptr);
+    stopped.stopDiscovery();
+    emit stoppedServer->messageReceived(message);
+    EXPECT_EQ(stopped.findChildren<QMdnsEngine::Resolver *>().size(), 0);
+
+    // Now, while their server and cache are there: the browsers have no parent and would outlive them
+    running.stopDiscovery();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+}

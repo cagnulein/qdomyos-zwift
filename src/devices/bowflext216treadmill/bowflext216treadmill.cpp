@@ -199,16 +199,6 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     else if ((newValue.length() != 12) && bowflex_t8j == true)
         return;
 
-    if(bowflex_T128 && characteristic.uuid() != QBluetoothUuid(QStringLiteral("a46a4a80-9803-11e3-8f3c-0002a5d5c51b"))) {
-        double incline = GetInclinationFromPacket(value);
-        qDebug() << QStringLiteral("Current incline: ") << incline;
-        if (Inclination.value() != incline) {
-            emit inclinationChanged(0.0, incline);
-        }
-        Inclination = incline;
-        return;
-    }
-
     if ((bowflex_t6 == true || bowflex_T128 == true) && characteristic.uuid() != QBluetoothUuid(QStringLiteral("a46a4a80-9803-11e3-8f3c-0002a5d5c51b")))
         return;
 
@@ -228,7 +218,7 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
         }
     }
     emit debug(QStringLiteral("Current speed: ") + QString::number(speed));
-    // emit debug(QStringLiteral("Current incline: ") + QString::number(incline));
+    emit debug(QStringLiteral("Current incline: ") + QString::number(incline));
     // emit debug(QStringLiteral("Current KCal: ") + QString::number(kcal));
     // debug("Current Distance: " + QString::number(distance));
 
@@ -237,7 +227,14 @@ void bowflext216treadmill::characteristicChanged(const QLowEnergyCharacteristic 
     }
     Speed = speed;
 
-    if(bowflex_T128 == false) {
+    if (bowflex_T128 || bowflex_t6) {
+        // keeps the incline of the power sensor when stryd_inclination_instead_treadmill is on
+        const double last = Inclination.value();
+        parseInclination(incline);
+        if (Inclination.value() != last) {
+            emit inclinationChanged(0.0, Inclination.value());
+        }
+    } else {
         if (Inclination.value() != incline) {
             emit inclinationChanged(0.0, incline);
         }
@@ -310,25 +307,29 @@ double bowflext216treadmill::GetDistanceFromPacket(const QByteArray &packet) {
     return data;
 }
 
-double bowflext216treadmill::GetInclinationFromPacket(const QByteArray &packet) {
-    if (bowflex_T128) {
-        uint16_t convertedData = packet.at(7);
-        double data = convertedData;
+double bowflext216treadmill::inclinationFromT128T6Packet(const QByteArray &packet, double lastInclination) {
+    // T128 and T6: [6] is the incline tag (0x62), [7] the incline as a signed byte.
+    // A packet without the tag keeps the last value.
+    if (packet.length() < 8 || (uint8_t)packet.at(6) != 0x62) {
+        return lastInclination;
+    }
+    return (double)((int8_t)packet.at(7));
+}
 
-        return data;
+double bowflext216treadmill::GetInclinationFromPacket(const QByteArray &packet) {
+    if (bowflex_T128 || bowflex_t6) {
+        return inclinationFromT128T6Packet(packet, Inclination.value());
     }
     if (bowflex_t8j) {
         uint16_t convertedData = packet.at(6);
         double data = convertedData;
 
         return data;
-    } else if (bowflex_t6 == false) {
+    } else {
         uint16_t convertedData = packet.at(4);
         double data = convertedData;
 
         return data;
-    } else {
-        return 0;
     }
 }
 

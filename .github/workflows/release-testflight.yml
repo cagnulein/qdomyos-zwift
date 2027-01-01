@@ -2,8 +2,8 @@ name: Release iOS to TestFlight
 
 on:
   pull_request:
-    branches:
-      - master
+    # Allow labeled same-repository stacked PRs that target non-master branches.
+    # The release-ios job below still refuses fork PRs with signing secrets.
     types:
       - labeled
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       checkout_ref:
-        description: Internal branch to build for an explicitly approved external PR
+        description: Immutable reviewed commit SHA to build for an explicitly approved external PR
         type: string
         required: false
         default: ''
@@ -26,19 +26,21 @@ on:
         required: false
         default: false
 
-# Keep each release request independent. GitHub's concurrency group can cancel
-# an older *pending* run when a newer one arrives, even with
-# cancel-in-progress: false. Do not use workflow-level concurrency here.
-
+# Serialize actual uploads across all refs, but keep archive-only checks independent.
+# queue: max preserves pending release requests (up to GitHub's 100-job limit).
 jobs:
   release-ios:
+    concurrency:
+      group: ${{ ((github.event_name == 'pull_request' && github.event.label.name == 'testflight-upload') || inputs.publish) && 'qz-testflight-upload' || format('qz-ios-archive-{0}-{1}', github.run_id, github.run_attempt) }}
+      cancel-in-progress: false
+      queue: max
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'pull_request' &&
        (github.event.label.name == 'testflight-upload' ||
         github.event.label.name == 'ios-archive-check') &&
        github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     permissions:
       contents: read
@@ -47,17 +49,43 @@ jobs:
       - name: Checkout repository and submodules
         uses: actions/checkout@v4
         with:
-          # Empty for normal PR/dispatch runs; set by the manual external-PR caller.
+          # Empty for normal PR/dispatch runs; pinned SHA from the external-PR caller.
           ref: ${{ inputs.checkout_ref || github.ref }}
           submodules: recursive
 
-      - name: Select the Xcode version used by Xcode Cloud scripts
+      - name: Verify approved commit before running repository code
+        if: inputs.checkout_ref != ''
+        env:
+          APPROVED_SHA: ${{ inputs.checkout_ref }}
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          set -euo pipefail
+          if ! [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$(git rev-parse HEAD)" != "$APPROVED_SHA" ]]; then
+            echo "::error::Checked out commit does not match the explicitly approved external PR SHA."
+            exit 1
+          fi
+
+      - name: Verify iOS release configuration
+        run: python3 tools/check_ios_release_requirements.py
+
+      - name: Select stable Xcode 27 and verify its iOS SDK
+        run: |
+          # Ignore beta/RC installations to keep TestFlight uploads release-safe.
+          XCODE=$(ls -d /Applications/Xcode_27*.app | grep -Evi 'beta|release_candidate|_rc' | sort -V | tail -n 1)
           test -n "$XCODE"
           sudo ln -sfn "$XCODE" /Applications/Xcode.app
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          # Pin the actual installation for qmake, Fastlane and all later steps,
+          # rather than relying solely on the runner-wide xcode-select state.
+          export DEVELOPER_DIR="$XCODE/Contents/Developer"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           xcodebuild -version
+          XCODE_VERSION=$(xcodebuild -version | awk '/^Xcode / { print $2 }')
+          IOS_SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK: $IOS_SDK_VERSION"
+          if [[ "$XCODE_VERSION" != 27.* || "$IOS_SDK_VERSION" != 27.* ]]; then
+            echo "::error::TestFlight requires Xcode 27 and iOS 27 SDK; got Xcode $XCODE_VERSION, SDK $IOS_SDK_VERSION"
+            exit 1
+          fi
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -65,7 +93,10 @@ jobs:
           ruby-version: '3.3'
 
       - name: Install Fastlane
-        run: gem install fastlane --version 2.230.0 --no-document
+        run: # Fastlane >= 2.240.0 fixes altool reporting an upload failure after
+          # Apple's output already says 'UPLOAD SUCCEEDED with no errors'.
+          # See fastlane/fastlane#30196.
+          gem install fastlane --version 2.241.2 --no-document
 
       - name: Prepare App Store Connect API key
         env:
@@ -140,6 +171,7 @@ jobs:
 
       - name: Run the Xcode Cloud setup scripts
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           CI_PRIMARY_REPOSITORY_PATH: ${{ github.workspace }}
           STRAVA_SECRET_KEY: ${{ secrets.strava_secret_key }}
           PELOTON_SECRET_KEY: ${{ secrets.peloton_secret_key }}
@@ -168,8 +200,16 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           PUBLISH_TO_TESTFLIGHT: ${{ (github.event_name == 'pull_request' && github.event.label.name == 'testflight-upload') || inputs.publish }}
-          TESTFLIGHT_CHANGELOG: "Branch: ${{ inputs.checkout_ref || github.head_ref || github.ref_name }}"
+          TESTFLIGHT_CHANGELOG: "Ref: ${{ inputs.checkout_ref || github.head_ref || github.ref_name }}"
         run: |
+          # Recheck after Qt/project preparation, immediately before Fastlane.
+          xcodebuild -version
+          IOS_SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "Archive iOS SDK: $IOS_SDK_VERSION"
+          if [[ "$IOS_SDK_VERSION" != 27.* ]]; then
+            echo "::error::Unexpected iOS SDK before archive: $IOS_SDK_VERSION"
+            exit 1
+          fi
           if [ "$PUBLISH_TO_TESTFLIGHT" = "true" ]; then
             fastlane ios testflight
           else
