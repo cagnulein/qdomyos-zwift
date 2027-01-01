@@ -263,8 +263,10 @@ button.small {
     min-height: 24px;
 }
 
-/* as tall as the captions with the button, for the fields of a row to stand level */
-.field-grid > .field > .field-label {
+/* as tall as the captions with the button, for the fields of a row to stand level; the pace has no button,
+   and its ramp goes with the one of the speed */
+.field-grid > .field > .field-label,
+.ramp-pair > .field:first-child > .field-label {
     min-height: 24px;
 }
 
