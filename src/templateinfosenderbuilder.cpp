@@ -634,9 +634,11 @@ void TemplateInfoSenderBuilder::onGetTrainingProgram(const QJsonValue &msgConten
         lst = homeform::singleton()->trainingProgram()->loadedRows;
         programDevice = homeform::singleton()->trainingProgram()->loadedDeviceType;
     }
+    // The editor has one interval for a ramp. The live charts draw the rows and count them (training_row_index).
+    // send() goes to every page, so the two answers have two names, or a page takes the one meant for another
+    const bool forEditor = msgContent.toObject().value(QStringLiteral("editor")).toBool();
     if (!lst.isEmpty()) {
-        // The editor has one interval for a ramp. The live charts draw the rows and count them (training_row_index)
-        if (msgContent.toObject().value(QStringLiteral("editor")).toBool())
+        if (forEditor)
             lst = trainprogram::compactRamps(lst);
         outArr = trainingProgramToJson(lst);
         outObj[QStringLiteral("device")] = trainprogram::deviceTypeToXmlKey(programDevice);
@@ -644,7 +646,8 @@ void TemplateInfoSenderBuilder::onGetTrainingProgram(const QJsonValue &msgConten
     outObj[QStringLiteral("list")] = outArr;
     outObj[QStringLiteral("name")] = fileXml;
     main[QStringLiteral("content")] = outObj;
-    main[QStringLiteral("msg")] = QStringLiteral("R_gettrainingprogram");
+    main[QStringLiteral("msg")] =
+        forEditor ? QStringLiteral("R_gettrainingprogram_editor") : QStringLiteral("R_gettrainingprogram");
     QJsonDocument out(main);
     tempSender->send(out.toJson());
 }
