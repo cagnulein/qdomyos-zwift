@@ -12,7 +12,7 @@ The exact Android menu names vary by device and manufacturer. On some devices, t
 
 The QZ Android Notification setting helps keep QZ active while Zwift is in the foreground, but Android's own battery management can still suspend or stop QZ in the background. In a confirmed support case, QZ repeatedly disconnected after roughly 2 to 5 minutes until the user found the additional Android battery setting and changed QZ to unrestricted battery usage. See [issue #5034](https://github.com/cagnulein/qdomyos-zwift/issues/5034).
 
-This workaround is Android-specific. **iOS uses a different background mechanism:** the newer QZ iOS beta supports running QZ with Zwift or MyWhoosh on the **same iPhone or iPad** when **Experimental Settings > iOS Background Keep Alive** is enabled. See the [iOS FAQ](ios.md).
+This workaround is Android-specific. **iOS uses a different background mechanism:** supported QZ iOS builds can run QZ with Zwift or MyWhoosh on the **same iPhone or iPad** when **Experimental Settings > iOS Background Keep Alive** is enabled. See the [iOS FAQ](ios.md).
 
 ## Debug logging is enabled, but QZ has stopped creating new log files. What should I try?
 
@@ -54,14 +54,20 @@ Pinching changes the displayed content size, not the floating window dimensions.
 
 ## A QZ Android test build will not extract or says it conflicts with the installed package. What should I do?
 
-Two different installation problems need different fixes:
+If the downloaded artifact ZIP reports **Unexpected end of archive** or fails to extract completely, download it again from the original GitHub Actions artifact link and extract the new download before installing the APK.
 
-1. If the downloaded artifact ZIP reports **Unexpected end of archive** or fails to extract completely, **download it again** from the build's original GitHub Actions artifact link and extract the new download before installing the APK.
-2. If the APK extracts but Android reports that the new package **conflicts with the existing package**, an existing QZ installation may use a different signing certificate. Android will not install a differently signed APK as an in-place update.
-3. **Back up or export important QZ settings, profiles, and workout data first**, if they are stored locally and you need to keep them. Uninstalling the current QZ app can delete its local data.
-4. Only if the normal update is blocked by that package/signature conflict, uninstall the existing QZ installation, install the extracted test APK, and restore your saved settings as needed.
+When switching from an installed QZ app to a GitHub test APK, follow this standard procedure:
 
-Normally, compatible QZ Android builds can be installed over an existing installation without losing settings. **Do not uninstall by default.** In a confirmed support case, downloading the artifact again fixed the incomplete ZIP, and removing the conflicting existing installation allowed the test APK to be installed and run.
+1. Save a QZ settings backup and copy it somewhere outside the app's data folder. Also export or separately copy any profiles and workout files you need to keep. See [settings backup and restore](settings.md).
+2. Verify that the backup copies are accessible before uninstalling.
+3. Uninstall the existing QZ app, install the extracted test APK, and restore the saved settings in QZ.
+4. Restart QZ, check that the required settings were restored, and reconnect the equipment.
+
+The Play Store app and a test APK may be signed differently, so Android may reject an in-place installation with a package conflict. Uninstalling can delete local QZ data; a settings backup alone does not include every workout or profile. Compatible APKs signed with the same certificate can support in-place updates, but use the backup/reinstall/restore procedure when switching to a GitHub test build.
+
+A Play Store update notification does not establish that the store build includes a fix from a separate test APK. Confirm that the fix is included before returning to the store version, and make a fresh backup before switching again.
+
+**Check the installed version, not just the available update:** If the QZ menu shows only a base version such as `2.22.0`, check Android **Settings > Apps > QZ Fitness > App info** for its full installed version. A Play Store page offering an update can show a different, newer version than the one actually installed. A tester found that the installed app still reported `2.22.0-internal.25` (the Play beta) despite intending to test a GitHub APK; after a clean backup/reinstall from the extracted APK, App info reported `2.22.0`. The app version alone still does not uniquely identify every GitHub build, so also retain the original artifact/run reference when testing a specific fix.
 
 ## My Echelon console running QZ disconnects from the bike about 30 seconds after connecting. Could the virtual Bluetooth device be involved?
 
@@ -93,13 +99,19 @@ Save your workout and return to QZ's main dashboard, then press **Android Back t
 
 A user explicitly confirmed that this procedure prevented QZ from waking up and reconnecting to the treadmill. Swiping Home or removing QZ from Recents is not necessarily equivalent to exiting its background service.
 
+If you do not need QZ to remain active in the background, you can also turn off **Android Notification** under Experimental Settings. In current builds, the switch immediately stops the QZ foreground service rather than simply hiding its notification. Keep it enabled if you need reliable background or screen-locked operation: disabling it can allow Android to interrupt QZ's connection. Stopping an individual workout does not automatically disable this service.
+
 ## Which Android APK should I use on a phone connected to Bluetooth fitness equipment?
 
 Use the standard Android app. If testing a nightly release, choose **`android-debug.apk`**, rather than a console-specific package.
 
 Do not choose **`android-debug-fitpro-elliptical.apk`** merely because your equipment is an elliptical: FitPro packages are for direct USB-HID access when QZ runs on a supported NordicTrack/ProForm console. The NordicTrack gRPC packages are also console-specific. See the [console build-selection guide](nordictrack-ifit.md) for those setups.
 
-Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
+If you accidentally installed **`android-debug-fitpro-bike.apk`** on a phone or tablet for a direct Bluetooth ProForm/NordicTrack bike connection, switch back to the standard Android build. After switching, check **Settings > Bike Options > Proform/Norditrack Options > TDF Companion IP**. If it contains `localhost` left over from the console build and you intend to use Bluetooth (not the iFIT Companion or direct-console method), clear the field completely, press **OK**, and restart QZ. Console builds set this IP to `localhost` deliberately; the standard Bluetooth configuration leaves it empty. Back up your settings and workouts before any uninstall.
+
+A ProForm 225 CSX user confirmed working power readings after moving from an incorrect FitPro USB package to the correct Bluetooth test build with the above setup. The power correction was experimental, and resistance control was not verified. Choosing the correct APK does not, by itself, confirm compatibility or resistance control for a particular Bluetooth model.
+
+For a Bluetooth **NordicTrack RW850 rower** connected to an Android phone, likewise use the standard `android-debug.apk` rather than `android-debug-nordictrack-rower.apk`, which is intended for the iFIT console. Under **Settings > Rower Options > Proform/Nordictrack Rower Options**, keep **ProForm Rower IP** empty if connecting by Bluetooth; a nonempty address (such as `localhost`) selects the local/network iFIT rower path instead. Save the change and restart QZ. An RW850 owner confirmed that the rower connected after switching to the standard nightly APK and following these instructions. The same owner subsequently confirmed that the Android QZ connection worked with MyWhoosh on a PC. Individual rowing metrics and automatic equipment control were not separately verified.
 
 ## Can I install QZ on an Echelon Android console that cannot use Google Play?
 

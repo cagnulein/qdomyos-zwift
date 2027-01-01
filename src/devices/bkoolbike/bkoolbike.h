@@ -23,6 +23,8 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QPointer>
+#include <QQueue>
 #include <QObject>
 #include <QString>
 
@@ -64,7 +66,21 @@ class bkoolbike : public bike {
     QLowEnergyCharacteristic gattWriteCharControlPointId;
     QLowEnergyCharacteristic gattWriteCharCustomId;
     QLowEnergyService *gattPowerService = nullptr;
-    QLowEnergyService *gattCustomService;
+    QPointer<QLowEnergyService> gattCustomService;
+    struct WriteRequest {
+        QByteArray data;
+        QString info;
+        bool disableLog = false;
+        bool waitForResponse = false;
+    };
+    QQueue<WriteRequest> writeQueue;
+    QTimer *writeTimeoutTimer = nullptr;
+    bool writeInProgress = false;
+    bool currentWriteWaitingForResponse = false;
+    bool customServiceReady() const;
+    void clearServices();
+    void processWriteQueue();
+    void completeCurrentWrite();
     // QLowEnergyCharacteristic gattNotify1Characteristic;
 
     uint8_t sec1Update = 0;
@@ -80,6 +96,8 @@ class bkoolbike : public bike {
     bool noHeartService = false;
     bool bkool_fitness_bike = false;
     bool bkool_prefer_custom_cadence = false;
+    bool bkool_smart_pro_2 = false;
+    QDateTime lastPowerSample;
     uint16_t pollCounter = 0;
 
     uint16_t oldLastCrankEventTime = 0;

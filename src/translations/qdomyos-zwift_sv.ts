@@ -9,6 +9,64 @@
     </message>
 </context>
 <context>
+    <name>ChartTile</name>
+    <message>
+        <source>−%1 min</source>
+        <translation>−%1 min</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>nu</translation>
+    </message>
+</context>
+<context>
+    <name>ChartTilePanel</name>
+    <message>
+        <source>Size</source>
+        <translation>Storlek</translation>
+    </message>
+    <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Bild</translation>
+    </message>
+    <message>
+        <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
+        <translation>Den här storleken visar bara värdet. Välj en större för MEDEL, MAX eller ett diagram.</translation>
+    </message>
+    <message>
+        <source>Show AVG and MAX</source>
+        <translation>Visa MEDEL och MAX</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Utseende</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Kvar</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Avklarat</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kedja</translation>
+    </message>
+</context>
+<context>
     <name>ChartsEndWorkoutForm.ui</name>
     <message>
         <source>Power</source>
@@ -39,6 +97,89 @@
     </message>
 </context>
 <context>
+    <name>ConsoleTypeHint</name>
+    <message>
+        <source>QZ found %1 but doesn&apos;t know it. What is it?</source>
+        <translation>QZ hittade %1 men känner inte till den. Vad är det?</translation>
+    </message>
+    <message>
+        <source>Your choice opens the setting to turn on. QZ changes nothing by itself.</source>
+        <translation>Ditt val öppnar inställningen som ska slås på. QZ ändrar inget på egen hand.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but sends no data. If you are already exercising, what is it?</source>
+        <translation>%1 är ansluten men skickar inga data. Om du redan tränar, vad är det?</translation>
+    </message>
+    <message>
+        <source>%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?</source>
+        <translation>%1 fungerar nu med QZ. Vill du skicka felsökningsloggen så att QZ ansluter den själv för alla?</translation>
+    </message>
+    <message>
+        <source>You see the email before it is sent.</source>
+        <translation>Du ser e-postmeddelandet innan det skickas.</translation>
+    </message>
+    <message>
+        <source>Send log</source>
+        <translation>Skicka logg</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Löpband</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roddmaskin</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Hjälp</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike or an elliptical, not a treadmill. Which one is it?</source>
+        <translation>%1 rapporterar att det är en cykel eller crosstrainer, inte ett löpband. Vilken är det?</translation>
+    </message>
+    <message>
+        <source>%1 says it is a bike, not a treadmill.</source>
+        <translation>%1 rapporterar att det är en cykel, inte ett löpband.</translation>
+    </message>
+    <message>
+        <source>%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.</source>
+        <translation>%1 skickar cykeldata, inte löpbandsdata. Om det är en cykel, välj den under FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>No data with Bike? Then try Toorx FTMS Bike.</source>
+        <translation>Inga data med Cykel? Prova då Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike, then Toorx FTMS Bike.</source>
+        <translation>Prova JLL IC400 Bike, sedan Toorx FTMS-cykel.</translation>
+    </message>
+    <message>
+        <source>Try JLL IC400 Bike.</source>
+        <translation>Prova JLL IC400 Bike.</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation>Öppna inställningar</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Inte nu</translation>
+    </message>
+    <message>
+        <source>Don&apos;t ask again</source>
+        <translation>Fråga inte igen</translation>
+    </message>
+</context>
+<context>
     <name>Credits</name>
     <message>
         <source>Credits</source>
@@ -47,6 +188,264 @@
     <message>
         <source>A very big thanks to&lt;br&gt;all the developers&lt;br&gt;(alphabetical sorted):</source>
         <translation>Ett stort tack till&lt;br&gt;alla utvecklare&lt;br&gt;(i bokstavsordning):</translation>
+    </message>
+</context>
+<context>
+    <name>CurrentSetup</name>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuell konfiguration</translation>
+    </message>
+    <message>
+        <source>Trainer</source>
+        <translation>Träningsmaskin</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensorer</translation>
+    </message>
+    <message>
+        <source>Virtual device</source>
+        <translation>Virtuell enhet</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Anslutningar</translation>
+    </message>
+    <message>
+        <source>Bluetooth is off</source>
+        <translation>Bluetooth är av</translation>
+    </message>
+    <message>
+        <source>Searching for the device...</source>
+        <translation>Söker efter enheten…</translation>
+    </message>
+    <message>
+        <source>Search stopped</source>
+        <translation>Sökningen stoppades</translation>
+    </message>
+    <message>
+        <source>No trainer</source>
+        <translation>Ingen träningsmaskin</translation>
+    </message>
+    <message>
+        <source>No sensors</source>
+        <translation>Inga sensorer</translation>
+    </message>
+    <message>
+        <source>Wahoo direct connect</source>
+        <translation>Wahoo Direct Connect</translation>
+    </message>
+    <message>
+        <source>Signed in</source>
+        <translation>Inloggad</translation>
+    </message>
+    <message>
+        <source>Not signed in</source>
+        <translation>Inte inloggad</translation>
+    </message>
+    <message>
+        <source>No connections</source>
+        <translation>Inga anslutningar</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Cykel</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Löpband</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Crosstrainer</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Roddmaskin</translation>
+    </message>
+    <message>
+        <source>Stair Climber</source>
+        <translation>Trappmaskin</translation>
+    </message>
+    <message>
+        <source>Jump Rope</source>
+        <translation>Hopprep</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Ansluten</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Inte ansluten</translation>
+    </message>
+    <message>
+        <source>Simulated</source>
+        <translation>Simulerad</translation>
+    </message>
+    <message>
+        <source>Connection unknown, last value %1</source>
+        <translation>Anslutningsstatus okänd, senaste värde %1</translation>
+    </message>
+    <message>
+        <source>Connection unknown</source>
+        <translation>Anslutningsstatus okänd</translation>
+    </message>
+    <message>
+        <source>Heart Rate</source>
+        <translation>Puls</translation>
+    </message>
+    <message>
+        <source>Cadence</source>
+        <translation>Kadens</translation>
+    </message>
+    <message>
+        <source>Power</source>
+        <translation>Effekt</translation>
+    </message>
+    <message>
+        <source>Fan</source>
+        <translation>Fläkt</translation>
+    </message>
+    <message>
+        <source>Waiting for the trainer</source>
+        <translation>Väntar på träningsmaskinen</translation>
+    </message>
+    <message>
+        <source>It starts when a trainer is connected</source>
+        <translation>Startar när en träningsmaskin är ansluten</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>Körs inte</translation>
+    </message>
+    <message>
+        <source>Only over Wi-Fi</source>
+        <translation>Endast via Wi-Fi</translation>
+    </message>
+    <message>
+        <source>App connected over Bluetooth</source>
+        <translation>App ansluten via Bluetooth</translation>
+    </message>
+    <message>
+        <source>No app connected over Bluetooth</source>
+        <translation>Ingen app ansluten via Bluetooth</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data and as a separate service</source>
+        <translation>Skickas i träningsmaskinens data och som en separat tjänst</translation>
+    </message>
+    <message>
+        <source>Sent in the trainer data, the separate service is not advertised</source>
+        <translation>Skickas i träningsmaskinens data; den separata tjänsten annonseras inte</translation>
+    </message>
+    <message>
+        <source>Sent only in the trainer data</source>
+        <translation>Skickas bara i träningsmaskinens data</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service</source>
+        <translation>Skickas bara som en separat tjänst</translation>
+    </message>
+    <message>
+        <source>Sent only as a separate service, which is not advertised</source>
+        <translation>Skickas bara som en separat tjänst, som inte annonseras</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Skickas inte</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a foot pod</source>
+        <translation>Klockan kan använda QZ som fotsensor</translation>
+    </message>
+    <message>
+        <source>The watch can use QZ as a power meter</source>
+        <translation>Klockan kan använda QZ som effektmätare</translation>
+    </message>
+    <message>
+        <source>The watch cannot use it: turn on %1</source>
+        <translation>Klockan kan inte använda den: slå på %1</translation>
+    </message>
+    <message>
+        <source>Not used by this virtual device</source>
+        <translation>Används inte av den här virtuella enheten</translation>
+    </message>
+    <message>
+        <source>App connections: %1</source>
+        <translation>Appanslutningar: %1</translation>
+    </message>
+    <message>
+        <source>App connected</source>
+        <translation>App ansluten</translation>
+    </message>
+    <message>
+        <source>No app connected</source>
+        <translation>Ingen app ansluten</translation>
+    </message>
+    <message>
+        <source>d MMMM</source>
+        <extracomment>A date of this year, such as 3 December: the pattern of QLocale::toString() (d day, MMMM month as a word, M month as a number), in the order of the language</extracomment>
+        <translation>d MMMM</translation>
+    </message>
+    <message>
+        <source>d MMMM yyyy</source>
+        <extracomment>The same with the year</extracomment>
+        <translation>d MMMM yyyy</translation>
+    </message>
+    <message>
+        <source>Last used: %1</source>
+        <extracomment>%1: a date, such as 3 December</extracomment>
+        <translation>Senast använd: %1</translation>
+    </message>
+    <message>
+        <source>Remove from the list</source>
+        <translation>Ta bort från listan</translation>
+    </message>
+    <message>
+        <source>Remove &apos;%1&apos; from the list? It comes back when it connects again.</source>
+        <translation>Ta bort ”%1” från listan? Enheten kommer tillbaka när den ansluts igen.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Ta bort</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the list</source>
+        <extracomment>%1: the name of a device</extracomment>
+        <translation>Ta bort %1 från listan</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceComboBox</name>
+    <message>
+        <source>recognized as a bike</source>
+        <translation>identifierad som cykel</translation>
+    </message>
+    <message>
+        <source>recognized as a treadmill</source>
+        <translation>identifierad som löpband</translation>
+    </message>
+    <message>
+        <source>recognized as an elliptical</source>
+        <translation>identifierad som crosstrainer</translation>
+    </message>
+    <message>
+        <source>recognized as a rower</source>
+        <translation>identifierad som roddmaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a stair climber</source>
+        <translation>identifierad som trappmaskin</translation>
+    </message>
+    <message>
+        <source>recognized as a jump rope</source>
+        <translation>identifierad som hopprep</translation>
+    </message>
+    <message>
+        <source>All other Bluetooth devices found</source>
+        <translation>Alla andra upptäckta Bluetooth-enheter</translation>
     </message>
 </context>
 <context>
@@ -101,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Välj en kassett eller dess drev, högst %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Välj klingorna, högst %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -109,6 +521,10 @@
     <message>
         <source>Heart rate sensors found: %1</source>
         <translation>Pulsmätare hittade: %1</translation>
+    </message>
+    <message>
+        <source>Use the machine</source>
+        <translation>Använd redskapets puls</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -178,6 +594,10 @@
         <translation>QZ ändrar inte motståndet just nu. ”Använd”: nivåer från rutorna Motstånd, Målmotst. och förinställningar gäller så länge automatiskt motstånd är av. Kommandon från appar (till exempel Zwift) ignoreras fortfarande.</translation>
     </message>
     <message>
+        <source>QZ is not changing the speed and the inclination now. Apply: the speed and inclination tiles, presets included, take effect while Auto Resistance stays off. Commands from apps (for example Zwift) are still ignored.</source>
+        <translation>QZ ändrar inte hastighet och lutning just nu. ”Använd”: rutorna för hastighet och lutning, även förinställningar, fungerar så länge automatiskt motstånd är av. Kommandon från appar (till exempel Zwift) ignoreras fortfarande.</translation>
+    </message>
+    <message>
         <source>Apply</source>
         <translation>Använd</translation>
     </message>
@@ -210,6 +630,22 @@ Vill du göra det nu?</translation>
     <message>
         <source>QZ has a new look for the main screen, the side menu, the settings and the wizard. You can switch back anytime in Settings &gt; General UI Options.</source>
         <translation>QZ har fått ett nytt utseende på huvudskärmen, sidomenyn, inställningarna och guiden. Du kan när som helst byta tillbaka under Inställningar &gt; Allmänna gränssnittsalternativ.</translation>
+    </message>
+    <message>
+        <source>Unfinished workout</source>
+        <translation>Oavslutat träningspass</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Fortsätt</translation>
+    </message>
+    <message>
+        <source>Save to history</source>
+        <translation>Spara i historiken</translation>
+    </message>
+    <message>
+        <source>Continue it?</source>
+        <translation>Vill du fortsätta det?</translation>
     </message>
     <message>
         <source>Adjustable. Current value: </source>
@@ -340,6 +776,11 @@ Vill du aktivera de tjänster som krävs?</translation>
         <translation>Vill du bli påmind om att aktivera Bluetooth eller platstjänster nästa gång?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>av %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Tillbaka till appen</translation>
     </message>
@@ -378,6 +819,42 @@ Vill du aktivera de tjänster som krävs?</translation>
     <message>
         <source>Remove tile: %1</source>
         <translation>Ta bort panel: %1</translation>
+    </message>
+    <message>
+        <source>Tile options: %1</source>
+        <translation>Panelalternativ: %1</translation>
+    </message>
+    <message>
+        <source>Required Speed Goal</source>
+        <translation>Mål för nödvändig hastighet</translation>
+    </message>
+    <message>
+        <source>Target average (%1/h)</source>
+        <translation>Målsnitt (%1/h)</translation>
+    </message>
+    <message>
+        <source>Target average speed</source>
+        <translation>Önskad medelhastighet</translation>
+    </message>
+    <message>
+        <source>Total duration (minutes)</source>
+        <translation>Total tid (minuter)</translation>
+    </message>
+    <message>
+        <source>Total duration in minutes</source>
+        <translation>Total tid i minuter</translation>
+    </message>
+    <message>
+        <source>Advisory only. Does not change treadmill speed.</source>
+        <translation>Endast vägledning. Ändrar inte löpbandets hastighet.</translation>
+    </message>
+    <message>
+        <source>Edit speed goal</source>
+        <translation>Ändra hastighetsmål</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Ändra mål</translation>
     </message>
 </context>
 <context>
@@ -1212,6 +1689,14 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjänsten för Kingsmith-löpbandet är inte tillgänglig. Försöker ansluta igen. Starta om löpbandet om problemet kvarstår.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Söker efter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 hittades inte. Kontrollera att den är på och vaken.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1489,6 +1974,13 @@ Vill du uppdatera QZ-inställningarna?</translation>
     </message>
 </context>
 <context>
+    <name>TileSizeCard</name>
+    <message>
+        <source>width %1, height %2</source>
+        <translation>bredd %1, höjd %2</translation>
+    </message>
+</context>
+<context>
     <name>TrainingProgramsList</name>
     <message>
         <source>Delete workout?</source>
@@ -1668,6 +2160,57 @@ Vill du uppdatera QZ-inställningarna?</translation>
     <message>
         <source>sec</source>
         <translation>sekunder</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Din cykel</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Antal kuggar på klingan och drevet som kedjan ligger på. Den ligger kvar där medan du cyklar. Zwift Ride: klinga 42, Zwift Cog: drev 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuella växlar</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Egna värden</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Klingor</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Den här tabellen är inte skapad utifrån klingor och en kassett. Den förblir oförändrad tills du sparar nya här.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Växel %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Växelförhållanden</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lättare</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Tyngre</translation>
     </message>
 </context>
 <context>
@@ -2496,6 +3039,16 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Svep åt vänster eller höger för att byta diagram</translation>
     </message>
     <message>
+        <source>Switch charts automatically</source>
+        <extracomment>Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.</extracomment>
+        <translation>Byt diagram automatiskt</translation>
+    </message>
+    <message>
+        <source>Stop switching charts automatically</source>
+        <extracomment>Read by the screen reader for the pause button of a full screen chart.</extracomment>
+        <translation>Stoppa automatiskt byte av diagram</translation>
+    </message>
+    <message>
         <source>AVG</source>
         <translation>MEDEL</translation>
     </message>
@@ -2737,12 +3290,88 @@ Vill du uppdatera QZ-inställningarna?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartans bakgrund kräver internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Totalt antal höjdmeter</translation>
     </message>
 </context>
 <context>
+    <name>WebViewNotice</name>
+    <message>
+        <source>This page cannot be opened</source>
+        <translation>Sidan kan inte öppnas</translation>
+    </message>
+    <message>
+        <source>This build of QZ has no web view to show the page.</source>
+        <translation>Den här versionen av QZ har ingen webbvy som kan visa sidan.</translation>
+    </message>
+</context>
+<context>
     <name>Wizard</name>
+    <message>
+        <source>Take a screenshot of this page. Then close QZ completely, open it again and wait for your trainer to connect.</source>
+        <translation>Ta en skärmbild av den här sidan. Stäng sedan QZ helt, öppna det igen och vänta tills träningsmaskinen ansluter.</translation>
+    </message>
+    <message>
+        <source>Keep QZ on the screen.</source>
+        <translation>Ha QZ kvar på skärmen.</translation>
+    </message>
+    <message>
+        <source>Connect QZ and %1 to the same network.</source>
+        <translation>Anslut QZ och %1 till samma nätverk.</translation>
+    </message>
+    <message>
+        <source>Run %1 on another device.</source>
+        <translation>Kör %1 på en annan enhet.</translation>
+    </message>
+    <message>
+        <source>In %1, turn on %2.</source>
+        <translation>Slå på %2 i %1.</translation>
+    </message>
+    <message>
+        <source>Select %1 twice: as %2 and as %3.</source>
+        <translation>Välj %1 två gånger: som %2 och som %3.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as the running speed source.</source>
+        <translation>Välj %2 som källa för löphastighet i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select %2 as %3.</source>
+        <translation>Välj %2 som %3 i %1.</translation>
+    </message>
+    <message>
+        <source>QZ or the name of this device</source>
+        <translation>QZ eller namnet på den här enheten</translation>
+    </message>
+    <message>
+        <source>The name of this device</source>
+        <translation>Namnet på den här enheten</translation>
+    </message>
+    <message>
+        <source>%1 on Android shows another name: QZ or the name of this device.</source>
+        <translation>%1 på Android visar ett annat namn: QZ eller namnet på den här enheten.</translation>
+    </message>
+    <message>
+        <source>In %1, add equipment and choose the brand %2, not the brand of your trainer.</source>
+        <translation>Lägg till utrustning i %1 och välj märket %2, inte märket på din träningsmaskin.</translation>
+    </message>
+    <message>
+        <source>Select this device.</source>
+        <translation>Välj den här enheten.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device, not your trainer, as %2.</source>
+        <translation>Välj den här enheten, inte din träningsmaskin, som %2 i %1.</translation>
+    </message>
+    <message>
+        <source>In %1, select this device as the rower.</source>
+        <translation>Välj den här enheten som roddmaskin i %1.</translation>
+    </message>
     <message>
         <source>Welcome to QZ</source>
         <translation>Välkommen till QZ</translation>
@@ -2928,6 +3557,14 @@ Med följande frågor anpassas QZ efter din utrustning och dina mål.</translati
         <translation>Här visas anpassade inställningar för den valda funktionen.</translation>
     </message>
     <message>
+        <source>Connect %1 to QZ</source>
+        <translation>Anslut %1 till QZ</translation>
+    </message>
+    <message>
+        <source>In %1, look for</source>
+        <translation>Leta i %1 efter</translation>
+    </message>
+    <message>
         <source>Thank you for setting up QZ!</source>
         <translation>Tack för att du ställde in QZ!</translation>
     </message>
@@ -3069,6 +3706,53 @@ Med följande frågor anpassas QZ efter din utrustning och dina mål.</translati
     <message>
         <source>Workout Editor</source>
         <translation>Passredigerare</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Träningsmål</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Mål:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distans</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tid</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Minska</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Öka</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Plattan ”Mål” visar hur mycket som är kvar. Målet stoppar inte träningspasset.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Spara</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Inget mål</translation>
     </message>
 </context>
 <context>
@@ -3237,6 +3921,10 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Ladda upp till Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Spela upp träningspass</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -3515,6 +4203,14 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Förinställda växelprofiler</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avancerat</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabellen växel för växel, hjulstorleken och protokollet</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Välj en profil…</translation>
     </message>
@@ -3550,12 +4246,21 @@ Det kan ta en stund vid första starten.</translation>
 <context>
     <name>homeform</name>
     <message>
+        <source>Connection to the equipment lost. Its data is not recorded until it is back.</source>
+        <translation>Anslutningen till utrustningen bröts. Dess data registreras inte förrän den är tillbaka.</translation>
+    </message>
+    <message>
         <source>No enabled metrics</source>
         <translation>Inga mätvärden är aktiverade</translation>
     </message>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Hastighet (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, lutning</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -3568,6 +4273,26 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Smaller window</source>
         <translation>Gör fönstret mindre</translation>
+    </message>
+    <message>
+        <source>Minimize window</source>
+        <translation>Minimera fönstret</translation>
+    </message>
+    <message>
+        <source>QZ workout window, minimized</source>
+        <translation>QZ-träningsfönster, minimerat</translation>
+    </message>
+    <message>
+        <source>Peloton question waiting for an answer</source>
+        <translation>Peloton-fråga väntar på svar</translation>
+    </message>
+    <message>
+        <source>Move to the other side</source>
+        <translation>Flytta till andra sidan</translation>
+    </message>
+    <message>
+        <source>Close window</source>
+        <translation>Stäng fönstret</translation>
     </message>
     <message>
         <source>Inclination (%)</source>
@@ -3674,7 +4399,7 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Fläkthastighet</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -3852,6 +4577,13 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsätt</lengthvariant>
+            <lengthvariant>Vidare</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>Återh.</translation>
@@ -3895,7 +4627,7 @@ Det kan ta en stund vid första starten.</translation>
     </message>
     <message>
         <source>N/A</source>
-        <translation type="vanished">N/A</translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <source>, speed </source>
@@ -4006,7 +4738,7 @@ Det kan ta en stund vid första starten.</translation>
         <translation>, maxpuls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -4143,6 +4875,37 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Utan träningsdata: %1.</translation>
     </message>
     <message>
+        <source>The unfinished workout was saved to the history.</source>
+        <translation>Det oavslutade träningspasset har sparats i historiken.</translation>
+    </message>
+    <message>
+        <source>The workout of %1 was interrupted: %2.</source>
+        <extracomment>%1: date and time the workout started, %2: its time, distance and calories so far</extracomment>
+        <translation>Träningspasset från %1 avbröts: %2.</translation>
+    </message>
+    <message>
+        <source>Route: %1 of %2 %3.</source>
+        <extracomment>a GPX route. %1: the distance covered, %2: the length of the route, %3: the unit, km or mi</extracomment>
+        <translation>Rutt: %1 av %2 %3.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2.</source>
+        <translation>Träningsprogram: steg %1 av %2.</translation>
+    </message>
+    <message>
+        <source>Training program: step %1 of %2, %3.</source>
+        <extracomment>%3: the targets of the step, e.g. 12.0 km/h, 2.0%</extracomment>
+        <translation>Träningsprogram: steg %1 av %2, %3.</translation>
+    </message>
+    <message>
+        <source>Press Start to go on.</source>
+        <translation>Tryck på Starta för att fortsätta.</translation>
+    </message>
+    <message>
+        <source>The workout continues once the equipment is connected.</source>
+        <translation>Träningspasset fortsätter när utrustningen är ansluten.</translation>
+    </message>
+    <message>
         <source>The workout file could not be opened.</source>
         <translation>Det gick inte att öppna träningsfilen.</translation>
     </message>
@@ -4229,6 +4992,16 @@ Det kan ta en stund vid första starten.</translation>
         <translation>Android tillåter 5 Bluetooth-sökningar på 30&#xa0;s, nästa startar om %1&#xa0;s</translation>
     </message>
     <message>
+        <source>%1 (HR sensor): no heart rate. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulssensor): ingen pulsdata. Träningsredskapet sänder pulsen %2 bpm. Vill du använda den i stället? Du kan välja sensorn igen under ”Pulsalternativ”.</translation>
+    </message>
+    <message>
+        <source>%1 (HR sensor) not found. The machine sends a heart rate of %2 bpm. Use it instead? You can choose the sensor again in Heart Rate Options.</source>
+        <extracomment>%1 is the name of the heart rate sensor, %2 the heart rate. Heart Rate Options is a section of the settings.</extracomment>
+        <translation>%1 (pulssensor) hittades inte. Träningsredskapet sänder pulsen %2 bpm. Vill du använda den i stället? Du kan välja sensorn igen under ”Pulsalternativ”.</translation>
+    </message>
+    <message>
         <source>paused</source>
         <extracomment>Android notification: the workout is paused (title: machine name, state, time)</extracomment>
         <translation>pausad</translation>
@@ -4247,6 +5020,11 @@ Det kan ta en stund vid första starten.</translation>
         <source>%1 W</source>
         <extracomment>Android notification: power, %1 is the number</extracomment>
         <translation>%1 W</translation>
+    </message>
+    <message>
+        <source>Res. %1</source>
+        <extracomment>Button of a preset tile: sets the resistance to %1 (the default label of the tile; &quot;Res.&quot; is short for resistance)</extracomment>
+        <translation>Motst. %1</translation>
     </message>
     <message>
         <source>%1 bpm</source>
@@ -4341,6 +5119,32 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT-filen för det här passet kunde inte delas</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Avsluta först det återupptagna träningspasset</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Det gick inte att läsa filen med träningspasset</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Om du vill spela upp träningspasset slår du bara på ”%1” bland de simulerade enheterna och startar om QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Uppspelningen är redo: %1. Tryck på Starta</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Uppspelningen har startat: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Uppspelningen är slut, träningspasset är pausat</translation>
     </message>
     <message>
         <source>meters</source>
@@ -4616,6 +5420,12 @@ Det kan ta en stund vid första starten.</translation>
         <translation>QZ körs</translation>
     </message>
     <message>
+        <source>Allow &quot;Nearby devices&quot;
+and restart QZ</source>
+        <translation>Tillåt &quot;Enheter i närheten&quot;
+och starta om QZ</translation>
+    </message>
+    <message>
         <source>Bluetooth is off</source>
         <translation>Bluetooth är av</translation>
     </message>
@@ -4626,6 +5436,123 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>This workout sport does not match the connected device.</source>
         <translation>Träningspassets sport stämmer inte överens med den anslutna enheten.</translation>
+    </message>
+    <message>
+        <source>BLACK SCREEN</source>
+        <extracomment>Button tile on the home page: covers QZ with a black layer during a workout (OLED screens); press and hold anywhere to remove it</extracomment>
+        <translation>SVART SKÄRM</translation>
+    </message>
+    <message>
+        <source>Pace Level</source>
+        <translation>Temponivå</translation>
+    </message>
+    <message>
+        <source>Steer Left</source>
+        <translation>Styr åt vänster</translation>
+    </message>
+    <message>
+        <source>Steer Right</source>
+        <translation>Styr åt höger</translation>
+    </message>
+    <message>
+        <source>Nav Left</source>
+        <translation>Nav. vänster</translation>
+    </message>
+    <message>
+        <source>Nav Right</source>
+        <translation>Nav. höger</translation>
+    </message>
+    <message>
+        <source>Cadence (spm)</source>
+        <translation>Kadens (spm)</translation>
+    </message>
+    <message>
+        <source>T.Stroke Rate</source>
+        <translation>Måltagfrekvens</translation>
+    </message>
+    <message>
+        <source>Req. Speed (%1/h)</source>
+        <translation>Nödvändig hastighet (%1/h)</translation>
+    </message>
+    <message>
+        <source>Req. Speed %1 (%2/h)</source>
+        <translation>Nödvändig hastighet %1 (%2/h)</translation>
+    </message>
+    <message>
+        <source>Time up</source>
+        <translation>Tiden är slut</translation>
+    </message>
+    <message>
+        <source>Avg %1 / %2 min</source>
+        <translation>Snitt %1 / %2 min</translation>
+    </message>
+    <message>
+        <source>Cadence (jpm)</source>
+        <extracomment>Tile title on a jump rope: jumps per minute</extracomment>
+        <translation>Kadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>T.Cadence(jpm)</source>
+        <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
+        <translation>Målkadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>av %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 kvar</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Målet är nått</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>kvar</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 av %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>cirka %1 min kvar</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Mål: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % avklarat</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Målet är nått: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Målet är sparat. Dess platta visas när utrustningen är ansluten.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Plattan ”Mål” har lagts till på startsidan.</translation>
     </message>
 </context>
 <context>
@@ -4641,6 +5568,10 @@ Det kan ta en stund vid första starten.</translation>
     <message>
         <source>Program has been loaded correctly. Press start to begin!</source>
         <translation>Programmet har lästs in. Tryck på Starta när du vill börja!</translation>
+    </message>
+    <message>
+        <source>Route started</source>
+        <translation>Rutten har startat</translation>
     </message>
     <message>
         <source>Peloton Authentication Change</source>
@@ -4817,6 +5748,10 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
         <translation>Du är redan ansluten till Intervals.icu. Vill du logga ut?</translation>
     </message>
     <message>
+        <source>To see the map, connect your equipment and open a GPX route.</source>
+        <translation>Anslut träningsredskapet och öppna en GPX-rutt för att se kartan.</translation>
+    </message>
+    <message>
         <source>Back</source>
         <translation>Tillbaka</translation>
     </message>
@@ -4865,8 +5800,8 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
         <translation>Dela FIT-fil</translation>
     </message>
     <message>
-        <source>Unlock tiles</source>
-        <translation>Lås upp panelerna</translation>
+        <source>Edit tiles</source>
+        <translation>Redigera panelerna</translation>
     </message>
     <message>
         <source>Lock tiles</source>
@@ -4881,12 +5816,20 @@ Nej: QZ behåller den som löpband och frågar inte igen (du kan fortfarande vä
         <translation>Slå på automatiskt motstånd</translation>
     </message>
     <message>
+        <source>More options</source>
+        <translation>Fler alternativ</translation>
+    </message>
+    <message>
         <source>Profile: </source>
         <translation>Profil: </translation>
     </message>
     <message>
         <source>Settings</source>
         <translation>Inställningar</translation>
+    </message>
+    <message>
+        <source>Current setup</source>
+        <translation>Aktuell konfiguration</translation>
     </message>
     <message>
         <source>Try the new interface</source>
@@ -5204,6 +6147,22 @@ Vill du tillåta att QZ ändrar värdet?
         <source>Done</source>
         <translation>Klart</translation>
     </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
+    </message>
+    <message>
+        <source>Build %1 · %2 UTC</source>
+        <translation>Bygge %1 · %2 UTC</translation>
+    </message>
+    <message>
+        <source>Build %1 UTC</source>
+        <translation>Bygge %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Träningsmål</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -5320,6 +6279,10 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>FitPro generic communication failed. Use the treadmill&apos;s physical STOP button.</source>
         <translation>Kommunikationen via det generiska FitPro-protokollet misslyckades. Använd löpbandets fysiska STOP-knapp.</translation>
+    </message>
+    <message>
+        <source>FitPro remote control rejected. Use the treadmill console.</source>
+        <translation>FitPro-fjärrstyrning nekades. Använd löpbandets konsol.</translation>
     </message>
 </context>
 <context>
@@ -5451,6 +6414,34 @@ Vill du tillåta att QZ ändrar värdet?
     <message>
         <source>Catalan</source>
         <translation>Katalanska</translation>
+    </message>
+    <message>
+        <source>Estonian</source>
+        <translation>Estniska</translation>
+    </message>
+    <message>
+        <source>Latvian</source>
+        <translation>Lettiska</translation>
+    </message>
+    <message>
+        <source>Lithuanian</source>
+        <translation>Litauiska</translation>
+    </message>
+    <message>
+        <source>Croatian</source>
+        <translation>Kroatiska</translation>
+    </message>
+    <message>
+        <source>Slovenian</source>
+        <translation>Slovenska</translation>
+    </message>
+    <message>
+        <source>Slovak</source>
+        <translation>Slovakiska</translation>
+    </message>
+    <message>
+        <source>Bulgarian</source>
+        <translation>Bulgariska</translation>
     </message>
     <message>
         <source>Search settings</source>
@@ -5633,7 +6624,7 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Fläkt</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbete (kJ)</translation>
     </message>
     <message>
@@ -6618,6 +7609,14 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>På sidan Diagram, i livediagrammet på huvudskärmen och i diagrammen i träningsmejlet ritas linjerna för effekt, kadens och hastighet som ett glidande medelvärde över det valda fönstret i stället för de råa värdena sekund för sekund. I livediagrammet är det medelvärdet av de senaste sekunderna till och med varje punkt. Auto: 3 sekunder under träningen; efter Stopp 3 sekunder plus 2 för varje hel halvtimme av träningen, högst 15. Medelvärden, maxvärden, zoner, effektfördelningen och FIT-filen använder fortfarande de råa värdena. Standard är Av.</translation>
     </message>
     <message>
+        <source>Automatic Chart Switching (seconds):</source>
+        <translation>Automatiskt byte av diagram (sekunder):</translation>
+    </message>
+    <message>
+        <source>How long each full screen chart stays before the next one, from 1 to 60 seconds. To start the switching, open a chart full screen and tap the play button in the top right corner. Default is 5.</source>
+        <translation>Hur länge varje diagram visas i helskärm innan nästa kommer, från 1 till 60 sekunder. Starta bytet genom att öppna ett diagram i helskärm och trycka på uppspelningsknappen uppe till höger. Standard är 5.</translation>
+    </message>
+    <message>
         <source>Heart Rate Distribution</source>
         <translation>Pulsfördelning</translation>
     </message>
@@ -6906,8 +7905,12 @@ Vill du tillåta att QZ ändrar värdet?
         <translation>Endast för Android och iOS: QZ läser av lutningen i realtid från Zwift-appen och ändrar lutningen på löpbandet. Fungerar inte i strukturerade träningspass.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Endast för datorer där QZ körs på samma enhet som Zwift. Inställningen aktiverar AI (artificiell intelligens) i QZ, som läser av lutningen från Zwift-appen och ändrar lutningen på löpbandet. Ett popup-fönster om skärminspelning visas som information om detta.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatisk lutning på löpband i Zwift (AI-skärmavläsning)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Endast för Android och datorer där QZ körs på samma enhet som Zwift. Inställningen aktiverar AI (artificiell intelligens) i QZ, som läser av lutningen från Zwift-appen och ändrar lutningen på löpbandet. Ett popup-fönster om skärminspelning visas som information om detta.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7260,8 +8263,8 @@ Ange den nedan:</translation>
         <translation>Högsta lutning:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Använder det här värdet i stället för löpbandets högsta lutning (för att minska lutningsrörelsen). Standard: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Använder det här värdet i stället för löpbandets högsta lutning (för att minska lutningsrörelsen). Standard: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7309,7 +8312,7 @@ Ange den nedan:</translation>
         <translation>FTMS-löpband:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Om du har ett vanligt FTMS-löpband och panelerna inte visas på huvudskärmen i QZ väljer du här löpbandets Bluetooth-namn.</translation>
     </message>
     <message>
@@ -7589,8 +8592,8 @@ Ange den nedan:</translation>
         <translation>FTMS-roddmaskin:</translation>
     </message>
     <message>
-        <source>Allows you to force QZ to connect to your FTMS Rower. If you are in doubt, leave this Disabled and send an email to the QZ support. Default is “Disabled.”</source>
-        <translation>Gör att QZ ansluter till din FTMS-roddmaskin. Om du är osäker låter du inställningen vara av och skickar ett e-postmeddelande till QZ-supporten. Standard: ”Av”.</translation>
+        <source>Choose your rower here if QZ doesn&apos;t connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”</source>
+        <translation>Välj din roddmaskin här om QZ inte ansluter till den eller inte visar data, men den fungerar som FTMS-roddmaskin i andra appar (till exempel Kinomap). Om QZ redan visar dina data, låt det stå på Av. Standard är Av.</translation>
     </message>
     <message>
         <source>Proform/Nordictrack Rower Options</source>
@@ -7769,6 +8772,22 @@ Ange den nedan:</translation>
         <translation>Endast Android: höjden på det flytande fönstret i dp (täthetsoberoende pixlar). Standard: 210.</translation>
     </message>
     <message>
+        <source>Android Live Update Metric (treadmill):</source>
+        <translation>Live Update-mätvärde för löpband (Android):</translation>
+    </message>
+    <message>
+        <source>Android 16 and newer: on a treadmill, this metric is shown in the status bar chip instead of Android Live Update Metric. Default is Odometer.</source>
+        <translation>Android 16 och senare: på ett löpband visar chippet i statusfältet detta mätvärde i stället för ”Live Update-mätvärde (Android)”. Standard är vägmätare.</translation>
+    </message>
+    <message>
+        <source>Save workout when treadmill stops</source>
+        <translation>Spara träningspasset när löpbandet stannar</translation>
+    </message>
+    <message>
+        <source>Finish and save the QZ workout when a compatible FTMS treadmill reports a Stop from its console. Pause does not finish the workout. Default is off.</source>
+        <translation>Avslutar och sparar träningspasset i QZ när ett kompatibelt FTMS-löpband rapporterar stopp från konsolen. Paus avslutar inte passet. Standard: av.</translation>
+    </message>
+    <message>
         <source>Strava Treadmill Tag</source>
         <translation>Strava-tagg för löpband</translation>
     </message>
@@ -7873,7 +8892,7 @@ VIKTIGT:
         <translation>Skicka verklig lutning till virtuell enhet</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Som standard skickar QZ löpbandets aktuella lutning till den virtuella Bluetooth/DIRCON-enheten. Om du aktiverar det här skickas i stället lutningen utan lutningsfaktor och justering. Standard: av.</translation>
     </message>
     <message>
@@ -7909,7 +8928,7 @@ VIKTIGT:
         <translation>Lutningsfördröjning:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Gör lutningsändringarna långsammare genom att lägga till en fördröjning mellan varje ändring. Gäller inte alla modeller av löpband och cyklar. Standard: 0.</translation>
     </message>
     <message>
@@ -8361,6 +9380,10 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>När det här är på använder den virtuella roddmaskinen protokollet Concept2 PM5 i stället för FTMS. Det ger kompatibilitet med appar som MyWhoosh som bara stöder PM5-roddmaskiner. Standard: av.</translation>
     </message>
     <message>
+        <source>Not active while “%1” is on.</source>
+        <translation>Fungerar inte så länge ”%1” är på.</translation>
+    </message>
+    <message>
         <source>Force Virtual Treadmill</source>
         <translation>Alltid virtuellt löpband</translation>
     </message>
@@ -8510,11 +9533,23 @@ Standard: A = -0.96, B = 1.33</translation>
     </message>
     <message>
         <source>Fake Device</source>
-        <translation>Simulerad enhet</translation>
+        <translation type="vanished">Simulerad enhet</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Fake Device (Bike)</source>
+        <translation>Simulerad enhet (cykel)</translation>
+    </message>
+    <message>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerar att QZ är anslutet till en cykel. När det här är på beräknar QZ kcal utifrån pulsen. Exempel på när inställningen är användbar: ○ För att spara data från Peloton-klasser utan ansluten utrustning (t.ex. styrketräning eller yoga). ○ För att ordna panelerna på huvudskärmen i QZ utan att ansluta utrustningen. ○ För att använda QZ-appen för Apple Watch utan att ansluta utrustningen.</translation>
+    </message>
+    <message>
+        <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att cykla slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
+    </message>
+    <message>
+        <source>If the workout is paused or stopped, press Start first.</source>
+        <translation>Om passet är pausat eller stoppat trycker du först på Starta.</translation>
     </message>
     <message>
         <source>Fake Treadmill</source>
@@ -8523,6 +9558,10 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a treadmill.</source>
         <translation>Samma som Simulerad enhet, men simulerar ett löpband i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To move, press + on the Speed tile on the main screen.</source>
+        <translation>För att komma igång trycker du på + på panelen Hastighet på huvudskärmen.</translation>
     </message>
     <message>
         <source>Use Apple Watch Cadence for Fake Treadmill Speed</source>
@@ -8541,12 +9580,24 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Samma som Simulerad enhet, men simulerar en crosstrainer i stället för en cykel.</translation>
     </message>
     <message>
+        <source>It does not move by itself.</source>
+        <translation>Den rör sig inte av sig själv.</translation>
+    </message>
+    <message>
         <source>Fake Rower</source>
         <translation>Simulerad roddmaskin</translation>
     </message>
     <message>
         <source>Same as Fake Device but instead of simulating a bike it simulates a rower.</source>
         <translation>Samma som Simulerad enhet, men simulerar en roddmaskin i stället för en cykel.</translation>
+    </message>
+    <message>
+        <source>To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
+        <translation>För att ro slår du på panelen Måleffekt under Panelalternativ och trycker på + på panelen Måleffekt (W) på huvudskärmen.</translation>
+    </message>
+    <message>
+        <source>Other apps see a bike while “%1” is off.</source>
+        <translation>Andra appar ser QZ som en cykel så länge ”%1” är av.</translation>
     </message>
     <message>
         <source>iOS Heart Caching</source>
@@ -8561,7 +9612,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android-avisering</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Endast Android: aktivera det här så att Android inte stänger QZ när appen körs i bakgrunden.</translation>
     </message>
     <message>
@@ -9485,6 +10536,98 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Experimental BLE protocol. Restart QZ. For first testing stand beside the belt, attach the safety key and use the physical STOP button if communication fails.</source>
         <translation>Experimentellt BLE-protokoll. Starta om QZ. Stå vid sidan av löpbandet vid första testet, fäst säkerhetsnyckeln och använd den fysiska STOP-knappen om kommunikationen misslyckas.</translation>
     </message>
+    <message>
+        <source>Bike Calories from Cycling Model</source>
+        <translation>Cykelkalorier enligt cykelmodell</translation>
+    </message>
+    <message>
+        <source>Use the ACSM cycling model to estimate calories from power and body weight. Turn off to use the legacy formula. Calories reported by the bike and heart rate calories when enabled still take priority.</source>
+        <translation>Använd ACSM:s cykelmodell för att uppskatta kalorier från effekt och kroppsvikt. Stäng av för att använda den tidigare formeln. Kalorier som rapporteras av cykeln och pulsbaserade kalorier när de är aktiverade har fortsatt prioritet.</translation>
+    </message>
+    <message>
+        <source>Native iOS Workout Session (Experimental)</source>
+        <translation>Inbyggd iOS-träningssession (experimentell)</translation>
+    </message>
+    <message>
+        <source>Receive heart rate from supported AirPods or other HealthKit sources even when the iPhone screen is off or locked. Requires iOS 26 or newer. If prompted, allow access to workout data while locked. Default is off. Restart QZ after changing this setting.</source>
+        <translation>Ta emot puls från kompatibla AirPods eller andra HealthKit-källor även när iPhone-skärmen är släckt eller låst. Kräver iOS 26 eller nyare. Tillåt åtkomst till träningsdata när enheten är låst om du får en fråga. Av som standard. Starta om QZ efter ändringen.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor Options</source>
+        <translation>Alternativ för hastighetssensor</translation>
+    </message>
+    <message>
+        <source>Speed Sensor as a Bike</source>
+        <translation>Hastighetssensor som cykel</translation>
+    </message>
+    <message>
+        <source>Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.</source>
+        <translation>Använd hjulhastigheten som cykelns primära hastighet och uppskatta effekten i watt utifrån den. En separat kadenssensor kan vara ansluten som tillbehör. Av som standard.</translation>
+    </message>
+    <message>
+        <source>Speed Sensor:</source>
+        <translation>Hastighetssensor:</translation>
+    </message>
+    <message>
+        <source>Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.</source>
+        <translation>Välj Bluetooth CSC-hastighetssensorn som är monterad på hjulet. Hjulomkretsen hämtas från växelinställningarna. Effekten i watt är en uppskattning och bör kontrolleras på trainern.</translation>
+    </message>
+    <message>
+        <source>External Power Meter ERG Bias Compensation</source>
+        <translation>ERG-avvikelsekompensation för extern effektmätare</translation>
+    </message>
+    <message>
+        <source>For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).</source>
+        <translation>För cyklar med inbyggt ERG-läge och extern effektmätare kompenseras skillnaden mellan trainerns och effektmätarens mätvärden. Wattfiltren för ökning och minskning begränsar korrigeringen i respektive riktning. Av som standard (tidigare kompensation).</translation>
+    </message>
+    <message>
+        <source>Volava USB Bike Options</source>
+        <translation>Volava USB-cykelalternativ</translation>
+    </message>
+    <message>
+        <source>ADC at minimum resistance:</source>
+        <translation>ADC vid minsta motstånd:</translation>
+    </message>
+    <message>
+        <source>ADC at maximum resistance:</source>
+        <translation>ADC vid största motstånd:</translation>
+    </message>
+    <message>
+        <source>Nordictrack T Series 8</source>
+        <translation>Nordictrack T Series 8</translation>
+    </message>
+    <message>
+        <source>Gears Max:</source>
+        <translation>Högsta växel:</translation>
+    </message>
+    <message>
+        <source>Maximum gear value allowed. Default is 999.</source>
+        <translation>Högsta tillåtna växelvärde. Standardvärdet är 999.</translation>
+    </message>
+    <message>
+        <source>Gears Min:</source>
+        <translation>Lägsta växel:</translation>
+    </message>
+    <message>
+        <source>Minimum gear value allowed. Default is -999.</source>
+        <translation>Lägsta tillåtna växelvärde. Standardvärdet är -999.</translation>
+    </message>
+    <message>
+        <source>DKN H2O AR (TC174, experimental)</source>
+        <translation>DKN H2O AR (TC174, experimentell)</translation>
+    </message>
+    <message>
+        <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
+        <translation>Endast för den äldre roddmaskinen DKN TC174. Ställ in ”FTMS-cykel” och ”FTMS-roddmaskin” på ”Av” och starta om QZ. Diagnostikstöd med endast läsåtkomst.</translation>
+    </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Samma sökning letar även efter de valda kadens- och effektsensorerna (även en fotsensor) som inte är anslutna ännu.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Om QZ inte hittar sensorn vid start trycker du på rutan ”Kadens” eller ”Antal steg” på startsidan för att söka igen. Slå på ”Sök efter en pulsmätare vid start” under ”Pulsalternativ” för att söka automatiskt.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -9644,8 +10787,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastighet</translation>
     </message>
     <message>
-        <source>order index:</source>
-        <translation>ordningsnummer:</translation>
+        <source>Order index:</source>
+        <translation>Ordningsnummer:</translation>
     </message>
     <message>
         <source>OK</source>
@@ -9788,7 +10931,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastighet på löpbandets inbyggda fläkt (bara löpband).</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbete (kJ)</translation>
     </message>
     <message>
@@ -10042,16 +11185,16 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Förinställt motstånd 1</translation>
     </message>
     <message>
-        <source>value:</source>
-        <translation>värde:</translation>
+        <source>Value:</source>
+        <translation>Värde:</translation>
     </message>
     <message>
-        <source>label:</source>
-        <translation>etikett:</translation>
+        <source>Label:</source>
+        <translation>Etikett:</translation>
     </message>
     <message>
-        <source>color:</source>
-        <translation>färg:</translation>
+        <source>Color:</source>
+        <translation>Färg:</translation>
     </message>
     <message>
         <source>Please choose a color</source>
@@ -10118,8 +11261,8 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Förinställd effektzon 1</translation>
     </message>
     <message>
-        <source>zone value:</source>
-        <translation>zonvärde:</translation>
+        <source>Zone value:</source>
+        <translation>Zonvärde:</translation>
     </message>
     <message>
         <source>Preset Power Zone 2</source>
@@ -10300,6 +11443,110 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>km/h</source>
         <translation>km/h</translation>
+    </message>
+    <message>
+        <source>Black screen</source>
+        <translation>Svart skärm</translation>
+    </message>
+    <message>
+        <source>A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.</source>
+        <translation>En knappanel som täcker QZ med ett svart lager under träningen, för OLED-skärmar. Håll ned var som helst i 1.5 sekunder för att ta bort den; den försvinner också vid Stoppa och när ett träningsprogram tar slut.</translation>
+    </message>
+    <message>
+        <source>Preset Speed 6</source>
+        <translation>Förinställd hastighet 6</translation>
+    </message>
+    <message>
+        <source>Preset Speed 7</source>
+        <translation>Förinställd hastighet 7</translation>
+    </message>
+    <message>
+        <source>Preset Speed 8</source>
+        <translation>Förinställd hastighet 8</translation>
+    </message>
+    <message>
+        <source>Preset Speed 9</source>
+        <translation>Förinställd hastighet 9</translation>
+    </message>
+    <message>
+        <source>Preset Speed 10</source>
+        <translation>Förinställd hastighet 10</translation>
+    </message>
+    <message>
+        <source>Pace (Bike)</source>
+        <translation>Tempo (cykel)</translation>
+    </message>
+    <message>
+        <source>Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)</source>
+        <translation>Aktuellt tempo per engelsk mil eller kilometer utifrån cykelns hastighet, med genomsnittligt och högsta tempo på andra raden (cykel)</translation>
+    </message>
+    <message>
+        <source>Chart style:</source>
+        <translation>Diagramstil:</translation>
+    </message>
+    <message>
+        <source>Minutes shown (all chart tiles):</source>
+        <translation>Minuter som visas (alla diagram):</translation>
+    </message>
+    <message>
+        <source>Value and curve</source>
+        <translation>Värde och kurva</translation>
+    </message>
+    <message>
+        <source>Full tile chart</source>
+        <translation>Diagram på hela rutan</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Av</translation>
+    </message>
+    <message>
+        <source>Peloton Rowing Pace Level</source>
+        <translation>Peloton-roddens temponivå</translation>
+    </message>
+    <message>
+        <source>Adjust the Peloton rowing pace level during a workout.</source>
+        <translation>Justera Peloton-roddens temponivå under ett träningspass.</translation>
+    </message>
+    <message>
+        <source>order index:</source>
+        <translation type="vanished">Sorteringsindex:</translation>
+    </message>
+    <message>
+        <source>Steering Big Buttons</source>
+        <translation>Stora styrknappar</translation>
+    </message>
+    <message>
+        <source>Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.</source>
+        <translation>Visar knappar för att styra åt vänster och höger på instrumentpanelen för anslutna appar. Starta om QZ för att aktivera den virtuella Bluetooth-styrtjänsten för Zwift.</translation>
+    </message>
+    <message>
+        <source>Navigation Big Buttons</source>
+        <translation>Stora navigeringsknappar</translation>
+    </message>
+    <message>
+        <source>Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.</source>
+        <translation>Visar vänster och höger navigeringsknappar för OpenBikeControl-appar som MyWhoosh. Dessa knappar väljer färdriktning i stället för att styra cykeln.</translation>
+    </message>
+    <message>
+        <source>Required Speed (Target Average)</source>
+        <translation>Nödvändig hastighet (målsnitt)</translation>
+    </message>
+    <message>
+        <source>Required Speed %1</source>
+        <translation>Nödvändig hastighet %1</translation>
+    </message>
+    <message>
+        <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
+        <translation>Endast löpband. Visar hastigheten som krävs för att nå målsnittet inom den valda tiden. Tryck på rutan för att ändra målen; den styr inte löpbandet.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Träningsmål</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Hur mycket som är kvar av träningspassets mål, en distans eller en tid. Välj målet med ”Träningsmål” i menyn eller med ett tryck på plattan.</translation>
     </message>
 </context>
 <context>
@@ -10600,7 +11847,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Maxpuls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Aktuellt arbete</translation>
     </message>
     <message>

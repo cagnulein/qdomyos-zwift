@@ -125,7 +125,15 @@ class trxappgateusbbike : public bike {
     QTime lastTimeCharChanged;
     uint8_t sec1update = 0;
     QByteArray lastPacket;
+    friend class TrxBikeReplay;
+    void resetCompactStream() {
+        compactIConsoleBuffer.clear();
+        compactTime = QTime();
+    }
+    void processNotification(const QByteArray &newValue, const QTime &now);
     QByteArray compactIConsoleBuffer;
+    QTime compactTime;
+    int lastCompactDistance = 0;
 
     QLowEnergyService *gattCommunicationChannelService = nullptr;
     QLowEnergyCharacteristic gattWriteCharacteristic;

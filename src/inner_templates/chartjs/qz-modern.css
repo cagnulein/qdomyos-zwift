@@ -26,6 +26,36 @@ html.modern * {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Windows only: the web view there draws light scroll bars on a dark page too. The one of the window
+   and those of the lists inside the page */
+html.modern.windows::-webkit-scrollbar,
+html.modern.windows ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+html.modern.windows::-webkit-scrollbar-track,
+html.modern.windows::-webkit-scrollbar-corner {
+    background: var(--qz-bg);
+}
+
+html.modern.windows ::-webkit-scrollbar-track,
+html.modern.windows ::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+html.modern.windows::-webkit-scrollbar-thumb,
+html.modern.windows ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--qz-muted) padding-box;
+}
+
+html.modern.windows::-webkit-scrollbar-thumb:hover,
+html.modern.windows ::-webkit-scrollbar-thumb:hover {
+    background: var(--qz-text) padding-box;
+}
+
 /* Text selection by a long press belongs to text fields, not to buttons and labels */
 html.modern button,
 html.modern label,

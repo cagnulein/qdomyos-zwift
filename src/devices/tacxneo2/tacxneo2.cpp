@@ -36,7 +36,7 @@ void tacxneo2::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStrin
         settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
         qDebug() << "forcing FTMS bike since it has FTMS";
         if(homeform::singleton())
-            homeform::singleton()->setToastRequested(QObject::tr("FTMS bike found, restart the app to apply the change!"));
+            homeform::singleton()->requestRestartToApply(QObject::tr("FTMS bike found, restart the app to apply the change!"));
         return;
     }
     
@@ -385,12 +385,9 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged2A5B.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         lastRefreshCharacteristicChanged2A5B = now;
 
         emit debug(QStringLiteral("Current CrankRevsRead: ") + QString::number(CrankRevsRead));
@@ -585,12 +582,9 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
 
                 if (watts())
                     KCal +=
-                        ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                        ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 / ((double)lastRefreshCharacteristicChangedPower.msecsTo(
-                                        now)))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                          // in kg * 3.5) / 200 ) / 60
+                                        now))));
                 emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
                 lastRefreshCharacteristicChangedPower = now;
@@ -754,13 +748,10 @@ void tacxneo2::processCharacteristic(const QBluetoothUuid &uuid, const QByteArra
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                       // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));

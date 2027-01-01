@@ -32,9 +32,22 @@ using namespace std;
 // so a std::wstring must not cross the Qt DLL boundary: QString::toStdWString()/fromStdWString() run inside the DLL
 // and hand over a string with a different layout (crash in the FIT SDK on save, #3053, #3095). These are the bodies
 // of the Qt 5.15 inline functions, built here; toWCharArray()/fromWCharArray() take only plain pointers.
+// A FIT string field holds at most 255 bytes with the terminating zero. FieldBase::SetSTRINGValue() keeps the UTF-8
+// length in a FIT_UINT8 and writes past its buffer for a longer string, so the string is cut to 254 bytes on a
+// character boundary. It is always rebuilt from those bytes: toUtf8() counts a lone surrogate as one byte, the FIT SDK
+// could write three for it.
 static std::wstring toFitString(const QString &s) {
-    std::wstring w(s.size(), L'\0');
-    w.resize(s.toWCharArray(&w[0]));
+    const QByteArray utf8 = s.toUtf8();
+    int end = utf8.size();
+    if (end > 254) {
+        end = 254;
+        // do not leave the first bytes of a character whose continuation bytes are cut
+        while (end > 0 && (uchar(utf8.at(end)) & 0xC0) == 0x80)
+            end--;
+    }
+    const QString cut = QString::fromUtf8(utf8.constData(), end);
+    std::wstring w(cut.size(), L'\0');
+    w.resize(cut.toWCharArray(&w[0]));
     return w;
 }
 
@@ -1097,6 +1110,8 @@ void qfit::save(const QString &filename, QList<SessionLine> session, BLUETOOTH_T
         newRecord.SetResistance(sl.resistance);
         newRecord.SetCalories(sl.calories);
         if (type == TREADMILL) {
+            if (std::isfinite(sl.inclination) && sl.inclination >= -327.68 && sl.inclination <= 327.66)
+                newRecord.SetGrade(sl.inclination);
             newRecord.SetStepLength(sl.instantaneousStrideLengthCM * 10);
             newRecord.SetVerticalOscillation(sl.verticalOscillationMM);
             newRecord.SetStanceTime(sl.groundContactMS);
@@ -1516,9 +1531,13 @@ class Listener : public fit::FileIdMesgListener,
     void OnMesg(fit::RecordMesg &record) override {
         if (sessionOpening != nullptr) {
             SessionLine s;
-            s.heart = record.GetHeartRate();
-            s.cadence = record.GetCadence();
-            s.distance = record.GetDistance() / 1000;
+            // A field the file does not have reads as the largest value of its type: 255, 65535
+            s.heart = record.IsHeartRateValid() ? record.GetHeartRate() : 0;
+            s.cadence = record.IsCadenceValid() ? record.GetCadence() : 0;
+            // the distance and the calories are running totals: a gap keeps the last one
+            const bool firstRecord = sessionOpening->isEmpty();
+            s.distance = record.IsDistanceValid() ? record.GetDistance() / 1000
+                                                  : (firstRecord ? 0 : sessionOpening->constLast().distance);
             if (record.IsDistanceValid())
                 s.fitPreviewDistance = record.GetDistance();
             if (record.IsGradeValid())
@@ -1527,16 +1546,23 @@ class Listener : public fit::FileIdMesgListener,
                 s.fitPreviewAltitude = record.GetEnhancedAltitude();
             else if (record.IsAltitudeValid())
                 s.fitPreviewAltitude = record.GetAltitude();
-            s.speed = record.GetSpeed() * 3.6;
-            s.watt = record.GetPower();
-            s.resistance = record.GetResistance();
-            s.calories = record.GetCalories();
+            // Garmin devices write only enhanced_speed
+            s.speed = record.IsSpeedValid() ? record.GetSpeed() * 3.6
+                                            : (record.IsEnhancedSpeedValid() ? record.GetEnhancedSpeed() * 3.6 : 0);
+            s.watt = record.IsPowerValid() ? record.GetPower() : 0;
+            s.resistance = record.IsResistanceValid() ? record.GetResistance() : 0;
+            if (record.IsCaloriesValid()) {
+                s.calories = record.GetCalories();
+                recordsHaveCalories = true;
+            } else {
+                s.calories = firstRecord ? 0 : sessionOpening->constLast().calories;
+            }
             if (record.IsCoreTemperatureValid()) {
                 s.coreTemp = record.GetCoreTemperature();
             }
-            s.instantaneousStrideLengthCM = record.GetStepLength() / 10;
-            s.verticalOscillationMM = record.GetVerticalOscillation();
-            s.groundContactMS = record.GetStanceTime();
+            s.instantaneousStrideLengthCM = record.IsStepLengthValid() ? record.GetStepLength() / 10 : 0;
+            s.verticalOscillationMM = record.IsVerticalOscillationValid() ? record.GetVerticalOscillation() : 0;
+            s.groundContactMS = record.IsStanceTimeValid() ? record.GetStanceTime() : 0;
             // Missing FIT positions must not be interpreted as GPS coordinates.
             // Multiply by a floating-point factor to avoid 32-bit integer overflow.
             if (record.IsAltitudeValid()) {
@@ -1566,9 +1592,13 @@ class Listener : public fit::FileIdMesgListener,
     }
 
     double fitPreviewTotalAscent = std::numeric_limits<double>::quiet_NaN();
+    bool recordsHaveCalories = false;
+    double sessionCalories = 0;
 
     void OnMesg(fit::SessionMesg &mesg) override {
         printf("Session Message:\n");
+        if (mesg.IsTotalCaloriesValid())
+            sessionCalories += mesg.GetTotalCalories();
         if (mesg.IsTotalAscentValid()) {
             if (!std::isfinite(fitPreviewTotalAscent))
                 fitPreviewTotalAscent = 0.0;
@@ -1684,8 +1714,12 @@ void qfit::open(const QString &filename, QList<SessionLine> *output, FIT_SPORT *
     mesgBroadcaster.AddListener((fit::SessionMesgListener &)listener);
     mesgBroadcaster.AddListener((fit::MesgListener &)listener);
     decode.Read(&s, &mesgBroadcaster, &mesgBroadcaster, &listener);
-    if (output && !output->isEmpty())
+    if (output && !output->isEmpty()) {
         output->last().fitPreviewTotalAscent = listener.fitPreviewTotalAscent;
+        // Garmin devices write the calories only into the summary of the workout
+        if (!listener.recordsHaveCalories)
+            output->last().calories = listener.sessionCalories;
+    }
 
     file.close();
 }

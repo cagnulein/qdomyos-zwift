@@ -229,16 +229,17 @@ void trxappgateusbbike::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                               const QByteArray &newValue) {
-    double heart = 0;
-    // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
+    emit packetReceived();
+    qDebug() << newValue.toHex(' ') << bike_type;
+    processNotification(newValue, QTime::currentTime());
+}
+
+void trxappgateusbbike::processNotification(const QByteArray &newValue, const QTime &now) {
+    double heart = 0;
     QSettings settings;
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
-    emit packetReceived();
-
-    qDebug() << newValue.toHex(' ') << bike_type;
-
 
     // Compact BLE iConsole frames use the 19-byte F0 B2 00 C8 layout.
     // BLE notifications may contain fragments; reassemble only this frame family.
@@ -280,37 +281,29 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
     double speed = 0.0;
     double resistance = 0.0;
     double watt = 0.0;
-    QTime now = QTime::currentTime();
     if (compactIConsole) {
         // Field layout confirmed by the GetFit iConsole+0069 capture:
         // [4:5] elapsed minutes/seconds; [6:7] speed (tenths of km/h);
         // [8:9] cadence; [10:11] duplicated cadence; [12:13] distance (0.01 km);
         // [14:15] calories; [16:17] unused; [18] additive 8-bit checksum.
         speed = (compactByte(6) * 100 + compactByte(7)) / 10.0;
-        KCal = compactByte(14) * 100 + compactByte(15);
         // No power or resistance field is present in the captured compact frames.
         // Estimated watts are assigned after cadence and external HR are updated.
     } else if (bike_type == FYTTER_RI08) {
         speed = cadence * 0.37407407407407407407407407407407;
         watt = GetWattFromPacketFytter(packet);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type == TUNTURI || bike_type == TUNTURI_2 || bike_type == FAL_SPORTS) {
         speed = cadence * 0.37407407407407407407407407407407;
         resistance = GetResistanceFromPacket(packet);
         watt = GetWattFromPacket(packet);
         if (watt)
-            KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                     settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                    200.0) /
+            KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                    (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                  now)))); //(( (0.048* Output in watts +1.19) *
-                                                                            // body weight in kg * 3.5) / 200 ) / 60
+                                                  now))));
     } else if (bike_type != JLL_IC400 && bike_type != ASVIVA && bike_type != HAMMER_SPEED_BIKE_S) {
 
         speed = GetSpeedFromPacket(packet);
@@ -320,12 +313,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             KCal = GetKcalFromPacket(packet);
         else {
             if (watt)
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) * body
-                                                                             // weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     } else {
 
@@ -334,12 +324,9 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             watt = wattFromHR(true);
 
             if (watt)
-                KCal += ((((0.048 * ((double)watt) + 1.19) *
-                                      settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                                     200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watt), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                                     (60000.0 / ((double)lastTimeCharChanged.msecsTo(
-                                                   now)))); //(( (0.048* Output in watts +1.19) *
-                                                                             // body weight in kg * 3.5) / 200 ) / 60
+                                                   now))));
         }
     }
 
@@ -381,7 +368,7 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
 #endif
 #endif
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 
@@ -393,7 +380,11 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             fabs(QDateTime::currentDateTime().msecsTo(Speed.lastChanged()) / 1000.0), this->speedLimit());
     }
     if (compactIConsole) {
-        Distance = (compactByte(12) * 100 + compactByte(13)) / 100.0;
+        // Preserve the ride total when the console counter restarts after reconnect.
+        const int counter = compactByte(12) * 100 + compactByte(13);
+        const int delta = counter < lastCompactDistance ? counter : counter - lastCompactDistance;
+        Distance += delta / 100.0;
+        lastCompactDistance = counter;
     } else if (!firstCharChanged) {
         Distance += ((Speed.value() / 3600.0) / (1000.0 / (lastTimeCharChanged.msecsTo(now))));
     }
@@ -417,6 +408,19 @@ void trxappgateusbbike::characteristicChanged(const QLowEnergyCharacteristic &ch
             emit debug(QStringLiteral("Compact iConsole estimated watts: ") + QString::number(watt));
         }
         m_watt = watt;
+    }
+
+    if (compactIConsole) {
+        if (!settings.value(QZSettings::kcal_ignore_builtin, QZSettings::default_kcal_ignore_builtin).toBool()) {
+            KCal = compactByte(14) * 100 + compactByte(15);
+        } else if (compactTime.isValid() && watts() > 0) {
+            const int ms = compactTime.msecsTo(now);
+            if (ms > 0) {
+                const float weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
+                KCal += metric::cyclingCaloriesPerMinute(watts(), weight) * ms / 60000.0;
+            }
+        }
+        compactTime = now;
     }
 
     double ac = 0.01243107769;
@@ -1437,7 +1441,7 @@ void trxappgateusbbike::controllerStateChanged(QLowEnergyController::ControllerS
         qDebug() << QStringLiteral("trying to connect back again...");
 
         initDone = false;
-        compactIConsoleBuffer.clear();
+        resetCompactStream();
         connectBackLater();
     }
 }

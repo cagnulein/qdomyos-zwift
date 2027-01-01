@@ -39,6 +39,8 @@ class npecablebike : public bike {
     bool connected() override;
 
   private:
+    friend class FirstCrankPacketTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -63,7 +65,9 @@ class npecablebike : public bike {
     bool noHeartService = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a sensor without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     
     bool BIKE_DEVICE = false;
 

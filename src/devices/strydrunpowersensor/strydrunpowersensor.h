@@ -23,10 +23,14 @@
 #include <QtCore/qtimer.h>
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include "corospod2protocol.h"
 #include <QObject>
 #include <QString>
 
+#include "qzclock.h"
 #include "treadmill.h"
+#include "strydbatterytoastpolicy.h"
 
 
 #ifdef Q_OS_IOS
@@ -44,6 +48,9 @@ class strydrunpowersensor : public treadmill {
     bool externalPowerMeasured() override { return powerReceived || treadmill::externalPowerMeasured(); }
 
   private:
+    // The tests feed the packets by UUID: a QLowEnergyCharacteristic with a UUID cannot be created without a controller
+    friend class RunPodTestAccess;
+    void processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, QString info, bool disable_log = false,
                              bool wait_for_response = false);
     void startDiscover();
@@ -56,13 +63,15 @@ class strydrunpowersensor : public treadmill {
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
-    QDateTime lastRefreshCadenceChanged = QDateTime::currentDateTime();
-    QDateTime lastRefreshPowerChanged = QDateTime::currentDateTime();
-    QDateTime lastGoodCadence = QDateTime::currentDateTime();
+    QDateTime lastRefreshCadenceChanged = QZClock::currentDateTime();
+    QDateTime lastRefreshPowerChanged = QZClock::currentDateTime();
+    QDateTime lastGoodCadence = QZClock::currentDateTime();
     uint8_t firstStateChanged = 0;
     bool charNotified = false;
     bool readMethod = false;
-    uint8_t battery_level = 0;
+    StrydBatteryToastPolicy batteryToastPolicy;
+    QElapsedTimer batteryToastClock;
+    void publishBatteryToast();
     QLowEnergyService *cadenceService = nullptr;
     QLowEnergyCharacteristic cadenceChar;
 
@@ -74,13 +83,27 @@ class strydrunpowersensor : public treadmill {
     bool noVirtualDevice = false;
 
     uint16_t oldLastCrankEventTime = 0;
-    uint16_t oldCrankRevs = 0;
+    // 32 bits: a sensor without the crank counts the turns of the wheel here
+    uint32_t oldCrankRevs = 0;
+    QDateTime lastRevsChanged;
     uint16_t LastCrankEventTime = 0;
     double CrankRevs = 0;
 
     bool powerReceived = false;
 
     bool FORERUNNER = false;
+
+    // COROS is a cadence-only accessory on the existing Power Sensor path.
+    bool corosPod = false;
+    bool corosSubscriptionRequested = false;
+    QLowEnergyService *corosService = nullptr;
+    QLowEnergyCharacteristic corosNotifyChar;
+    QLowEnergyCharacteristic corosCommandChar;
+    CorosPod2Protocol corosProtocol;
+    QElapsedTimer corosCommandClock;
+    QElapsedTimer corosCadenceClock;
+    void sendCorosCommand();
+    void resetCorosConnection();
 
     QLowEnergyService *strydIndoorModeService = nullptr;
     QLowEnergyCharacteristic strydIndoorModeChar;

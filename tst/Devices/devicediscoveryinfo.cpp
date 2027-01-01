@@ -15,6 +15,8 @@ void InitializeTrackedSettings()
     trackedSettings.insert(QZSettings::bh_spada_2, QZSettings::default_bh_spada_2);
     trackedSettings.insert(QZSettings::cadence_sensor_as_bike, QZSettings::default_cadence_sensor_as_bike);
     trackedSettings.insert(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name);
+    trackedSettings.insert(QZSettings::speed_sensor_name, QZSettings::default_speed_sensor_name);
+    trackedSettings.insert(QZSettings::speed_sensor_as_bike, QZSettings::default_speed_sensor_as_bike);
     trackedSettings.insert(QZSettings::csafe_rower, QZSettings::default_csafe_rower);
     trackedSettings.insert(QZSettings::csafe_elliptical_port, QZSettings::default_csafe_elliptical_port);
     trackedSettings.insert(QZSettings::computrainer_serialport, QZSettings::default_computrainer_serialport);
@@ -49,6 +51,7 @@ void InitializeTrackedSettings()
     trackedSettings.insert(QZSettings::saris_trainer, QZSettings::default_saris_trainer);
     trackedSettings.insert(QZSettings::snode_bike, QZSettings::default_snode_bike);
     trackedSettings.insert(QZSettings::sole_treadmill_inclination, QZSettings::default_sole_treadmill_inclination);
+    trackedSettings.insert(QZSettings::sportplus_sp_mr_009_ie, QZSettings::default_sportplus_sp_mr_009_ie);
     trackedSettings.insert(QZSettings::ss2k_peloton, QZSettings::default_ss2k_peloton);
     trackedSettings.insert(QZSettings::tdf_10_ip, QZSettings::default_tdf_10_ip);
     trackedSettings.insert(QZSettings::technogym_myrun_treadmill_experimental, QZSettings::default_technogym_myrun_treadmill_experimental);
