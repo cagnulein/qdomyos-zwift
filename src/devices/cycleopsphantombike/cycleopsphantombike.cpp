@@ -283,15 +283,20 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
         uint16_t LastCrankEventTimeRead =
             (((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index)));
 
-        int16_t deltaT = LastCrankEventTimeRead - oldLastCrankEventTime;
+        int32_t deltaT = LastCrankEventTimeRead - oldLastCrankEventTime;
         if (deltaT < 0) {
-            deltaT = LastCrankEventTimeRead + 65535 - oldLastCrankEventTime;
+            deltaT = LastCrankEventTimeRead + 65536 - oldLastCrankEventTime;
         }
+
+        // the first packet and the first turn after a minute, as below
+        const bool revsKnown = lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000;
+        if (!lastRevsChanged.isValid() || CrankRevsRead != oldCrankRevs)
+            lastRevsChanged = now;
 
         // Tacx Neo flywheel spins up when freewheeling in a low virtual gear (Issue #2157)
         if(m_watt.value() == 0) {
             Cadence = 0;
-        } else if (CrankRevsRead != oldCrankRevs && deltaT) {
+        } else if (revsKnown && CrankRevsRead != oldCrankRevs && deltaT) {
             double cadence = (((double)CrankRevsRead - (double)oldCrankRevs) / (double)deltaT) * 1024.0 * 60.0;
             if (cadence >= 0 && cadence < 255) {
                 Cadence = cadence;
@@ -340,12 +345,9 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
 
         if (watts())
             KCal +=
-                ((((0.048 * ((double)watts()) + 1.19) *
-                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                  200.0) /
+                ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged2A5B.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
         lastRefreshCharacteristicChanged2A5B = now;
 
         emit debug(QStringLiteral("Current CrankRevsRead: ") + QString::number(CrankRevsRead));
@@ -432,15 +434,22 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
                 index += 2;
             }
 
-            int16_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
+            int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
             if (deltaT < 0) {
-                deltaT = LastCrankEventTime + time_division - oldLastCrankEventTime;
+                deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
             }
+
+            // The first packet has the turns counted before: only a start to count from. The same for the first turn
+            // after a minute (half a minute for the wheel): the time of the trainer starts again every 65536 ticks
+            const bool revsKnown =
+                lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000 * 1024 / time_division;
+            if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+                lastRevsChanged = now;
 
             if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
                     .toString()
                     .startsWith(QStringLiteral("Disabled"))) {
-                if (CrankRevs != oldCrankRevs && deltaT) {
+                if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
                     double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * time_division * 60;
                     if (!crank_rev_present)
                         cadence =
@@ -518,12 +527,9 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
 
             if (watts())
                 KCal +=
-                    ((((0.048 * ((double)watts()) + 1.19) *
-                       settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                      200.0) /
+                    ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                      (60000.0 / ((double)lastRefreshCharacteristicChangedPower.msecsTo(
-                                    now)))); //(( (0.048* Output in watts +1.19) * body weight
-                                                                      // in kg * 3.5) / 200 ) / 60
+                                    now))));
             emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
             lastRefreshCharacteristicChangedPower = now;
@@ -681,13 +687,10 @@ void cycleopsphantombike::processCharacteristic(const QBluetoothUuid &uuid, cons
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged2AD2.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                       // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));

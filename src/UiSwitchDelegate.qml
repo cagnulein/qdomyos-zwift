@@ -138,6 +138,19 @@ T.SwitchDelegate {
 
         color: control.highlighted ? control.Material.listHighlightColor : "transparent"
 
+        // Modern look, off the settings pages (the support window, the wizard): the state layer of
+        // the menus (UiComboBox) under the mouse, a press or the keyboard focus - rounded and 12
+        // wider than the title on each side, as the rows there have no padding of their own
+        Rectangle {
+            x: -12
+            width: parent.width + 24
+            height: parent.height
+            radius: 12
+            visible: control.modern && !control.inSettingsPage
+                     && (control.down || control.visualFocus || control.hovered)
+            color: visible ? window.ui.alpha(window.ui.textMain, control.down ? 0.10 : 0.08) : "transparent"
+        }
+
         Ripple {
             width: parent.width
             height: parent.height
@@ -145,8 +158,8 @@ T.SwitchDelegate {
             // rounded card with a square block; the switch shows the press
             // itself (UiSwitchIndicator, a larger handle), and the switches of the main settings
             // page (IndicatorOnlySwitch, its MouseArea takes the press) never had it. The focus of
-            // a keyboard is still shown
-            visible: !control.inSettingsPage || control.visualFocus
+            // a keyboard is still shown. Off them the state layer above replaces it
+            visible: !control.modern || control.inSettingsPage && control.visualFocus
 
             clip: visible
             pressed: control.pressed

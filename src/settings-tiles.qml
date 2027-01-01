@@ -43,6 +43,12 @@ ScrollView {
     // page changed
     property var settings
 
+    // The chart of a tile (TileChartRows): the stored styles and their labels
+    readonly property string chartStyleLabel: qsTr("Chart style:")
+    readonly property var chartStyleLabels: ({ "off": qsTr("Off"), "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
+    readonly property string chartMinutesLabel: qsTr("Minutes shown (all chart tiles):")
+    readonly property var chartMinutes: ["3", "5", "10", "20"]
+
 
     ColumnLayout {
         id: tilesColumn
@@ -91,32 +97,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Speed in kilometers per hour. (To set your speed units to miles, go to Settings > General Options > Use Miles unit in UI).")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelSpeedOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelSpeedOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: speedOrderTextField
+                        Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_speed_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = speedOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okSpeedOrderButton
+                        text: qsTr("OK")
+                        enabled: speedOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: speedOrderTextField
-                    Accessible.name: speedEnabledAccordion.title + ", " + labelSpeedOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_speed_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = speedOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okSpeedOrderButton
-                    text: qsTr("OK")
-                    enabled: speedOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_speed_order = speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: speedEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "speed")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "speed", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -127,32 +144,43 @@ ScrollView {
             linkedBoolSetting: "tile_inclination_enabled"
             settings: settingsTilesPane.settings
             card: true
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelinclinationOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelinclinationOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: inclinationOrderTextField
+                        Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_inclination_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = inclinationOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okinclinationOrderButton
+                        text: qsTr("OK")
+                        enabled: inclinationOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: inclinationOrderTextField
-                    Accessible.name: inclinationEnabledAccordion.title + ", " + labelinclinationOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_inclination_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = inclinationOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okinclinationOrderButton
-                    text: qsTr("OK")
-                    enabled: inclinationOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_inclination_order = inclinationOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: inclinationEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "inclination")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "inclination", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -210,7 +238,7 @@ ScrollView {
                     spacing: 10
                     Label {
                         id: labelcadenceOrder
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -234,6 +262,15 @@ ScrollView {
                         onClicked: {settings.tile_cadence_order = cadenceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: cadenceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "cadence")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "cadence", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -247,7 +284,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelelevationOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -283,14 +320,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: negativeInclinationOrderTextField
-                    Accessible.name: negativeInclinationEnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: negativeInclinationEnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_negative_inclination_order
                     Layout.fillHeight: false
@@ -319,7 +356,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelcaloriesOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -356,7 +393,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelodometerOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -418,7 +455,7 @@ ScrollView {
                     spacing: 10
                     Label {
                         id: labelpaceOrder
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -442,6 +479,15 @@ ScrollView {
                         onClicked: {settings.tile_pace_order = paceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: paceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "pace")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "pace", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -455,7 +501,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelavgpaceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -492,7 +538,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelgradeAdjustedPaceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -525,32 +571,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Displays your bike’s resistance. The +/- buttons can be used to change resistance, if your bike is compatible.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelresistanceOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelresistanceOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: resistanceOrderTextField
+                        Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_resistance_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = resistanceOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okresistanceOrderButton
+                        text: qsTr("OK")
+                        enabled: resistanceOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: resistanceOrderTextField
-                    Accessible.name: resistanceEnabledAccordion.title + ", " + labelresistanceOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_resistance_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = resistanceOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okresistanceOrderButton
-                    text: qsTr("OK")
-                    enabled: resistanceOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_resistance_order = resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: resistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "resistance")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -591,7 +648,7 @@ ScrollView {
                     spacing: 10
                     Label {
                         id: labelwattOrder
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -615,6 +672,15 @@ ScrollView {
                         onClicked: {settings.tile_watt_order = wattOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: wattEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "watt")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -629,7 +695,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelweightLossOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -667,7 +733,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelavgwattOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -704,7 +770,7 @@ ScrollView {
 				    spacing: 10
 					 Label {
 					     id: labelavgwattLapOrder
-						  text: qsTr("order index:")
+						  text: qsTr("Order index:")
 						  wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 						  Layout.fillWidth: true
 						  horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -741,7 +807,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelftpOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -816,7 +882,7 @@ ScrollView {
                     spacing: 10
                     Label {
                         id: labelheartrateOrder
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -840,6 +906,15 @@ ScrollView {
                         onClicked: {settings.tile_heart_order = heartrateOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: heartEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "heart")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "heart", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -854,7 +929,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelfanOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -882,7 +957,7 @@ ScrollView {
 
         AccordionCheckElement {
             id: joulsEnabledAccordion
-            title: qsTr("Jouls")
+            title: qsTr("Joules")
             linkedBoolSetting: "tile_jouls_enabled"
             settings: settingsTilesPane.settings
             card: true
@@ -891,7 +966,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeljoulsOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -928,7 +1003,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelelapsedOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -965,7 +1040,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelmovingTimeOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1002,7 +1077,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelpelotonOffsetOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1039,7 +1114,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelPelotonRemainingOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1076,7 +1151,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelpelotonDifficultyOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1111,7 +1186,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labellapElapsedOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1172,7 +1247,7 @@ ScrollView {
                     spacing: 10
                     Label {
                         id: labelpeloton_resistanceOrder
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1196,6 +1271,15 @@ ScrollView {
                         onClicked: {settings.tile_peloton_resistance_order = peloton_resistanceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
                     }
                 }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: pelotonResistanceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "peloton_resistance")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "peloton_resistance", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
+                }
             }
         }
 
@@ -1210,7 +1294,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_resistanceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1248,7 +1332,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_peloton_resistanceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1285,7 +1369,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_cadenceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1322,7 +1406,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_powerOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1350,6 +1434,30 @@ ScrollView {
 
 
         AccordionCheckElement {
+            id: rowerPaceLevelAccordion
+            title: qsTr("Peloton Rowing Pace Level")
+            linkedBoolSetting: "tile_rower_pace_level_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Adjust the Peloton rowing pace level during a workout.")
+            accordionContent: RowLayout {
+                Label { text: qsTr("Order index:"); Layout.fillWidth: true }
+                UiComboBox {
+                    id: rowerPaceLevelOrder
+                    Accessible.name: rowerPaceLevelAccordion.title + ", " + qsTr("Order index:") + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_rower_pace_level_order
+                    onActivated: displayText = currentValue
+                }
+                UiButton {
+                    text: qsTr("OK")
+                    enabled: rowerPaceLevelOrder.dirty
+                    onClicked: { settings.tile_rower_pace_level_order = rowerPaceLevelOrder.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: targetZoneEnabledAccordion
             title: qsTr("Target Power Zone")
             linkedBoolSetting: "tile_target_zone_enabled"
@@ -1360,7 +1468,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_zoneOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1396,7 +1504,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltargetspeedOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1422,6 +1530,132 @@ ScrollView {
             }
         }
 
+        AccordionElement {
+            title: qsTr("Required Speed (Target Average)")
+            color: "#424242"
+            accordionContent: ColumnLayout {
+                Layout.fillWidth: true
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion
+            title: qsTr("Required Speed (Target Average)")
+            linkedBoolSetting: "tile_required_speed_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField
+                    Accessible.name: requiredSpeedEnabledAccordion.title + ", " + labelrequiredspeedOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_order = required_speedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion2
+            title: qsTr("Required Speed %1").arg(2)
+            linkedBoolSetting: "tile_required_speed_2_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder2
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField2
+                    Accessible.name: requiredSpeedEnabledAccordion2.title + ", " + labelrequiredspeedOrder2.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_2_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField2.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton2
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField2.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_2_order = required_speedOrderTextField2.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+        AccordionCheckElement {
+            id: requiredSpeedEnabledAccordion3
+            title: qsTr("Required Speed %1").arg(3)
+            linkedBoolSetting: "tile_required_speed_3_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelrequiredspeedOrder3
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: required_speedOrderTextField3
+                    Accessible.name: requiredSpeedEnabledAccordion3.title + ", " + labelrequiredspeedOrder3.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_required_speed_3_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = required_speedOrderTextField3.currentValue
+                     }
+                }
+                UiButton {
+                    id: okrequired_speedOrderButton3
+                    text: qsTr("OK")
+                    enabled: required_speedOrderTextField3.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_required_speed_3_order = required_speedOrderTextField3.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        Label {
+            text: qsTr("Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.")
+            font.bold: !window.ui.modern
+            font.italic: !window.ui.modern
+            font.pixelSize: window.fontHint
+            bottomPadding: window.hintGap
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+            color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+        }
+
+            }
+        }
+
         AccordionCheckElement {
             id: targetPaceEnabledAccordion
             title: qsTr("Target Pace")
@@ -1432,7 +1666,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltargetpaceOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1468,7 +1702,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltarget_inclineOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1500,32 +1734,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Calculates your output (watts) divided by your weight. This is the primary metric used by Zwift and similar apps to calculate your virtual speed. NOTE: This is a much better metric to use than Output/Watts when comparing your effort to other users. This is why Peloton’s leaderboard, which uses only Output, is flawed.")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelwatt_kgOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelwatt_kgOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: watt_kgOrderTextField
+                        Accessible.name: wattKgEnabledAccordion.title + ", " + labelwatt_kgOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_watt_kg_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = watt_kgOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okwatt_kgOrderButton
+                        text: qsTr("OK")
+                        enabled: watt_kgOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_watt_kg_order = watt_kgOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: watt_kgOrderTextField
-                    Accessible.name: wattKgEnabledAccordion.title + ", " + labelwatt_kgOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_watt_kg_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = watt_kgOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okwatt_kgOrderButton
-                    text: qsTr("OK")
-                    enabled: watt_kgOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_watt_kg_order = watt_kgOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: wattKgEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "watt_kg")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "watt_kg", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1541,7 +1786,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelgearsOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1577,14 +1822,14 @@ ScrollView {
                 RowLayout {
                     spacing: 10
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: biggearsOrderTextField
-                        Accessible.name: qsTr("Gears Big Buttons") + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: qsTr("Gears Big Buttons") + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_biggears_order
                         Layout.fillHeight: false
@@ -1626,6 +1871,78 @@ ScrollView {
         }
 
         AccordionCheckElement {
+            title: qsTr("Steering Big Buttons")
+            linkedBoolSetting: "tile_steering_buttons_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows left and right steering buttons on the dashboard for connected apps. Restart QZ to enable the virtual Bluetooth steering service for Zwift.")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: steeringButtonsOrderTextField
+                        Accessible.name: qsTr("Steering Big Buttons") + ", " + qsTr("Order index:") + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_steering_buttons_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = steeringButtonsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        text: qsTr("OK")
+                        enabled: steeringButtonsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_steering_buttons_order = steeringButtonsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            title: qsTr("Navigation Big Buttons")
+            linkedBoolSetting: "tile_navigation_buttons_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Shows left and right navigation buttons for OpenBikeControl apps such as MyWhoosh. These buttons select directions rather than steer the bike.")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: navigationButtonsOrderTextField
+                        Accessible.name: qsTr("Navigation Big Buttons") + ", " + qsTr("Order index:") + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_navigation_buttons_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = navigationButtonsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        text: qsTr("OK")
+                        enabled: navigationButtonsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_navigation_buttons_order = navigationButtonsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+            }
+        }
+
+        AccordionCheckElement {
             id: remainingTimeTrainingProgramRowEnabledAccordion
             //: Tile title: time left in the current step (row) of the workout program, not rowing and not a lap.
             title: qsTr("Remaining Time/Row")
@@ -1637,7 +1954,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelremainingTimeTrainingProgramRowOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1675,7 +1992,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelnextRowsTrainingProgramOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1708,32 +2025,43 @@ ScrollView {
             settings: settingsTilesPane.settings
             card: true
             description: qsTr("Displays metabolic equivalents (METs), a measurement of energy expenditure and amount of oxygen used by the body compared to the body at rest. (e.g., 4 METS requires the body to use 4 times as much oxygen than when at rest, which means it requires more energy and burns more calories).")
-            accordionContent: RowLayout {
-                spacing: 10
-                Label {
-                    id: labelmetsOrder
-                    text: qsTr("order index:")
-                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                    Layout.fillWidth: true
-                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelmetsOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: metsOrderTextField
+                        Accessible.name: metsEnabledAccordion.title + ", " + labelmetsOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_mets_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = metsOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okmetsOrderButton
+                        text: qsTr("OK")
+                        enabled: metsOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_mets_order = metsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
                 }
-                UiComboBox {
-                    id: metsOrderTextField
-                    Accessible.name: metsEnabledAccordion.title + ", " + labelmetsOrder.text + " " + displayText
-                    model: rootItem.tile_order
-                    savedText: settings.tile_mets_order
-                    Layout.fillHeight: false
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onActivated: {
-                        displayText = metsOrderTextField.currentValue
-                     }
-                }
-                UiButton {
-                    id: okmetsOrderButton
-                    text: qsTr("OK")
-                    enabled: metsOrderTextField.dirty
-                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    onClicked: {settings.tile_mets_order = metsOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: metsEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "mets")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "mets", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }
@@ -1748,7 +2076,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeltargetmetsOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1785,7 +2113,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labeldatetimeOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1822,7 +2150,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelstrokes_countOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1859,7 +2187,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelstrokes_lengthOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1896,7 +2224,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelsteeringAngleOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1933,7 +2261,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelPIDHROrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -1970,7 +2298,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelExtInclineOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2007,7 +2335,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelStrideLengthOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2044,7 +2372,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelGroundContactOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2081,7 +2409,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelVerticalOscillationOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2117,7 +2445,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelPacelast500mOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2153,7 +2481,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelStepCountOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2189,7 +2517,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelErgModeOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2223,14 +2551,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: rssOrderTextField
-                    Accessible.name: qsTr("Running Stress Score") + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: qsTr("Running Stress Score") + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_rss_order
                     Layout.fillHeight: false
@@ -2259,7 +2587,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance1Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2286,7 +2614,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance1Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2310,7 +2638,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance1Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2334,7 +2662,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetResistance1Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2381,7 +2709,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance2Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2408,7 +2736,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance2Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2432,7 +2760,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance2Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2456,7 +2784,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetResistance2Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2503,7 +2831,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance3Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2530,7 +2858,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance3Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2554,7 +2882,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance3Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2578,7 +2906,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetResistance3Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2625,7 +2953,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance4Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2652,7 +2980,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance4Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2676,7 +3004,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance4Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2700,7 +3028,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetResistance4Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2747,7 +3075,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance5Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2774,7 +3102,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance5Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2798,7 +3126,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetResistance5Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2822,7 +3150,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetResistance5Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2869,7 +3197,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed1Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -2896,7 +3224,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed1Value
-                        text: qsTr("value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2924,7 +3252,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed1Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -2948,7 +3276,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetSpeed1Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -2995,7 +3323,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed2Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3022,7 +3350,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed2Value
-                        text: qsTr("value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3050,7 +3378,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed2Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3074,7 +3402,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetSpeed2Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3121,7 +3449,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed3Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3148,7 +3476,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed3Value
-                        text: qsTr("value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3176,7 +3504,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed3Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3200,7 +3528,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetSpeed3Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3247,7 +3575,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed4Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3274,7 +3602,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed4Value
-                        text: qsTr("value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3302,7 +3630,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed4Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3326,7 +3654,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetSpeed4Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3373,7 +3701,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed5Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3400,7 +3728,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed5Value
-                        text: qsTr("value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3428,7 +3756,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetSpeed5Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3452,7 +3780,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetSpeed5Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3489,6 +3817,636 @@ ScrollView {
             }
         }
         AccordionCheckElement {
+            id: presetSpeed6EnabledAccordion
+            title: qsTr("Preset Speed 6")
+            linkedBoolSetting: "tile_preset_speed_6_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: ColumnLayout {
+                spacing: 10
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed6Order
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: presetSpeed6TextField
+                        Accessible.name: presetSpeed6EnabledAccordion.title + ", " + labelPresetSpeed6Order.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_preset_speed_6_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = presetSpeed6TextField.currentValue
+                        }
+                    }
+                    UiButton {
+                        id: okPresetSpeed6OrderButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed6TextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_6_order = presetSpeed6TextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed6Value
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed6ValueTextField
+                        Accessible.name: presetSpeed6EnabledAccordion.title + ", " + labelPresetSpeed6Value.text + ", " + text
+                        savedText: settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_6_value)
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed6ValueButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed6ValueTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {
+                            settings.tile_preset_speed_6_value = settingsTilesPane.parsePresetSpeedValue(presetSpeed6ValueTextField.displayText);
+                            presetSpeed6ValueTextField.text = settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_6_value);
+                            toast.show(qsTr("Setting saved!"));
+                        }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed6Label
+                        text: qsTr("Label:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed6LabelTextField
+                        Accessible.name: presetSpeed6EnabledAccordion.title + ", " + labelPresetSpeed6Label.text + " " + text
+                        savedText: settings.tile_preset_speed_6_label
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed6LabelButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed6LabelTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_6_label = presetSpeed6LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+					 RowLayout {
+					     Label {
+						      id: labelPresetSpeed6Color
+								text: qsTr("Color:")
+								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+								Layout.fillWidth: true
+								horizontalAlignment: Text.AlignRight
+								}
+						  ColorDialog {
+						      id: colorPresetSpeed6
+								title: qsTr("Please choose a color")
+								onAccepted: {
+								    presetSpeed6ColorTextField.text = colorPresetSpeed6.color
+									}
+								onRejected: {
+
+                        }
+						  }
+						  SettingsTextField {
+						      id: presetSpeed6ColorTextField
+						      Accessible.name: presetSpeed6EnabledAccordion.title + ", " + labelPresetSpeed6Color.text + " " + text
+								savedText: settings.tile_preset_speed_6_color
+								Layout.fillHeight: false
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+								onPressed: {
+                                    if(OS_VERSION !== "Android") colorPresetSpeed6.visible = true
+								}
+						  }
+						  UiButton {
+						      id: okPresetSpeed6ColorButton
+								text: qsTr("OK")
+								enabled: presetSpeed6ColorTextField.dirty
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onClicked: {settings.tile_preset_speed_6_color = presetSpeed6ColorTextField.displayText; toast.show(qsTr("Setting saved!")); }
+						  }
+					 }
+            }
+        }
+        AccordionCheckElement {
+            id: presetSpeed7EnabledAccordion
+            title: qsTr("Preset Speed 7")
+            linkedBoolSetting: "tile_preset_speed_7_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: ColumnLayout {
+                spacing: 10
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed7Order
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: presetSpeed7TextField
+                        Accessible.name: presetSpeed7EnabledAccordion.title + ", " + labelPresetSpeed7Order.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_preset_speed_7_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = presetSpeed7TextField.currentValue
+                        }
+                    }
+                    UiButton {
+                        id: okPresetSpeed7OrderButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed7TextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_7_order = presetSpeed7TextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed7Value
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed7ValueTextField
+                        Accessible.name: presetSpeed7EnabledAccordion.title + ", " + labelPresetSpeed7Value.text + ", " + text
+                        savedText: settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_7_value)
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed7ValueButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed7ValueTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {
+                            settings.tile_preset_speed_7_value = settingsTilesPane.parsePresetSpeedValue(presetSpeed7ValueTextField.displayText);
+                            presetSpeed7ValueTextField.text = settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_7_value);
+                            toast.show(qsTr("Setting saved!"));
+                        }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed7Label
+                        text: qsTr("Label:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed7LabelTextField
+                        Accessible.name: presetSpeed7EnabledAccordion.title + ", " + labelPresetSpeed7Label.text + " " + text
+                        savedText: settings.tile_preset_speed_7_label
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed7LabelButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed7LabelTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_7_label = presetSpeed7LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+					 RowLayout {
+					     Label {
+						      id: labelPresetSpeed7Color
+								text: qsTr("Color:")
+								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+								Layout.fillWidth: true
+								horizontalAlignment: Text.AlignRight
+								}
+						  ColorDialog {
+						      id: colorPresetSpeed7
+								title: qsTr("Please choose a color")
+								onAccepted: {
+								    presetSpeed7ColorTextField.text = colorPresetSpeed7.color
+									}
+								onRejected: {
+
+                        }
+						  }
+						  SettingsTextField {
+						      id: presetSpeed7ColorTextField
+						      Accessible.name: presetSpeed7EnabledAccordion.title + ", " + labelPresetSpeed7Color.text + " " + text
+								savedText: settings.tile_preset_speed_7_color
+								Layout.fillHeight: false
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+								onPressed: {
+                                    if(OS_VERSION !== "Android") colorPresetSpeed7.visible = true
+								}
+						  }
+						  UiButton {
+						      id: okPresetSpeed7ColorButton
+								text: qsTr("OK")
+								enabled: presetSpeed7ColorTextField.dirty
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onClicked: {settings.tile_preset_speed_7_color = presetSpeed7ColorTextField.displayText; toast.show(qsTr("Setting saved!")); }
+						  }
+					 }
+            }
+        }
+        AccordionCheckElement {
+            id: presetSpeed8EnabledAccordion
+            title: qsTr("Preset Speed 8")
+            linkedBoolSetting: "tile_preset_speed_8_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: ColumnLayout {
+                spacing: 10
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed8Order
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: presetSpeed8TextField
+                        Accessible.name: presetSpeed8EnabledAccordion.title + ", " + labelPresetSpeed8Order.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_preset_speed_8_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = presetSpeed8TextField.currentValue
+                        }
+                    }
+                    UiButton {
+                        id: okPresetSpeed8OrderButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed8TextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_8_order = presetSpeed8TextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed8Value
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed8ValueTextField
+                        Accessible.name: presetSpeed8EnabledAccordion.title + ", " + labelPresetSpeed8Value.text + ", " + text
+                        savedText: settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_8_value)
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed8ValueButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed8ValueTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {
+                            settings.tile_preset_speed_8_value = settingsTilesPane.parsePresetSpeedValue(presetSpeed8ValueTextField.displayText);
+                            presetSpeed8ValueTextField.text = settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_8_value);
+                            toast.show(qsTr("Setting saved!"));
+                        }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed8Label
+                        text: qsTr("Label:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed8LabelTextField
+                        Accessible.name: presetSpeed8EnabledAccordion.title + ", " + labelPresetSpeed8Label.text + " " + text
+                        savedText: settings.tile_preset_speed_8_label
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed8LabelButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed8LabelTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_8_label = presetSpeed8LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+					 RowLayout {
+					     Label {
+						      id: labelPresetSpeed8Color
+								text: qsTr("Color:")
+								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+								Layout.fillWidth: true
+								horizontalAlignment: Text.AlignRight
+								}
+						  ColorDialog {
+						      id: colorPresetSpeed8
+								title: qsTr("Please choose a color")
+								onAccepted: {
+								    presetSpeed8ColorTextField.text = colorPresetSpeed8.color
+									}
+								onRejected: {
+
+                        }
+						  }
+						  SettingsTextField {
+						      id: presetSpeed8ColorTextField
+						      Accessible.name: presetSpeed8EnabledAccordion.title + ", " + labelPresetSpeed8Color.text + " " + text
+								savedText: settings.tile_preset_speed_8_color
+								Layout.fillHeight: false
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+								onPressed: {
+                                    if(OS_VERSION !== "Android") colorPresetSpeed8.visible = true
+								}
+						  }
+						  UiButton {
+						      id: okPresetSpeed8ColorButton
+								text: qsTr("OK")
+								enabled: presetSpeed8ColorTextField.dirty
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onClicked: {settings.tile_preset_speed_8_color = presetSpeed8ColorTextField.displayText; toast.show(qsTr("Setting saved!")); }
+						  }
+					 }
+            }
+        }
+        AccordionCheckElement {
+            id: presetSpeed9EnabledAccordion
+            title: qsTr("Preset Speed 9")
+            linkedBoolSetting: "tile_preset_speed_9_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: ColumnLayout {
+                spacing: 10
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed9Order
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: presetSpeed9TextField
+                        Accessible.name: presetSpeed9EnabledAccordion.title + ", " + labelPresetSpeed9Order.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_preset_speed_9_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = presetSpeed9TextField.currentValue
+                        }
+                    }
+                    UiButton {
+                        id: okPresetSpeed9OrderButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed9TextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_9_order = presetSpeed9TextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed9Value
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed9ValueTextField
+                        Accessible.name: presetSpeed9EnabledAccordion.title + ", " + labelPresetSpeed9Value.text + ", " + text
+                        savedText: settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_9_value)
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed9ValueButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed9ValueTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {
+                            settings.tile_preset_speed_9_value = settingsTilesPane.parsePresetSpeedValue(presetSpeed9ValueTextField.displayText);
+                            presetSpeed9ValueTextField.text = settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_9_value);
+                            toast.show(qsTr("Setting saved!"));
+                        }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed9Label
+                        text: qsTr("Label:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed9LabelTextField
+                        Accessible.name: presetSpeed9EnabledAccordion.title + ", " + labelPresetSpeed9Label.text + " " + text
+                        savedText: settings.tile_preset_speed_9_label
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed9LabelButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed9LabelTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_9_label = presetSpeed9LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+					 RowLayout {
+					     Label {
+						      id: labelPresetSpeed9Color
+								text: qsTr("Color:")
+								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+								Layout.fillWidth: true
+								horizontalAlignment: Text.AlignRight
+								}
+						  ColorDialog {
+						      id: colorPresetSpeed9
+								title: qsTr("Please choose a color")
+								onAccepted: {
+								    presetSpeed9ColorTextField.text = colorPresetSpeed9.color
+									}
+								onRejected: {
+
+                        }
+						  }
+						  SettingsTextField {
+						      id: presetSpeed9ColorTextField
+						      Accessible.name: presetSpeed9EnabledAccordion.title + ", " + labelPresetSpeed9Color.text + " " + text
+								savedText: settings.tile_preset_speed_9_color
+								Layout.fillHeight: false
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+								onPressed: {
+                                    if(OS_VERSION !== "Android") colorPresetSpeed9.visible = true
+								}
+						  }
+						  UiButton {
+						      id: okPresetSpeed9ColorButton
+								text: qsTr("OK")
+								enabled: presetSpeed9ColorTextField.dirty
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onClicked: {settings.tile_preset_speed_9_color = presetSpeed9ColorTextField.displayText; toast.show(qsTr("Setting saved!")); }
+						  }
+					 }
+            }
+        }
+        AccordionCheckElement {
+            id: presetSpeed10EnabledAccordion
+            title: qsTr("Preset Speed 10")
+            linkedBoolSetting: "tile_preset_speed_10_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            accordionContent: ColumnLayout {
+                spacing: 10
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed10Order
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: presetSpeed10TextField
+                        Accessible.name: presetSpeed10EnabledAccordion.title + ", " + labelPresetSpeed10Order.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_preset_speed_10_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = presetSpeed10TextField.currentValue
+                        }
+                    }
+                    UiButton {
+                        id: okPresetSpeed10OrderButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed10TextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_10_order = presetSpeed10TextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed10Value
+                        text: qsTr("Value:") + " (" + (settings.miles_unit ? qsTr("mph") : qsTr("km/h")) + ")"
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed10ValueTextField
+                        Accessible.name: presetSpeed10EnabledAccordion.title + ", " + labelPresetSpeed10Value.text + ", " + text
+                        savedText: settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_10_value)
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed10ValueButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed10ValueTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {
+                            settings.tile_preset_speed_10_value = settingsTilesPane.parsePresetSpeedValue(presetSpeed10ValueTextField.displayText);
+                            presetSpeed10ValueTextField.text = settingsTilesPane.formatPresetSpeedValue(settings.tile_preset_speed_10_value);
+                            toast.show(qsTr("Setting saved!"));
+                        }
+                    }
+                }
+                RowLayout {
+                    Label {
+                        id: labelPresetSpeed10Label
+                        text: qsTr("Label:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignRight
+                    }
+                    SettingsTextField {
+                        id: presetSpeed10LabelTextField
+                        Accessible.name: presetSpeed10EnabledAccordion.title + ", " + labelPresetSpeed10Label.text + " " + text
+                        savedText: settings.tile_preset_speed_10_label
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                    }
+                    UiButton {
+                        id: okPresetSpeed10LabelButton
+                        text: qsTr("OK")
+                        enabled: presetSpeed10LabelTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_preset_speed_10_label = presetSpeed10LabelTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+					 RowLayout {
+					     Label {
+						      id: labelPresetSpeed10Color
+								text: qsTr("Color:")
+								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+								Layout.fillWidth: true
+								horizontalAlignment: Text.AlignRight
+								}
+						  ColorDialog {
+						      id: colorPresetSpeed10
+								title: qsTr("Please choose a color")
+								onAccepted: {
+								    presetSpeed10ColorTextField.text = colorPresetSpeed10.color
+									}
+								onRejected: {
+
+                        }
+						  }
+						  SettingsTextField {
+						      id: presetSpeed10ColorTextField
+						      Accessible.name: presetSpeed10EnabledAccordion.title + ", " + labelPresetSpeed10Color.text + " " + text
+								savedText: settings.tile_preset_speed_10_color
+								Layout.fillHeight: false
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+								onPressed: {
+                                    if(OS_VERSION !== "Android") colorPresetSpeed10.visible = true
+								}
+						  }
+						  UiButton {
+						      id: okPresetSpeed10ColorButton
+								text: qsTr("OK")
+								enabled: presetSpeed10ColorTextField.dirty
+								Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+								onClicked: {settings.tile_preset_speed_10_color = presetSpeed10ColorTextField.displayText; toast.show(qsTr("Setting saved!")); }
+						  }
+					 }
+            }
+        }
+        AccordionCheckElement {
             id: presetInclination1EnabledAccordion
             title: qsTr("Preset Inclination 1")
             linkedBoolSetting: "tile_preset_inclination_1_enabled"
@@ -3499,7 +4457,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination1Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3526,7 +4484,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination1Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3550,7 +4508,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination1Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3574,7 +4532,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetInclination1Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3621,7 +4579,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination2Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3648,7 +4606,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination2Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3672,7 +4630,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination2Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3697,7 +4655,7 @@ ScrollView {
 				RowLayout {
 				    Label {
 					     id: labelPresetInclination2Color
-						  text: qsTr("color:")
+						  text: qsTr("Color:")
 						  wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 						  Layout.fillWidth: true
 						  horizontalAlignment: Text.AlignRight
@@ -3743,7 +4701,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination3Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3770,7 +4728,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination3Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3794,7 +4752,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination3Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3818,7 +4776,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetInclination3Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3865,7 +4823,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination4Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -3892,7 +4850,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination4Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3916,7 +4874,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination4Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -3940,7 +4898,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetInclination4Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -3987,7 +4945,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination5Order
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -4014,7 +4972,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination5Value
-                        text: qsTr("value:")
+                        text: qsTr("Value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4038,7 +4996,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetInclination5Label
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4062,7 +5020,7 @@ ScrollView {
 					 RowLayout {
 					     Label {
 						      id: labelPresetInclination5Color
-								text: qsTr("color:")
+								text: qsTr("Color:")
 								wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
 								Layout.fillWidth: true
 								horizontalAlignment: Text.AlignRight
@@ -4108,14 +5066,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone1OrderTextField
-                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_1_order
                         Layout.fillHeight: false
@@ -4133,14 +5091,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone1Value
-                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_1_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4155,14 +5113,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone1Label
-                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone1EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_1_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4177,7 +5135,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone1Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4222,14 +5180,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone2OrderTextField
-                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_2_order
                         Layout.fillHeight: false
@@ -4247,14 +5205,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone2Value
-                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_2_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4269,14 +5227,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone2Label
-                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone2EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_2_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4291,7 +5249,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone2Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4336,14 +5294,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone3OrderTextField
-                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_3_order
                         Layout.fillHeight: false
@@ -4361,14 +5319,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone3Value
-                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_3_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4383,14 +5341,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone3Label
-                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone3EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_3_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4405,7 +5363,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone3Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4450,14 +5408,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone4OrderTextField
-                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_4_order
                         Layout.fillHeight: false
@@ -4475,14 +5433,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone4Value
-                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_4_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4497,14 +5455,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone4Label
-                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone4EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_4_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4519,7 +5477,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone4Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4564,14 +5522,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone5OrderTextField
-                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_5_order
                         Layout.fillHeight: false
@@ -4589,14 +5547,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone5Value
-                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_5_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4611,14 +5569,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone5Label
-                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone5EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_5_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4633,7 +5591,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone5Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4678,14 +5636,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone6OrderTextField
-                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_6_order
                         Layout.fillHeight: false
@@ -4703,14 +5661,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone6Value
-                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_6_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4725,14 +5683,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone6Label
-                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone6EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_6_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4747,7 +5705,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone6Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4793,14 +5751,14 @@ ScrollView {
                 spacing: 10
                 RowLayout {
                     Label {
-                        text: qsTr("order index:")
+                        text: qsTr("Order index:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                     }
                     UiComboBox {
                         id: presetPowerZone7OrderTextField
-                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                         model: rootItem.tile_order
                         savedText: settings.tile_preset_powerzone_7_order
                         Layout.fillHeight: false
@@ -4818,14 +5776,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("zone value:")
+                        text: qsTr("Zone value:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone7Value
-                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("zone value:") + " " + text
+                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("Zone value:") + " " + text
                         savedText: settings.tile_preset_powerzone_7_value
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4840,14 +5798,14 @@ ScrollView {
                 }
                 RowLayout {
                     Label {
-                        text: qsTr("label:")
+                        text: qsTr("Label:")
                         wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
                     }
                     SettingsTextField {
                         id: presetPowerZone7Label
-                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("label:") + " " + text
+                        Accessible.name: presetPowerZone7EnabledAccordion.title + ", " + qsTr("Label:") + " " + text
                         savedText: settings.tile_preset_powerzone_7_label
                         Layout.fillHeight: false
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -4862,7 +5820,7 @@ ScrollView {
                 RowLayout {
                     Label {
                         id: labelPresetPowerzone7Color
-                        text: qsTr("color:")
+                        text: qsTr("Color:")
                         wrapMode: window.ui.modern ? Text.WordWrap : Text.NoWrap
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignRight
@@ -4908,7 +5866,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHrTimeInZone1Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -4945,7 +5903,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHrTimeInZone2Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -4982,7 +5940,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHrTimeInZone3Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5019,7 +5977,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHrTimeInZone4Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5056,7 +6014,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHrTimeInZone5Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5160,7 +6118,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelcoretemperatureOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5197,7 +6155,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHeatTimeInZone1Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5234,7 +6192,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHeatTimeInZone2Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5271,7 +6229,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHeatTimeInZone3Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5308,7 +6266,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelHeatTimeInZone4Order
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5344,14 +6302,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: autoVirtualShiftingCruiseOrderTextField
-                    Accessible.name: autoVirtualShiftingCruiseEnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: autoVirtualShiftingCruiseEnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_auto_virtual_shifting_cruise_order
                     Layout.fillHeight: false
@@ -5379,14 +6337,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: autoVirtualShiftingClimbOrderTextField
-                    Accessible.name: autoVirtualShiftingClimbEnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: autoVirtualShiftingClimbEnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_auto_virtual_shifting_climb_order
                     Layout.fillHeight: false
@@ -5414,14 +6372,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: autoVirtualShiftingSprintOrderTextField
-                    Accessible.name: autoVirtualShiftingSprintEnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: autoVirtualShiftingSprintEnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_auto_virtual_shifting_sprint_order
                     Layout.fillHeight: false
@@ -5449,14 +6407,14 @@ ScrollView {
             accordionContent: RowLayout {
                 spacing: 10
                 Label {
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
                 }
                 UiComboBox {
                     id: powerAvgOrderTextField
-                    Accessible.name: powerAvgEnabledAccordion.title + ", " + qsTr("order index:") + " " + displayText
+                    Accessible.name: powerAvgEnabledAccordion.title + ", " + qsTr("Order index:") + " " + displayText
                     model: rootItem.tile_order
                     savedText: settings.tile_power_avg_order
                     Layout.fillHeight: false
@@ -5485,7 +6443,7 @@ ScrollView {
                 spacing: 10
                 Label {
                     id: labelhrvOrder
-                    text: qsTr("order index:")
+                    text: qsTr("Order index:")
                     wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
                     Layout.fillWidth: true
                     horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
@@ -5507,6 +6465,91 @@ ScrollView {
                     enabled: hrvOrderTextField.dirty
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: {settings.tile_hrv_order = hrvOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            id: blackScreenEnabledAccordion
+            title: qsTr("Black screen")
+            linkedBoolSetting: "tile_black_screen_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("A button tile that covers QZ with a black layer during a workout, for OLED screens. Press and hold anywhere for 1.5 seconds to remove it; it also goes away on Stop and at the end of a training program.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelblackScreenOrder
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: blackScreenOrderTextField
+                    Accessible.name: blackScreenEnabledAccordion.title + ", " + labelblackScreenOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_black_screen_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: {
+                        displayText = blackScreenOrderTextField.currentValue
+                     }
+                }
+                UiButton {
+                    id: okblackScreenOrderButton
+                    text: qsTr("OK")
+                    enabled: blackScreenOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: {settings.tile_black_screen_order = blackScreenOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            id: bikePaceEnabledAccordion
+            title: qsTr("Pace (Bike)")
+            linkedBoolSetting: "tile_bike_pace_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("Current pace per mile or kilometer from the bike speed, with the average and maximum pace on the second line (Bike)")
+            accordionContent: ColumnLayout {
+                RowLayout {
+                    spacing: 10
+                    Label {
+                        id: labelbikePaceOrder
+                        text: qsTr("Order index:")
+                        wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                        Layout.fillWidth: true
+                        horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                    }
+                    UiComboBox {
+                        id: bikePaceOrderTextField
+                        Accessible.name: bikePaceEnabledAccordion.title + ", " + labelbikePaceOrder.text + " " + displayText
+                        model: rootItem.tile_order
+                        savedText: settings.tile_bike_pace_order
+                        Layout.fillHeight: false
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onActivated: {
+                            displayText = bikePaceOrderTextField.currentValue
+                         }
+                    }
+                    UiButton {
+                        id: okbikePaceOrderButton
+                        text: qsTr("OK")
+                        enabled: bikePaceOrderTextField.dirty
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        onClicked: {settings.tile_bike_pace_order = bikePaceOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                    }
+                }
+                TileChartRows {
+                    page: settingsTilesPane
+                    tileTitle: bikePaceEnabledAccordion.title
+                    style: rootItem.tileChartStyle(settings.tile_charts, "pace")
+                    minutes: settings.tile_chart_minutes
+                    minutesShown: settings.tile_charts !== ""
+                    onStyleSaved: { settings.tile_charts = rootItem.tileChartsWith(settings.tile_charts, "pace", value); toast.show(qsTr("Setting saved!")); }
+                    onMinutesSaved: { settings.tile_chart_minutes = value; toast.show(qsTr("Setting saved!")); }
                 }
             }
         }

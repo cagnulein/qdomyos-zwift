@@ -166,20 +166,8 @@ using namespace std::chrono_literals;
 octaneelliptical::octaneelliptical(uint32_t pollDeviceTime, bool noConsole, bool noHeartService, double forceInitSpeed,
                                    double forceInitInclination) {
 
-    actualPaceSign.clear();
-    actualPace2Sign.clear();
-
-    // SPEED
-    actualPaceSign.append(0x01);
-    actualPaceSign.append(0x07);
-    actualPace2Sign.append((char)0x00);
-    actualPace2Sign.append(0x07);
-
     actualHR.append((char)0x02);
     actualHR.append((char)0x11);
-
-    actualResistance.append((char)0x01);
-    actualResistance.append((char)0x09);
 
     actualOdometer.append((char)0x0b);
 
@@ -327,6 +315,36 @@ void octaneelliptical::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+// Octane frames are A5, payload length, typed fields, 01, checksum. The bytes after the length add up to 0 (mod 256).
+// The first fields are the state (03), the level (09), the workout time (06) and the cadence (07), if they are there.
+// They are read only at the start of a field: a 07 or a 09 can also be a value or the checksum.
+int octaneelliptical::fieldFromPacket(const QByteArray &packet, Field field) {
+    if (packet.size() < 4 || uint8_t(packet.at(0)) != 0xa5)
+        return -1;
+    const int length = uint8_t(packet.at(1)) + 2;
+    // a longer frame goes on in the next packets, only its start is here
+    if (length <= packet.size()) {
+        unsigned sum = 0;
+        for (int pos = 2; pos < length; ++pos)
+            sum += uint8_t(packet.at(pos));
+        if (sum & 0xff)
+            return -1;
+    }
+    const int end = qMin(length - 2, packet.size());
+    for (int pos = 2; pos + 1 < end;) {
+        const uint8_t id = packet.at(pos);
+        if (id == field)
+            return uint8_t(packet.at(pos + 1));
+        if (id == 0x03 || id == LEVEL)
+            pos += 2;
+        else if (id == 0x06)
+            pos += 9;
+        else
+            break;
+    }
+    return -1;
+}
+
 void octaneelliptical::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                              const QByteArray &newValue) {
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
@@ -348,13 +366,10 @@ void octaneelliptical::characteristicChanged(const QLowEnergyCharacteristic &cha
     if ((newValue.length() != 20))
         return;
 
-    if (newValue.contains(actualResistance)) {
-        int16_t i = newValue.indexOf(actualResistance) + 2;
-
-        if (i + 1 < newValue.length()) {
-            Resistance = ((uint8_t)value.at(i));
-            emit debug(QStringLiteral("Current resistance: ") + QString::number(Resistance.value()));
-        }
+    const int level = fieldFromPacket(newValue, LEVEL);
+    if (level >= 0) {
+        Resistance = level;
+        emit debug(QStringLiteral("Current resistance: ") + QString::number(Resistance.value()));
     }
 
     if (newValue.contains(actualHR)) {
@@ -382,26 +397,11 @@ void octaneelliptical::characteristicChanged(const QLowEnergyCharacteristic &cha
         emit debug(QStringLiteral("Current Heart: ") + QString::number(Heart.value()));
     }
 
-    int16_t i = newValue.indexOf(actualPaceSign) + 2;
-    /*if (i <= 1)
-        i = newValue.indexOf(actualPace2Sign) + 1;*/
+    const int cadence = fieldFromPacket(newValue, CADENCE);
+    if (cadence < 0)
+        return;
 
-    if (i + 1 >= newValue.length() || i <= 1) {
-        // fallback for a previous firmware version
-        if(newValue.length() >= 20 && (uint8_t)newValue.at(0) == 0xa5) {
-            if(newValue.at(6) == 0x07) {
-                i = 7;
-            } else if(newValue.at(15) == 0x07) {
-                i = 16;
-            } else {
-                return;
-            }
-        } else {
-            return;
-        }
-    }        
-
-    Cadence = ((uint8_t)value.at(i));
+    Cadence = cadence;
     emit debug(QStringLiteral("Current Cadence: ") + QString::number(Cadence.value()));
 
     // Q37xi has a fixed stride length of 20.5 inches (52cm).

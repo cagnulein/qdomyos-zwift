@@ -130,6 +130,13 @@ void concept2skierg::serviceDiscovered(const QBluetoothUuid &gatt) {
     emit debug(QStringLiteral("serviceDiscovered ") + gatt.toString());
 }
 
+double concept2skierg::distanceKm(const QByteArray &packet) {
+    // at() is a signed char on iOS, macOS and Windows: from 3276.8 m on it put 0xff in the high byte, 1674 km
+    const uint32_t distance_dm = ((uint32_t)(uint8_t)packet.at(6) << 16) | ((uint32_t)(uint8_t)packet.at(5) << 8) |
+                                 (uint32_t)(uint8_t)packet.at(4);
+    return distance_dm / 10000.0;
+}
+
 void concept2skierg::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
 
@@ -152,10 +159,7 @@ void concept2skierg::characteristicChanged(const QLowEnergyCharacteristic &chara
         case 0x31:
             qDebug() << "31";
             if (newValue.length() >= 20) {
-                uint32_t distance_dm =
-                    ((((uint32_t)newValue.at(6)) << 16) | ((uint32_t)((uint16_t)newValue.at(5)) << 8) |
-                     (uint32_t)((uint8_t)newValue.at(4)));
-                Distance = distance_dm / 10000.0;
+                Distance = distanceKm(newValue);
                 emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
                 uint8_t rowing_state = newValue.at(10);

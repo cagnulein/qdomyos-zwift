@@ -23,11 +23,14 @@ class lockscreen {
     bool canWriteHistoricalWorkoutToHealthKit(unsigned short sport);
     bool saveHistoricalWorkoutToHealthKit(unsigned short sport, double startTimestamp, double endTimestamp,
                                           double distanceMeters, double calories);
+    // Everything here is of this run of QZ, as Apple Health records it. The Live Activity shows the whole workout:
+    // interruptedDistance (metres) and interruptedCalories are those of the interrupted workout it continues
     void workoutTrackingUpdate(double speed, unsigned short cadence, unsigned short watt, unsigned short currentCalories,
                                unsigned long long currentSteps, unsigned char deviceType, double currentDistance,
                                double totalKcal, double elevationGain, bool useMiles, unsigned char heartRate,
                                int liveActivityHeartRate, const char *compactLeadingMetric, int compactLeadingValue,
-                               const char *compactTrailingMetric, int compactTrailingValue);
+                               const char *compactTrailingMetric, int compactTrailingValue,
+                               double interruptedDistance, double interruptedCalories);
     bool appleWatchAppInstalled();
 
     // virtualbike
@@ -35,7 +38,8 @@ class lockscreen {
     void virtualbike_setHeartRate(unsigned char heartRate);
     void virtualbike_setCadence(unsigned short crankRevolutions, unsigned short lastCrankEventTime);
 
-    void virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx);
+    void virtualbike_zwift_ios(bool disable_hr, bool garmin_bluetooth_compatibility, bool zwift_play_emulator, bool watt_bike_emulator, bool tacx, bool steering = false);
+    void virtualbike_setSteeringAngle(float angle);
 
     double virtualbike_getCurrentSlope();
     double virtualbike_getCurrentCRR();

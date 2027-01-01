@@ -171,10 +171,9 @@ void nautilusbike::characteristicChanged(const QLowEnergyCharacteristic &charact
     double speed = GetSpeedFromPacket(newValue);
     m_watt = GetWattFromPacket(newValue);
     if (watts())
-        KCal += ((((0.048 * ((double)watts()) + 1.19) * weight * 3.5) / 200.0) /
+        KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), weight)) /
                  (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                  // kg * 3.5) / 200 ) / 60
+                                now))));
     // double kcal = GetKcalFromPacket(newValue);
     // double distance = GetDistanceFromPacket(newValue) *
     // settings.value(QZSettings::domyos_elliptical_speed_ratio,

@@ -424,6 +424,7 @@ void FitDatabaseProcessor::doWork() {
     }
 
     QDir dir(currentDirPath);
+    forgetMissingValues(dir);
     QStringList fitFiles = dir.entryList(QStringList() << "*.fit" << "*.FIT", QDir::Files);
 
     // the files already in the history first: on most starts that is all of them, and the
@@ -457,6 +458,44 @@ void FitDatabaseProcessor::doWork() {
     emit processingStopped();
 }
 
+void FitDatabaseProcessor::forgetMissingValues(const QDir& dir) {
+    QSqlQuery select(db);
+    if (!select.exec("SELECT id, file_path, file_hash FROM workouts WHERE total_calories = 65535 "
+                     "OR max_heart_rate = 255 OR max_cadence = 255 OR max_power = 65535")) {
+        qDebug() << "Failed to look for missing values:" << select.lastError().text();
+        return;
+    }
+    QList<qint64> ids;
+    while (select.next()) {
+        const QFileInfo file(makeAbsolutePath(select.value(1).toString()));
+        // doWork() adds only the files of this folder: without its file, still readable, the workout would be lost
+        if (file.absolutePath() == dir.absolutePath() &&
+            getFileHash(file.absoluteFilePath()) == select.value(2).toString()) {
+            ids << select.value(0).toLongLong();
+        }
+    }
+    select.finish();
+
+    if (ids.isEmpty()) {
+        return;
+    }
+    db.transaction();
+    QSqlQuery remove(db);
+    remove.prepare("DELETE FROM workouts WHERE id = ?");
+    for (const qint64 id : ids) {
+        remove.addBindValue(id);
+        if (!remove.exec()) {
+            qDebug() << "Failed to forget workout" << id << ":" << remove.lastError().text();
+        }
+    }
+    if (!db.commit()) {
+        qDebug() << "Failed to forget workouts:" << db.lastError().text();
+        db.rollback();
+        return;
+    }
+    qDebug() << "Workouts with missing values, read again:" << ids.size();
+}
+
 QString FitDatabaseProcessor::makeRelativePath(const QString& absolutePath) {
     // Convert absolute path to relative path
     // Remove the base path from the absolute path to get a relative path
@@ -466,7 +505,8 @@ QString FitDatabaseProcessor::makeRelativePath(const QString& absolutePath) {
 
     // If the path doesn't start with basePath, try to extract just the fit/filename part
     // This handles cases where the Application Container ID has changed on iOS
-    int fitIndex = absolutePath.indexOf("/fit/");
+    // The last one: QZ itself can be in a folder with this name
+    int fitIndex = absolutePath.lastIndexOf("/fit/");
     if (fitIndex != -1) {
         // Extract everything from "fit/" onwards
         return absolutePath.mid(fitIndex + 1); // +1 to skip the leading '/'
@@ -516,8 +556,8 @@ bool FitDatabaseProcessor::migrateOldPaths() {
         qint64 id = selectQuery.value(0).toLongLong();
         QString oldPath = selectQuery.value(1).toString();
 
-        // Check if path is already relative (doesn't start with /)
-        if (!oldPath.startsWith('/')) {
+        // Check if path is already relative (an absolute one starts with a drive letter on Windows)
+        if (QDir::isRelativePath(oldPath)) {
             continue; // Already relative, skip
         }
 

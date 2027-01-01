@@ -183,6 +183,7 @@ void MyWhooshLink::start() {
 
 void MyWhooshLink::stop() {
     for (QTcpSocket *client : clients) {
+        disconnect(client, nullptr, this, nullptr);
         client->disconnectFromHost();
         client->deleteLater();
     }
@@ -467,6 +468,11 @@ void MyWhooshLink::cycleEmote() {
         currentEmote = 1;
     }
     settings.setValue(QZSettings::mywhoosh_link_emote_value, currentEmote);
+}
+
+void MyWhooshLink::sendNavigation(Action direction, bool keyDown) {
+    if (direction == NavLeft || direction == NavRight)
+        sendAction(direction, keyDown);
 }
 
 void MyWhooshLink::handleGearUp(bool pressed) {

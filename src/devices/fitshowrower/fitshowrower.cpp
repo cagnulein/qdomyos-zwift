@@ -111,13 +111,13 @@ void fitshowrower::applyPacket(const Packet &packet) {
                        .arg(m_watt.value())
                        .arg(Heart.value()));
     } else if (packet.command == 0x43) {
-        if (packet.strokeCount > StrokesCount.value()) {
+        if (packet.strokeCount > StrokesCount.counter()) {
             lastStroke = QDateTime::currentDateTime();
         }
         elapsed = packet.elapsedSeconds;
         const quint32 delta = distanceTracker.update(packet.distanceMeters, distanceClock.elapsed(), !paused);
         // Keep a monotonic raw total; rower::clearStats() establishes the next workout's offset.
-        Distance += delta / 1000.0;
+        Distance.addMeasured(delta / 1000.0);
         Speed = rowingActive && !paused ? distanceTracker.speed(distanceClock.elapsed()) : 0;
         KCal = packet.calories;
         StrokesCount = packet.strokeCount;
