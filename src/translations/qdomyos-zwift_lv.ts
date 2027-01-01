@@ -26,6 +26,11 @@
         <translation>Izmērs</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Zīmējums</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis izmērs rāda tikai vērtību. Lai redzētu VID., MAKS. vai grafiku, izvēlieties lielāku.</translation>
     </message>
@@ -51,6 +56,14 @@
         <source>Ring</source>
         <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
         <translation>Gredzens</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ķēde</translation>
     </message>
 </context>
 <context>
@@ -487,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Izvēlieties kaseti vai tās zobratus, ne vairāk kā %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Izvēlieties priekšējos zobratus, ne vairāk kā %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -748,6 +774,11 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Vai nākamreiz atgādināt, ka jāieslēdz Bluetooth vai atrašanās vietas pakalpojumi?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>no %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2117,6 +2148,57 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Jūsu velosipēds</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>To zobratu zobi, uz kuriem ir ķēde. Braucot tā paliek uz tiem. Zwift Ride: priekšējais zobrats 42, Zwift Cog: aizmugurējais zobrats 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuālie pārnesumi</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Pielāgoti</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standarta (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Priekšējie zobrati</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Šī tabula nav veidota no priekšējiem zobratiem un kasetes. Tā paliks, kāda ir, līdz šeit saglabāsiet jaunus.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Pārnesums %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Pārnesumu attiecības</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Vieglāk</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Smagāk</translation>
     </message>
 </context>
 <context>
@@ -4097,6 +4179,14 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Iepriekš iestatīti pārnesumu profili</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Papildu</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabula pa pārnesumiem, riteņa izmērs un protokols</translation>
     </message>
     <message>
         <source>Select a profile...</source>

@@ -26,6 +26,11 @@
         <translation>Méret</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Rajz</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ez a méret csak az értéket mutatja. ÁTL, MAX vagy diagram megjelenítéséhez válasszon nagyobbat.</translation>
     </message>
@@ -51,6 +56,14 @@
         <source>Ring</source>
         <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
         <translation>Gyűrű</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Fogaskeréksor</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Lánc</translation>
     </message>
 </context>
 <context>
@@ -487,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Válasszon fogaskeréksort vagy fogaskerekeket, legfeljebb %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Válassza ki a lánctányérokat, legfeljebb %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -748,6 +774,11 @@ Szeretné bekapcsolni a szükséges szolgáltatásokat?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Szeretne a következő alkalommal emlékeztetőt kapni a Bluetooth vagy a helyszolgáltatások bekapcsolásáról?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2129,6 +2160,57 @@ Szeretné frissíteni a QZ beállításait?</translation>
     <message>
         <source>sec</source>
         <translation>másodperc</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Az Ön kerékpárja</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Annak a lánctányérnak és hátsó fogaskeréknek a fogszáma, amelyen a lánc fut. Tekerés közben ott is marad. Zwift Ride: 42-es lánctányér, Zwift Cog: 14-es fogaskerék.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuális fokozatok</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Egyéni</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Lánctányérok</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Fogaskeréksor</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ez a táblázat nem lánctányérokból és fogaskeréksorból készült. Változatlan marad, amíg itt újakat nem ment.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>%1. fokozat · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Fokozatarányok</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Könnyebb</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Nehezebb</translation>
     </message>
 </context>
 <context>
@@ -4119,6 +4201,14 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Előbeállított fokozatprofilok</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Speciális</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>A táblázat fokozatonként, a kerékméret és a protokoll</translation>
     </message>
     <message>
         <source>Select a profile...</source>

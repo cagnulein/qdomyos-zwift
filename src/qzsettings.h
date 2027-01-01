@@ -3867,6 +3867,13 @@ class QZSettings {
     static const QString default_tile_averages_hidden;
 
     /**
+     * @brief What the Gears tile of two cells across draws in the modern look: "cassette" or "chain". Read by
+     * homeform::gearsDrawing()
+     */
+    static const QString tile_gears_drawing;
+    static const QString default_tile_gears_drawing;
+
+    /**
      * @brief The goal of the workout, workoutgoal.h: on with its tile, which shows what is left ("left"), what is done
      * ("done") or a ring ("ring"). The type is "distance" (km) or "time" (minutes)
      */

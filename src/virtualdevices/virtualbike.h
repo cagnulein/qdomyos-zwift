@@ -68,6 +68,7 @@ class virtualbike : public virtualdevice {
 
   private:
     friend class FtmsBikeSimulationReplayTestAccess;
+    friend class GearsTileTestAccess;
     // Keep platform transport bookkeeping at the same boundary as the received control frame.
     int receiveBleFtmsFrame(const QLowEnergyCharacteristic &characteristic, const QByteArray &frame,
                             QByteArray &reply, bool forward);

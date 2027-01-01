@@ -26,6 +26,11 @@
         <translation>Размер</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Рисунок</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Этот размер показывает только число. Для ср., макс. или графика выберите размер больше.</translation>
     </message>
@@ -51,6 +56,14 @@
         <source>Ring</source>
         <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
         <translation>Кольцо</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Кассета</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Цепь</translation>
     </message>
 </context>
 <context>
@@ -487,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Выберите кассету или отдельные звёзды, не больше %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Выберите передние звёзды, не больше %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -764,6 +790,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Напомнить о включении Bluetooth или служб геолокации в следующий раз?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>из %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2145,6 +2176,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>секунды</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Ваш велосипед</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Зубья звёзд, на которых стоит цепь. Во время езды она остаётся на них. Zwift Ride: передняя звезда 42, Zwift Cog: задняя звезда 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Виртуальные передачи</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Свои значения</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Стандартные (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Передние звёзды</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Кассета</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Эта таблица составлена не из передних звёзд и кассеты. Она останется как есть, пока вы не сохраните здесь новые.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Передача %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Передаточные отношения</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Легче</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Тяжелее</translation>
     </message>
 </context>
 <context>
@@ -4135,6 +4217,14 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Готовые профили передач</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Таблица по каждой передаче, размер колеса и протокол</translation>
     </message>
     <message>
         <source>Select a profile...</source>

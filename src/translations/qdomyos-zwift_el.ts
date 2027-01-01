@@ -26,6 +26,11 @@
         <translation>Μέγεθος</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Σχέδιο</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Αυτό το μέγεθος δείχνει μόνο την τιμή. Για ΜΕΣΗ, ΜΕΓ. ή γράφημα επιλέξτε μεγαλύτερο.</translation>
     </message>
@@ -51,6 +56,14 @@
         <source>Ring</source>
         <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
         <translation>Δακτύλιος</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Κασέτα</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Αλυσίδα</translation>
     </message>
 </context>
 <context>
@@ -487,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Επιλέξτε κασέτα ή τα γρανάζια της, έως %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Επιλέξτε τους δίσκους, έως %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -704,6 +730,11 @@ Would you like to enable the required services?</source>
     <message>
         <source>Cancel</source>
         <translation>Ακύρωση</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>από %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2117,6 +2148,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>δευτ.</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Το ποδήλατό σας</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Τα δόντια του δίσκου και του πίσω γραναζιού όπου βρίσκεται η αλυσίδα. Μένει εκεί όσο κάνετε πετάλι. Zwift Ride: δίσκος 42, Zwift Cog: γρανάζι 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Εικονικές ταχύτητες</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Προσαρμοσμένο</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Τυπικό (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Δίσκοι</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Κασέτα</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Αυτός ο πίνακας δεν δημιουργήθηκε από δίσκους και κασέτα. Μένει όπως είναι μέχρι να αποθηκεύσετε νέες τιμές εδώ.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Σχέση %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Σχέσεις μετάδοσης</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Ελαφρύτερη</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Βαρύτερη</translation>
     </message>
 </context>
 <context>
@@ -4097,6 +4179,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Έτοιμα προφίλ ταχυτήτων</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Για προχωρημένους</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Ο πίνακας σχέση προς σχέση, το μέγεθος του τροχού και το πρωτόκολλο</translation>
     </message>
     <message>
         <source>Select a profile...</source>

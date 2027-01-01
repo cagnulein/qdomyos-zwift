@@ -26,6 +26,11 @@
         <translation>Suurus</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Joonis</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>See suurus näitab ainult väärtust. KESKM., MAKS. või graafiku jaoks vali suurem.</translation>
     </message>
@@ -51,6 +56,14 @@
         <source>Ring</source>
         <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
         <translation>Rõngas</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kett</translation>
     </message>
 </context>
 <context>
@@ -487,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Valige kassett või selle hammasrattad, kuni %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Valige eesmised hammasrattad, kuni %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -748,6 +774,11 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
     <message>
         <source>Would you like to be reminded about enabling Bluetooth or Location Services next time?</source>
         <translation>Kas soovite, et teile järgmisel korral Bluetoothi või asukohateenuste sisselülitamist meelde tuletataks?</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
     </message>
     <message>
         <source>Return to app</source>
@@ -2117,6 +2148,57 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Teie ratas</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Selle eesmise ja tagumise hammasratta hammaste arv, millel kett on. Sõidu ajal jääb kett sinna. Zwift Ride: eesmine hammasratas 42, Zwift Cog: tagumine hammasratas 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuaalsed käigud</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Oma väärtused</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardne (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Eesmised hammasrattad</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>See tabel ei ole koostatud eesmiste hammasrataste ja kasseti põhjal. See jääb muutmata, kuni salvestate siin uued.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Käik %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Käigusuhted</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Kergem</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Raskem</translation>
     </message>
 </context>
 <context>
@@ -4097,6 +4179,14 @@ Järgmised küsimused kohandavad QZ teie varustuse ja eesmärkide järgi.</trans
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Eelseadistatud käiguprofiilid</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Täpsemalt</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabel käikude kaupa, ratta suurus ja protokoll</translation>
     </message>
     <message>
         <source>Select a profile...</source>
