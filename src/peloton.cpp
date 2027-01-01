@@ -975,7 +975,15 @@ void peloton::login_onfinish(QNetworkReply *reply) {
     // Check if document is empty, and if so, retry after 5 seconds
     if (document.isEmpty()) {
         qDebug() << QStringLiteral("login_onfinish: Empty document received, retrying in 5 seconds");
+        refreshTried = false; // probably no network: a refresh that failed may not have reached the server
         QTimer::singleShot(5000, mgr, [this]() { startEngine(); });
+        return;
+    }
+
+    if ((status == 401 || status == 403) && tempAccessToken.isEmpty() && !refreshTried) {
+        // the saved access token is not accepted any more, whatever its age says: once with a new one
+        qDebug() << QStringLiteral("login_onfinish: saved access token refused, refreshing it");
+        requestNewToken();
         return;
     }
 
@@ -990,7 +998,14 @@ void peloton::login_onfinish(QNetworkReply *reply) {
         return;
     }
 
-    user_id = document[QStringLiteral("id")].toString();
+    const QString newUserId = document[QStringLiteral("id")].toString();
+    // logged in with the saved token alone; after a refresh the message comes below
+    if (!refreshTried && tempAccessToken.isEmpty() && newUserId != user_id && homeform::singleton()) {
+        homeform::singleton()->setToastRequested(
+            QObject::tr("Welcome %1").arg(document[QStringLiteral("username")].toString()));
+    }
+    refreshTried = false;
+    user_id = newUserId;
     total_workout = document[QStringLiteral("total_workouts")].toInt();
 
     QSettings settings;
@@ -2633,6 +2648,7 @@ void peloton::onUserProfileChanged() {
     // of the user before
     tempAccessToken.clear();
     tempRefreshToken.clear();
+    refreshTried = false;
     peloton_credentials_wrong = false;
     // the access token saved with the profile may have expired
     peloton_refreshtoken();
@@ -2800,12 +2816,7 @@ void peloton::handleOAuthCallbackUrl(const QUrl &url) {
     QVariantMap values;
     values.insert(QZSettings::peloton_code, code);
     callbackReceived(values);
-    if (!exchangeAuthorizationCode(code)) {
-        return;
-    }
-
-    pelotonPendingState.clear();
-    completeOAuthLogin();
+    exchangeAuthorizationCode(code);
 }
 
 QOAuth2AuthorizationCodeFlow *peloton::peloton_connect() {
@@ -2854,6 +2865,8 @@ void peloton::peloton_logout() {
         settings.remove(getPelotonSettingKey(QZSettings::peloton_expires, userId));
     }
     settings.setValue(QZSettings::peloton_current_user_id, QStringLiteral(""));
+    // A login by hand on its way does not come after the logout
+    delete codeReply;
     // A refresh on its way finds that its token is not the saved one any more and saves nothing
     loginRefresh = nullptr;
     cancelRequests();
@@ -2912,9 +2925,11 @@ QAbstractOAuth::ModifyParametersFunction peloton::buildModifyParametersFunction(
     };
 }
 
-bool peloton::exchangeAuthorizationCode(const QString &code) {
+void peloton::exchangeAuthorizationCode(const QString &code) {
     QNetworkRequest request(QUrl(QStringLiteral("https://auth.onepeloton.com/oauth/token?")));
     request.setRawHeader("Content-Type", "application/x-www-form-urlencoded");
+    // As for the refresh: Qt itself waits without a limit for a server that does not answer
+    request.setTransferTimeout(30000);
 
     QUrlQuery body;
     body.addQueryItem(QStringLiteral("client_id"), QStringLiteral(PELOTON_CLIENT_ID_S));
@@ -2928,24 +2943,27 @@ bool peloton::exchangeAuthorizationCode(const QString &code) {
     }
     manager = newNetwork();
     QNetworkReply *reply = manager->post(request, body.toString(QUrl::FullyEncoded).toUtf8());
+    codeReply = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { authorizationCode_onfinish(reply); });
+}
 
-    QEventLoop loop;
-    connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
+void peloton::authorizationCode_onfinish(QNetworkReply *reply) {
+    codeReply.clear();
+    reply->deleteLater();
 
     if (reply->error() != QNetworkReply::NoError) {
         if (homeform::singleton()) {
             homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
         }
         qDebug() << QStringLiteral("Got error") << qUtf8Printable(reply->errorString());
-        return false;
+        return;
     }
 
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(reply->readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError) {
         qDebug() << tr("JSON parser error") << parseError.errorString();
-        return false;
+        return;
     }
 
     tempAccessToken = document[QStringLiteral("access_token")].toString();
@@ -2956,10 +2974,11 @@ bool peloton::exchangeAuthorizationCode(const QString &code) {
         if (homeform::singleton()) {
             homeform::singleton()->setToastRequested(QObject::tr("Peloton Auth Failed!"));
         }
-        return false;
+        return;
     }
 
-    return true;
+    pelotonPendingState.clear();
+    completeOAuthLogin();
 }
 
 bool peloton::isAcceptedCallbackUrl(const QUrl &url) const {
@@ -3113,6 +3132,23 @@ void peloton::handleDesktopRelaySocketReadyRead() {
 }
 #endif
 
+// An access token is good for 24 hours. After a refresh Peloton does not accept the old refresh token any more, and the
+// new one is lost when QZ is closed or killed before the answer is here. So there is no refresh at every start, only when
+// the access token is half used or refused
+bool peloton::savedTokenIsFresh(const QString &userId) {
+    QSettings settings;
+    if (getPelotonTokenForUser(QZSettings::peloton_accesstoken, userId).toString().isEmpty()) {
+        return false;
+    }
+    // despite its name, the time when the token came
+    const QDateTime saved = settings.value(getPelotonSettingKey(QZSettings::peloton_expires, userId)).toDateTime();
+    if (!saved.isValid()) {
+        return false;
+    }
+    const qint64 age = saved.secsTo(QDateTime::currentDateTime());
+    return age >= 0 && age < 12 * 60 * 60;
+}
+
 void peloton::peloton_refreshtoken() {
 
     QSettings settings;
@@ -3137,6 +3173,16 @@ void peloton::peloton_refreshtoken() {
         }
     }
 
+    if (savedTokenIsFresh(userId)) {
+        startWithSavedToken();
+        return;
+    }
+    requestNewToken();
+}
+
+void peloton::requestNewToken() {
+    refreshTried = true;
+    const QString userId = QSettings().value(QZSettings::peloton_current_user_id).toString();
     QNetworkRequest request(QUrl(QStringLiteral("https://auth.onepeloton.com/oauth/token?")));
     request.setRawHeader("Content-Type", "application/x-www-form-urlencoded");
     // Qt itself waits without a limit for a server that took the connection and does not answer
