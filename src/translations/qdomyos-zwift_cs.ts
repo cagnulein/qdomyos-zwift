@@ -1859,10 +1859,10 @@ Aktualizovat nastavení QZ?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Společné možnosti strojů</translation>
+        <source>%1 Options</source>
+        <translation>Možnosti %1</translation>
     </message>
 </context>
 <context>

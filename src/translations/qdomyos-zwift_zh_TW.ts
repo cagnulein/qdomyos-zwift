@@ -1843,10 +1843,10 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>器材共用選項</translation>
+        <source>%1 Options</source>
+        <translation>%1 選項</translation>
     </message>
 </context>
 <context>

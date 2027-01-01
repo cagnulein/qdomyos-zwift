@@ -1843,10 +1843,10 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>ตัวเลือกร่วมของเครื่อง</translation>
+        <source>%1 Options</source>
+        <translation>ตัวเลือก %1</translation>
     </message>
 </context>
 <context>

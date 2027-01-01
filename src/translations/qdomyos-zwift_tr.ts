@@ -1859,10 +1859,10 @@ QZ ayarları güncellensin mi?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Ortak alet seçenekleri</translation>
+        <source>%1 Options</source>
+        <translation>%1 seçenekleri</translation>
     </message>
 </context>
 <context>

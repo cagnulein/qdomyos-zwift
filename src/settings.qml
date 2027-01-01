@@ -79,7 +79,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         // Which machine the sections are shown for. Not readonly: this page is compiled at build time, and
         // qmlcachegen on Linux loses the mark of a readonly property that starts with an object
         // (QTBUG-99545): the page did not open at all, "machineFilter" is a read-only property
-        property var machineFilter: MachineFilter { settings: settings }
+        property var machineFilter: MachineFilter {
+            settings: settings
+            homes: [bikeOptionsAccordion, treadmillAccordion, rowerOptionsAccordion, ellipticalAccordion]
+        }
         // The results are on the screen, a new search or the one back brought up: a setting of another machine opened
         // before is done with
         onSettingsSearchActiveChanged: if (settingsSearchActive) machineFilter.everything = false
@@ -462,6 +465,15 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                        (item.title.indexOf(wanted) === 0 || item.title.indexOf(title) === 0)
             })
         }
+        // The same for a section of another machine, in the section that shows its settings: under another title there, or
+        // in the section of the same brand
+        function sectionWithShared(container, title, context) {
+            var wanted = [qsTranslate(context, title), title]
+            return findItem(container, function (item) {
+                return item.lenders !== undefined && (wanted.indexOf(item.standsFor) >= 0 ||
+                       item.lenders.some(function (lent) { return wanted.indexOf(lent.title) >= 0 }))
+            })
+        }
 
         // The sections the setting stands in. One that has a second place on the page ("ADB Remote" of the bikes and of
         // the ellipticals): the first place that is not in a section of other machines
@@ -475,24 +487,24 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             return where.chain
         }
 
-        // A setting of a hidden section that is for the machine on the page too: it is in the Shared Machine Options.
-        // chain: the sections it stands in. null when it is not there, the sections are closed again
+        // A setting of a hidden section that is for the machine on the page too: it is in the section of that machine
+        // (SharedSettings.qml). chain: the sections it stands in. null when it is not there, the sections are closed again
         function findShared(page, chain, context, named) {
-            if (page !== settingsPane || !sharedAccordion.shown)
-                return null
+            var section = page.machineFilter.homes.filter(function (home) { return home.borrows })[0]
             var opened = []
             var found = null
-            var section = sharedAccordion
-            for (var i = 1; section && section.visible; i++) {
+            for (var i = 1; section; i++) {
                 if (!section.isOpen) {
                     opened.push(section)
                     section.isOpen = true
                 }
                 if (i === chain.length) {
-                    found = findItem(section, function (item) { return item.visible && named(item) })
+                    found = findItem(section, function (item) {
+                        return item.visible && named(item) && (item.machines !== undefined || item.parent.machines !== undefined)
+                    })
                     break
                 }
-                section = sectionNamed(section, chain[i], context)
+                section = sectionWithShared(section, chain[i], context)
             }
             if (!found)
                 for (var k = 0; k < opened.length; k++)
@@ -7188,6 +7200,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike rower elliptical"
                         id: echelonBikeOptionsAccordion
                         title: qsTr("Echelon Bike Options")
+                        brand: "Echelon"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -7881,6 +7894,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike elliptical"
                         id: domyosBikeAccordion
                         title: qsTr("Domyos Bike Options")
+                        brand: "Domyos"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -7966,6 +7980,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: { settings.domyos_bike_500_profile_v2 = checked; settings.domyos_bike_500_profile_v1 = false; }
                             }
+                            SharedSettings { section: domyosBikeAccordion }
                         }
                     }                
                     AccordionElement {
@@ -8020,6 +8035,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike rower elliptical"
                         id: proformBikeAccordion
                         title: qsTr("Proform/Norditrack Options")
+                        brand: "Proform/Nordictrack"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -8347,6 +8363,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: { settings.nordictrackadbbike_resistance = checked; }
                             }
+                            SharedSettings { section: proformBikeAccordion }
                         }
                     }
 
@@ -8781,6 +8798,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike elliptical"
                         id: soleBikeAccordion
                         title: qsTr("Sole Bike Options")
+                        brand: "Sole"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -8944,6 +8962,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
                         }
                     }
+                    SharedSettings { section: bikeOptionsAccordion }
                 }                
             }
 
@@ -15527,6 +15546,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike treadmill"
                         id: domyosTreadmillAccordion
                         title: qsTr("Domyos Treadmill Options")
+                        brand: "Domyos"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -16727,6 +16747,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             }
 
             AccordionElement {
+                id: rowerOptionsAccordion
                 title: qsTr("Rower Options")
                 iconName: "rowing"
                 machines: "rower"
@@ -16944,7 +16965,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     AccordionElement {
+                        id: proformRowerAccordion
                         title: qsTr("Proform/Nordictrack Rower Options")
+                        brand: "Proform/Nordictrack"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -17033,8 +17056,10 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     onClicked: { settings.proform_rower_ip = proformRowerIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
                                 }
                             }
+                            SharedSettings { section: proformRowerAccordion }
                         }
                     }
+                    SharedSettings { section: rowerOptionsAccordion }
                 }
             }
 
@@ -17054,6 +17079,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "rower elliptical"
                         id: domyosEllipticalAccordion
                         title: qsTr("Domyos Elliptical Options")
+                        brand: "Domyos"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -17100,6 +17126,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: settings.domyos_elliptical_inclination = checked
                             }
+                            SharedSettings { section: domyosEllipticalAccordion }
                         }
                     }
                     AccordionElement {
@@ -17206,6 +17233,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         machines: "bike elliptical"
                         id: proformEllipticalAccordion
                         title: qsTr("Proform/Nordictrack Elliptical Options")
+                        brand: "Proform/Nordictrack"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -17317,12 +17345,14 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: { settings.nordictrack_ifit_adb_remote = checked; window.settings_restart_to_apply = true; }
                             }
+                            SharedSettings { section: proformEllipticalAccordion }
                         }
                     }                    
 
                     AccordionElement {
                         id: soleEllipticalAccordion
                         title: qsTr("Sole Elliptical Options")
+                        brand: "Sole"
                         indicatRectColor: Material.color(Material.Grey)
                         textColor: Material.color(Material.Yellow)
                         color: Material.backgroundColor
@@ -17355,6 +17385,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                                 onClicked: { settings.sole_elliptical_e55 = checked; window.settings_restart_to_apply = true; }
                             }
+                            SharedSettings { section: soleEllipticalAccordion }
                         }
                     }
 
@@ -17379,16 +17410,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
                         }
                     }
+                    SharedSettings { section: ellipticalAccordion }
                 }
-            }
-
-            SharedMachineOptions {
-                id: sharedAccordion
-                machineFilter: settingsPane.machineFilter
-                homes: [bikeOptionsAccordion, treadmillAccordion, ellipticalAccordion]
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
             }
 
             AccordionElement {

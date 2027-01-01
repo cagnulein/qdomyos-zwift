@@ -1843,10 +1843,10 @@ Kas soovite QZ sätteid värskendada?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Seadmete ühised valikud</translation>
+        <source>%1 Options</source>
+        <translation>%1i valikud</translation>
     </message>
 </context>
 <context>

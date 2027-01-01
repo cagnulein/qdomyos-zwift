@@ -176,7 +176,7 @@
         <file>MachineFilter.qml</file>
         <file>MachineChips.qml</file>
         <file>MachineOthersRow.qml</file>
-        <file>SharedMachineOptions.qml</file>
+        <file>SharedSettings.qml</file>
         <file>ChartFooterInnerJS.qml</file>
         <file>ChartFooterInnerNoJS.qml</file>
         <file>inner_templates/chartjs/dochartliveheart.js</file>

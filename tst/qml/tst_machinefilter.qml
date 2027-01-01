@@ -75,7 +75,7 @@ TestCase {
         compare(f.current, "rower")
     }
 
-    // The settings a section gives to SharedMachineOptions.qml: the ones that say they are for the machine, each with the
+    // The settings a section gives to SharedSettings.qml: the ones that say they are for the machine, each with the
     // descriptions under it
     Component {
         id: sectionObject

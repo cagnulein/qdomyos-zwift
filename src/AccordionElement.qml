@@ -12,18 +12,35 @@ ColumnLayout {
     property var machineFilter: null
     // Of another machine than the page shows: on the page only with the others brought up
     readonly property bool otherMachine: machineFilter !== null && !machineFilter.fits(machines)
-    // Hidden, it holds no content: SharedMachineOptions.qml may show some of its settings meanwhile, and a switch
-    // tapped there would be left as it was here
+    // Hidden, it holds no content: SharedSettings.qml may show some of its settings in another section meanwhile, and a
+    // switch tapped there would be left as it was here
     property bool shown: !otherMachine || machineFilter.othersShown
     visible: shown
-    // Inside SharedMachineOptions.qml: the MachineFilter, only the settings for its machine are shown
+    // It shows the settings of the hidden sections that are for its machine too (SharedSettings.qml). Changed with the
+    // content there, the content is made again. Without one yet it is being made, and asks by itself
+    readonly property bool borrows: machineFilter !== null && machineFilter.borrows(machines)
+    onBorrowsChanged: {
+        if (contentLoader.item && isOpen && shown) {
+            isOpen = false
+            isOpen = true
+        }
+    }
+    // A section inside another one: the settings of the same brand in two sections find each other by it
+    property string brand: ""
+    // The hidden sections of its brand, for SharedSettings.qml inside it
+    property var lenders: []
+    // Lent to another section: the MachineFilter, only the settings for its machine are shown
     property var sharedBy: null
+    // Its title on its own place, when SharedSettings.qml gave it another one
+    property string standsFor: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
     property alias textFontSize: accordionText.font.pixelSize
     property alias indicatRectColor: indicatRect.color
     default property alias accordionContent: contentLoader.sourceComponent
+    // What is in the open section, null while it is closed
+    readonly property alias contentItem: contentLoader.item
 
     // Signal emitted when content becomes visible
     signal contentBecameVisible()

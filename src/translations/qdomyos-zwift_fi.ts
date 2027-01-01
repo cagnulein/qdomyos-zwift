@@ -1843,10 +1843,10 @@ Haluatko päivittää QZ:n asetukset?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Laitteiden yhteiset asetukset</translation>
+        <source>%1 Options</source>
+        <translation>%1-asetukset</translation>
     </message>
 </context>
 <context>

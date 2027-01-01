@@ -1843,10 +1843,10 @@ Actualizezi setările QZ?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Opțiuni comune ale aparatelor</translation>
+        <source>%1 Options</source>
+        <translation>Opțiuni %1</translation>
     </message>
 </context>
 <context>

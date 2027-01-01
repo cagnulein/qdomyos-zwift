@@ -26,8 +26,8 @@ Item {
             "Rower Options": "rower",
             "Elliptical Options": "elliptical"
         })
-        // The settings QZ reads for machines whose section they do not stand in: SharedMachineOptions.qml shows them for
-        // these. home: the sections they stand in; to: a value of a field, a switch is turned
+        // The settings QZ reads for machines whose section they do not stand in: SharedSettings.qml shows them in
+        // the section of these. home: the sections they stand in; to: a value of a field, a switch is turned
         readonly property var shared: {
             var bike = ["Bike Options"], treadmill = ["Treadmill Options"], both = "rower elliptical"
             var echelon = bike.concat("Echelon Bike Options"), proform = bike.concat("Proform/Norditrack Options")
@@ -181,8 +181,15 @@ Item {
         }
         function section(page, title) {
             return find(page, function (item) {
-                return item.isOpen !== undefined && item.accordionContent !== undefined && item.title === title
+                return item.isOpen !== undefined && item.accordionContent !== undefined && item.title === title && !lent(item)
             })
+        }
+        // Left in the contents SharedSettings.qml makes out of sight
+        function lent(item) {
+            for (var up = item.parent; up; up = up.parent)
+                if (up.made !== undefined)
+                    return true
+            return false
         }
         function openPath(page, path) {
             var item = page
@@ -194,8 +201,41 @@ Item {
             }
             return item
         }
-        function sharedSection(page) {
-            return find(page, function (item) { return item.homes !== undefined && item.accordionContent !== undefined })
+        function ownSection(page, machine) {
+            for (var title in sections)
+                if (sections[title] === machine)
+                    return section(page, title)
+            return null
+        }
+        // The section a shared setting is in for the machine on the page, opened: the one of the machine, or the one of the
+        // brand in it
+        function sharedPlace(page, machine, setting) {
+            var place = ownSection(page, machine)
+            if (!place.isOpen) {
+                place.isOpen = true
+                wait(50)
+            }
+            if (setting.home.length === 1)
+                return place
+            var title = setting.home[1]
+            place = find(place, function (item) {
+                return item.lenders !== undefined && (item.standsFor === title ||
+                       item.lenders.some(function (lent) { return lent.title === title }))
+            })
+            verify(place, setting.key + ": a section for " + title)
+            if (!place.isOpen) {
+                place.isOpen = true
+                wait(50)
+            }
+            return place
+        }
+        // Every control of a section, with all the sections inside it open
+        function allControls(section) {
+            section.isOpen = true
+            wait(50)
+            collect(section, function (item) { return item.lenders !== undefined }, []).forEach(function (item) { item.isOpen = true })
+            wait(100)
+            return shownControls(section, [])
         }
         // What can be set in a section: switches, fields and lists
         function shownControls(section, list) {
@@ -332,11 +372,10 @@ Item {
                     compare(section(page, title).visible,
                             kinds[k] === "all" || sections[title].split(" ").indexOf(kinds[k]) >= 0,
                             title + " for " + kinds[k])
-                compare(sharedSection(page).visible, sharedFor(kinds[k]).length > 0, "the shared section for " + kinds[k])
                 verify(section(page, "General UI Options").visible)
             }
             var limited = collect(page, function (item) { return item.machines !== undefined && item.machines !== "" }, [])
-            compare(limited.length, Object.keys(sections).length + 1, "a section missing in this test")
+            compare(limited.length, Object.keys(sections).length, "a section missing in this test")
         }
 
         function test_tiles_data() { return looks() }
@@ -452,23 +491,17 @@ Item {
             start(data, data.machine)
             var page = openSettings()
             var before = values(page)
-            var section = sharedSection(page)
-            section.isOpen = true
-            collect(section, function (item) { return item.sharedBy }, []).forEach(function (item) {
-                verify(item.visible, item.title)
-                item.isOpen = true
-            })
-            wait(100)
-            compare(shownControls(section, []).length, list.length, "settings in the section")
-            compare(shownRows(section, "Custom Inclination to Resistance Table").length +
-                    collect(section, function (item) {
-                        return item.accordionContent === "custominclinationresistance.qml" && item.visible
-                    }, []).length > 0, data.machine === "elliptical")
+            var section = ownSection(page, data.machine)
+            var withShared = allControls(section).length
+            if (data.machine !== "bike")
+                compare(collect(section, function (item) {
+                    return item.accordionContent === "custominclinationresistance.qml" && item.visible
+                }, []).length, data.machine === "elliptical" ? 1 : 0)
             compareValues(values(page), before, "the section was opened")
 
             var texts = {}
             list.forEach(function (setting) {
-                var control = controlOf(setting.home.length > 1 ? testCase.section(section, setting.home[1]) : section, setting)
+                var control = controlOf(sharedPlace(page, data.machine, setting), setting)
                 verify(!testCase.section(page, setting.home[0]).visible, setting.key + " is not in its own section too")
                 texts[setting.key] = textsUnder(page, control)
                 compare(shownValue(control, setting), before[setting.key], setting.key + " as stored")
@@ -479,9 +512,10 @@ Item {
                 }
             })
 
-            // With All there is no shared section, and the settings are at their places
+            // With All each section has its own settings alone
             tapChip(page, "all")
-            verify(!section.visible)
+            compare(allControls(section).length, withShared - list.length, "the settings of the others are not here too")
+            section.isOpen = false
             list.forEach(function (setting) {
                 var control = controlOf(openPath(page, setting.home), setting)
                 compare(shownValue(control, setting), before[setting.key], setting.key + " in its own section")
@@ -495,14 +529,15 @@ Item {
             if (first.to === undefined)
                 before[first.key] = !before[first.key]
             tapChip(page, data.machine)
-            compare(shownValue(controlOf(first.home.length > 1 ? openPath(section, first.home.slice(1)) : section, first), first),
+            compare(shownValue(controlOf(sharedPlace(page, data.machine, first), first), first),
                     before[first.key])
             // And the other way
-            change(page, controlOf(first.home.length > 1 ? openPath(section, first.home.slice(1)) : section, first), first)
+            change(page, controlOf(sharedPlace(page, data.machine, first), first), first)
             if (first.to === undefined)
                 before[first.key] = !before[first.key]
             tap(page, othersButton(page))
-            verify(!section.visible)
+            compare(allControls(section).length, withShared - list.length, "nor with the other machines shown")
+            section.isOpen = false
             compare(shownValue(controlOf(openPath(page, first.home), first), first), before[first.key])
 
             app.disconnect()
@@ -512,20 +547,47 @@ Item {
             compareValues(values(page), before, "after a restart")
         }
 
-        // Another chip with the section open: the settings of that machine
+        // The chips with the sections open: each time the settings of that machine, once
         function test_shared_other_chip_data() { return looks() }
         function test_shared_other_chip(data) {
             start(data, "rower")
             var page = openSettings()
-            var section = sharedSection(page)
-            section.isOpen = true
+            for (var title in sections)
+                section(page, title).isOpen = true
             var kinds = ["elliptical", "bike", "treadmill", "rower", "all", "elliptical"]
             for (var k = 0; k < kinds.length; k++) {
                 tapChip(page, kinds[k])
                 wait(50)
-                compare(shownControls(section, []).length,
-                        sharedFor(kinds[k]).filter(function (setting) { return setting.home.length === 1 }).length, kinds[k])
+                shared.filter(function (setting) { return setting.home.length === 1 }).forEach(function (setting) {
+                    var there = kinds[k] === "all" || sections[setting.home[0]] === kinds[k] ||
+                                setting.machines.split(" ").indexOf(kinds[k]) >= 0
+                    compare(shownRows(page, setting.label).length, there ? 1 : 0, setting.key + " for " + kinds[k])
+                })
             }
+        }
+
+        // The section of a brand, and the one around it, closed and opened again: the shared settings are there, once, and work
+        function test_shared_reopened_data() { return looks() }
+        function test_shared_reopened(data) {
+            start(data, "elliptical")
+            var page = openSettings()
+            var model = shared.filter(function (setting) { return setting.pick !== undefined })[0]
+            var index = 0
+            for (var turn = 0; turn < 4; turn++) {
+                var place = sharedPlace(page, "elliptical", model)
+                var list = controlOf(place, model)
+                compare(list.currentIndex, index, "turn " + turn)
+                index = turn + 1
+                list.currentIndex = index
+                list.activated(index)
+                if (turn % 2)
+                    ownSection(page, "elliptical").isOpen = false
+                else
+                    place.isOpen = false
+                wait(50)
+            }
+            verify(page.machineFilter.settings.freemotion_coachbike_b22_7, "the fourth model")
+            verify(!page.machineFilter.settings.proform_studio_NTEX71021)
         }
 
         // A model of a list is found in the search as the list
@@ -536,12 +598,12 @@ Item {
                 page.jumpToSetting({ key: "nordictrack_bike_model", name: "Specific Model", fromOutside: true })
         }
 
-        // The search opens it in the shared section with the chip as it is; with All - in its own
+        // The search opens it in the section of the machine with the chip as it is; with All - in its own
         function test_shared_search_data() { return sharedCases() }
         function test_shared_search(data) {
             start(data, data.machine)
             var page = openSettings()
-            var section = sharedSection(page)
+            var section = ownSection(page, data.machine)
             page.loadSettingsCatalog()
             page.loadSettingsIndex()
             tryVerify(function () { return page.settingsCatalogLoaded && page.settingsIndex !== null }, 20000)
@@ -556,7 +618,7 @@ Item {
                 var up = lit
                 while (up && up !== section)
                     up = up.parent
-                compare(up, section, setting.key + " in the shared section")
+                compare(up, section, setting.key + " in the section of the machine")
             })
             tapChip(page, "all")
             sharedFor(data.machine).forEach(function (setting) {
@@ -568,7 +630,7 @@ Item {
                     home = home.parent
                 verify(home, setting.key + " in its own section")
             })
-            // One that is not for this machine: everything is shown, and the shared section is closed as it was
+            // One that is not for this machine: everything is shown, and the section of the machine is closed as it was
             tapChip(page, data.machine)
             section.isOpen = false
             page.openSetting("treadmill_incline_max")
@@ -602,12 +664,12 @@ Item {
             for (var others = 0; others < 2; others++) {
                 var page = openSettings()
                 openPath(page, ["Advanced Settings"])
-                sharedSection(page).isOpen = true
+                ownSection(page, "rower").isOpen = true
                 if (others) {
                     tap(page, othersButton(page))
                     openPath(page, ["Bike Options", "Echelon Bike Options"])
                 } else {
-                    openPath(sharedSection(page), ["Echelon Bike Options"])
+                    openPath(ownSection(page, "rower"), ["Echelon Options"])
                 }
                 page.applyAppLanguage("en")
                 page = settled()
@@ -615,8 +677,8 @@ Item {
                 var open = collect(page, function (item) {
                     return page.isPlainSection(item) && item.visible && item.isOpen
                 }, []).map(function (item) { return item.title })
-                compare(open.join(", "), others ? "Shared Machine Options, Advanced Settings"
-                                                : "Shared Machine Options, Echelon Bike Options, Advanced Settings")
+                compare(open.join(", "), others ? "Rower Options, Advanced Settings"
+                                                : "Rower Options, Echelon Options, Advanced Settings")
                 host.navigateBack()
                 settled()
             }

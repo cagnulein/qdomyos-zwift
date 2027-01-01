@@ -1843,10 +1843,10 @@ Vols actualitzar la configuració de QZ?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Opcions compartides de les màquines</translation>
+        <source>%1 Options</source>
+        <translation>Opcions de %1</translation>
     </message>
 </context>
 <context>

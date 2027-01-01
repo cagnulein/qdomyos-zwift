@@ -1859,10 +1859,10 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Gemeinsame Geräteoptionen</translation>
+        <source>%1 Options</source>
+        <translation>%1 Optionen</translation>
     </message>
 </context>
 <context>

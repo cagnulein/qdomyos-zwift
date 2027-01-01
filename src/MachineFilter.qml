@@ -7,6 +7,8 @@ QtObject {
 
     // The Settings object of the settings page
     property var settings
+    // The sections of the settings page that are for one kind of machine
+    property var homes: []
 
     // The chip of the machine QZ was connected to last; without one everything is shown
     readonly property string own: MachineTypes.kinds.indexOf(rootItem.lastMachine()) >= 0 ? rootItem.lastMachine() : "all"
@@ -36,8 +38,17 @@ QtObject {
         settings.settings_machine = kind === own ? "" : kind + "/" + own
     }
 
-    // The settings of a column that say they are for the machine on the page, for SharedMachineOptions.qml. The
-    // descriptions under a setting go with it
+    // The section of the machine on the page, while the ones of the other machines are hidden
+    function borrows(machines) { return current !== "all" && !othersShown && machines === current }
+    // The hidden sections, for that one (SharedSettings.qml)
+    function lendersOf(section) {
+        if (!borrows(section.machines))
+            return []
+        return homes.filter(function (home) { return home !== section })
+    }
+
+    // The settings of a column that say they are for the machine on the page, for SharedSettings.qml. The descriptions
+    // under a setting go with it
     function marked(column) {
         var list = []
         var above = false

@@ -1835,10 +1835,10 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
-    <name>SharedMachineOptions</name>
+    <name>SharedSettings</name>
     <message>
-        <source>Shared Machine Options</source>
-        <translation>Opções compartilhadas das máquinas</translation>
+        <source>%1 Options</source>
+        <translation>Opções do %1</translation>
     </message>
 </context>
 <context>
