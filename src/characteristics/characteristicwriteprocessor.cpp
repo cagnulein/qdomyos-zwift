@@ -1,4 +1,5 @@
 #include "devices/bike.h"
+#include "devices/treadmill.h"
 #include "devices/elliptical.h"
 #include "characteristicwriteprocessor.h"
 #include <QMap>
@@ -160,7 +161,9 @@ void CharacteristicWriteProcessor::changeSlope(int16_t iresistance, uint8_t crr,
             }
         }
     } else if (dt == TREADMILL) {
-        emit changeInclination(grade, percentage);
+        auto *belt = qobject_cast<treadmill *>(Bike);
+        if (!belt || !belt->consumeVirtualGrade(iresistance / 100.0))
+            emit changeInclination(grade, percentage);
     } else if (dt == ELLIPTICAL) {
         bool inclinationAvailableByHardware = ((elliptical *)Bike)->inclinationAvailableByHardware();
         qDebug() << "inclinationAvailableByHardware" << inclinationAvailableByHardware << "erg_mode" << erg_mode;
