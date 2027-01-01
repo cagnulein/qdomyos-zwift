@@ -26,12 +26,44 @@
         <translation>Größe</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Zeichnung</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Diese Größe zeigt nur den Wert. Für Ø, MAX oder ein Diagramm eine größere wählen.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Ø und MAX anzeigen</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Darstellung</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Übrig</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Geschafft</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kette</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Kassette oder einzelne Ritzel wählen, max. %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Kettenblätter wählen, max. %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +792,11 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
         <translation>Möchten Sie beim nächsten Mal daran erinnert werden, Bluetooth oder die Standortdienste zu aktivieren?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>von %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Zurück an die App</translation>
     </message>
@@ -817,6 +867,10 @@ Möchten Sie die erforderlichen Dienste aktivieren?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Geschwindigkeitsziel bearbeiten</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Ziel bearbeiten</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +2179,57 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Ihr Fahrrad</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zähnezahl von Kettenblatt und Ritzel, auf denen Ihre Kette liegt. Sie bleibt beim Fahren dort. Zwift Ride: Kettenblatt 42, Zwift Cog: Ritzel 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuelle Gänge</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Eigene Werte</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Kettenblätter</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassette</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Diese Tabelle wurde nicht aus Kettenblättern und einer Kassette erstellt. Sie bleibt unverändert, bis Sie hier neue speichern.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gang %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Übersetzungen</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Leichter</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Schwerer</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3201,6 +3306,11 @@ Möchten Sie die QZ-Einstellungen aktualisieren?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Der Kartenhintergrund benötigt Internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Höhenmeter bergauf gesamt</translation>
     </message>
@@ -3612,6 +3722,53 @@ Die folgenden Fragen passen QZ an Ihre Ausrüstung und Ziele an.</translation>
     <message>
         <source>Workout Editor</source>
         <translation>Trainingseditor</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>Min.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Trainingsziel</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Ziel:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distanz</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Zeit</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Verringern</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Erhöhen</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Die Kachel „Ziel“ zeigt, wie viel noch übrig ist. Das Ziel beendet das Training nicht.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Kein Ziel</translation>
     </message>
 </context>
 <context>
@@ -4062,6 +4219,14 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
         <translation>Vordefinierte Gangprofile</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Erweitert</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabelle Gang für Gang, Radgröße und Protokoll</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Profil auswählen...</translation>
     </message>
@@ -4458,6 +4623,13 @@ Beim ersten Start kann dies einen Moment dauern.</translation>
     <message>
         <source>Pause</source>
         <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsetzen</lengthvariant>
+            <lengthvariant>Weiter</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>offset </source>
@@ -5348,6 +5520,64 @@ und QZ neu starten</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>T.Kadenz(Spr./min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>von %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 übrig</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Ziel erreicht</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>übrig</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 von %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>noch etwa %1 Min.</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 Min.</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Ziel: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % geschafft</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Ziel erreicht: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Das Ziel ist gespeichert. Die Kachel erscheint, sobald das Gerät verbunden ist.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Die Kachel „Ziel“ wurde zur Startseite hinzugefügt.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5952,6 +6182,10 @@ Darf QZ diesen Wert ändern?
     <message>
         <source>Build %1 UTC</source>
         <translation>Build %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Trainingsziel</translation>
     </message>
 </context>
 <context>
@@ -11361,6 +11595,14 @@ Standard: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Nur Laufband. Zeigt die erforderliche Geschwindigkeit, um den Zieldurchschnitt in der gewählten Dauer zu erreichen. Tippe auf die Kachel, um die Ziele zu ändern; sie steuert das Laufband nicht.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Trainingsziel</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Was vom Ziel des Trainings noch übrig ist, eine Distanz oder eine Zeit. Das Ziel wird über „Trainingsziel“ im Menü oder durch Tippen auf die Kachel gewählt.</translation>
     </message>
 </context>
 <context>

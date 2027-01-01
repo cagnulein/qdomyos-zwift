@@ -37,6 +37,10 @@ void waterrowerusbThread::run() {
             "()Z");
 
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        // The 5 seconds count from the loss of the connection too: right after the cable is unplugged Android still
+        // lists the rower, and QZ asked for the USB permission of a device that is not there
+        if (isConnected)
+            lastInitializeAttempt = now;
         if (!isConnected && (lastInitializeAttempt == 0 || now - lastInitializeAttempt > 5000)) {
             lastInitializeAttempt = now;
             initializeWaterRower();

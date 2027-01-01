@@ -26,12 +26,44 @@
         <translation>Velikost</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Obrázek</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Tato velikost zobrazuje jen hodnotu. Pro prům., max. nebo graf zvolte větší.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Zobrazit prům. a max.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Vzhled</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Zbývá</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Hotovo</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Kroužek</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Řetěz</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Vyberte kazetu nebo její kolečka, nejvýše %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Vyberte převodníky, nejvýše %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +792,11 @@ Chcete zapnout požadované služby?</translation>
         <translation>Chcete příště připomenout zapnutí Bluetooth nebo služeb určování polohy?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>z %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Vrátit aplikaci</translation>
     </message>
@@ -817,6 +867,10 @@ Chcete zapnout požadované služby?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Upravit cíl rychlosti</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Upravit cíl</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +2179,57 @@ Aktualizovat nastavení QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Vaše kolo</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zuby, na kterých je řetěz. Během jízdy na nich zůstává. Zwift Ride: převodník 42, Zwift Cog: pastorek 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuální převody</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Vlastní</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardní (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Převodníky</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Tato tabulka nevznikla z převodníků a kazety. Zůstane beze změny, dokud zde neuložíte nové.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Převod %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Převodové poměry</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lehčí</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Těžší</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3201,6 +3306,11 @@ Aktualizovat nastavení QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Podklad mapy potřebuje internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Celkové převýšení</translation>
     </message>
@@ -3612,6 +3722,53 @@ Následující otázky přizpůsobí QZ vašemu trenažéru a cílům.</translat
     <message>
         <source>Workout Editor</source>
         <translation>Editor tréninků</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cíl tréninku</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Cíl:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Vzdálenost</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Čas</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Snížit</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Zvýšit</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Dlaždice „Cíl“ ukazuje, kolik zbývá. Cíl trénink neukončí.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Uložit</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Zrušit</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez cíle</translation>
     </message>
 </context>
 <context>
@@ -4062,6 +4219,14 @@ Při prvním spuštění to může chvíli trvat.</translation>
         <translation>Přednastavené profily převodů</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Pokročilé</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabulka převod po převodu, velikost kola a protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Vyberte profil…</translation>
     </message>
@@ -4426,6 +4591,13 @@ Při prvním spuštění to může chvíli trvat.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Pokračovat</lengthvariant>
+            <lengthvariant>Dál</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5340,6 +5512,64 @@ a restartujte QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cíl. kadence (sk/min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>z %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 zbývá</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Cíl splněn</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>zbývá</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 z %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>zbývá asi %1 min</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Cíl: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % hotovo</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Cíl splněn: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Cíl je uložen. Dlaždice se zobrazí po připojení zařízení.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Dlaždice „Cíl“ byla přidána na domovskou stránku.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5944,6 +6174,10 @@ Povolit QZ tuto hodnotu měnit?
     <message>
         <source>Build %1 UTC</source>
         <translation>Sestavení %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cíl tréninku</translation>
     </message>
 </context>
 <context>
@@ -11329,6 +11563,14 @@ Výchozí: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Pouze běžecký pás. Zobrazuje rychlost potřebnou k dosažení cílového průměru ve zvolené době. Klepnutím na dlaždici změníte cíle; pás neovládá.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cíl tréninku</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Kolik zbývá do cíle tréninku: vzdálenost nebo čas. Cíl zvolíte položkou „Cíl tréninku“ v nabídce nebo klepnutím na dlaždici.</translation>
     </message>
 </context>
 <context>

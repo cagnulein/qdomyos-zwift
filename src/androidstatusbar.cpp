@@ -25,6 +25,17 @@ AndroidStatusBar::AndroidStatusBar(QObject *parent) : QObject(parent)
 {
     QMutexLocker locker(&instanceMutex);
     m_instance = this;
+#ifdef Q_OS_ANDROID
+    // Android gives the insets to the activity when its window is shown, usually before QML creates this
+    // object: there was nobody to take those, and Android sends them again only when something changes
+    // or a view asks. Without them the page lies under the status bar (API 31+), so they are asked for here
+    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "requestInsets", "()V");
+    QAndroidJniEnvironment env;
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();
+        env->ExceptionClear();
+    }
+#endif
 #if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
     // Neither Qt nor the QML Screen object reports a new safe area (lockscreen.mm), e.g. when the
     // status bar comes back over a full screen window on a phone without a notch: the window keeps

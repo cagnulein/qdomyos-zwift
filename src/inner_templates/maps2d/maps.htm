@@ -2,9 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <!-- OpenLayers 6.14.1 pinned to a commit of openlayers.github.io: the site's master branch no longer has it.
-         Newer full builds need a newer WebView (Chrome 60+) than the rest of this page (Chrome 49+). -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@8babde6bd1f6b85d26e7db1fe710e9887bec18ea/en/v6.14.1/css/ol.css" type="text/css">
+    <!-- The full build of OpenLayers 6.14.1 (css/ol.css and build/ol.js of openlayers.github.io/en/v6.14.1, as they
+         are; ol-LICENSE.md) comes with the app: without the internet the route and the current place are still drawn,
+         only the tiles are missing. Newer full builds need a newer WebView (Chrome 60+) than the rest of this page
+         (Chrome 49+). -->
+    <link rel="stylesheet" href="ol.6.14.1.css" type="text/css">
     <style>
       /* The map fills the web view: no default 8 px body margin, the height of the view
          instead of a fixed 1000 px that ran below the screen */
@@ -12,9 +14,31 @@
         height: 100%;
         margin: 0;
       }
+      /* The land colour of the tiles, in the dark theme too: the marker and the line are made for light tiles
+         and would not show on a dark page while there are none */
       .map {
         height: 100%;
         width: 100%;
+        background: #F2EFE9;
+      }
+      /* Over the map while its tiles do not come, above the OpenStreetMap attribution */
+      .needs-internet {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 48px;
+        z-index: 1;
+        text-align: center;
+        pointer-events: none;
+      }
+      .needs-internet span {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font: 14px/20px sans-serif;
+        background: var(--qz-surface, #fff);
+        color: var(--qz-text, #222);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
       }
       /* Two-finger zoom and rotation are for the map only: OpenLayers 6 sets no touch-action, so
          the web view could take a pinch over and zoom the whole page (blurred marker, the zoom and
@@ -27,14 +51,14 @@
     <script src="globals.js"></script>
      <script src="main_ws_manager.js"></script>
     <script src="../i18n/i18n.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@8babde6bd1f6b85d26e7db1fe710e9887bec18ea/en/v6.14.1/build/ol.js"></script>
+    <script src="ol.6.14.1.js"></script>
     <title>OpenLayers example</title>
   <!-- Modern look of the app: GoogleMap.qml passes its theme in the URL fragment and calls
        qzApplyTheme() when it changes (qz-theme-bridge.js). Without the fragment - the classic
        look - the page keeps its own look. -->
   <script src="../chartjs/qz-theme-bridge.js"></script>
   <style>
-    /* The page behind the tiles while they load; the tiles keep their own colours */
+    /* The page until the map is there; the tiles keep their own colours */
     html.modern, html.modern body { background: var(--qz-bg, #111); }
     /* The zoom buttons and the reset-rotation one (shown after a two-finger rotation) as the small
        floating buttons of the app instead of the blue of OpenLayers: 40 px, corner 12, the surface
@@ -70,6 +94,7 @@
   </head>
   <body>
     <div id="map" class="map"></div>
+    <div class="needs-internet" role="status" aria-live="polite"><span id="needsInternet" style="display: none" data-i18n="map.needsInternet">The map background needs the internet</span></div>
     <script type="text/javascript">
     function a() {
     let lat = 0
@@ -101,13 +126,75 @@
     setTimeout(a,2000);
     }
 
+      // The tiles are asked for only when the page has loaded: the browser counts the images asked for before that
+      // as a part of the page, and QZ shows the page when it has loaded. In a network without the internet the
+      // requests hang, and the route stayed hidden for about a minute
+      let tiles = new ol.layer.Tile();
+      window.addEventListener('load', function() {
+        let source = new ol.source.OSM();
+        let loaded = {};
+        let timer = null;
+        let pending = 0;
+        // The note is shown while no tile of the current view has come. Not by the first tile of the page: those of the
+        // first place of the map come from the cache of the web view without the internet too
+        function viewHasTile() {
+          let grid = source.getTileGrid();
+          let view = map.getView();
+          let any = false;
+          grid.forEachTileCoord(view.calculateExtent(map.getSize()), grid.getZForResolution(view.getResolution()),
+                                function(coord) { any = any || loaded[coord.join('/')] === true; });
+          return any;
+        }
+        let note = document.getElementById('needsInternet');
+        source.on('tileloadstart', function() { pending++; });
+        source.on('tileloadend', function(event) {
+          pending--;
+          loaded[event.tile.getTileCoord().join('/')] = true;
+          if (viewHasTile())
+            note.style.display = 'none';
+        });
+        source.on('tileloaderror', function(event) {
+          pending--;
+          delete loaded[event.tile.getTileCoord().join('/')];
+        });
+        // Some time for the tiles of a new view. A request that hangs gives no error for a long time, so the errors
+        // are not waited for. The map moves every 2 seconds in a workout: a timer on its way is left as it is
+        function checkLater() {
+          if (timer === null)
+            timer = setTimeout(function() {
+              timer = null;
+              note.style.display = viewHasTile() ? 'none' : '';
+            }, 5000);
+        }
+        map.on('moveend', checkLater);
+        // OpenLayers does not ask again for a tile that failed: without this a map that stands still would stay empty
+        // after the internet is back. Not while a request is on its way: on a slow connection it would start anew.
+        // Less and less often, the server may be the one that refuses
+        let pause = 30000;
+        function askAgain() {
+          if (note.style.display === 'none') {
+            pause = 30000;
+          } else if (pending === 0 && !document.hidden) {
+            source.refresh();
+            pause = Math.min(pause * 2, 240000);
+          }
+        }
+        function askAgainLater() {
+          setTimeout(function() {
+            askAgain();
+            askAgainLater();
+          }, pause);
+        }
+        askAgainLater();
+        window.addEventListener('online', askAgain);
+        // the first view may be there already, and without a place the map does not move
+        checkLater();
+        tiles.setSource(source);
+      });
+
       let map = new ol.Map({
         target: 'map',
-        layers: [
-          new ol.layer.Tile({
-            source: new ol.source.OSM()
-          })
-        ],
+        layers: [ tiles ],
         view: new ol.View({
           center: ol.proj.fromLonLat([37.41, 8.82]),
           zoom: 16

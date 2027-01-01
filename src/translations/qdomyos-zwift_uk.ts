@@ -26,12 +26,44 @@
         <translation>Розмір</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Малюнок</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Цей розмір показує лише число. Для сер., макс. або графіка виберіть більший.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Показувати сер. і макс.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Вигляд</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Залишилось</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Зроблено</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Кільце</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ланцюг</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Виберіть касету або окремі зірки, не більше %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Виберіть передні зірки, не більше %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +792,11 @@ Would you like to enable the required services?</source>
         <translation>Нагадати про ввімкнення Bluetooth або служб геолокації наступного разу?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>з %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Повернути застосунку</translation>
     </message>
@@ -817,6 +867,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>Змінити ціль швидкості</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Змінити ціль</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +2179,57 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Ваш велосипед</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Зуби зірок, на яких стоїть ланцюг. Під час їзди він залишається на них. Zwift Ride: передня зірка 42, Zwift Cog: задня зірка 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Віртуальні передачі</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Власні значення</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Стандартні (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Передні зірки</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Цю таблицю складено не з передніх зірок і касети. Вона залишиться як є, доки ви не збережете тут нові.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Передача %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Передавальні відношення</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Легше</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Важче</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3201,6 +3306,11 @@ Do you want to update QZ settings?</source>
         <translation>Інтервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Підкладці карти потрібен інтернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Сумарний набір висоти</translation>
     </message>
@@ -3612,6 +3722,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Workout Editor</source>
         <translation>Редактор тренувань</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>хв</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Ціль тренування</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Ціль:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Дистанція</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Зменшити</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Збільшити</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Плитка «Ціль» показує, скільки залишилось. Ціль не зупиняє тренування.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Зберегти</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Без цілі</translation>
     </message>
 </context>
 <context>
@@ -4062,6 +4219,14 @@ This may take a few moments on first startup.</source>
         <translation>Готові профілі передач</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Додатково</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Таблиця за кожною передачею, розмір колеса та протокол</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Виберіть профіль...</translation>
     </message>
@@ -4492,6 +4657,13 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продовжити</lengthvariant>
+            <lengthvariant>Далі</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>offset </source>
@@ -5340,6 +5512,64 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Ц.каденс (ст/хв)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>з %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 залишилось</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Ціль досягнуто</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>залишилось</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 з %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>ще близько %1 хв</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 хв</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Ціль: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% зроблено</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Ціль досягнуто: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Ціль збережено. Її плитка з’явиться, коли підключиться тренажер.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Плитку «Ціль» додано на головну.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5944,6 +6174,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>Збірка %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Ціль тренування</translation>
     </message>
 </context>
 <context>
@@ -11333,6 +11567,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Лише бігова доріжка. Показує швидкість, потрібну для досягнення цільової середньої за вибраний час. Торкніться плитки, щоб змінити цілі; вона не керує доріжкою.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Ціль тренування</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Скільки залишилось до цілі тренування – дистанції або часу. Ціль вибирається пунктом меню «Ціль тренування» або дотиком до плитки.</translation>
     </message>
 </context>
 <context>

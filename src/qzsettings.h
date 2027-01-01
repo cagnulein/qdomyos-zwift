@@ -1020,6 +1020,9 @@ class QZSettings {
     static const QString toputure_teb1;
     static constexpr bool default_toputure_teb1 = false;
 
+    static const QString toputure_teb5_fitshow;
+    static constexpr bool default_toputure_teb5_fitshow = false;
+
     /**
      * @brief Adjusts value in a metric object that's configured specifically for measuring SPEED.
      */
@@ -1945,7 +1948,9 @@ class QZSettings {
     static constexpr bool default_trainprogram_sound_on_segment = false;
 
     static const QString domyos_elliptical_inclination;
+    static const QString domyos_elliptical_direct_levels;
     static constexpr bool default_domyos_elliptical_inclination = true;
+    static constexpr bool default_domyos_elliptical_direct_levels = false;
 
     static const QString gpx_loop;
     static constexpr bool default_gpx_loop = false;
@@ -2202,6 +2207,8 @@ class QZSettings {
 
     static const QString treadmill_simulate_inclination_with_speed;
     static constexpr bool default_treadmill_simulate_inclination_with_speed = false;
+    static const QString virtual_treadmill_uphill_speed;
+    static constexpr bool default_virtual_treadmill_uphill_speed = false;
 
     static const QString garmin_companion;
     static constexpr bool default_garmin_companion = false;
@@ -3860,6 +3867,30 @@ class QZSettings {
      */
     static const QString tile_averages_hidden;
     static const QString default_tile_averages_hidden;
+
+    /**
+     * @brief What the Gears tile of two cells across draws in the modern look: "cassette" or "chain". Read by
+     * homeform::gearsDrawing()
+     */
+    static const QString tile_gears_drawing;
+    static const QString default_tile_gears_drawing;
+
+    /**
+     * @brief The goal of the workout, workoutgoal.h: on with its tile, which shows what is left ("left"), what is done
+     * ("done") or a ring ("ring"). The type is "distance" (km) or "time" (minutes)
+     */
+    static const QString tile_workout_goal_enabled;
+    static constexpr bool default_tile_workout_goal_enabled = false;
+    static const QString tile_workout_goal_order;
+    static constexpr int default_tile_workout_goal_order = 0;
+    static const QString tile_workout_goal_look;
+    static const QString default_tile_workout_goal_look;
+    static const QString workout_goal_type;
+    static const QString default_workout_goal_type;
+    static const QString workout_goal_distance;
+    static constexpr double default_workout_goal_distance = 5.0;
+    static const QString workout_goal_minutes;
+    static constexpr int default_workout_goal_minutes = 30;
     static const QString proform_bike_generic;
     static constexpr bool default_proform_bike_generic = false;
 

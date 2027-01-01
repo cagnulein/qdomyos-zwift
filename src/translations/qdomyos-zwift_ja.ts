@@ -26,12 +26,44 @@
         <translation>サイズ</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>図</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>このサイズでは値だけを表示します。平均、最大、グラフを表示するには、大きいサイズを選んでください。</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>平均と最大を表示</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>表示形式</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>残り</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>実績</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>リング</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>カセット</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>チェーン</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>カセットまたは個々のコグを選択（最大%1枚）</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>チェーンリングを選択（最大%1枚）</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +792,11 @@ Would you like to enable the required services?</source>
         <translation>次回、Bluetoothまたは位置情報サービスを有効にするよう通知しますか？</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>アプリに戻す</translation>
     </message>
@@ -817,6 +867,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>速度目標を編集</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>目標を編集</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +2179,57 @@ QZの設定を更新しますか?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>お使いのバイク</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>実際にチェーンがかかっている歯数です。走行中もチェーンはその位置のままです。Zwift Ride: チェーンリング42、Zwift Cog: コグ14。</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>仮想ギア</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>カスタム</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>標準（%1）</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>チェーンリング</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>カセット</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>このテーブルはチェーンリングとカセットから作成されたものではありません。ここで新しい値を保存するまで、そのまま維持されます。</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>ギア %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>ギア比</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>軽い</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>重い</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3201,6 +3306,11 @@ QZの設定を更新しますか?</translation>
         <translation>インターバル {number}、{field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地図の背景にはインターネットが必要です</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累積上昇高度</translation>
     </message>
@@ -3612,6 +3722,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Workout Editor</source>
         <translation>ワークアウトエディター</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>目標：</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>距離</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>時間</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>減らす</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>増やす</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>「目標」タイルに残りが表示されます。目標に達してもワークアウトは停止しません。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>目標なし</translation>
     </message>
 </context>
 <context>
@@ -4062,6 +4219,14 @@ This may take a few moments on first startup.</source>
         <translation>ギアプロファイルのプリセット</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>詳細設定</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>ギアごとのテーブル、ホイールサイズ、プロトコル</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>プロファイルを選択...</translation>
     </message>
@@ -4458,6 +4623,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>再開</translation>
     </message>
     <message>
         <source>offset </source>
@@ -5348,6 +5517,64 @@ QZを再起動してください</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>目標ケイデンス(回/分)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 残り</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>目標達成</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>残り</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>あと約%1分</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>目標：%1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% 完了</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>目標達成：%1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>目標を保存しました。機器が接続されるとタイルが表示されます。</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>「目標」タイルをホーム画面に追加しました。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5952,6 +6179,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Build %1 UTC</source>
         <translation>ビルド %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
     </message>
 </context>
 <context>
@@ -11401,6 +11632,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>トレッドミル専用。指定時間で目標平均速度に到達するために必要な速度を表示します。タイルをタップして目標を変更できます。トレッドミルは制御しません。</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ワークアウトの目標（距離または時間）までの残り。目標はメニューの「ワークアウトの目標」またはタイルのタップで選びます。</translation>
     </message>
 </context>
 <context>

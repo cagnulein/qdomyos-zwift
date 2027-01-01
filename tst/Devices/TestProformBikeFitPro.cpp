@@ -1,5 +1,6 @@
 #include "devices/proformbike/proformbikefitpro.h"
 #include <gtest/gtest.h>
+#include "ProformBikeH25xReplay.h"
 #include <sstream>
 #include <string>
 
@@ -188,6 +189,108 @@ TEST(ProformBikeFitPro, ValidUnlockAllowsBoundedWritesWithoutChangingReadback) {
     EXPECT_EQ(session.resistanceLevel(), 1u);
     session = {};
     EXPECT_FALSE(session.canControlResistance());
+}
+
+
+// Exercise the real BLE fragment assembler, then the production session.
+Bytes capturedReply(const char *packets) {
+    ReplyAssembler assembler;
+    std::istringstream input(packets);
+    Bytes answer;
+    for (std::string chunk; std::getline(input, chunk, '|');) {
+        const auto frame = assembler.append(hex(chunk.c_str()));
+        if (!frame.empty())
+            answer = frame;
+    }
+    return answer;
+}
+
+void h25xCapturedDiscovery(ReadSession &session) {
+    for (unsigned i = 0; i < 6; ++i)
+        ASSERT_EQ(session.onReply(capturedReply(H25xReplay::genericStartup[i])), Result::Accepted);
+    ASSERT_EQ(session.maxResistance, 20u);
+    EXPECT_FALSE(session.canControlResistance());
+    EXPECT_EQ(session.request().front()[2], 44u);
+}
+
+TEST(ProformBikeFitPro, H25xCapturedExtendedUnlockAndExactPoll) {
+    ReadSession session;
+    h25xCapturedDiscovery(session);
+    const auto accepted = capturedReply(H25xReplay::genericStartup[6]);
+    ASSERT_EQ(accepted, hex("07 06 90 02 08 a7"));
+    auto corrupt = accepted;
+    corrupt.back() ^= 1;
+    EXPECT_EQ(session.onReply(corrupt), Result::Ignore);
+    EXPECT_EQ(session.onReply(reply(0x90, {0x09})), Result::Ignore);
+    EXPECT_FALSE(session.canControlResistance());
+    ASSERT_EQ(session.onReply(accepted), Result::Accepted);
+    EXPECT_TRUE(session.canControlResistance());
+    EXPECT_EQ(session.request(), encode(bikeFamily, readData, hex("00 0d 3c 96 31 00 00 40 40 00 80 00 00 00 85")));
+    // Start polling with captured telemetry from the legacy profile. The generic
+    // startup capture stops just after unlock; the combined sequence is offline.
+    const auto telemetry = capturedReply(H25xReplay::legacy1500[1]);
+    ASSERT_EQ(session.onReply(telemetry), Result::Metrics);
+    EXPECT_EQ(session.resistanceLevel(), 6u);
+    ASSERT_TRUE(session.queueResistance(4));
+    EXPECT_EQ(session.request(), encode(bikeFamily, readData, {1, 4, 0xcf, 0x07, 0}));
+    // A six-byte status reply must never be treated as a resistance ACK.
+    EXPECT_EQ(session.onReply(reply(readData, {0x08})), Result::Ignore);
+    EXPECT_EQ(session.onReply(telemetry), Result::Ignore);
+    EXPECT_TRUE(session.canControlResistance());
+    EXPECT_EQ(session.onReply(reply(readData)), Result::Accepted);
+    EXPECT_EQ(session.resistanceLevel(), 6u);
+}
+
+template <std::size_t N>
+void replayH25xLegacy(const char *const (&packets)[N], unsigned expectedSamples,
+                      unsigned expectedBlocked, unsigned minLevel, unsigned maxLevel) {
+    ReadSession session;
+    h25xCapturedDiscovery(session);
+    // Previous log starts after connection; use its own rejection if present,
+    // otherwise the new legacy capture's observed rejection.
+    const auto rejected = capturedReply(H25xReplay::legacy1500[0]);
+    ASSERT_EQ(rejected, hex("07 05 90 04 a0"));
+    ASSERT_EQ(session.onReply(rejected), Result::ControlRejected);
+    unsigned samples = 0, blocked = 0, minimum = 100, maximum = 0;
+    for (auto packet : packets) {
+        auto frame = capturedReply(packet);
+        ASSERT_FALSE(frame.empty());
+        if (frame[2] == 0x90) {
+            EXPECT_EQ(frame, rejected);
+            continue;
+        }
+        if (frame.size() == 5) {
+            EXPECT_EQ(frame, hex("07 05 02 08 16"));
+            ++blocked;
+            EXPECT_FALSE(session.queueResistance(2));
+            continue;
+        }
+        ASSERT_EQ(session.onReply(frame), Result::Metrics);
+        ++samples;
+        minimum = std::min(minimum, session.resistanceLevel());
+        maximum = std::max(maximum, session.resistanceLevel());
+        EXPECT_FALSE(session.canControlResistance());
+    }
+    EXPECT_EQ(samples, expectedSamples);
+    EXPECT_EQ(blocked, expectedBlocked);
+    EXPECT_EQ(minimum, minLevel);
+    EXPECT_EQ(maximum, maxLevel);
+}
+
+TEST(ProformBikeFitPro, H25xNewAndPreviousLegacyCapturedPolls) {
+    replayH25xLegacy(H25xReplay::legacy1500, 40, 5, 3, 6);
+    replayH25xLegacy(H25xReplay::legacy1000, 1458, 4, 1, 10);
+}
+
+TEST(ProformBikeFitPro, OtherEquipment50BitmapKeepsExistingPoll) {
+    ReadSession session;
+    const auto caps = hex("bc ff fd c3 fc ff ca 94 e7 07 f8 c0 d7 18 18");
+    passDiscovery(session, deviceInfo(0x50, caps));
+    // The configuration remains read-only in this synthetic old-firmware case.
+    auto limits = hex("07 1f 02 02 03 70 17 50 00 03 00 78 00 00 14 ba 30 2c 01 a8 fd 06 00 33 47 01 00 b4 00 00 84");
+    ASSERT_EQ(session.onReply(limits), Result::Accepted);
+    EXPECT_FALSE(session.canControlResistance());
+    EXPECT_EQ(session.request(), encode(bikeFamily, readData, hex("00 0d 3c 9e 31 00 00 40 40 00 80 00 00 00 85")));
 }
 
 } // namespace

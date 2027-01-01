@@ -26,12 +26,44 @@
         <translation>Izmērs</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Zīmējums</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis izmērs rāda tikai vērtību. Lai redzētu VID., MAKS. vai grafiku, izvēlieties lielāku.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Rādīt VID. un MAKS.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Izskats</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Atlicis</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Paveikts</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Gredzens</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ķēde</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Izvēlieties kaseti vai tās zobratus, ne vairāk kā %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Izvēlieties priekšējos zobratus, ne vairāk kā %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +776,11 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
         <translation>Vai nākamreiz atgādināt, ka jāieslēdz Bluetooth vai atrašanās vietas pakalpojumi?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>no %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Atgriezties lietotnē</translation>
     </message>
@@ -801,6 +851,10 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Mainīt ātruma mērķi</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Mainīt mērķi</translation>
     </message>
 </context>
 <context>
@@ -2097,6 +2151,57 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Jūsu velosipēds</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>To zobratu zobi, uz kuriem ir ķēde. Braucot tā paliek uz tiem. Zwift Ride: priekšējais zobrats 42, Zwift Cog: aizmugurējais zobrats 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuālie pārnesumi</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Pielāgoti</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standarta (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Priekšējie zobrati</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Šī tabula nav veidota no priekšējiem zobratiem un kasetes. Tā paliks, kāda ir, līdz šeit saglabāsiet jaunus.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Pārnesums %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Pārnesumu attiecības</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Vieglāk</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Smagāk</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3173,6 +3278,11 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <translation>Intervāls {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartes fonam nepieciešams internets</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kopējais kāpums</translation>
     </message>
@@ -3584,6 +3694,53 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Workout Editor</source>
         <translation>Treniņu redaktors</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Mērķis:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Attālums</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Laiks</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Samazināt</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Palielināt</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Flīze „Mērķis” rāda, cik atlicis. Mērķis treniņu neaptur.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Saglabāt</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Atcelt</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez mērķa</translation>
     </message>
 </context>
 <context>
@@ -4022,6 +4179,14 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Preset Gear Profiles</source>
         <translation>Iepriekš iestatīti pārnesumu profili</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Papildu</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabula pa pārnesumiem, riteņa izmērs un protokols</translation>
     </message>
     <message>
         <source>Select a profile...</source>
@@ -4470,6 +4635,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Pause</source>
         <translation>Pauze</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Atsākt</translation>
     </message>
     <message>
         <source>offset </source>
@@ -5294,6 +5463,64 @@ un restartējiet QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Mērķa kad.(lēc./min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>no %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 atlicis</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Mērķis sasniegts</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>atlicis</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 no %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>vēl apmēram %1 min</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Mērķis: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% paveikts</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Mērķis sasniegts: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Mērķis ir saglabāts. Tā flīze parādās, kad ierīce ir savienota.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Flīze „Mērķis” ir pievienota sākumlapai.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5872,6 +6099,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Build %1 UTC</source>
         <translation>Būvējums %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
     </message>
 </context>
 <context>
@@ -11229,6 +11460,14 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Tikai skrejceliņam. Parāda ātrumu, kas vajadzīgs, lai izvēlētajā laikā sasniegtu mērķa vidējo ātrumu. Pieskarieties flīzei, lai mainītu jebkuru no mērķiem; tā nekad nevada skrejceliņu.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Cik atlicis līdz treniņa mērķim – attālums vai laiks. Izvēlieties mērķi izvēlnē ar „Treniņa mērķis” vai pieskaroties flīzei.</translation>
     </message>
 </context>
 <context>

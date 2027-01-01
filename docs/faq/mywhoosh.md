@@ -84,14 +84,16 @@ QZ's current Elite Rizer driver multiplies the requested incline by **Elite Rize
 
 ## Can QZ and MyWhoosh run on the same phone or tablet?
 
-**Yes, on iPhone and iPad with the newer QZ iOS beta.** In **QZ Settings > Experimental Settings**, enable **iOS Background Keep Alive** so QZ can continue running while MyWhoosh is in the foreground **on the same iOS device**. See the [iOS same-device setup FAQ](ios.md).
+**Yes, on iPhone and iPad with a QZ iOS build that supports its background workflow.** In **QZ Settings > Experimental Settings**, enable **iOS Background Keep Alive** so QZ can continue running while MyWhoosh is in the foreground **on the same iOS device**. See the [iOS same-device setup FAQ](ios.md).
 
-1. Install a QZ iOS beta that includes **iOS Background Keep Alive**, then enable it.
+1. Use a QZ iOS build that includes **iOS Background Keep Alive**, then enable it. If needed, update to a suitable TestFlight build.
 2. Connect the physical bike/trainer to QZ and check its live metrics. Configure QZ's virtual trainer as usual.
 3. Open MyWhoosh on the **same iPhone or iPad** and pair with **QZ's virtual trainer**, not the physical trainer.
 4. Test power/cadence, resistance control and virtual shifting while QZ runs in the background.
 
 **Confirmed cycling test:** An iPad user on QZ 2.22 TestFlight build 1795 reported that MyWhoosh Cycling and Zwift Ride virtual shifting worked with both apps on the same iPad. This does not establish same-device support for MyWhoosh Running: in the same report, the running app did not discover the virtual treadmill over LAN. On a separate iPhone, Bluetooth pairing to QZ on the iPad and live treadmill speed transmission worked; automatic route incline remained unverified. Keep these cycling and running workflows separate.
+
+A same-iPhone cycling test with a CAD70 cadence sensor and Apple Watch also worked on an App Store QZ build, and the Modern interface's **Floating Metrics (Picture in Picture)** option helped another rider connect a Toputure TEB4. See the [iOS FAQ](ios.md#can-i-run-qz-together-with-zwift-or-mywhoosh-on-the-same-iphone-or-ipad) for the setup, pairing names and limits.
 
 **Older builds and other platforms:** A previous test on an older iPad build found that MyWhoosh discovered the physical KICKR CORE but not QZ's virtual trainer; a separate iPhone-plus-iPad setup worked. An Android same-phone support case also could not use that same-device bridge. If your installed build does not support the new iOS background workflow, use **QZ on one device and MyWhoosh on another**. Enable the appropriate QZ virtual-device transport and keep the devices on the same local network when using Wi-Fi/DIRCON or OpenBikeControl. Do not assume initial virtual-trainer discovery works identically to an already-established session.
 
@@ -156,3 +158,5 @@ When QZ can already move the physical treadmill incline manually, check the runn
 **Confirmed setup:** A Megagym Infinity Pro owner using QZ on a phone and MyWhoosh on a computer confirmed speed pairing under Run Speed after disabling Garmin Bluetooth Sensor, followed by automatic physical incline after setting MyWhoosh Gradient to 100%. The treadmill accepted whole-percentage incline increments with **Inclination Step = 1** and **Simulate Inclination with Speed** off. See the [whole-percent incline guidance](treadmill-troubleshooting.md). This confirms automatic incline on that setup, not automatic speed control by MyWhoosh or support for every treadmill or same-device setup.
 
 **Discovery on Android:** If MyWhoosh on a second device cannot see QZ at all, rename the Android phone to a short device name (four characters or fewer) and restart QZ; see the [Bluetooth advertising FAQ](../qz_faq_public.md#24-ble-advertising-error-on-android-cannot-start-advertising-in-closingstate). A NordicTrack C960i owner confirmed this restored discovery with QZ on a Samsung phone and MyWhoosh on iOS. This confirms pairing, not automatic speed control. Remote Stop did not stop the belt in that test; use the treadmill's physical STOP.
+
+**Treadmills without an incline motor:** A MY-HI B50 owner using QZ on iPhone and MyWhoosh Running on a separate Android tablet confirmed in iOS TestFlight 2.22 (1856) that the **Target Incline** tile followed the MyWhoosh free-run gradient, including downhill values, after previously staying fixed. The same test build contained extra gradient logging, so the cause of the earlier behavior was not isolated. This confirms incoming virtual grade on that setup, not physical incline or automatic speed control. Keep **Treadmill Options > Simulate Inclination with Speed** off if you want to maintain the selected physical belt speed: that existing option converts inclination requests into physical speed changes; it is not solely a change to the speed sent to the training app.

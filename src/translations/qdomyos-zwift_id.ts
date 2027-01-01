@@ -26,12 +26,44 @@
         <translation>Ukuran</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>Gambar</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ukuran ini hanya menampilkan nilai. Untuk rata2, maks. atau grafik, pilih yang lebih besar.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Tampilkan rata2 dan maks.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Tampilan</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Tersisa</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Selesai</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Cincin</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Rantai</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Pilih kaset atau gir-girnya, maksimal %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Pilih gir depan, maksimal %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -687,6 +732,11 @@ Aktifkan layanan yang diperlukan?</translation>
         <translation>Batal</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>dari %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Kembali ke aplikasi</translation>
     </message>
@@ -801,6 +851,10 @@ Aktifkan layanan yang diperlukan?</translation>
     <message>
         <source>Edit speed goal</source>
         <translation>Ubah target kecepatan</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Ubah target</translation>
     </message>
 </context>
 <context>
@@ -2097,6 +2151,57 @@ Perbarui pengaturan QZ?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Sepeda Anda</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Jumlah mata gir depan dan belakang tempat rantai berada. Rantai tetap di sana selama Anda mengayuh. Zwift Ride: gir depan 42, Zwift Cog: gir belakang 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Gigi virtual</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Kustom</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standar (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Gir depan</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Tabel ini tidak dibuat dari gir depan dan kaset. Tabel tetap seperti ini sampai Anda menyimpan yang baru di sini.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gigi %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Rasio gigi</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lebih ringan</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Lebih berat</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3141,6 +3246,11 @@ Perbarui pengaturan QZ?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Latar belakang peta memerlukan internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Aktuator PID detak jantung</translation>
@@ -3587,6 +3697,53 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>mnt</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Target latihan</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Target:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Jarak</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Waktu</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Kurangi</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Tambah</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Ubin &quot;Target&quot; menunjukkan berapa yang tersisa. Target tidak menghentikan latihan.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Simpan</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Tanpa target</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4024,6 +4181,14 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
         <translation>Profil gigi preset</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Lanjutan</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabel gigi satu per satu, ukuran roda, dan protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Pilih profil...</translation>
     </message>
@@ -4388,6 +4553,13 @@ Pertanyaan berikut akan menyesuaikan QZ dengan alat dan tujuan Anda.</translatio
     <message>
         <source>Pause</source>
         <translation>Jeda</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Lanjutkan</lengthvariant>
+            <lengthvariant>Lanjut</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5294,6 +5466,64 @@ lalu mulai ulang QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>T.kadens (lomp./mnt)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>dari %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 tersisa</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Target tercapai</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>tersisa</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 dari %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>sekitar %1 mnt lagi</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 mnt</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Target: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% selesai</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Target tercapai: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Target disimpan. Ubinnya muncul setelah alat terhubung.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Ubin &quot;Target&quot; ditambahkan ke halaman utama.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5876,6 +6106,10 @@ Jika memilih Tidak, QZ mengaktifkan Without Wheel Diameter Protocol (Pengaturan 
     <message>
         <source>Build %1 UTC</source>
         <translation>Build %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Target latihan</translation>
     </message>
 </context>
 <context>
@@ -11237,6 +11471,14 @@ Bawaan: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Khusus treadmill. Menampilkan kecepatan yang diperlukan untuk mencapai rata-rata target dalam durasi yang dipilih. Ketuk ubin untuk mengubah target; ubin tidak mengendalikan treadmill.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Target latihan</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Sisa dari target latihan, berupa jarak atau waktu. Pilih target lewat &quot;Target latihan&quot; di menu atau dengan mengetuk ubin.</translation>
     </message>
 </context>
 <context>

@@ -26,12 +26,44 @@
         <translation>크기</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>그림</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>이 크기는 값만 표시합니다. 평균, 최대 또는 그래프를 보려면 더 큰 크기를 선택하세요.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>평균 및 최대 표시</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>모양</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>남은 양</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>완료한 양</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>링</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>체인</translation>
     </message>
 </context>
 <context>
@@ -468,6 +500,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>카세트 또는 코그를 선택하세요(최대 %1개)</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>체인링을 선택하세요(최대 %1개)</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +792,11 @@ Would you like to enable the required services?</source>
         <translation>다음에 Bluetooth 또는 위치 서비스를 켜도록 알림을 받으시겠습니까?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>앱에 돌려주기</translation>
     </message>
@@ -817,6 +867,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>속도 목표 수정</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>목표 수정</translation>
     </message>
 </context>
 <context>
@@ -2125,6 +2179,57 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>내 자전거</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>실제로 체인이 걸려 있는 톱니 수입니다. 주행 중에도 체인은 그 자리에 그대로 있습니다. Zwift Ride: 체인링 42, Zwift Cog: 코그 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>가상 기어</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>사용자 지정</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>표준 (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>체인링</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>이 표는 체인링과 카세트로 만든 것이 아닙니다. 여기에서 새 값을 저장할 때까지 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>기어 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>기어비</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>가볍게</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>무겁게</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3201,6 +3306,11 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>인터벌 {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>지도 배경에는 인터넷이 필요합니다</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>누적 상승 고도</translation>
     </message>
@@ -3612,6 +3722,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Workout Editor</source>
         <translation>운동 편집기</translation>
+    </message>
+</context>
+<context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>목표:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>거리</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>감소</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>증가</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>‘목표’ 타일에 남은 양이 표시됩니다. 목표에 도달해도 운동은 멈추지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>목표 없음</translation>
     </message>
 </context>
 <context>
@@ -4062,6 +4219,14 @@ This may take a few moments on first startup.</source>
         <translation>기어 프로필 프리셋</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>기어별 표, 휠 크기, 프로토콜</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>프로필 선택…</translation>
     </message>
@@ -4426,6 +4591,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>일시 중지</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>재개</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5340,6 +5509,64 @@ QZ를 다시 시작하세요</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>목표 케이던스(회/분)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 남음</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>목표 달성</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>남음</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>약 %1분 남음</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 분</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>목표: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% 완료</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>목표 달성: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>목표가 저장되었습니다. 기구가 연결되면 타일이 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>‘목표’ 타일이 홈 화면에 추가되었습니다.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5944,6 +6171,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
     <message>
         <source>Build %1 UTC</source>
         <translation>빌드 %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
     </message>
 </context>
 <context>
@@ -11329,6 +11560,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>러닝머신 전용입니다. 선택한 시간에 목표 평균 속도에 도달하는 데 필요한 속도를 표시합니다. 타일을 눌러 목표를 변경할 수 있으며 러닝머신을 제어하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>운동 목표(거리 또는 시간)까지 남은 양입니다. 메뉴의 ‘운동 목표’ 또는 타일을 탭하여 목표를 선택하세요.</translation>
     </message>
 </context>
 <context>

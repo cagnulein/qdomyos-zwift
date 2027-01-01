@@ -862,7 +862,7 @@ HomeForm {
     // Modern look: some tile icons are plain black and some plain white, so either kind gets
     // lost on one of the themes: those are painted in the text colour (the tiles and the tiles
     // to add). Coloured icons (heart, watt, kcal, resistance) stay as they are
-    readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "gears", "inclination",
+    readonly property var monoIcons: ["cadence", "clock", "elevationgain", "fan", "gears", "goal", "inclination",
                                       "joul", "jumprope", "link", "numbers", "odometer", "oscillation",
                                       "pace", "rowing", "ruler", "scale", "speed", "steering", "steps",
                                       "thermometer", "timer"]
@@ -1545,12 +1545,24 @@ HomeForm {
                                 active: hiddenTile.tile ? hiddenTile.tile.chartMetric !== "" : false
                                 width: hiddenCard.width
                                 height: hiddenCard.height
-                                sourceComponent: ChartTile {
+                                sourceComponent: hiddenTile.tile && hiddenTile.tile.chartMetric === "goal" ? hiddenGoal : hiddenCurve
+                            }
+                            Component {
+                                id: hiddenCurve
+                                ChartTile {
                                     tile: hiddenTile.tile
                                     zoom: hiddenTile.zoom
                                     badges: true
                                     sample: true
                                     infoRoom: hiddenInfo.info !== null ? 38 * hiddenInfo.s : 0
+                                }
+                            }
+                            Component {
+                                id: hiddenGoal
+                                GoalTile {
+                                    zoom: hiddenTile.zoom
+                                    badges: true
+                                    sample: true
                                 }
                             }
                             Text {
@@ -2346,6 +2358,18 @@ HomeForm {
                 }
             }
 
+            // The Goal tile: the bar or the ring. The modern look only, the classic one shows the texts of the tile
+            Component {
+                id: goalTileComponent
+                GoalTile {
+                    zoom: settings.ui_zoom / 100
+                    badges: editMode
+                    wide: id1.cell.w > 1
+                    tall: id1.cell.h > 1
+                }
+            }
+            readonly property bool hasClassicChart: chartMetric !== "" && chartMetric !== "goal"
+
             // The heart rate tile: a tap does what a tap on the Bluetooth icon does – with no machine yet it searches
             // for it (bluetoothSearchNow(), nothing with one connected), and it looks for the heart rate sensor
             // (homeform::reconnectHeartRateBelt()): the chosen one again or, with none chosen, one nearby to offer.
@@ -2399,6 +2423,20 @@ HomeForm {
                 Accessible.onPressAction: { if (enabled) editRequiredSpeedGoal(goalIndex) }
             }
 
+            // The Goal tile: a tap opens the goal
+            MouseArea {
+                objectName: "workoutGoalTap"
+                width: id1.width - 2 * settings.ui_zoom / 100
+                height: id1.height - 2 * settings.ui_zoom / 100
+                enabled: identificator === "workout_goal" && !window.lockTiles
+                onClicked: window.openWorkoutGoal()
+                Accessible.role: Accessible.Button
+                Accessible.name: name + ", " + value + " " + secondLine + ". " + qsTr("Edit goal")
+                Accessible.focusable: true
+                Accessible.ignored: !enabled
+                Accessible.onPressAction: { if (enabled) window.openWorkoutGoal() }
+            }
+
             // Modern tile: a card with the label and a small icon on top, the value in the
             // middle, the zone colour as a bar on the left edge and as the value colour
             Component {
@@ -2440,6 +2478,13 @@ HomeForm {
                 // what is between them, 12 clear of each
                 readonly property real betweenWidth: buttonsBelow ? modernCard.width - 2 * (circle + 24) * zoom : -1
                 readonly property real units: modernCard.height / zoom
+                // The tile Gears: the teeth of the gear in use as a drawing instead of "38/21" (GearsDrive). Beside: the
+                // cassette on the left of a 2x1 tile, the value with - and + on the right, from besideX. It depends on the
+                // table, not on the gear: at a gear out of the table the buttons stay under the finger
+                readonly property bool toothed: !charted && drive !== undefined && drive.rings !== undefined
+                readonly property bool beside: toothed && wide && !tall && drawing !== "chain"
+                readonly property bool geared: !charted && drive !== undefined && drive.ring !== undefined
+                readonly property real besideX: beside ? 0.45 * modernCard.width : 0
                 // AVG and MAX as numbers of their own; the others have a line of text
                 readonly property bool blocks: tall && !largeButton && !id1.averagesOff && averages !== undefined && averages.maximum !== undefined
                 // Hidden AVG and MAX, no chart: the value takes their place and the zone goes to the corner (modernZone). Also
@@ -2568,10 +2613,12 @@ HomeForm {
                 Text {
                     id: modernValue
                     anchors.horizontalCenter: modernCard.horizontalCenter
-                    anchors.horizontalCenterOffset: modernTile.half ? (modernTile.halfLeft - modernTile.halfRight) / 2 : 0
+                    anchors.horizontalCenterOffset: modernTile.half ? (modernTile.halfLeft - modernTile.halfRight) / 2
+                                                    : modernTile.besideX / 2
                     y: modernTile.valueY * modernTile.zoom
                     // 1x1 in the edit mode: between the button of the options and the drag handle, a long value gets smaller there
                     width: modernTile.half ? modernCard.width - modernTile.halfLeft - modernTile.halfRight
+                           : modernTile.beside ? modernCard.width - modernTile.besideX - 2 * (modernTile.circle + 14) * modernTile.zoom
                            : modernTile.bare && editMode && !modernTile.wide ? modernCard.width - 2 * 38 * modernTile.badgeScale
                            : Math.max(40, modernCard.width - (writable && !modernTile.buttonsBelow ? 2 * (modernTile.circle + 18)
                                                              : (modernTile.narrow || modernTile.bare) && modernTile.zoned ? 40 : 20) * modernTile.zoom)
@@ -2648,14 +2695,39 @@ HomeForm {
                     }
                 }
 
+                Loader {
+                    active: modernTile.beside || modernTile.geared
+                    x: modernTile.beside ? 16 * modernTile.zoom : (modernCard.width - width) / 2
+                    y: (modernTile.beside ? 33 : modernTile.secondY) * modernTile.zoom
+                    // as the second line, which it replaces: in the edit mode between the button of the options and the handle
+                    width: modernTile.beside ? modernTile.besideX - 20 * modernTile.zoom
+                           : modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
+                           : modernCard.width - (editMode ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
+                    height: (modernTile.beside ? 84 : modernTile.secondHeight) * modernTile.zoom
+                    sourceComponent: GearsDrive {
+                        drive: modelData.drive
+                        drawing: modernTile.beside ? "cassette" : "chain"
+                        zoom: modernTile.zoom
+                        scaleUp: modernTile.secondScale
+                        chainWidth: modernTile.wide ? 120 : 70
+                        covered: editMode
+                        numberFont: Qt.font({ pointSize: settings.theme_tile_secondline_textsize * modernTile.secondScale * modernTile.zoom })
+                    }
+                }
+
                 Text {
                     y: modernTile.secondY * modernTile.zoom
                     anchors.horizontalCenter: modernCard.horizontalCenter
+                    anchors.horizontalCenterOffset: modernTile.besideX / 2
                     // edit mode: between the button of the options and the drag handle
-                    width: modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
+                    width: modernTile.beside ? modernCard.width - modernTile.besideX - 2 * (editMode ? 38 * modernTile.badgeScale : 8 * modernTile.zoom)
+                           : modernTile.buttonsBelow && modernTile.wide ? modernTile.betweenWidth
                            : modernCard.width - (editMode ? 2 * 38 * modernTile.badgeScale : 16 * modernTile.zoom)
                     height: modernTile.secondHeight * modernTile.zoom
-                    text: modernTile.line
+                    // the gears of the table; none out of it: a trainer can have more, and "18 of 12" is wrong
+                    //: "4" is the gear in use, in large digits over this line: of 15
+                    text: modernTile.beside ? (modernTile.geared ? (drive.count !== undefined ? qsTr("of %1").arg(drive.count) + " · " : "") + "×" + (drive.ring / drive.cog).toFixed(2) : "")
+                                            : modernTile.line
                     color: window.ui.textMuted
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -2666,6 +2738,8 @@ HomeForm {
                     elide: editMode ? Text.ElideRight : Text.ElideNone
                     // T.Zone: "Return to app" takes the place of its "min-max W %" line
                     visible: !largeButton && !modernRelease.visible && !modernTile.charted && !modernTile.blocks && !modernTile.half
+                             // Gears: the chain is there, and at a gear out of the table the line would be "0/0"
+                             && (!modernTile.toothed || modernTile.beside)
                     Accessible.ignored: true
                 }
 
@@ -2674,7 +2748,7 @@ HomeForm {
                     width: modernCard.width
                     height: modernCard.height
                     active: modernTile.charted
-                    sourceComponent: chartTileComponent
+                    sourceComponent: chartMetric === "goal" ? goalTileComponent : chartTileComponent
                 }
 
                 // "Return to app" in the second line of T.Power(W) (empty) and T.Zone, as on the classic tile
@@ -2734,7 +2808,7 @@ HomeForm {
                     // A touch area of 64 x 80, easier to hit while riding, around the circle as it
                     // always looked: 32 (a 44 button less the 6 insets of Material), 12 from the
                     // edge, on the value's centre
-                    x: (6 - 8) * modernTile.zoom
+                    x: (6 - 8) * modernTile.zoom + modernTile.besideX
                     // tall: down to the end of the card, not over the tile below
                     y: (modernTile.circleY + (modernTile.tall ? 0 : 3)) * modernTile.zoom - height / 2
                     width: (modernTile.circle + 32) * modernTile.zoom
@@ -3114,7 +3188,7 @@ HomeForm {
                 fontSizeMode: Text.Fit
                 minimumPointSize: 10
                 font.bold: true
-                visible: !largeButton && chartMetric === ""
+                visible: !largeButton && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3137,7 +3211,7 @@ HomeForm {
                 minimumPointSize: 7
                 font.bold: false
                 // T.Zone: "Return to app" takes the place of its "min-max W %" line
-                visible: !largeButton && !targetPowerRelease.visible && chartMetric === ""
+                visible: !largeButton && !targetPowerRelease.visible && !id1.hasClassicChart
 
                 // Ignore for VoiceOver - parent Item handles accessibility
                 Accessible.ignored: true
@@ -3146,7 +3220,7 @@ HomeForm {
                 id: classicChart
                 width: rect.width
                 height: rect.height
-                active: chartMetric !== ""
+                active: id1.hasClassicChart
                 sourceComponent: chartTileComponent
             }
             // shown in the second line of T.Power(W) (empty) and T.Zone while the tile overrides the app's resistance
@@ -3868,6 +3942,7 @@ HomeForm {
             readonly property var info: tileInfo(tile)
             description: info ? info.description : ""
             twoColumns: chartPanel.parent.width > chartPanel.parent.height
+            twoCells: gridView.tileColumns > 1
             // 60 % of the page at most, and the tile with 8 above and below it stays in sight - down to a height
             // that still shows some of the options. A tile two cells high does not fit above it on a low page: only its
             // upper part, with the value
@@ -3875,6 +3950,7 @@ HomeForm {
                                     : Math.min(0.6 * chartPanel.parent.height,
                                                Math.max(160, chartPanel.parent.height - gridView.cardHeight(1) - 16))
             hasChart: tile !== null && rootItem.tileChartMetric(tile) !== ""
+            isGoal: tile !== null && tile.chartMetric === "goal"
             canBeHalf: tile !== null && tileCanBeHalf(tile)
             onSizeChosen: (columns, rows) => chooseTileSize(tile, columns, rows)
             onCloseRequested: closeChartPanel()

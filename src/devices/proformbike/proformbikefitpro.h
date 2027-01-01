@@ -216,9 +216,12 @@ class ReadSession {
         if (frame[0] != bikeFamily)
             return Result::Unsupported;
         if (step == Step::Unlock || step == Step::Resistance) {
-            // Control replies have no field payload. Never mistake a delayed telemetry
-            // reply for a successful resistance write.
-            if (frame.size() != 5)
+            // Unlock acknowledgements can include one extra byte (H25X #6642:
+            // 07 06 90 02 08 a7). Accept only the observed successful variant.
+            // Resistance shares the telemetry opcode and must remain payload-free.
+            const bool extendedUnlock = step == Step::Unlock && frame.size() == 6 &&
+                                        frame[3] == success && frame[4] == 0x08;
+            if (frame.size() != 5 && !extendedUnlock)
                 return Result::Ignore;
             const bool accepted = frame[3] == success;
             controlEnabled = accepted;
@@ -331,6 +334,13 @@ class ReadSession {
         } else if (equipment == 0x50) {
             telemetryFields = {2, 3, 4, 5, 9, 10, 11, 12, 15, 16, 20, 21, 46, 54, 71, 96, 98, 103};
             limitsFields.pop_back();
+            // The H25X capture (#6642) uses the 0x50 equipment ID but its
+            // working primary poll omits field 11. Match its exact bitmap;
+            // other 0x50 profiles retain their previous poll layout.
+            if (capabilities == Bytes{0xbc, 0xff, 0xfd, 0xc3, 0xfc, 0xff, 0xca,
+                                      0x94, 0xe7, 0x07, 0xf8, 0xc0, 0xd7, 0x18})
+                telemetryFields.erase(std::remove(telemetryFields.begin(), telemetryFields.end(), 11),
+                                      telemetryFields.end());
         } else {
             telemetryFields = {2, 3, 4, 5, 9, 10, 12, 15, 16, 20, 21, 46, 54, 71, 96, 98, 103};
         }

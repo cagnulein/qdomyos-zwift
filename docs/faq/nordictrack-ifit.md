@@ -86,6 +86,24 @@ adb install -r android-debug-nordictrack-treadmill.apk
 
 Replace the APK filename with the gRPC or FitPro build appropriate for your machine.
 
+### Method 3: transfer the official APK over a private local network
+
+If an older console's browser cannot download from GitHub and neither ADB nor USB storage offers a usable installation path, download the correct official APK on your computer first. A NordicTrack S22i (NTEX02117.2, Android 5.1.1) owner successfully installed the FitPro bike APK this way from a Windows PC.
+
+1. Put the official APK in a dedicated folder containing only the APK, for example `C:\QZTransfer\APK`. Connect the PC and console to the same trusted private network.
+2. If Python 3 is already available, open Command Prompt. If it is not installed, the official Python for Windows embeddable ZIP is an alternative: extract the entire ZIP into a separate folder and run its `python.exe` from that folder (or use its full path). Follow any computer administrator restrictions; do not change security policies to make this work.
+3. Use `ipconfig` to find the PC's active local IPv4 address. For example, with address `192.168.1.100`, run:
+
+   ```text
+   python -m http.server 8000 --bind 192.168.1.100 --directory C:\QZTransfer\APK
+   ```
+
+   If using the extracted ZIP, replace `python` with the path to its extracted `python.exe`. Substitute your own local IP and APK folder.
+4. In the console browser, open `http://192.168.1.100:8000/android-debug-fitpro-bike.apk`, again substituting your actual PC address and the filename appropriate for your equipment. Open the downloaded APK from Android Downloads and install it.
+5. Press **Ctrl+C** in the PC's Command Prompt to stop the temporary server as soon as the download finishes. It is not needed for workouts.
+
+Serve only the dedicated APK folder on a trusted local network. Do not expose the server to the Internet, forward ports, or change firewall rules on a public or managed network. The confirmed S22i setup displayed live watts and cadence after installation; the procedure does not establish hardware support for other consoles.
+
 ## What do I do after installation?
 
 ### If you installed a gRPC build
@@ -133,6 +151,10 @@ If live cycling metrics briefly appear and then drop to zero, and Garmin integra
 A Gen 5 S22i owner running Android 7.1.2 confirmed that the December 23, 2026 nightly **android-debug-fitpro-bike.apk**, installed directly on the console using its browser, received live speed, cadence, power, resistance and incline. The native workout player was stopped for the FitPro setup. The owner also confirmed connecting a computer to QZ's WebSocket API; see the [WebSocket API guide](../40_web_socket_api.md).
 
 This confirms telemetry and WebSocket connectivity on that console, not automatic resistance or incline control. Use the FitPro USB installation guidance above; the exact setting change that resolved the initial zero readings was not isolated.
+
+### MyWhoosh with a console-installed FitPro bike build
+
+An S22i owner explicitly confirmed that the GitHub **android-debug-fitpro-bike.apk** installed on the console worked with MyWhoosh; the exact S22i revision and individual control modes were not reported. Another older S22i installation confirmed live watts and cadence and virtual-trainer discovery. Use the FitPro procedure above, leave QZ running on the console with the native iFIT app stopped, and pair QZ from MyWhoosh on a separate device. Look for **Wahoo KICKR 0000** as power source and controllable trainer rather than a device literally called QZ; **Wahoo HRM** is the heart-rate service. There is no need to run another QZ instance on the device running MyWhoosh. Test any desired automatic resistance mode separately.
 
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 

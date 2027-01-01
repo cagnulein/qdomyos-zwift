@@ -17,6 +17,7 @@
 #include "sessionline.h"
 #include "smtpclient/src/SmtpMime"
 #include "trainprogram.h"
+#include "workoutgoal.h"
 #include "workoutmodel.h"
 #include "workoutsnapshot.h"
 #include "fitbackupwriter.h"
@@ -34,6 +35,7 @@
 #include <QPointer>
 #include <QTextToSpeech>
 #include <QThread>
+#include <QTimer>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -87,6 +89,10 @@ class DataObject : public QObject {
     Q_PROPERTY(double cellRows READ cellRows NOTIFY cellsChanged)
     // The modern look shows AVG and MAX on the tile (tile_averages_hidden)
     Q_PROPERTY(bool averagesShown READ averagesShown NOTIFY averagesShownChanged)
+    // The tile Gears of the modern look: the gear table and the teeth in use (wheelCircumference::gearsDrive), empty without
+    // teeth, and what a tile of two cells across draws of them (tile_gears_drawing): "cassette" or "chain"
+    Q_PROPERTY(QVariantMap drive READ drive NOTIFY driveChanged)
+    Q_PROPERTY(QString drawing READ drawing NOTIFY drawingChanged)
 
   public:
     DataObject(const QString &name, const QString &icon, const QString &value, bool writable, const QString &id,
@@ -109,6 +115,8 @@ class DataObject : public QObject {
     void setChart(const QString &metric, bool full, int minutes);
     void setCells(const QSizeF &cells);
     void setAveragesShown(bool shown);
+    void setDrive(const QVariantMap &drive);
+    void setDrawing(const QString &drawing);
     // The second line "AVG: ... MAX: ...", after the zone if there is one
     void setAverages(const QString &average, const QString &maximum, const QString &zone = QString());
     QString name() { return m_name; }
@@ -134,6 +142,8 @@ class DataObject : public QObject {
     int cellColumns() { return static_cast<int>(m_cells.width()); }
     double cellRows() { return m_cells.height(); }
     bool averagesShown() { return m_averagesShown; }
+    QVariantMap drive() { return m_drive; }
+    QString drawing() { return m_drawing; }
 
     QString m_id;
     QString m_name;
@@ -155,6 +165,8 @@ class DataObject : public QObject {
     int m_chartMinutes = QZSettings::default_tile_chart_minutes;
     QSizeF m_cells = QSizeF(1, 1);
     bool m_averagesShown = true;
+    QVariantMap m_drive;
+    QString m_drawing;
 
   signals:
     void valueChanged(QString value);
@@ -176,6 +188,8 @@ class DataObject : public QObject {
     void chartChanged();
     void cellsChanged();
     void averagesShownChanged();
+    void driveChanged();
+    void drawingChanged();
 };
 
 class homeform : public QObject {
@@ -199,6 +213,14 @@ class homeform : public QObject {
     Q_PROPERTY(QString startIcon READ startIcon NOTIFY startIconChanged)
     Q_PROPERTY(QString startColor READ startColor NOTIFY startColorChanged)
     Q_PROPERTY(QString stopText READ stopText NOTIFY stopTextChanged)
+    // the state of the workout, for the buttons of the modern look; neither of them: stopped or not started
+    Q_PROPERTY(bool workoutRunning READ workoutRunning NOTIFY workoutStateChanged)
+    Q_PROPERTY(bool workoutPaused READ workoutPaused NOTIFY workoutStateChanged)
+    // the belt of a treadmill moves, whatever the workout does: Stop stays, as a driver may still stop it
+    // (stopWhenIdle())
+    Q_PROPERTY(bool beltMoving READ beltMoving NOTIFY workoutStateChanged)
+    // false until the first equipment connects, then true to the end, also when the connection is lost
+    Q_PROPERTY(bool workoutButtonsReady READ workoutButtonsReady NOTIFY workoutStateChanged)
     Q_PROPERTY(QString stopIcon READ stopIcon NOTIFY stopIconChanged)
     Q_PROPERTY(QString stopColor READ stopColor NOTIFY stopColorChanged)
     Q_PROPERTY(QStringList metrics READ metrics)
@@ -325,7 +347,7 @@ class homeform : public QObject {
     static homeform *singleton() { return m_singleton; }
     // the end of main() on a PC
     void finishMailOnQuit();
-    bluetooth *bluetoothManager;
+    bluetooth *bluetoothManager = nullptr;
     QQmlApplicationEngine *getEngine() { return engine; }
 
     QByteArray currentPelotonImage();
@@ -456,6 +478,9 @@ class homeform : public QObject {
     static constexpr int ftmsNoDataSeconds = 60;
     // firstSetup: log_debug_first_setup, the first-setup period of a new install (startFirstSetupLog())
     static bool consoleTypeHintShown(bool firstSetup, const QString &dismissed, const QString &deviceName);
+    // A Peloton class takes the place of the training program without a question: the setting is on, the class has just
+    // started, and the program is not the one of an unfinished workout that goes on
+    static bool pelotonStartsByItself(bool autoStart, qint64 classStart, qint64 now, bool resumedProgram);
     // console_type_hint_dismissed: the names separated by ","
     static bool consoleTypeHintDismissed(const QString &dismissed, const QString &deviceName);
     static QString consoleTypeHintDismissedWith(const QString &dismissed, const QString &deviceName);
@@ -810,6 +835,13 @@ class homeform : public QObject {
     QString startIcon();
     QString startColor();
     QString stopText();
+    bool workoutRunning() { return !paused && !stopped; }
+    // paused with stopped set ("Pause when App Starts" before the first start) is a stopped workout
+    bool workoutPaused() { return paused && !stopped && !nothingToResume(); }
+    bool workoutButtonsReady() { return m_workoutButtonsReady; }
+    bool beltMoving();
+    // a pause before any workout, see startText()
+    bool nothingToResume();
     QString stopIcon();
     QString stopColor();
     QString workoutStartDate() {
@@ -1081,6 +1113,21 @@ class homeform : public QObject {
     Q_INVOKABLE double requiredSpeedTargetAverageKmh2() const { return m_requiredSpeedTargetAverageKmh2; }
     Q_INVOKABLE int requiredSpeedTargetDurationMinutes2() const { return m_requiredSpeedTargetDurationMinutes2; }
     Q_INVOKABLE void configureRequiredSpeedTarget3(double averageSpeedKmh, int durationMinutes);
+    // The goal of the workout, workoutgoal.h. The Goal tile (GoalTile.qml): value, line, more and eta - its texts, part - 0 to 1,
+    // more once the goal is behind, reached, look - "left", "done" or "ring". workoutGoalChanged() says when to ask again
+    Q_INVOKABLE QVariantMap workoutGoal() const { return m_workoutGoal; }
+    // goal and done: seconds, or a distance in the unit shown. seconds: the time of the workout
+    static QVariantMap workoutGoalMap(const QString &type, double goal, double done, int seconds, const QString &unit,
+                                      const QString &look);
+    // For WorkoutGoalPopup.qml: on, type - "distance" or "time", distance in the unit shown, minutes, unit, distances and times
+    // to choose from, distanceStep of - and +
+    Q_INVOKABLE QVariantMap workoutGoalOptions() const;
+    // amount: minutes, or a distance in the unit shown. The tile comes on the page with it and goes with clearWorkoutGoal()
+    Q_INVOKABLE void setWorkoutGoal(const QString &type, double amount);
+    Q_INVOKABLE void clearWorkoutGoal();
+    // from the options of the tile (ChartTilePanel.qml): stored and shown at once
+    Q_INVOKABLE void setWorkoutGoalLook(const QString &look);
+    void updateWorkoutGoal();
     Q_INVOKABLE double requiredSpeedTargetAverageKmh3() const { return m_requiredSpeedTargetAverageKmh3; }
     Q_INVOKABLE int requiredSpeedTargetDurationMinutes3() const { return m_requiredSpeedTargetDurationMinutes3; }
     // Contextual support: check the actual link state, not merely whether an object exists.
@@ -1118,7 +1165,7 @@ public:
     // and shown at once
     Q_INVOKABLE void setTileChart(QObject *tile, const QString &style, int minutes);
     static void storeTileChart(const QString &metric, const QString &style, int minutes);
-    // The setting tile_sizes, "watt:2x1,heart:2x2": the cells of one tile, 1 x 1 when it is not there, and the setting
+    // The setting tile_sizes, "watt:2x1,heart:2x2": the cells of one tile, 1 x 1 (Goal: 2 x 1) when it is not there, and the setting
     // with another size for that tile
     static QSizeF tileCells(const QString &sizes, const QString &name);
     static QString tileSizesWith(const QString &sizes, const QString &name, const QSizeF &cells);
@@ -1130,6 +1177,10 @@ public:
     static QString tileAveragesHiddenWith(const QString &hidden, const QString &name, bool shown);
     // Edit mode of the home page (ChartTilePanel.qml): AVG and MAX of a tile, stored and shown at once
     Q_INVOKABLE void setTileAveragesShown(QObject *tile, bool shown);
+    // The setting tile_gears_drawing: "chain", anything else is "cassette"
+    static QString gearsDrawing(const QString &setting);
+    // Edit mode of the home page (ChartTilePanel.qml): the drawing of the Gears tile, stored and shown at once
+    Q_INVOKABLE void setGearsDrawing(const QString &drawing);
     // The target of the T.Incline tile for the session record. A bike without a requested incline shows "N/A":
     // -100, as bike::lastRequestedInclination(), because 0 is a target like any other
     static double recordedTargetIncline(const QString &tileValue);
@@ -1422,6 +1473,8 @@ public:
     bool stravaWebVisible() { return stravaAuthWebVisible; }
     trainprogram *trainingProgram() { return trainProgram; }
     void updateGearsValue();
+    // updateGearsValue() for this tile and bike: the gear, its second line and the drawing of the modern look
+    static void updateGearsTile(DataObject *tile, bike *device);
     
     DataObject *speed;
     DataObject *inclination;
@@ -1479,6 +1532,12 @@ public:
     DataObject *remaningTimeTrainingProgramCurrentRow;
     DataObject *nextRows;
     QString nextStepText = QString(QChar(0x2013));
+    DataObject *workoutGoalTile;
+    QVariantMap m_workoutGoal;
+    QString m_goalText;
+    bool m_goalReached = false;
+    int m_goalSeconds = 0;
+    double m_goalDistance = 0; // km
     DataObject *mets;
     DataObject *targetMets;
     DataObject *steeringAngle;
@@ -1550,6 +1609,7 @@ public:
     QString tileSizeName(QObject *tile) const;
     void updateTileSizes();
     void updateTileAverages();
+    void updateGearsDrawing();
     void setHrZoneTileNames(bool individualMode);
     bool fillTiles(QList<QObject *> &list, bool all);
     void addTile(QList<QObject *> &list, DataObject *tile, const QString &enabledKey, const QString &orderKey);
@@ -1606,6 +1666,10 @@ public:
 
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    QPointer<trainprogram> m_resumedProgram; // the program of the unfinished workout
+    bool resumedProgramGoesOn() const {
+        return m_resumedProgram && m_resumedProgram == trainProgram && !trainProgram->rows.isEmpty() && !stopped;
+    }
     // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
     QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;
@@ -1619,6 +1683,7 @@ public:
     // set: info() is "<device> found" for this device, m_info is not used
     QString m_infoFoundDevice;
     bool m_labelHelp = true;
+    bool m_workoutButtonsReady = false;
     // last device found by the Bluetooth search, shown by bluetoothSearchStatus() until the equipment is connected
     QString lastFoundDevice;
     bool m_generalPopupVisible = false;
@@ -1782,6 +1847,7 @@ public:
     bool m_qzFolderRestorable = false;
     WorkoutModel *workoutModel = nullptr;
     int m_pelotonLoginState = -1;
+    QTimer m_pelotonAutoStart; // a class that starts by itself after its intro
     int m_pzpLoginState = -1;
     int m_zwiftLoginState = -1;
     QString stravaPelotonActivityName;
@@ -2028,6 +2094,7 @@ public:
     void changeOflap();
     // a second was recorded, or a new workout cleared the record: metricHistory() has new values
     void workoutHistoryChanged();
+    void workoutGoalChanged();
     void androidDocumentPicked(QString kind, QUrl localUrl);
     // setAppLanguage() applied a new language
     void appLanguageChanged();
@@ -2056,6 +2123,7 @@ public:
     void startIconChanged(QString value);
     void startColorChanged(QString value);
     void stopTextChanged(QString value);
+    void workoutStateChanged();
     void stopIconChanged(QString value);
     void stopColorChanged(QString value);
     void infoChanged(QString value);

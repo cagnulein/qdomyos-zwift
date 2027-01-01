@@ -26,12 +26,44 @@
         <translation>גודל</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture of the gears on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view)</extracomment>
+        <translation>ציור</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>גודל זה מציג רק את הערך. כדי להציג AVG,‏ MAX או תרשים, בחר גודל גדול יותר.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>הצג AVG ו-MAX</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>מראה</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>נותר</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>בוצע</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>טבעת</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>קסטה</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>שרשרת</translation>
     </message>
 </context>
 <context>
@@ -467,6 +499,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>יש לבחור קסטה או את גלגלי השיניים שלה, עד %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>יש לבחור גלגלים קדמיים, עד %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -683,6 +728,11 @@ Would you like to enable the required services?</source>
         <translation>ביטול</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>מתוך %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>חזרה לאפליקציה</translation>
     </message>
@@ -797,6 +847,10 @@ Would you like to enable the required services?</source>
     <message>
         <source>Edit speed goal</source>
         <translation>עריכת יעד המהירות</translation>
+    </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>עריכת היעד</translation>
     </message>
 </context>
 <context>
@@ -2089,6 +2143,57 @@ Do you want to update QZ settings?</source>
     </message>
 </context>
 <context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>האופניים שלך</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>מספר השיניים בגלגלים שעליהם השרשרת נמצאת בפועל. היא נשארת שם במהלך הרכיבה. Zwift Ride: גלגל שיניים קדמי 42, Zwift Cog: גלגל שיניים אחורי 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>הילוכים וירטואליים</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>מותאם אישית</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>רגיל (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>גלגלים קדמיים</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>קסטה</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>הטבלה הזו לא נוצרה מגלגלי שיניים קדמיים ומקסטה. היא תישאר כמו שהיא עד לשמירת ערכים חדשים כאן.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>הילוך %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>יחסי העברה</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>קל</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>כבד</translation>
+    </message>
+</context>
+<context>
     <name>WebIntervalsICUAuth</name>
     <message>
         <source>Your Intervals.icu account is now connected!&lt;br&gt;&lt;br&gt;When you will press STOP on QZ a file&lt;br&gt;will be automatically uploaded to Intervals.icu!</source>
@@ -3133,6 +3238,11 @@ Do you want to update QZ settings?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>לרקע המפה נדרש אינטרנט</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>מפעיל PID לדופק</translation>
@@ -3571,6 +3681,53 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>דק׳</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>יעד:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>מרחק</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>זמן</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>הקטנה</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>הגדלה</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>האריח &quot;יעד&quot; מציג כמה נותר. היעד אינו עוצר את האימון.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>שמירה</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>ביטול</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>ללא יעד</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4006,6 +4163,14 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Preset Gear Profiles</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>מתקדם</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>טבלת ההילוכים אחד-אחד, גודל הגלגל והפרוטוקול</translation>
     </message>
     <message>
         <source>Select a profile...</source>
@@ -5278,6 +5443,64 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>קדנס יעד (קפיצות/דק&apos;)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>מתוך %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 נותרו</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>היעד הושג</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>נותרו</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 מתוך %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>עוד כ-%1 דק׳</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 דק׳</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>יעד: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% הושלמו</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>היעד הושג: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>היעד נשמר. האריח שלו יופיע לאחר חיבור המכשיר.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>האריח &quot;יעד&quot; נוסף לדף הבית.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5824,6 +6047,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
     </message>
 </context>
 <context>
@@ -11162,6 +11389,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>להליכון בלבד. מציג את המהירות הנדרשת להשגת ממוצע היעד במשך הזמן שנבחר. יש להקיש על האריח כדי לשנות יעדים; הוא אינו שולט בהליכון.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>יעד האימון</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout, a distance or a time. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>מה שנותר מיעד האימון, מרחק או זמן. בוחרים את היעד דרך &quot;יעד האימון&quot; בתפריט או בהקשה על האריח.</translation>
     </message>
 </context>
 <context>
