@@ -138,6 +138,7 @@ class ftmsbike : public bike {
     resistance_t maxResistance() override { return max_resistance; }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
+    void stop(bool pause) override;
     void changeResistance(resistance_t resistance) override;
     void changeResistanceFromApp(resistance_t resistance) override;
     bool applyGearModifier() const override;
@@ -196,6 +197,7 @@ class ftmsbike : public bike {
     // Hardware boundary: tests exercise update and control routing with no radio.
     virtual QLowEnergyController::ControllerState trainerControllerState() const;
     virtual bool trainerControlPointAvailable() const;
+    virtual bool slopePowerTransportReady() const;
     virtual bool zwiftPlayServiceAvailable() const { return zwiftPlayService != nullptr; }
     virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);

@@ -433,7 +433,8 @@ void bike::setGears(double gears) {
         lastFtmsFrame > 0 && QDateTime::currentMSecsSinceEpoch() <= lastFtmsFrame + 2000;
     const bool ergModeActive =
         settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
-    if (!externalControllerActive && ergModeActive && RequestedPower.value() > 0 && homeform::singleton()) {
+    if (!cadenceDrivenSlope() && !externalControllerActive && ergModeActive &&
+        RequestedPower.value() > 0 && homeform::singleton()) {
         if (gears > m_gears) {
             qDebug() << "Standalone ERG: translating gear up to target power jog";
             homeform::singleton()->keyboardPlus(QStringLiteral("target_power"));
@@ -848,17 +849,18 @@ double bike::gearsZwiftRatio() {
     return 1;
 }
 
+static double slopeMassKg(const QSettings &settings) {
+    const double riderWeight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
+    const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
+    const double totalMass = riderWeight + bikeWeight;
+    return std::isfinite(totalMass) && totalMass >= 1.0 ? totalMass : 85.0;
+}
+
 // Sim mode support: Physics-based power calculation from slope gradient
 double bike::computeSlopeTargetPower(double gradePercent, double speedKmh) {
     QSettings settings;
-    const double riderWeight = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
-    const double bikeWeight = settings.value(QZSettings::bike_weight, QZSettings::default_bike_weight).toDouble();
+    const double totalMass = slopeMassKg(settings);
     const double rollingCoeff = settings.value(QZSettings::rolling_resistance, QZSettings::default_rolling_resistance).toDouble();
-
-    double totalMass = riderWeight + bikeWeight;
-    if (!std::isfinite(totalMass) || totalMass < 1.0) {
-        totalMass = 75.0 + 10.0; // fallback to reasonable defaults
-    }
 
     double speedMs = speedKmh / 3.6; // convert km/h to m/s
     if (!std::isfinite(speedMs) || speedMs < 0.0) {
@@ -924,6 +926,32 @@ double bike::getCurrentSpeedForSlope() {
     return speedKmh;
 }
 
+double bike::kettlerLocalSlopeTarget(double gradePercent, double rpm, double gearModifier) {
+    constexpr double referenceRpm = 80.0;
+    constexpr double climbingRolloutMeters = 2.10; // 700c wheel and a 1:1 climbing gear
+    constexpr double gearStepRatio = 1.06;
+    QSettings settings;
+
+    // Calibrate the flat-road torque to the existing model at 24 km/h and 80 rpm.
+    // The reference speeds only set the torque curve. Neither drives the speed metric.
+    const double flatHeadroom = std::max(1.0, computeSlopeTargetPower(0.0, 24.0) - kettlerMinimumPower);
+    const double slope = gradePercent / 100.0;
+    const double hillWatts = slopeMassKg(settings) * 9.80665 * (slope / std::hypot(1.0, slope)) *
+                            climbingRolloutMeters * referenceRpm / 60.0;
+    // Near flat, grade has the physical slope of the 1:1 gear. Progressively ease the
+    // change on steep grades relative to the flat torque and keep headroom on descents.
+    const double gradeLoad = hillWatts / (flatHeadroom + std::abs(hillWatts));
+
+    const bool indexedGears = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool() ||
+        settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
+    const double neutral = indexedGears ? gearsModifier(12.0) : 0.0;
+    const double shift = std::isfinite(gearModifier) ? qBound(-12.0, gearModifier - neutral, 12.0) : 0.0;
+    const double cadenceScale = std::min(rpm, 90.0) / referenceRpm;
+    const double offset = settings.value(QZSettings::bike_power_offset, QZSettings::default_bike_power_offset).toInt();
+    return kettlerMinimumPower + flatHeadroom * (1.0 + gradeLoad) * std::pow(gearStepRatio, shift) *
+           cadenceScale + offset;
+}
+
 // metric::lastChanged advances on every sample, even at constant RPM.
 // The sequence fence rejects readings retained from a previous connection.
 bool bike::freshSlopeCadence(quint64 sequence, quint64 baseline, qint64 ageMs) {
@@ -933,8 +961,8 @@ bool bike::freshSlopeCadence(quint64 sequence, quint64 baseline, qint64 ageMs) {
 // Limit increases to 10 W/s, never banking more than one second.
 // Repeated grade callbacks (including forced updates) share the same budget.
 int bike::limitSlopeRise(int watts, int previous, qint64 elapsedMs) {
-    if (previous < 0)
-        return std::min(watts, 25);
+    if (previous <= 0)
+        return std::min(watts, kettlerMinimumPower);
     return std::min(watts, previous + int(qBound<qint64>(0, elapsedMs, 1000) / 100));
 }
 
@@ -961,32 +989,31 @@ void bike::updateSlopeTargetPower(bool force) {
     const bool scalePower = slopeGearsScalePower();
     const double grade = m_currentSlopePercent + (scalePower ? 0.0 : gearModifier / 2.0);
 
-    // Get current speed for slope calculations with fallback to cadence-based estimation
-    // Kettler reports speed derived from the commanded watts. Feeding it
-    // back into GPX power makes the load climb even as the rider slows.
     const bool cadenceDriven = cadenceDrivenSlope();
     const double rpm = cadenceDriven ? Cadence.value() : 0.0;
     const bool releaseLoad = cadenceDriven &&
-        (!std::isfinite(rpm) || rpm <= 0.0 ||
+        (isPaused() || requestStop != -1 || !std::isfinite(grade) || !std::isfinite(rpm) || rpm <= 0.0 ||
          !freshSlopeCadence(Cadence.updateSequence(), slopeCadenceBaseline,
-                             Cadence.lastChanged().msecsTo(QZClock::currentDateTimeUtc())));
-    const double speedKmh = cadenceDriven
-        ? (releaseLoad ? 0.0 : qMin(rpm, 90.0) * 0.3)
-        : getCurrentSpeedForSlope();
+                            Cadence.lastChanged().msecsTo(QZClock::currentDateTimeUtc())));
 
-    // Compute required power using physics model
-    double targetPower = computeSlopeTargetPower(grade, speedKmh);
-    if (scalePower) {
-        // A step changes the physics target by 2%; keep extreme gear values finite and non-negative.
-        const double factor = qBound(0.0, 1.0 + gearModifier * 0.02, 2.0);
-        targetPower *= factor;
-    }
-    int powerValue = static_cast<int>(std::round(targetPower));
-    powerValue = qBound(0, powerValue, 2000);
-
+    int powerValue;
     if (cadenceDriven) {
-        powerValue = limitSlopeRise(powerValue, m_lastSlopeTargetPower,
-                                    slopeRiseClock.isValid() ? slopeRiseClock.elapsed() : 0);
+        // Limit the actual FTMS command, including the configured fixed power offset.
+        // ERG feedback compensation would put measured power back into the load loop.
+        const int desired = releaseLoad ? 0 : qRound(qBound(double(kettlerMinimumPower),
+            kettlerLocalSlopeTarget(grade, rpm, gearModifier), 2000.0));
+        powerValue = limitSlopeRise(desired, m_lastSlopeTargetPower,
+                                    m_lastSlopeTargetPower >= 0 ? slopeRiseClock.elapsed() : 0);
+        if (!force && powerValue == m_lastSlopeTargetPower)
+            return;
+    } else {
+        double targetPower = computeSlopeTargetPower(grade, getCurrentSpeedForSlope());
+        if (scalePower) {
+            // A step changes the physics target by 2%; keep extreme gear values finite and non-negative.
+            const double factor = qBound(0.0, 1.0 + gearModifier * 0.02, 2.0);
+            targetPower *= factor;
+        }
+        powerValue = qBound(0, static_cast<int>(std::round(targetPower)), 2000);
     }
 
     // Do not defer a transition to zero even from a 1 or 2 W target.
@@ -994,8 +1021,9 @@ void bike::updateSlopeTargetPower(bool force) {
         if (!m_slopePowerTimer.isValid()) {
             m_slopePowerTimer.start();
         }
-        if (m_slopePowerTimer.elapsed() < 500 &&
-            m_lastSlopeTargetPower >= 0 &&
+        const bool recentTarget = m_lastSlopeTargetPower >= 0 &&
+            (cadenceDriven ? slopeRiseClock.elapsed() : m_slopePowerTimer.elapsed()) < 500;
+        if (recentTarget &&
             std::abs(powerValue - m_lastSlopeTargetPower) < 3) {
             qDebug() << "updateSlopeTargetPower skipped: within hysteresis"
                      << powerValue << "vs" << m_lastSlopeTargetPower;
@@ -1009,10 +1037,9 @@ void bike::updateSlopeTargetPower(bool force) {
     // Apply power change
     m_lastSlopeTargetPower = powerValue;
     m_slopePowerTimer.restart();
-    if (releaseLoad) {
-        // Bypass power offsets and sensor corrections: zero must reach FTMS unchanged.
-        RequestedPower = 0;
-        requestPower = 0;
+    if (cadenceDriven) {
+        RequestedPower = powerValue;
+        requestPower = powerValue;
         return;
     }
     m_slopePowerChangeInProgress = true;

@@ -677,6 +677,12 @@ bool ftmsbike::usesSlopePowerForDevice(const QString &deviceName) {
            deviceName.compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
 }
 
+void ftmsbike::stop(bool pause) {
+    bike::stop(pause);
+    if (cadenceDrivenSlope() && !pause)
+        requestPause = -1;
+}
+
 void ftmsbike::stopSlopePower() {
     if (!m_slopeControlEnabled)
         return;
@@ -1115,6 +1121,12 @@ bool ftmsbike::trainerControlPointAvailable() const {
     return gattWriteCharControlPointId.isValid();
 }
 
+bool ftmsbike::slopePowerTransportReady() const {
+    return gattFTMSService && gattWriteCharControlPointId.isValid() &&
+           gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
+           !isWriting && writeQueue.isEmpty();
+}
+
 // KETTLER BIKE reports brake telemetry, not a simulation grade. Feeding that
 // value to forceResistance on leaving ERG sent +12.5% in the Box Hill trace.
 // Start a new, relative manual session instead. Never mix in the last GPX slope.
@@ -1233,13 +1245,13 @@ void ftmsbike::update() {
         const bool supportsSlopePower = usesSlopePowerForDevice(bluetoothDevice.name());
         if (supportsSlopePower && m_slopeControlEnabled &&
             (!autoResistance() ||
-             (m_localSlopePower ? (ftmsConnected || requestStop != -1) :
+             (m_localSlopePower ? ftmsConnected :
                                   (virtualBike && !virtualBike->ftmsDeviceConnected())))) {
             stopSlopePower();
         }
         // GPX rides and local workouts supply grade directly to the bike.
         if (kettler && !m_slopeControlEnabled && !ftmsConnected && autoResistance() &&
-            gattFTMSService && gattWriteCharControlPointId.isValid() &&
+            trainerControlPointAvailable() && !isPaused() &&
             requestStop == -1 && requestPower == -1 && requestInclination != -100) {
             m_localSlopePower = true;
             m_slopeControlEnabled = true;
@@ -1251,11 +1263,8 @@ void ftmsbike::update() {
             // compete with the native target-power controller.
             requestResistance = -1;
             requestInclination = -100;
-            if (gattFTMSService && gattWriteCharControlPointId.isValid() &&
-                gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
-                !isWriting && writeQueue.isEmpty()) {
+            if (slopePowerTransportReady())
                 updateSlopeTargetPower();
-            }
         }
 
         if (toputureFitShowMode) {
@@ -1606,10 +1615,9 @@ void ftmsbike::update() {
         bool power_sensor = !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
                                 .toString()
                                 .startsWith(QStringLiteral("Disabled"));
+        const bool waitForSlopeRelease = m_localSlopePower && requestStop != -1 && !slopePowerTransportReady();
         if (slopePowerActive) {
-            if (requestPower != -1 && gattFTMSService && gattWriteCharControlPointId.isValid() &&
-                gattFTMSService->state() == QLowEnergyService::ServiceDiscovered &&
-                !isWriting && writeQueue.isEmpty()) {
+            if (requestPower != -1 && slopePowerTransportReady()) {
                 init();
                 forcePower(requestPower);
                 requestPower = -1;
@@ -1671,7 +1679,11 @@ void ftmsbike::update() {
             requestStart = -1;
             emit bikeStarted();
         }
-        if (requestStop != -1) {
+        if (requestStop != -1 && !waitForSlopeRelease) {
+            if (m_localSlopePower && requestPause == -1)
+                stopSlopePower();
+            if (kettler)
+                requestPause = -1;
             emit debug(QStringLiteral("stopping..."));
             // writeCharacteristic(initDataF0C800B8, sizeof(initDataF0C800B8), "stop tape");
             requestStop = -1;
@@ -3932,7 +3944,14 @@ void ftmsbike::controllerStateChanged(QLowEnergyController::ControllerState stat
         bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0) {
         kettlerManualGradeActive = false;
         powerForced = false;
-        stopSlopePower();
+        if (m_localSlopePower) {
+            // The GPX grade may be unchanged after reconnect. Keep it but
+            // discard the last load and wait for cadence from this link.
+            m_lastSlopeTargetPower = -1;
+            requestPower = -1;
+        } else {
+            stopSlopePower();
+        }
     }
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
