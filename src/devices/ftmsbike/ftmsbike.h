@@ -141,6 +141,9 @@ class ftmsbike : public bike {
     void changeResistance(resistance_t resistance) override;
     void changeResistanceFromApp(resistance_t resistance) override;
     bool applyGearModifier() const override;
+    bool cadenceDrivenSlope() const override {
+        return m_localSlopePower && bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
+    }
     bool slopeGearsScalePower() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;

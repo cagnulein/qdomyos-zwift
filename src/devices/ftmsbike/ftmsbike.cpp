@@ -698,7 +698,10 @@ void ftmsbike::changeInclination(double grade, double percentage) {
         // The shared bike model adds virtual gears exactly once.
         m_currentSlopePercent = grade;
         requestInclination = -100;
-        updateSlopeTargetPower(true);
+        // A GPX tick can deliver several intermediate grades in milliseconds.
+        // Consume only its latest value in update(), when the writer is ready.
+        if (!cadenceDrivenSlope())
+            updateSlopeTargetPower(true);
     }
 }
 
@@ -3175,6 +3178,10 @@ ftmsbike::StandaloneInclinationAction ftmsbike::standaloneInclinationForUpdate(
         grade = requestInclination + gearsModifier();
         return StandaloneInclinationAction::NewRequest;
     }
+    // After reconnect/Stop the manual handoff state is gone. A standalone
+    // gear-only tick already sent forceResistance (SIM); don't replay stale GPX.
+    if (!resistance_lvl_mode && bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0)
+        return StandaloneInclinationAction::None;
     if (!FS_IB50 && replayAllowed && lastGearValue != gears() && lastRawRequestedInclinationValue != -100) {
         grade = lastRawRequestedInclinationValue + gearsModifier();
         return StandaloneInclinationAction::GearChange;

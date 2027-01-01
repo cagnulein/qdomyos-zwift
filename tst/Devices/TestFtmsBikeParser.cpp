@@ -651,6 +651,18 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
 // update()/ftmsCharacteristicChanged(); Bluetooth hardware is not required.
 class FtmsBikeSimulationReplayTestAccess {
   public:
+    static int limited(int target, int previous, qint64 ms) {
+        return bike::limitSlopeRise(target, previous, ms);
+    }
+    static int localTarget(ftmsbike &bike, double speed, double rpm) {
+        bike.m_localSlopePower = true;
+        bike.m_slopeControlEnabled = true;
+        bike.Speed = speed;
+        bike.Cadence = rpm;
+        bike.m_currentSlopePercent = 1.0;
+        bike.updateSlopeTargetPower(true);
+        return bike.m_lastSlopeTargetPower;
+    }
     static void prepareKettlerHandoff(ftmsbike &bike, int resistance) {
         bike.initDone = true;
         bike.initRequest = false;
@@ -873,6 +885,33 @@ TEST_F(FtmsSimulationGearReplayTest, KettlerAutoOffStartsFlatThenSendsOneRelativ
     device.setAutoResistance(true);
     Access::tick(device);
     EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerLocalSlopeIgnoresSpeedFeedbackAndCoasting) {
+    Access::configureTransport(device, QStringLiteral("KETTLER BIKE"), false);
+    EXPECT_EQ(25, Access::localTarget(device, 6.4, 70));
+    device.changeInclination(-3.0, -3.0);
+    device.changeInclination(0.84, 0.84);
+    EXPECT_EQ(25, device.pendingPower()); // intermediate grades wait for update()
+    EXPECT_EQ(0, Access::localTarget(device, 36.4, 0));
+    EXPECT_EQ(25, Access::limited(365, -1, 2000));
+    EXPECT_EQ(83, Access::limited(365, 83, 99));
+    EXPECT_EQ(88, Access::limited(365, 83, 500));
+    EXPECT_EQ(93, Access::limited(365, 83, 14000));
+    EXPECT_EQ(25, Access::limited(25, 365, 0));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerReconnectDoesNotReplayOldGradeOnTopOfGear) {
+    Access::configureTransport(device, QStringLiteral("KETTLER BIKE"), false);
+    device.changeInclination(0.69481, 0.69481);
+    Access::consumeStandaloneRequest(device);
+    device.setGears(-1);
+    double grade = 0;
+    bool fresh = false;
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, true, grade, fresh));
+    device.changeInclination(2.0, 2.0);
+    EXPECT_TRUE(Access::standaloneInclination(device, false, false, true, grade, fresh));
+    EXPECT_TRUE(fresh);
 }
 
 TEST_F(FtmsSimulationGearReplayTest, KettlerHighAutoGearDoesNotBecomeManualSlope) {

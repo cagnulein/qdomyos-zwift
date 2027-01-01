@@ -182,6 +182,9 @@ class bike : public bluetoothdevice {
     virtual double computeSlopeTargetPower(double gradePercent, double speedKmh);
 
     // Some FTMS bikes adjust the final power rather than the simulated grade.
+    virtual bool cadenceDrivenSlope() const { return false; }
+    QElapsedTimer slopeRiseClock;
+    static int limitSlopeRise(int watts, int previous, qint64 elapsedMs);
     virtual bool slopeGearsScalePower() const { return false; }
 
     // Update power based on current slope and speed (called periodically)

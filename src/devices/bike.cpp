@@ -924,6 +924,14 @@ double bike::getCurrentSpeedForSlope() {
     return speedKmh;
 }
 
+// Limit increases to 10 W/s, never banking more than one second.
+// Repeated grade callbacks (including forced updates) share the same budget.
+int bike::limitSlopeRise(int watts, int previous, qint64 elapsedMs) {
+    if (previous < 0)
+        return std::min(watts, 25);
+    return std::min(watts, previous + int(qBound<qint64>(0, elapsedMs, 1000) / 100));
+}
+
 // Update power target based on current slope and speed
 void bike::updateSlopeTargetPower(bool force) {
     qDebug() << "updateSlopeTargetPower called - force:" << force
@@ -948,7 +956,13 @@ void bike::updateSlopeTargetPower(bool force) {
     const double grade = m_currentSlopePercent + (scalePower ? 0.0 : gearModifier / 2.0);
 
     // Get current speed for slope calculations with fallback to cadence-based estimation
-    double speedKmh = getCurrentSpeedForSlope();
+    // Kettler reports speed derived from the commanded watts. Feeding it
+    // back into GPX power makes the load climb even as the rider slows.
+    const bool cadenceDriven = cadenceDrivenSlope();
+    const double rpm = Cadence.value();
+    const double speedKmh = cadenceDriven
+        ? (std::isfinite(rpm) ? qBound(0.0, rpm, 90.0) * 0.3 : 0.0)
+        : getCurrentSpeedForSlope();
 
     // Compute required power using physics model
     double targetPower = computeSlopeTargetPower(grade, speedKmh);
@@ -959,6 +973,11 @@ void bike::updateSlopeTargetPower(bool force) {
     }
     int powerValue = static_cast<int>(std::round(targetPower));
     powerValue = qBound(0, powerValue, 2000);
+
+    if (cadenceDriven) {
+        powerValue = limitSlopeRise(powerValue, m_lastSlopeTargetPower,
+                                    slopeRiseClock.isValid() ? slopeRiseClock.elapsed() : 0);
+    }
 
     // Hysteresis: avoid too frequent changes
     if (!force) {
@@ -973,6 +992,9 @@ void bike::updateSlopeTargetPower(bool force) {
             return;
         }
     }
+
+    if (cadenceDriven && powerValue != m_lastSlopeTargetPower)
+        slopeRiseClock.start();
 
     // Apply power change
     m_lastSlopeTargetPower = powerValue;
