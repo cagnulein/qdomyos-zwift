@@ -913,6 +913,48 @@ Would you like to enable the required services?</source>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>इसकी सेटिंग्स: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>सभी</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>साइकिल</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ट्रेडमिल</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>रोइंग</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>एलिप्टिकल</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>दूसरी मशीनों की सेटिंग्स छिपाएँ</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>दूसरी मशीनों की सेटिंग्स दिखाएँ</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1844,6 +1886,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 विकल्प</translation>
     </message>
 </context>
 <context>

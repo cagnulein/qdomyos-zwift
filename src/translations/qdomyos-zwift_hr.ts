@@ -917,6 +917,48 @@ Would you like to enable the required services?</source>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Postavke za: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Sve</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicikl</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Traka</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslanje</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptični</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Sakrij postavke za druge sprave</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Prikaži postavke za druge sprave</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1852,6 +1894,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>Najviše: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Mogućnosti za %1</translation>
     </message>
 </context>
 <context>

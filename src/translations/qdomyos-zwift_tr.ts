@@ -933,6 +933,48 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Şunun ayarları: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Tümü</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Diğer aletlerin ayarlarını gizle</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Diğer aletlerin ayarlarını göster</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1868,6 +1910,13 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>En fazla: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 seçenekleri</translation>
     </message>
 </context>
 <context>

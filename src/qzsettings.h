@@ -3891,6 +3891,14 @@ class QZSettings {
     static constexpr double default_workout_goal_distance = 5.0;
     static const QString workout_goal_minutes;
     static constexpr int default_workout_goal_minutes = 30;
+
+    /**
+     * @brief The kind of machine the settings pages show the settings for: "bike", "treadmill", "rower", "elliptical" or
+     * "all", and after a slash the kind of the machine used last when it was chosen; empty: the kind of the machine used
+     * last (MachineFilter.qml)
+     */
+    static const QString settings_machine;
+    static const QString default_settings_machine;
     static const QString proform_bike_generic;
     static constexpr bool default_proform_bike_generic = false;
 

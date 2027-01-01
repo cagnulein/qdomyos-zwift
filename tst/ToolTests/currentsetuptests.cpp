@@ -4,7 +4,9 @@
 #include <utility>
 #include <vector>
 
+#include <QFile>
 #include <QLocale>
+#include <QTemporaryDir>
 
 #include "currentsetup.h"
 
@@ -519,6 +521,70 @@ TEST(CurrentSetupTests, AddDevice) {
     EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-1", "", today)));
     EXPECT_TRUE(CurrentSetup::addDevice(devices, device(CurrentSetup::Cadence, "CAD-2", "", today)));
     EXPECT_EQ(4, devices.size());
+}
+
+// The machine the settings pages open for: the one in use, else the last one
+TEST(CurrentSetupTests, LastMachine) {
+    QTemporaryDir dir;
+    // the folder of the app is not there yet at the first start
+    const QString file = dir.filePath("app/last-machine.txt");
+    const QDate today(2026, 12, 30);
+    const QList<CurrentSetup::Device> previous{device(CurrentSetup::HeartRate, "HRM", "H", today),
+                                               trainerDevice(ROWING, "ROW-1", "A", today),
+                                               trainerDevice(BIKE, "BIKE-1", "B", today)};
+    LastMachine last(file);
+    // nothing written yet, the first start after an update: the first trainer of the list, not the sensor
+    EXPECT_EQ(QStringLiteral("rower"), last.kind(UNKNOWN, previous));
+    EXPECT_EQ(QString(), last.kind(UNKNOWN, previous.mid(0, 1)));
+    EXPECT_EQ(QString(), last.kind(UNKNOWN, {}));
+    // in use
+    EXPECT_EQ(QStringLiteral("bike"), last.kind(BIKE, previous));
+    EXPECT_EQ(QStringLiteral("treadmill"), last.kind(TREADMILL, {}));
+    EXPECT_EQ(QStringLiteral("elliptical"), last.kind(ELLIPTICAL, {}));
+    // no settings of their own: everything is shown, not the settings of the machine before
+    EXPECT_EQ(QString(), last.kind(STAIRCLIMBER, previous));
+    EXPECT_EQ(QString(), last.kind(JUMPROPE, previous));
+
+    // written: the one used last, not the first of the list; the same after a restart
+    last.use(TREADMILL, CurrentSetup::Connected);
+    EXPECT_EQ(QStringLiteral("treadmill"), last.kind(UNKNOWN, previous));
+    EXPECT_EQ(QStringLiteral("treadmill"), LastMachine(file).kind(UNKNOWN, previous));
+}
+
+// Bike, treadmill and the same bike again on one day: each of them is the last one after it was used
+TEST(CurrentSetupTests, LastMachineOfADay) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath("last-machine.txt");
+    LastMachine last(file);
+    const auto afterRestart = [&]() { return LastMachine(file).kind(UNKNOWN, {}); };
+
+    last.use(BIKE, CurrentSetup::Connected);
+    EXPECT_EQ(QStringLiteral("bike"), afterRestart());
+    // every second: written once
+    EXPECT_TRUE(QFile::remove(file));
+    last.use(BIKE, CurrentSetup::Connected);
+    EXPECT_FALSE(QFile::exists(file));
+
+    last.use(TREADMILL, CurrentSetup::Connected);
+    EXPECT_EQ(QStringLiteral("treadmill"), afterRestart());
+    last.use(BIKE, CurrentSetup::Connected);
+    EXPECT_EQ(QStringLiteral("bike"), afterRestart());
+
+    // found but not connected, lost, the fake device, or none at all: the bike stays the last one
+    last.use(TREADMILL, CurrentSetup::NotConnected);
+    last.use(TREADMILL, CurrentSetup::Simulated);
+    last.use(UNKNOWN, CurrentSetup::Connected);
+    EXPECT_EQ(QStringLiteral("bike"), last.kind(UNKNOWN, {}));
+    EXPECT_EQ(QStringLiteral("bike"), afterRestart());
+
+    // a driver that does not tell its connection (USB, ANT+, native iOS)
+    last.use(ROWING, CurrentSetup::Unknown);
+    EXPECT_EQ(QStringLiteral("rower"), afterRestart());
+
+    // a jump rope was the last one: everything is shown, neither the rower before it nor the bike of the list
+    last.use(JUMPROPE, CurrentSetup::Connected);
+    EXPECT_EQ(QString(), last.kind(UNKNOWN, {trainerDevice(BIKE, "BIKE-1", "B", QDate(2026, 12, 30))}));
+    EXPECT_EQ(QString(), afterRestart());
 }
 
 // "same name", with the addresses of one: does the other one get its own row

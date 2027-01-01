@@ -917,6 +917,48 @@ Kas soovite vajalikud teenused sisse lülitada?</translation>
     </message>
 </context>
 <context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Seaded: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Kõik</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Velo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Jooksulint</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Sõudmine</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellips</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Peida teiste seadmete seaded</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Näita teiste seadmete seadeid</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>qDoymos-Zwift</source>
@@ -1852,6 +1894,13 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Suurim: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1i valikud</translation>
     </message>
 </context>
 <context>
