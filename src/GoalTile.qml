@@ -76,8 +76,8 @@ Item {
     GoalLine {
         id: lineText
         visible: valueText.visible
-        // over the buttons of the edit mode, which reach the line of a tile one cell high
-        readonly property real inset: goalItem.badges && !goalItem.tall && !goalItem.ringed
+        // over the buttons of the edit mode, which reach the line of a tile one cell high and the one under the ring
+        readonly property real inset: goalItem.badges && (goalItem.narrow ? goalItem.ringed : !goalItem.tall && !goalItem.ringed)
                                       ? Math.max(0, goalItem.side - goalItem.textX) * goalItem.zoom : 0
         x: valueText.x + inset
         anchors.top: valueText.bottom
