@@ -73,6 +73,23 @@ class SilentProxy {
     bool refuse = false;
 };
 
+// The real transfer timeout of Qt, only shorter than the one QZ asks for
+class ShortTimeout : public QNetworkAccessManager {
+  public:
+    ShortTimeout(QObject *parent, QList<int> &asked) : QNetworkAccessManager(parent), asked(asked) {}
+    QNetworkReply *createRequest(Operation op, const QNetworkRequest &request, QIODevice *data) override {
+        QNetworkRequest shorter(request);
+        if (request.transferTimeout() > 0) {
+            asked.append(request.transferTimeout());
+            shorter.setTransferTimeout(1000);
+        }
+        return QNetworkAccessManager::createRequest(op, shorter, data);
+    }
+
+  private:
+    QList<int> &asked;
+};
+
 bool waitFor(const std::function<bool()> &ready, int ms = 5000) {
     QElapsedTimer timer;
     timer.start();
@@ -145,24 +162,36 @@ TEST_F(PelotonStart, WithoutALoginNothingIsAsked) {
 TEST_F(PelotonStart, TheTransferTimeoutGoesOnWithTheSavedToken) {
     SilentProxy proxy;
     QList<int> asked;
-    class ShortTimeout : public QNetworkAccessManager {
-      public:
-        ShortTimeout(QObject *parent, QList<int> &asked) : QNetworkAccessManager(parent), asked(asked) {}
-        QNetworkReply *createRequest(Operation op, const QNetworkRequest &request, QIODevice *data) override {
-            QNetworkRequest shorter(request);
-            if (request.transferTimeout() > 0) {
-                asked.append(request.transferTimeout());
-                shorter.setTransferTimeout(300);
-            }
-            return QNetworkAccessManager::createRequest(op, shorter, data);
-        }
-        QList<int> &asked;
-    };
     peloton handler(nullptr, nullptr, [&asked](QObject *parent) { return new ShortTimeout(parent, asked); });
     ASSERT_TRUE(waitFor([&]() { return proxy.asked("auth.onepeloton.com"); }));
     EXPECT_FALSE(proxy.asked("api-3p.onepeloton.com"));
     EXPECT_TRUE(waitFor([&]() { return proxy.asked("api-3p.onepeloton.com"); }));
     EXPECT_EQ(QList<int>{30000}, asked);
+}
+
+// The code of the browser, and a server that takes the connection and says nothing
+TEST_F(PelotonStart, ALoginByHandDoesNotWaitForAServerThatIsSilent) {
+    settings.qsettings.clear();
+    settings.qsettings.sync();
+    SilentProxy proxy;
+    QList<int> asked;
+    QList<QNetworkReply::NetworkError> ended;
+    peloton handler(nullptr, nullptr, [&](QObject *parent) {
+        QNetworkAccessManager *manager = new ShortTimeout(parent, asked);
+        QObject::connect(manager, &QNetworkAccessManager::finished,
+                         [&ended](QNetworkReply *reply) { ended.append(reply->error()); });
+        return manager;
+    });
+    // without the change the call returns only when the answer is there: this one ends the test then
+    QTimer::singleShot(3000, &handler, [&proxy]() { proxy.answerWithAnError(); });
+    handler.handleOAuthCallbackUrl(QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=1234")));
+    EXPECT_TRUE(ended.isEmpty()) << "the call waited for the end of the request";
+    EXPECT_TRUE(waitFor([&]() { return proxy.asked("auth.onepeloton.com"); }));
+    EXPECT_TRUE(waitFor([&]() { return !ended.isEmpty(); }, 2500));
+    EXPECT_EQ(QList<int>{30000}, asked);
+    ASSERT_EQ(1, ended.size());
+    EXPECT_NE(QNetworkReply::NoError, ended.first());
+    EXPECT_FALSE(proxy.asked("api-3p.onepeloton.com"));
 }
 
 // The login with answers. No network at all: the test answers each request when it wants, a request that QZ has dropped too
@@ -319,15 +348,18 @@ class PelotonLogin : public ::testing::Test {
         return nullptr;
     }
     void nextPoll() { QMetaObject::invokeMethod(handler.data(), "checkWorkoutStatus", Qt::DirectConnection); }
-    // the code of the browser comes back while the reply to it is answered in the event loop of the exchange
-    void manualLogin(const char *access, const char *refresh) {
-        QTimer::singleShot(0, handler.data(), [=]() {
-            const Request r = last(TOKEN);
-            EXPECT_EQ("authorization_code", plain(r.body.queryItemValue(QStringLiteral("grant_type"))));
-            answer(r, tokens(access, refresh));
-        });
-        handler->handleOAuthCallbackUrl(QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=1234")));
+    // the code of the browser comes back: the request for its tokens, on its way
+    Request sendCode(const char *code) {
+        const int before = count(TOKEN);
+        handler->handleOAuthCallbackUrl(
+            QUrl(QStringLiteral("https://www.qzfitness.com/peloton/callback?code=") + QLatin1String(code)));
+        EXPECT_EQ(before + 1, count(TOKEN));
+        const Request r = last(TOKEN);
+        EXPECT_EQ("authorization_code", plain(r.body.queryItemValue(QStringLiteral("grant_type"))));
+        EXPECT_EQ(code, plain(r.body.queryItemValue(QStringLiteral("code"))));
+        return r;
     }
+    void manualLogin(const char *access, const char *refresh) { answer(sendCode("1234"), tokens(access, refresh)); }
 
     TestSettings settings;
     QList<Request> requests;
@@ -536,6 +568,48 @@ TEST_F(PelotonLogin, AManualLoginReplacesTheOneOnItsWay) {
     EXPECT_EQ("access-c", access("c"));
     EXPECT_EQ("access-a2", access("a"));
     EXPECT_EQ(1, count(WORKOUTS));
+}
+
+TEST_F(PelotonLogin, ASecondCodeReplacesTheFirst) {
+    start();
+    const Request first = sendCode("first");
+    const Request second = sendCode("second");
+    answer(first, tokens("access-1", "refresh-1"));
+    EXPECT_EQ(0, count(ME));
+    answer(second, tokens("access-2", "refresh-2"));
+    ASSERT_EQ(1, count(ME));
+    EXPECT_EQ("access-2", last(ME).token);
+    answer(last(ME), me("a"));
+    EXPECT_EQ("access-2", access("a"));
+    EXPECT_EQ("refresh-2", refresh("a"));
+}
+
+TEST_F(PelotonLogin, AFailedCodeKeepsTheSavedTokensAndTheNextOneWorks) {
+    start();
+    sendCode("1234").reply->fail();
+    EXPECT_EQ(0, count(ME));
+    EXPECT_EQ("access-a", access("a"));
+    EXPECT_EQ("refresh-a", refresh("a"));
+    sendCode("1234").reply->answer("<html>");
+    EXPECT_EQ(0, count(ME));
+    manualLogin("access-new", "refresh-new");
+    ASSERT_EQ(1, count(ME));
+    EXPECT_EQ("access-new", last(ME).token);
+}
+
+TEST_F(PelotonLogin, ALogoutWhileTheCodeIsOnItsWay) {
+    start();
+    const Request late = sendCode("1234");
+    handler->peloton_logout();
+    answer(late, tokens("access-new", "refresh-new"));
+    EXPECT_EQ(0, count(ME));
+    EXPECT_EQ("", current());
+    EXPECT_EQ("", access("a"));
+    // and a login after it works
+    manualLogin("access-c", "refresh-c");
+    answer(last(ME), me("c"));
+    EXPECT_EQ("c", current());
+    EXPECT_EQ("access-c", access("c"));
 }
 
 TEST_F(PelotonLogin, ALogoutDuringTheRefresh) {
