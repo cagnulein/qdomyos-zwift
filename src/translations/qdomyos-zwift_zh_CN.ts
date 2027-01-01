@@ -3224,6 +3224,11 @@ Do you want to update QZ settings?</source>
         <translation>间隔 {number}，{field}：{error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地图背景需要联网</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累计爬升</translation>
     </message>
@@ -4528,6 +4533,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>暂停</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>继续</translation>
     </message>
     <message>
         <source>offset </source>

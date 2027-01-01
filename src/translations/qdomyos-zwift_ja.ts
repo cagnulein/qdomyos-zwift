@@ -3224,6 +3224,11 @@ QZの設定を更新しますか?</translation>
         <translation>インターバル {number}、{field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地図の背景にはインターネットが必要です</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累積上昇高度</translation>
     </message>
@@ -4528,6 +4533,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Pause</source>
         <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>再開</translation>
     </message>
     <message>
         <source>offset </source>

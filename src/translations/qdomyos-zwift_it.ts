@@ -3224,6 +3224,11 @@ Vuoi aggiornare le impostazioni di QZ?</translation>
         <translation>Intervallo {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Lo sfondo della mappa richiede Internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Dislivello positivo totale</translation>
     </message>
@@ -4528,6 +4533,13 @@ Al primo avvio potrebbe richiedere qualche istante.</translation>
     <message>
         <source>Pause</source>
         <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Riprendi</lengthvariant>
+            <lengthvariant>Avanti</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>offset </source>

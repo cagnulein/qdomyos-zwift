@@ -33,22 +33,26 @@ On older QZ iPhone builds, if **1.20** is not saved, try **1,20** instead, press
 
 ## Can I run QZ together with Zwift or MyWhoosh on the same iPhone or iPad?
 
-**Yes, with the newer QZ iOS beta (TestFlight).** Enable **QZ Settings > Experimental Settings > iOS Background Keep Alive** to let QZ continue running when you switch to **Zwift or MyWhoosh on the same iPhone or iPad**. A separate iOS device is no longer required for this beta workflow.
+**Yes, with a QZ iOS build that supports the same-device background workflow.** Enable **QZ Settings > Experimental Settings > iOS Background Keep Alive** to let QZ continue running when you switch to **Zwift or MyWhoosh on the same iPhone or iPad**. A separate iOS device is not required for this workflow. TestFlight builds have been tested, and same-iPhone MyWhoosh cycling has also been confirmed on an App Store build.
 
-1. Install a QZ iOS beta that includes **iOS Background Keep Alive**.
+1. Use a QZ iOS build that includes **iOS Background Keep Alive**. If your installed build lacks the required feature, update to a suitable build or use TestFlight.
 2. Enable that setting in **Experimental Settings**. Connect QZ to your physical bike/trainer and configure its virtual trainer as usual.
 3. Open **Zwift or MyWhoosh** on that same iPhone/iPad and connect the training app to QZ's virtual trainer rather than directly to the physical trainer.
 4. Verify that power, cadence, trainer control and (if used) virtual shifting continue updating while the training app is in the foreground.
 
 A confirmed alternative to an unreliable two-device Wi-Fi bridge is to run both QZ and MyWhoosh on the same iPad. In the tested Domyos setup, MyWhoosh discovered Wahoo KICKR 0000 over LAN but received zero power/cadence. Installing the iOS beta on the iPad, enabling **iOS Background Keep Alive**, restarting QZ, activating the cast icon at the top left of QZ and then opening MyWhoosh on that same iPad restored the connection. This confirms the same-device workaround, not a fix for the original LAN connection.
 
-**Important:** This is an **iOS beta feature**, not a guarantee for older stable versions or Android. iOS background execution and initial virtual-trainer discovery can behave differently from an established connection; test pairing and stability before a long workout. If Zwift cannot initially discover QZ when QZ is backgrounded, see the [Zwift background discovery FAQ](zwift.md).
+**Finding the floating metrics in the Modern interface:** Open the dashboard's three-dot menu and select **Floating Metrics (Picture in Picture)** (or the corresponding translated label). Older interfaces may instead show the floating/cast icon directly. A Toputure TEB4 owner confirmed that MyWhoosh connected on the same iPhone after using this menu with the background setup. Pair **Wahoo KICKR 0000** as the power source and, if offered, cadence/controllable trainer. **Wahoo HRM** belongs in the heart-rate field only; replacing the power source with it can leave watts at zero. The test confirmed received watts and cadence, not heart-rate forwarding or physical automatic resistance.
+
+**Confirmed App Store setup:** A rider with a non-Bluetooth Capital Sports Aeris, an iGPSPORT CAD70 cadence sensor and Apple Watch confirmed a 10-minute MyWhoosh ride with QZ and MyWhoosh on the same iPhone using the App Store version, without needing TestFlight. The exact store build and individual settings were not reported. The bike uses manual resistance and QZ's power estimate is not a measured power-meter value. See the [cadence-only bike setup](integrations.md#can-i-use-a-basic-indoor-bike-with-a-bluetooth-cadence-sensor-in-mywhoosh-through-qz).
+
+**Important:** Support depends on the installed iOS build, training app and connection mode. This App Store result applies to MyWhoosh Cycling, not a blanket claim about stable-version Zwift, MyWhoosh Running or Android support. iOS background execution and initial virtual-trainer discovery can behave differently from an established connection; test pairing and stability before a long workout. If Zwift cannot initially discover QZ when QZ is backgrounded, see the [Zwift background discovery FAQ](zwift.md).
 
 ## Can I also keep QZ on one iOS device and run MyWhoosh on another?
 
 **Yes.** The two-device arrangement still works: for example, QZ on an **iPhone** connected to the physical trainer, and **MyWhoosh on an iPad** paired with QZ's virtual trainer.
 
-A TestFlight background-operation support test confirmed that virtual shifting continued while QZ was in the background on the iPhone and other apps were being used. An earlier same-iPad MyWhoosh test had failed to discover QZ, which is why older guidance recommended two devices. **That earlier limitation should not be applied to the new same-device iOS beta workflow described above.**
+A TestFlight background-operation support test confirmed that virtual shifting continued while QZ was in the background on the iPhone and other apps were being used. An earlier same-iPad MyWhoosh test had failed to discover QZ, which is why older guidance recommended two devices. **That earlier limitation should not be applied to the supported same-device iOS workflow described above.**
 
 ## Apple Music or Siri audio stops when I open QZ on iOS. What can I try?
 

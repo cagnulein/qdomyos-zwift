@@ -3224,6 +3224,11 @@ Zaktualizować ustawienia QZ?</translation>
         <translation>Interwał {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Tło mapy wymaga internetu</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Suma przewyższeń</translation>
     </message>
@@ -4496,6 +4501,10 @@ Przy pierwszym uruchomieniu może to chwilę potrwać.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Wznów</translation>
     </message>
     <message>
         <source>Rec.</source>

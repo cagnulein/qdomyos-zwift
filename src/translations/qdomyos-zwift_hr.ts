@@ -3196,6 +3196,11 @@ Do you want to update QZ settings?</source>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Za podlogu karte potreban je internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Ukupni uspon</translation>
     </message>
@@ -4540,6 +4545,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     <message>
         <source>Pause</source>
         <translation>Pauza</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Nastavi</translation>
     </message>
     <message>
         <source>offset </source>

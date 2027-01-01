@@ -3224,6 +3224,11 @@ Wil je de QZ-instellingen bijwerken?</translation>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>De kaartachtergrond heeft internet nodig</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Totaal aantal hoogtemeters</translation>
     </message>
@@ -4496,6 +4501,13 @@ Bij de eerste start kan dit even duren.</translation>
     <message>
         <source>Pause</source>
         <translation>Pauze</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Hervatten</lengthvariant>
+            <lengthvariant>Verder</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>

@@ -61,6 +61,7 @@ SOURCES += \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
         ToolTests/currentsetuptests.cpp \
+        ToolTests/pelotonstarttests.cpp \
         ToolTests/requiredspeedgoaltests.cpp \
         ToolTests/workoutgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
@@ -80,6 +81,7 @@ SOURCES += \
         Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
+        Devices/TestEchelonStrideTelemetry.cpp \
         Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestBowflexT216TreadmillParser.cpp \

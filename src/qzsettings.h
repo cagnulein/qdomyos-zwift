@@ -1020,6 +1020,9 @@ class QZSettings {
     static const QString toputure_teb1;
     static constexpr bool default_toputure_teb1 = false;
 
+    static const QString toputure_teb5_fitshow;
+    static constexpr bool default_toputure_teb5_fitshow = false;
+
     /**
      * @brief Adjusts value in a metric object that's configured specifically for measuring SPEED.
      */
@@ -2202,6 +2205,8 @@ class QZSettings {
 
     static const QString treadmill_simulate_inclination_with_speed;
     static constexpr bool default_treadmill_simulate_inclination_with_speed = false;
+    static const QString virtual_treadmill_uphill_speed;
+    static constexpr bool default_virtual_treadmill_uphill_speed = false;
 
     static const QString garmin_companion;
     static constexpr bool default_garmin_companion = false;

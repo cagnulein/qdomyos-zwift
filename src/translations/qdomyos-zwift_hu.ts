@@ -3208,6 +3208,11 @@ Szeretné frissíteni a QZ beállításait?</translation>
         <translation>{number}. szakasz, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>A térkép hátteréhez internet szükséges</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Összes szintemelkedés</translation>
     </message>
@@ -4480,6 +4485,13 @@ Az első indításkor ez eltarthat néhány pillanatig.</translation>
     <message>
         <source>Pause</source>
         <translation>Szünet</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Folytatás</lengthvariant>
+            <lengthvariant>Tovább</lengthvariant>
+        </translation>
     </message>
     <message>
         <source>Rec.</source>

@@ -3164,6 +3164,11 @@ Do you want to update QZ settings?</source>
         <translation>間歇 {number}，{field}：{error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地圖背景需要網路連線</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>心率 PID 致動器</translation>
@@ -4458,6 +4463,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Pause</source>
         <translation>暫停</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>繼續</translation>
     </message>
     <message>
         <source>Rec.</source>

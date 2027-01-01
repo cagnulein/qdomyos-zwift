@@ -3196,6 +3196,11 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <translation>Intervalas {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Žemėlapio fonui reikia interneto</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Bendras pakilimas</translation>
     </message>
@@ -4540,6 +4545,10 @@ Toliau pateikti klausimai pritaikys QZ prie jūsų treniruoklio ir tikslų.</tra
     <message>
         <source>Pause</source>
         <translation>Pauzė</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Tęsti</translation>
     </message>
     <message>
         <source>offset </source>
