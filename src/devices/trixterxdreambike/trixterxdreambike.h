@@ -344,6 +344,7 @@ class trixterxdreambike : public bike
      * @brief The maximum resistance supported.
      */
     resistance_t maxResistance() override { return trixterxdreamclient::MaxResistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
 
     /**
      * @brief Map Peloton 0 to 100% resistance to the bike's range.

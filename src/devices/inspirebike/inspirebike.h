@@ -38,6 +38,7 @@ class inspirebike : public bike {
   public:
     inspirebike(bool noWriteResistance, bool noHeartService);
     resistance_t maxResistance() override { return max_resistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     bool connected() override;
 
     const resistance_t max_resistance = 40;

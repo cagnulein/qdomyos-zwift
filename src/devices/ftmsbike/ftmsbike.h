@@ -136,6 +136,14 @@ class ftmsbike : public bike {
 
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
+    // Known by the name of the model (deviceDiscovered), and only when the bike reports its level: without it the level is
+    // an estimate from the power. The limit of DRUMFIT is not the one of the bike, the scale of the SUITO is not known
+    resistance_t resistanceLimit() override {
+        return native_resistance_received && max_resistance != 100 && !DRUMFIT &&
+                       !bluetoothDevice.name().startsWith(QLatin1String("SUITO"), Qt::CaseInsensitive)
+                   ? max_resistance
+                   : 0;
+    }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
     void changeResistance(resistance_t resistance) override;
@@ -170,6 +178,7 @@ class ftmsbike : public bike {
     friend class FtmsBikeSimulationReplayTestAccess;
     friend class FirstCrankPacketTestAccess;
     friend class GearsTileTestAccess;
+    friend class ResistanceTileTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
     StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
                                                                bool replayAllowed, double &grade);

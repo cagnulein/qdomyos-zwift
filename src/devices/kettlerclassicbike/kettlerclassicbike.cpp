@@ -278,7 +278,10 @@ void kettlerclassicbike::handleAnswer(const kettlerclassicprotocol::Frame &frame
         if (!frame.payload.isEmpty()) minLevel = static_cast<quint8>(readBigEndian(frame.payload));
         break;
     case BRAKE_LEVEL_MAX:
-        if (!frame.payload.isEmpty()) maxLevel = static_cast<quint8>(readBigEndian(frame.payload));
+        if (!frame.payload.isEmpty()) {
+            maxLevel = static_cast<quint8>(readBigEndian(frame.payload));
+            maxLevelKnown = maxLevel > 0;
+        }
         break;
     case RPM:
         if (frame.payload.size() >= 2) rpm = static_cast<quint16>(readBigEndian(frame.payload));

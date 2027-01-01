@@ -608,6 +608,13 @@ class bluetoothdevice : public QObject {
      */
     virtual resistance_t maxResistance();
 
+    /**
+     * @brief The highest level currentResistance() can show on this machine, 0 when it is not known. A driver returns it only
+     * when its limit is the one of the machine and currentResistance() is on the same scale; maxResistance() is 100 also
+     * where nobody knows, and in some drivers it is watts. Used to draw the Resistance tile, not to limit the commands.
+     */
+    virtual resistance_t resistanceLimit() { return 0; }
+
     // Metrics for core temperature data
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F

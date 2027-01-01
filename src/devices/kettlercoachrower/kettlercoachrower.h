@@ -24,6 +24,7 @@ class kettlercoachrower : public rower {
     bool connected() override;
     uint16_t watts() override;
     resistance_t maxResistance() override;
+    resistance_t resistanceLimit() override { return maxResistance(); }
     void clearStats() override;
 
   public slots:

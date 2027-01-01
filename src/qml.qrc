@@ -172,7 +172,8 @@
         <file>TileAverages.qml</file>
         <file>TileColumns.qml</file>
         <file>GearsDrive.qml</file>
-        <file>GearsDrawingCard.qml</file>
+        <file>TileDrawingCard.qml</file>
+        <file>ResistanceLevel.qml</file>
         <file>TileSizeCard.qml</file>
         <file>TileChartRows.qml</file>
         <file>ChartTilePanel.qml</file>
