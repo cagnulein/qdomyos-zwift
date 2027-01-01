@@ -245,11 +245,18 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             showResetDone(qsTr("Settings reset: %1").arg(list.length))
         }
 
+        // SharedSettings.qml: what it holds are the contents of hidden sections, not a part of the page
+        function isOutOfSight(item) {
+            return item.made !== undefined && item.moved !== undefined
+        }
+
         function findItem(item, predicate) {
             if (!item)
                 return null
             var kids = item.children
             for (var i = 0; i < kids.length; i++) {
+                if (isOutOfSight(kids[i]))
+                    continue
                 if (predicate(kids[i]))
                     return kids[i]
                 var found = findItem(kids[i], predicate)
@@ -465,13 +472,17 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                        (item.title.indexOf(wanted) === 0 || item.title.indexOf(title) === 0)
             })
         }
-        // The same for a section of another machine, in the section that shows its settings: under another title there, or
-        // in the section of the same brand
-        function sectionWithShared(container, title, context) {
+        // The same for a section of another machine, in the section that shows its settings: under another title there,
+        // or in the section of the same brand. home: the hidden section it is from, two of them may have sections of
+        // one name
+        function sectionWithShared(container, home, title, context) {
             var wanted = [qsTranslate(context, title), title]
             return findItem(container, function (item) {
-                return item.lenders !== undefined && (wanted.indexOf(item.standsFor) >= 0 ||
-                       item.lenders.some(function (lent) { return wanted.indexOf(lent.title) >= 0 }))
+                return item.lenders !== undefined &&
+                       (item.lentFrom === home && wanted.indexOf(item.standsFor) >= 0 ||
+                        item.lenders.some(function (lent) {
+                            return lent.lentFrom === home && wanted.indexOf(lent.title) >= 0
+                        }))
             })
         }
 
@@ -488,9 +499,11 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
         }
 
         // A setting of a hidden section that is for the machine on the page too: it is in the section of that machine
-        // (SharedSettings.qml). chain: the sections it stands in. null when it is not there, the sections are closed again
+        // (SharedSettings.qml). chain: the sections it stands in. null when it is not there, the sections are closed
+        // again
         function findShared(page, chain, context, named) {
             var section = page.machineFilter.homes.filter(function (home) { return home.borrows })[0]
+            var home = sectionNamed(page.contentItem, chain[0], context)
             var opened = []
             var found = null
             for (var i = 1; section; i++) {
@@ -500,11 +513,12 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 }
                 if (i === chain.length) {
                     found = findItem(section, function (item) {
-                        return item.visible && named(item) && (item.machines !== undefined || item.parent.machines !== undefined)
+                        return item.visible && named(item) &&
+                               (item.machines !== undefined || item.parent.machines !== undefined)
                     })
                     break
                 }
-                section = sectionWithShared(section, chain[i], context)
+                section = sectionWithShared(section, home, chain[i], context)
             }
             if (!found)
                 for (var k = 0; k < opened.length; k++)
@@ -837,7 +851,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             for (var i = 0; i < kids.length; i++) {
                 if (isPlainSection(kids[i]))
                     states.push({ open: kids[i].isOpen, inside: sectionStates(kids[i], []) })
-                else
+                else if (!isOutOfSight(kids[i]))
                     sectionStates(kids[i], states)
             }
             return states
@@ -853,7 +867,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         openSections(kids[i], states[at].inside, 0)
                     }
                     at++
-                } else {
+                } else if (!isOutOfSight(kids[i])) {
                     at = openSections(kids[i], states, at)
                 }
             }
@@ -5469,6 +5483,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 iconName: "pedal_bike"
                 machines: "bike"
                 machineFilter: settingsPane.machineFilter
+                lendsTo: "rower elliptical"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -14174,6 +14189,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 iconName: "directions_run"
                 machines: "treadmill"
                 machineFilter: settingsPane.machineFilter
+                lendsTo: "bike rower elliptical"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor
@@ -17069,6 +17085,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 iconName: "nordic_walking"
                 machines: "elliptical"
                 machineFilter: settingsPane.machineFilter
+                lendsTo: "bike rower"
                 indicatRectColor: Material.color(Material.Grey)
                 textColor: Material.color(Material.Grey)
                 color: Material.backgroundColor

@@ -590,6 +590,101 @@ Item {
             verify(!page.machineFilter.settings.proform_studio_NTEX71021)
         }
 
+        // The other machines shown and hidden again, with the section of the machine open: its own settings are not made again
+        function test_own_settings_stay_data() { return looks() }
+        function test_own_settings_stay(data) {
+            start(data, "elliptical")
+            var page = openSettings()
+            var proform = openPath(page, ["Elliptical Options", "Proform/Nordictrack Elliptical Options"])
+            var domyos = openPath(page, ["Elliptical Options", "Domyos Elliptical Options"])
+            var ratio = shared.filter(function (setting) { return setting.key === "domyos_elliptical_speed_ratio" })[0]
+            var field = controlOf(domyos, ratio)
+            field.text = "3.3"
+            var model = shared.filter(function (setting) { return setting.pick !== undefined })[0]
+            for (var turn = 0; turn < 3; turn++) {
+                compare(shownRows(proform, model.label).length, 1)
+                compare(shownRows(domyos, "Bike 500 wattage profile").length, 1)
+                compare(shownRows(page, "Gears Gain:").length, 1)
+                tap(page, othersButton(page))
+                compare(shownRows(proform, model.label).length, 0)
+                compare(shownRows(domyos, "Bike 500 wattage profile").length, 0)
+                compare(shownRows(page, "Gears Gain:").length, 0)
+                verify(proform.isOpen && domyos.isOpen, "the sections are open as they were")
+                compare(controlOf(domyos, ratio), field, "the same field")
+                compare(field.text, "3.3", "a number typed and not saved yet")
+                tap(page, othersButton(page))
+            }
+            // The section of a brand closed while the others are away and back
+            proform.isOpen = false
+            tap(page, othersButton(page))
+            tap(page, othersButton(page))
+            proform.isOpen = true
+            wait(50)
+            // What came back works
+            var list = controlOf(proform, model)
+            list.currentIndex = model.pick
+            list.activated(model.pick)
+            verify(page.machineFilter.settings.proform_studio_NTEX71021)
+        }
+
+        // lendsTo of a section: the machines its settings are marked for, besides its own. Without one of them those
+        // settings would be nowhere
+        function test_lends_to() {
+            start({ modern: true }, "")
+            var page = openSettings()
+            for (var title in sections) {
+                var home = section(page, title)
+                home.isOpen = true
+                wait(50)
+                var kinds = {}
+                collect(home, function (item) { return item.machines !== undefined && item.machines !== "" }, [])
+                    .forEach(function (item) { item.machines.split(" ").forEach(function (kind) { kinds[kind] = true }) })
+                delete kinds[sections[title]]
+                compare(home.lendsTo.split(" ").filter(function (kind) { return kind !== "" }).sort().join(" "),
+                        Object.keys(kinds).sort().join(" "), title)
+                home.isOpen = false
+            }
+        }
+
+        // The contents of the hidden sections are made once for a chip, not for the one of before as well
+        function test_made_once_data() { return looks() }
+        function test_made_once(data) {
+            start(data, "rower")
+            var page = openSettings()
+            for (var title in sections)
+                section(page, title).isOpen = true
+            tap(page, othersButton(page))
+            var kinds = { elliptical: 2, bike: 2, rower: 3, treadmill: 0 }
+            for (var kind in kinds) {
+                tapChip(page, kind)
+                wait(50)
+                var places = collect(page, function (item) { return item.made !== undefined && item.made.length > 0 }, [])
+                compare(places.length, kinds[kind] ? 1 : 0, kind)
+                if (kinds[kind])
+                    compare(places[0].made.length, kinds[kind], kind)
+            }
+        }
+
+        // Two hidden sections with a section of one name (the translations of two languages have it): each setting is looked
+        // for in its own one
+        function test_same_names_data() { return looks() }
+        function test_same_names(data) {
+            start(data, "elliptical")
+            var page = openSettings()
+            page.loadSettingsCatalog()
+            page.loadSettingsIndex()
+            tryVerify(function () { return page.settingsCatalogLoaded && page.settingsIndex !== null }, 20000)
+            var own = openPath(page, ["Elliptical Options", "Proform/Nordictrack Elliptical Options"])
+            compare(own.lenders.length, 1)
+            own.lenders[0].title = "Proform/Nordictrack Options"
+            page.jumpToSetting({ key: "nordictrack_treadmill_model", name: "Specific Model", fromOutside: true })
+            compare(page.machineFilter.current, "all")
+            var home = page.pendingReveal.target
+            while (home && home.title !== "Treadmill Options")
+                home = home.parent
+            verify(home, "the list of the treadmills")
+        }
+
         // A model of a list is found in the search as the list
         function open(page, setting) {
             if (setting.pick === undefined)

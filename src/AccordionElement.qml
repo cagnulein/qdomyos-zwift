@@ -16,22 +16,18 @@ ColumnLayout {
     // switch tapped there would be left as it was here
     property bool shown: !otherMachine || machineFilter.othersShown
     visible: shown
-    // It shows the settings of the hidden sections that are for its machine too (SharedSettings.qml). Changed with the
-    // content there, the content is made again. Without one yet it is being made, and asks by itself
+    // It shows the settings of the hidden sections that are for its machine too (SharedSettings.qml)
     readonly property bool borrows: machineFilter !== null && machineFilter.borrows(machines)
-    onBorrowsChanged: {
-        if (contentLoader.item && isOpen && shown) {
-            isOpen = false
-            isOpen = true
-        }
-    }
+    // The kinds of machine it has settings for besides its own, each marked with machines there
+    property string lendsTo: ""
     // A section inside another one: the settings of the same brand in two sections find each other by it
     property string brand: ""
     // The hidden sections of its brand, for SharedSettings.qml inside it
     property var lenders: []
     // Lent to another section: the MachineFilter, only the settings for its machine are shown
     property var sharedBy: null
-    // Its title on its own place, when SharedSettings.qml gave it another one
+    // The section it is lent from, and its title there when SharedSettings.qml gave it another one
+    property var lentFrom: null
     property string standsFor: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color

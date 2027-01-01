@@ -57,6 +57,8 @@ Item {
     // Some margin of the content differs from its own: set by the modern look, to give back once
     // the look is classic again. While false, the classic look has nothing to do here
     property bool touched: false
+    // The labels of the content have their line height (applyLeadingAll)
+    property bool leadingApplied: false
 
     // A section inside draws its own block; a switch section (AccordionCheckElement) only while
     // it is on - switched off it is a switch row like the others
@@ -109,6 +111,9 @@ Item {
         var b = { item: c, top: c.Layout.topMargin, bottom: c.Layout.bottomMargin,
                   left: c.Layout.leftMargin, right: c.Layout.rightMargin }
         baseMargins.push(b)
+        // A setting that came later (SharedSettings.qml): its labels as the ones of the others
+        if (leadingApplied)
+            applyLeading(c)
         return b
     }
     function setMargin(c, key, v) {
@@ -238,8 +243,10 @@ Item {
             applyLeading(item.children[i])
     }
     function applyLeadingAll() {
-        if (window && window.ui.modern && content)
+        if (window && window.ui.modern && content) {
             applyLeading(content)
+            leadingApplied = true
+        }
     }
 
     // A new content (a Loader loads it again on every opening): its margins as it comes
@@ -247,6 +254,7 @@ Item {
     // margins changed in the middle of it made a binding loop on the height of the section
     onContentChanged: {
         baseMargins = []
+        leadingApplied = false
         Qt.callLater(frames.regroup)
         Qt.callLater(frames.applyLeadingAll)
     }

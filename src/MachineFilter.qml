@@ -33,18 +33,19 @@ QtObject {
     }
 
     function choose(kind) {
+        // The kind first: the page would be laid out for the one of before once more
+        settings.settings_machine = kind === own ? "" : kind + "/" + own
         everything = false
         othersShown = false
-        settings.settings_machine = kind === own ? "" : kind + "/" + own
     }
 
     // The section of the machine on the page, while the ones of the other machines are hidden
     function borrows(machines) { return current !== "all" && !othersShown && machines === current }
-    // The hidden sections, for that one (SharedSettings.qml)
+    // The hidden sections that have settings for the machine of that one (SharedSettings.qml)
     function lendersOf(section) {
         if (!borrows(section.machines))
             return []
-        return homes.filter(function (home) { return home !== section })
+        return homes.filter(function (home) { return home.lendsTo.split(" ").indexOf(current) >= 0 })
     }
 
     // The settings of a column that say they are for the machine on the page, for SharedSettings.qml. The descriptions
