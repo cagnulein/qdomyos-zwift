@@ -19,6 +19,8 @@ Item {
 
         readonly property var host: hostLoader.item
 
+        SignalSpy { id: madeSpy; signalName: "madeChanged" }
+
         // The sections of the settings page that are for one kind of machine
         readonly property var sections: ({
             "Bike Options": "bike",
@@ -646,23 +648,32 @@ Item {
             }
         }
 
-        // The contents of the hidden sections are made once for a chip, not for the one of before as well
+        // Another chip with the other machines shown: the hidden contents are made for the new one only, not for the one of
+        // before once more
         function test_made_once_data() { return looks() }
         function test_made_once(data) {
             start(data, "rower")
             var page = openSettings()
             for (var title in sections)
                 section(page, title).isOpen = true
-            tap(page, othersButton(page))
-            var kinds = { elliptical: 2, bike: 2, rower: 3, treadmill: 0 }
-            for (var kind in kinds) {
-                tapChip(page, kind)
-                wait(50)
-                var places = collect(page, function (item) { return item.made !== undefined && item.made.length > 0 }, [])
-                compare(places.length, kinds[kind] ? 1 : 0, kind)
-                if (kinds[kind])
-                    compare(places[0].made.length, kinds[kind], kind)
+            function places(item) {
+                return collect(item, function (it) { return it.made !== undefined && it.section && it.section.machineFilter }, [])
             }
+            var from = "rower"
+            ;["elliptical", "bike", "rower", "treadmill"].forEach(function (kind) {
+                tap(page, othersButton(page))
+                madeSpy.target = places(ownSection(page, from))[0]
+                madeSpy.clear()
+                tapChip(page, kind)
+                compare(madeSpy.count, 0, "made for " + from + " once more, on the way to " + kind)
+                madeSpy.target = null
+                wait(50)
+                var holding = places(page).filter(function (place) { return place.made.length > 0 })
+                compare(holding.length, kind === "treadmill" ? 0 : 1, kind)
+                if (holding.length)
+                    compare(holding[0].made.length, page.machineFilter.lendersOf(ownSection(page, kind)).length, kind)
+                from = kind
+            })
         }
 
         // Two hidden sections with a section of one name (the translations of two languages have it): each setting is looked
