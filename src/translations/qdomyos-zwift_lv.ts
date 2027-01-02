@@ -6903,6 +6903,14 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
         <translation>Jaudas pēc pulsa opcijas</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Novērtēt FTMS airēšanas trenažiera jaudu pēc pulsa</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Pēc izvēles: aizstāj FTMS airēšanas trenažiera ziņoto jaudu ar novērtējumu, kas balstīts uz diviem tālāk norādītajiem pulsa kalibrēšanas punktiem. Tā nav izmērīta jauda. Nepieciešams derīgs pulss un airēšanas kustība; citādi novērtētā jauda ir nulle. PM5 sākotnējie dati un izvēlētie ārējie jaudas sensori netiek pārrakstīti. Pēc noklusējuma izslēgts.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>1. mērījums, jauda:</translation>
     </message>

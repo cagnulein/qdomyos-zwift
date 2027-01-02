@@ -6518,6 +6518,14 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Опции за мощност според пулса</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Оценка на мощността на FTMS гребния тренажор според пулса</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>По избор: заменя отчетената мощност на FTMS гребния тренажор с оценка от двете точки за калибриране на пулса по-долу. Това не е измерена мощност. Изисква валиден пулс и движение при гребане; в противен случай оценената мощност е нула. Данните от оригиналния PM5 и избраните външни сензори за мощност не се заменят. По подразбиране е изключено.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>Сесия 1 – ватове:</translation>
     </message>

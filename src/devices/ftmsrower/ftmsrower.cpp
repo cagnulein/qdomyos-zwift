@@ -64,6 +64,7 @@ void ftmsrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
 
 void ftmsrower::clearStats() {
     rower::clearStats();
+    lastPowerDerivedDistance = QDateTime();
     resetCalibratedDistanceClock();
     if (PM5 || pm5StrokeSource != PM5StrokeSource::None)
         StrokesCount.clear(true);
@@ -349,17 +350,20 @@ void ftmsrower::parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &
               QStringLiteral(" RowState: ") + QString::number(pm5RowState));
 }
 
+double ftmsrower::correctedInstantPace(const QString &deviceName, double pace) {
+    // MRK-CRYDN reports instantaneous pace at half the time per 500 m.
+    // Its average pace and distance are already in the expected units.
+    if (pace > 0 && pace < 65535 &&
+        deviceName.trimmed().startsWith(QStringLiteral("MRK-CRYDN-"), Qt::CaseInsensitive))
+        return pace * 2.0;
+    return pace;
+}
+
 void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
     QDateTime now = QDateTime::currentDateTime();
 
     // qDebug() << "characteristicChanged" << characteristic.uuid() << newValue << newValue.length();
     Q_UNUSED(characteristic);
-    QSettings settings;
-    bool disable_hr_frommachinery =
-        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    QString heartRateBeltName =
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
-
     qDebug() << QStringLiteral(" << ") << characteristic.uuid() << " " << newValue.toHex(' ');
 
     // Handle Concept2 PM5 characteristics as fallback when FTMS is not available
@@ -377,6 +381,16 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         return;
     }
 
+    parseFtmsData(newValue, now);
+}
+
+void ftmsrower::parseFtmsData(const QByteArray &newValue, const QDateTime &now) {
+    QSettings settings;
+    const bool disable_hr_frommachinery =
+        settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
+    const QString heartRateBeltName =
+        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
+
     if(PM5 && pm5RowStateReceived && pm5RowState == 0) {
         // If using PM5 and RowState indicates not rowing, ignore data to avoid bogus values
         qDebug() << "PM5 RowState indicates not rowing, ignoring FTMS data.";
@@ -388,6 +402,18 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
     }
 
     lastPacket = newValue;
+
+    // Existing FTMS/PM5 behavior is unchanged unless one of the options is enabled.
+    const bool heartRatePowerEnabled = !PM5 &&
+        settings.value(QZSettings::rower_power_from_hr, QZSettings::default_rower_power_from_hr).toBool();
+    const bool calculateSpeedFromPower = !PM5 &&
+        settings.value(QZSettings::speed_power_based, QZSettings::default_speed_power_based).toBool();
+    const bool useExternalPower = (heartRatePowerEnabled || calculateSpeedFromPower) &&
+        !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+            .toString().startsWith(QStringLiteral("Disabled"));
+    const bool estimatePowerFromHeartRate = heartRatePowerEnabled && !useExternalPower;
+    if (newValue.size() < 2)
+        return;
 
     union flags {
         struct {
@@ -424,7 +450,8 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         if (lastStroke.secsTo(now) > 3) {
             qDebug() << "Resetting cadence!";
             Cadence = 0;
-            m_watt = 0;
+            if (!useExternalPower)
+                m_watt = 0;
             Speed = 0;
         } else {
             Cadence = ((uint8_t)newValue.at(index)) / cadence_divider;
@@ -455,6 +482,10 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Strokes Count: ") + QString::number(StrokesCount.value()));
     }
 
+    if ((heartRatePowerEnabled || calculateSpeedFromPower) && Flags.moreData &&
+        lastStroke.msecsTo(now) > 3000) {
+        Cadence = 0;
+    }
     if (Flags.avgStroke) {
 
         double avgStroke;
@@ -464,10 +495,12 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
     }
 
     const bool calibratedDistance = usesCalibratedDistance();
+    if (!calculateSpeedFromPower || calibratedDistance)
+        lastPowerDerivedDistance = QDateTime();
     if (Flags.totDistance) {
         const quint32 reportedDistance = quint8(newValue[index]) | (quint32(quint8(newValue[index + 1])) << 8) |
                                          (quint32(quint8(newValue[index + 2])) << 16);
-        if (calibratedDistance) {
+        if (calibratedDistance || calculateSpeedFromPower) {
             // Consume the field without overwriting the integrated odometer.
         } else if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
             // For ICONSOLE+/FITSHOW/MRK_R11S, always calculate distance from speed instead of using characteristic data
@@ -478,21 +511,22 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
             Distance = reportedDistance / 1000.0;
         }
         index += 3;
-    } else if (!calibratedDistance) {
+    } else if (!calibratedDistance && !calculateSpeedFromPower) {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
 
     if (!calibratedDistance) {
         resetCalibratedDistanceClock();
-        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
     }
+    if (!calibratedDistance && !calculateSpeedFromPower)
+        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
     double instantPace = 0;
     const bool mrkR26 = bluetoothDevice.name().trimmed().toUpper().startsWith(QStringLiteral("MRK-R26-"));
     const bool yesoulR1Plus = bluetoothDevice.name().trimmed().startsWith(QStringLiteral("YS_R1PLUS"), Qt::CaseInsensitive);
 
-    if (mrkR26 && !Flags.moreData) {
+    if (!estimatePowerFromHeartRate && !useExternalPower && mrkR26 && !Flags.moreData) {
         const int manualResistance = qBound(1, qRound(Resistance.value()), 18);
         const double resistanceMultiplier = 1.0 + (0.05 * (manualResistance - 9));
         const double baseWatt = qMax(0.0, (9.0 * Cadence.value()) - 85.0);
@@ -508,19 +542,26 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
             ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index))));
         index += 2;
         emit debug(QStringLiteral("Current Pace: ") + QString::number(instantPace));
+        const double rawPace = instantPace;
+        instantPace = correctedInstantPace(bluetoothDevice.name(), rawPace);
+        if (instantPace != rawPace)
+            qDebug() << "MRK-CRYDN corrected instantaneous pace:" << instantPace;
 
-        // Always handle invalid pace values to prevent division by zero
-        if(instantPace == 0 || instantPace == 65535) {
-            // Yesoul R1 Plus reports zero pace with real power in the same packet.
-            // Defer the speed update until instantaneous power has been parsed below.
-            if (!yesoulR1Plus || !Flags.instantPower)
-                Speed = 0;
-        } else {
-            if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
-                Speed = (60.0 / instantPace) * 30.0; // translating pace (min/500m) to km/h in order to match the pace function in the rower.cpp
+        // Native pace is still parsed for devices that derive their watts from it.
+        if (!calculateSpeedFromPower) {
+            // Always handle invalid pace values to prevent division by zero
+            if(rawPace == 0 || rawPace == 65535) {
+                // Yesoul R1 Plus reports zero pace with real power in the same packet.
+                // Defer the speed update until instantaneous power has been parsed below.
+                if (!yesoulR1Plus || !Flags.instantPower)
+                    Speed = 0;
+            } else {
+                if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
+                    Speed = (60.0 / instantPace) * 30.0; // translating pace (min/500m) to km/h in order to match the pace function in the rower.cpp
+            }
+
+            emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
         }
-
-        emit debug(QStringLiteral("Current Speed: ") + QString::number(Speed.value()));
     }
 
     if (Flags.avgPace) {
@@ -536,15 +577,18 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         double watt =
             ((double)(((uint16_t)((uint8_t)newValue.at(index + 1)) << 8) | (uint16_t)((uint8_t)newValue.at(index))));
         index += 2;
-        if (!mrkR26) {
+        if (!estimatePowerFromHeartRate && !useExternalPower && !mrkR26) {
             if (WDK_PACE_POWER && instantPace > 0 && instantPace != 65535 && Cadence.value() > 0) {
                 m_watt = rower::calculateWattsFromPace(instantPace);
+            } else if (calculateSpeedFromPower && watt >= 32768.0) {
+                // Check the signed native FTMS power before metric calibration/capping.
+                m_watt = 0;
             } else if (!filterWattNull || watt != 0) {
                 if((DFIT_L_R && Cadence.value() > 0) || !DFIT_L_R)
                     m_watt = watt;
             }
         }
-    } else if(!mrkR26 && !PM5 && Flags.instantPace) {
+    } else if(!estimatePowerFromHeartRate && !useExternalPower && !mrkR26 && !PM5 && Flags.instantPace) {
         qDebug() << "rower doesn't send wattage, let's calculate it...";
         if(instantPace > 0 && instantPace != 65535) {
             double estimatedWatt = rower::calculateWattsFromPace(instantPace);
@@ -556,7 +600,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
     // Keep native pace when valid; otherwise estimate a virtual Concept2-equivalent
     // speed from the real instantaneous power on this model only. The companion
     // stroke/energy packet must not overwrite the estimated speed.
-    if (yesoulR1Plus && Flags.instantPace && Flags.instantPower &&
+    if (!calculateSpeedFromPower && !estimatePowerFromHeartRate && yesoulR1Plus && Flags.instantPace && Flags.instantPower &&
         (instantPace == 0 || instantPace == 65535)) {
         const double power = m_watt.value();
         Speed = (Cadence.value() > 0 && power > 0 && power < 32768.0)
@@ -565,12 +609,8 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         emit debug(QStringLiteral("Yesoul R1 Plus estimated speed: ") + QString::number(Speed.value()));
     }
 
-    if (calibratedDistance) {
-        updateCalibratedDistance(now);
-        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
-    }
-
-    emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
+    if (!estimatePowerFromHeartRate)
+        emit debug(QStringLiteral("Current Watt: ") + QString::number(m_watt.value()));
 
     if (Flags.avgPower) {
 
@@ -614,16 +654,22 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         }
     }
 
-    if (useCalculatedKCal && watts())
-        KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
-             (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                              // kg * 3.5) / 200 ) / 60
+    const auto updateCalories = [&]() {
+        const qint64 elapsedMs = lastRefreshCharacteristicChanged.msecsTo(now);
+        if (useCalculatedKCal && watts() &&
+            (!(heartRatePowerEnabled || calculateSpeedFromPower) || (elapsedMs > 0 && elapsedMs <= 3000)))
+            KCal +=
+                ((((0.048 * ((double)watts()) + 1.19) *
+                   settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
+                  200.0) /
+                 (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
+                                now)))); //(( (0.048* Output in watts +1.19) * body weight in
+                                                                  // kg * 3.5) / 200 ) / 60
 
-    emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+        emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
+    };
+    if (!estimatePowerFromHeartRate)
+        updateCalories();
 
 #ifdef Q_OS_ANDROID
     if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
@@ -641,6 +687,44 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
         } else if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
            update_hr_from_external();
         }
+    }
+
+    if (estimatePowerFromHeartRate) {
+        // When pace depends on power, use stroke activity as the motion gate to avoid a circular dependency.
+        const double motionSpeed = (calculateSpeedFromPower || yesoulR1Plus) ? (Cadence.value() > 0 ? 1.0 : 0.0) : Speed.value();
+        m_watt = rower::calculateWattsFromHeartRate(
+            Heart.value(), Cadence.value(), motionSpeed,
+            settings.value(QZSettings::power_hr_hr1, QZSettings::default_power_hr_hr1).toDouble(),
+            settings.value(QZSettings::power_hr_pwr1, QZSettings::default_power_hr_pwr1).toDouble(),
+            settings.value(QZSettings::power_hr_hr2, QZSettings::default_power_hr_hr2).toDouble(),
+            settings.value(QZSettings::power_hr_pwr2, QZSettings::default_power_hr_pwr2).toDouble());
+        emit debug(QStringLiteral("Current Watt from HR: ") + QString::number(m_watt.value()));
+        if (!calculateSpeedFromPower && yesoulR1Plus && Flags.instantPace &&
+            (instantPace == 0 || instantPace == 65535))
+            Speed = rower::calculateSpeedFromPower(watts());
+        updateCalories();
+    }
+
+    if (calculateSpeedFromPower) {
+        // FTMS power is signed; an invalid/negative raw value must not become
+        // a huge derived speed through the existing unsigned watts() API.
+        const double power = watts();
+        Speed = power < 32768.0 ? rower::calculateSpeedFromPower(power) : 0.0;
+        if (!calibratedDistance) {
+            const qint64 elapsedMs = lastPowerDerivedDistance.isValid() ? lastPowerDerivedDistance.msecsTo(now) : 0;
+            // Restart the integration after a workout reset, reconnect, or settings change.
+            // Skip long notification gaps and backward clock changes.
+            if (elapsedMs > 0 && elapsedMs <= 3000)
+                Distance += Speed.value() * static_cast<double>(elapsedMs) / 3600000.0;
+            lastPowerDerivedDistance = now;
+            emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
+        }
+        emit debug(QStringLiteral("Current Speed from power: ") + QString::number(Speed.value()));
+    }
+
+    if (calibratedDistance) {
+        updateCalibratedDistance(now);
+        emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
     }
 
     if (Flags.metabolic) {
@@ -682,7 +766,7 @@ void ftmsrower::characteristicChanged(const QLowEnergyCharacteristic &characteri
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
     emit debug(QStringLiteral("Last CrankEventTime: ") + QString::number(LastCrankEventTime));
 
-    if (m_control->error() != QLowEnergyController::NoError) {
+    if (m_control && m_control->error() != QLowEnergyController::NoError) {
         qDebug() << QStringLiteral("QLowEnergyController ERROR!!") << m_control->errorString();
     }
 }
@@ -1067,6 +1151,7 @@ void ftmsrower::controllerStateChanged(QLowEnergyController::ControllerState sta
     if (state == QLowEnergyController::UnconnectedState && m_control) {
         qDebug() << QStringLiteral("trying to connect back again...");
 
+        lastPowerDerivedDistance = QDateTime();
         initDone = false;
         connectBackLater();
     }

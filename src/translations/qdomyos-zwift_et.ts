@@ -6903,6 +6903,14 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
         <translation>Võimsus pulsist: valikud</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Hinda FTMS-sõudeseadme võimsust pulsisageduse põhjal</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Valikuline: asendab FTMS-sõudeseadme teatatud võimsuse hinnanguga, mis põhineb kahel alloleval pulsisageduse kalibreerimispunktil. See ei ole mõõdetud võimsus. Nõuab kehtivat pulsisagedust ja sõudmisliikumist; muidu on hinnanguline võimsus null. PM5 algseid andmeid ja valitud väliseid võimsusandureid ei kirjutata üle. Vaikimisi väljas.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>1. mõõtmine, võimsus:</translation>
     </message>

@@ -6903,6 +6903,14 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Mogućnosti snage iz pulsa</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Procijeni snagu FTMS veslačkog ergometra iz srčanog ritma</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Neobavezno: zamjenjuje prijavljenu snagu FTMS veslačkog ergometra procjenom na temelju dviju točaka kalibracije srčanog ritma u nastavku. To nije izmjerena snaga. Potrebni su valjan srčani ritam i pokret veslanja; inače je procijenjena snaga nula. Izvorni PM5 i odabrani vanjski senzori snage ne nadjačavaju se. Zadano je isključeno.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>Mjerenje 1, snaga:</translation>
     </message>

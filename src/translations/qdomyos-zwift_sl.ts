@@ -6903,6 +6903,14 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
         <translation>Možnosti moči iz srčnega utripa</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Oceni moč veslaške naprave FTMS iz srčnega utripa</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Izbirno: nadomesti sporočeno moč veslaške naprave FTMS z oceno na podlagi spodnjih dveh kalibracijskih točk srčnega utripa. To ni izmerjena moč. Potrebna sta veljaven srčni utrip in gibanje pri veslanju; sicer je ocenjena moč nič. Izvorni podatki PM5 in izbrani zunanji merilniki moči se ne prepišejo. Privzeto izklopljeno.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>Meritev 1, moč:</translation>
     </message>

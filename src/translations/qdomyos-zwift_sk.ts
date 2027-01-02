@@ -6906,6 +6906,14 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
         <translation>Možnosti výkonu zo srdcového tepu</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Odhadovať výkon veslovacieho trenažéra FTMS zo srdcovej frekvencie</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Voliteľné: nahradí hlásený výkon veslovacieho trenažéra FTMS odhadom z dvoch nižšie uvedených kalibračných bodov srdcovej frekvencie. Nejde o meraný výkon. Vyžaduje platnú srdcovú frekvenciu a pohyb pri veslovaní; inak je odhadovaný výkon nulový. Údaje z natívneho PM5 a zvolených externých snímačov výkonu sa neprepisujú. Predvolene vypnuté.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>Meranie 1, výkon:</translation>
     </message>

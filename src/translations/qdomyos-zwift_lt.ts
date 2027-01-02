@@ -6903,6 +6903,14 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
         <translation>Galios pagal pulsą parinktys</translation>
     </message>
     <message>
+        <source>Estimate FTMS rower power from heart rate</source>
+        <translation>Apskaičiuoti FTMS irklavimo treniruoklio galią pagal širdies ritmą</translation>
+    </message>
+    <message>
+        <source>Optional: replace reported FTMS rowing watts with an estimate from the two heart-rate calibration points below. This is not measured power. Requires a valid heart rate and rowing motion; otherwise estimated power is zero. Native PM5 and selected external power sensors are not overridden. Default is off.</source>
+        <translation>Pasirinktinai: FTMS irklavimo treniruoklio perduodamą galią pakeičia įverčiu pagal du toliau pateiktus širdies ritmo kalibravimo taškus. Tai nėra išmatuota galia. Reikalingas galiojantis širdies ritmas ir irklavimo judesys; priešingu atveju galios įvertis lygus nuliui. Originalūs PM5 duomenys ir pasirinkti išoriniai galios jutikliai neperrašomi. Pagal numatytuosius nustatymus išjungta.</translation>
+    </message>
+    <message>
         <source>Session 1 Watt:</source>
         <translation>1 matavimas, galia:</translation>
     </message>
