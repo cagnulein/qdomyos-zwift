@@ -18,6 +18,7 @@ mingw {
 }
 
 SOURCES += \
+        Devices/TestDomyosWriteQueue.cpp \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
         Devices/TrixterXDreamBike/trixterxdreambikestub.cpp \
         Devices/TrixterXDreamBike/trixterxdreambiketestsuite.cpp \

@@ -28,6 +28,7 @@
 #include <QString>
 
 #include "devices/bike.h"
+#include "devices/domyostreadmill/domyoswritequeue.h"
 #include "virtualdevices/virtualbike.h"
 
 #ifdef Q_OS_IOS
@@ -52,6 +53,7 @@ class domyosbike : public bike {
         QString info;
         bool disable_log;
         bool wait_for_response;
+        DomyosWriteKind kind;
     };
 
     double GetSpeedFromPacket(const QByteArray &packet);
@@ -64,9 +66,10 @@ class domyosbike : public bike {
     void btinit_changyow(bool startTape);
     void btinit_telink(bool startTape);
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
-                             bool wait_for_response = false);
-    void writeCharacteristicBlocking(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
-                                     bool wait_for_response = false);
+                             bool wait_for_response = false, DomyosWriteKind kind = DomyosWriteKind::Command);
+    void finishWrite(bool responseReceived);
+    void resetWriteQueue();
+    void sendWrite(WriteRequest request);
     void processWriteQueue();
     void startDiscover();
     uint16_t watts() override;
@@ -83,7 +86,6 @@ class domyosbike : public bike {
     volatile bool incompletePackets = false;
     bool initDone = false;
     bool initRequest = false;
-    bool initPacketRecv = false;
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool testResistance = false;
@@ -95,7 +97,11 @@ class domyosbike : public bike {
 
     QQueue<WriteRequest> writeQueue;
     bool isWriting = false;
-    bool currentWriteWaitingForResponse = false;
+    DomyosWriteGate writeGate;
+    QList<QList<WriteRequest>> initGroups;
+    DomyosInitProgress initProgress;
+    bool initializing = false;
+    bool starting = false;
     QTimer *writeTimeoutTimer = nullptr;
     QDateTime lastRefreshCharacteristicChanged = QZClock::currentDateTime();
     bool firstCharacteristicChanged = true;
