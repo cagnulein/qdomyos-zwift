@@ -40,6 +40,7 @@ class renphobike : public bike {
     // uint8_t resistanceFromPowerRequest(uint16_t power);
     bool connected() override;
     resistance_t maxResistance() override { return max_resistance; }
+    resistance_t resistanceLimit() override;
 
     // Deterministic, gear-independent resistance implied purely by the current ROUVY/Zwift
     // grade. Mirrors CharacteristicWriteProcessor::changeSlope()'s formula, computed locally

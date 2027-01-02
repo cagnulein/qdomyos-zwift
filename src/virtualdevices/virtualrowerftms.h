@@ -48,8 +48,8 @@ inline QByteArray supportedResistanceRange(int minLevel, int maxLevel, int stepL
     return data;
 }
 
-// The FTMS 0x04 command uses tenths of a level. Older clients send one
-// UINT8 byte; current FTMS revisions use a little-endian SINT16 parameter.
+// The FTMS 0x04 command uses tenths of a level. Accept UINT8 and the
+// two-byte little-endian extension observed in 750R client captures.
 // Validation uses the individual rower's supported discrete level range.
 inline bool decodeTargetResistance(const QByteArray &command, int minLevel, int maxLevel,
                                    int stepLevel, int *level) {

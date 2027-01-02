@@ -494,7 +494,7 @@ ScrollView {
         UiSwitchDelegate {
             Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.rowScaledPx; restoreMode: Binding.RestoreBindingOrValue }
             id: ttsActualJoulsDelegate
-            text: qsTr("Actual Jouls")
+            text: qsTr("Actual Joules")
             spacing: 0
             bottomPadding: 0
             topPadding: 0

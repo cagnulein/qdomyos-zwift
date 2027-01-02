@@ -30,12 +30,11 @@
 class sportstechrower : public rower {
     Q_OBJECT
   public:
-
-    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override { return {true, false, 1, 24, 1}; }
     sportstechrower(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                     double bikeResistanceGain);
     bool connected() override;
     resistance_t maxResistance() override { return 24; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;    
 
   private:

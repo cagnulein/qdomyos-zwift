@@ -39,6 +39,10 @@ class proformbike : public bike {
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     resistance_t maxResistance() override { return max_resistance; }
+    // 225 CSX: the level comes from a table of 16, the limit is 20; PFEVEX71316.1 does not report its level
+    resistance_t resistanceLimit() override {
+        return proform_bike_225_csx || proform_bike_PFEVEX71316_1 ? 0 : max_resistance;
+    }
     bool inclinationAvailableByHardware() override;
     bool connected() override;
 
@@ -101,6 +105,7 @@ class proformbike : public bike {
     bool nordictrack_vr21 = false;
     bool proform_bike_325_csx_PFEX439210INT_0 = false;
     bool nordictrack_gx_le = false;
+    bool nordictrack_vx450 = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;

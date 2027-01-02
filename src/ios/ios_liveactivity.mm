@@ -5,6 +5,7 @@
 #import <WatchConnectivity/WatchConnectivity.h>
 #import <ConnectIQ/ConnectIQ.h>
 #import <ActivityKit/ActivityKit.h>
+#import <HealthKit/HealthKit.h>
 #import "qdomyoszwift-Swift2.h"
 #include "ios/ios_liveactivity.h"
 #include <QDebug>

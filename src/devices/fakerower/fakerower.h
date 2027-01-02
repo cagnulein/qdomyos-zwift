@@ -35,8 +35,6 @@
 class fakerower : public rower {
     Q_OBJECT
   public:
-
-    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override { return {true, true, 1, 15, 1}; }
     fakerower(bool noWriteResistance, bool noHeartService, bool noVirtualDevice);
     bool connected() override;
 
@@ -45,7 +43,7 @@ class fakerower : public rower {
 
     uint8_t sec1Update = 0;
     QByteArray lastPacket;
-    QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QDateTime lastRefreshCharacteristicChanged = QZClock::currentDateTime();
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
     uint8_t firstStateChanged = 0;
 

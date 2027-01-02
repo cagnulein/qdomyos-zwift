@@ -33,7 +33,9 @@ class virtualtreadmill : public virtualdevice {
     Q_OBJECT
   public:
     virtualtreadmill(bluetoothdevice *t, bool noHeartService);
+    ~virtualtreadmill() override;
     bool connected() override;
+    const DirconManager *dircon() const override { return dirconManager; }
     bool autoInclinationEnabled() { return m_autoInclinationEnabled; }
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     void clearControlPointWrites();

@@ -71,7 +71,7 @@ TEST(VirtualRowerFTMSResistanceTest, EncodesResistanceBetweenPowerAndEnergyWithi
     EXPECT_EQ(static_cast<uint8_t>(frame.at(19)), 140); // heart rate is the final byte
 }
 
-TEST(VirtualRowerFTMSResistanceTest, AcceptsLegacyUint8AndCurrentSint16Tenths) {
+TEST(VirtualRowerFTMSResistanceTest, AcceptsUint8AndExtendedSint16Tenths) {
     int level = 0;
     EXPECT_TRUE(virtualrowerftms::decodeTargetResistance(QByteArray::fromHex("0478"), 24, &level));
     EXPECT_EQ(level, 12);
@@ -255,5 +255,74 @@ TEST(VirtualRowerFTMSResistanceTest, ExplicitTargetsUseExistingDifficultyAndGear
     EXPECT_EQ(virtualrowerftms::applyTargetResistance(&device, true, QByteArray::fromHex("04f000"), settings).response(),
               QByteArray::fromHex("800403"));
     EXPECT_DOUBLE_EQ(device.pendingResistance(), 11);
+    EXPECT_TRUE(settings.value(QZSettings::zwift_erg).toBool());
+}
+
+#include "devices/ftmsrower/ftmsrower.h"
+
+TEST(VirtualRowerFTMSResistanceTest, OnlyVerifiedProform750rAcceptsRecordedTargets) {
+    TestSettings ts(QStringLiteral("QZ ProForm Rower Tests"), QStringLiteral("750R virtual FTMS"));
+    ts.activate();
+    ts.qsettings.clear();
+    const QBluetoothDeviceInfo info(QBluetoothUuid(QStringLiteral("b8f79bac-32e5-11ed-a261-0242ac120002")),
+                                    QStringLiteral("I_RW"), 0);
+    proformrower device(false, true);
+    device.bluetoothDevice = info;
+    device.setAutoResistance(true);
+    device.setDifficult(1.0);
+    const auto request = [&](const char *hex) {
+        return virtualrowerftms::applyTargetResistance(&device, true, QByteArray::fromHex(hex), ts.qsettings);
+    };
+    EXPECT_FALSE(device.ftmsResistanceCapabilities().hasTelemetry);
+    EXPECT_FALSE(request("044600").accepted());
+    ts.qsettings.setValue(QZSettings::proform_rower_750r, true);
+    ts.qsettings.sync();
+    EXPECT_TRUE(device.ftmsResistanceCapabilities().hasTelemetry);
+    EXPECT_EQ(device.ftmsResistanceCapabilities().maxLevel, 24);
+    EXPECT_TRUE(request("0446").accepted());
+    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 7);
+    EXPECT_TRUE(request("048c").accepted());
+    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 14);
+    EXPECT_EQ(virtualrowerftms::targetResistanceChangedStatus(14), QByteArray::fromHex("078c00"));
+    EXPECT_TRUE(request("044600").accepted());
+    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 7);
+    EXPECT_TRUE(request("048c00").accepted());
+    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 14);
+    EXPECT_FALSE(request("04fa00").accepted());
+    proformrower readOnly(true, true);
+    readOnly.bluetoothDevice = info;
+    EXPECT_FALSE(readOnly.ftmsResistanceCapabilities().canControl);
+    device.bluetoothDevice = QBluetoothDeviceInfo();
+    EXPECT_FALSE(request("044600").accepted());
+    device.bluetoothDevice = info;
+    ts.qsettings.setValue(QZSettings::proform_rower_sport_rl, true);
+    ts.qsettings.sync();
+    EXPECT_FALSE(request("044600").accepted());
+    EXPECT_DOUBLE_EQ(device.lastRequestedResistance().value(), 14);
+    ts.qsettings.setValue(QZSettings::proform_rower_sport_rl, false);
+    ts.qsettings.setValue(QZSettings::proform_rower_sport_rl_pfrw48120, true);
+    ts.qsettings.sync();
+    proformrower sport(true, true);
+    sport.bluetoothDevice = info;
+    EXPECT_FALSE(sport.ftmsResistanceCapabilities().hasTelemetry);
+    ts.deactivate();
+}
+
+TEST(VirtualRowerFTMSResistanceTest, GenericFtmsRowerRemainsReadOnly) {
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    QSettings settings(dir.filePath("ftms.ini"), QSettings::IniFormat);
+    settings.setValue(QZSettings::zwift_erg, true);
+    ftmsrower device(false, true);
+    device.setAutoResistance(true);
+    int emitted = 0;
+    QObject::connect(&device, &rower::resistanceChanged, &device, [&](resistance_t) { ++emitted; });
+    EXPECT_FALSE(device.ftmsResistanceCapabilities().hasTelemetry);
+    EXPECT_FALSE(device.ftmsResistanceCapabilities().canControl);
+    for (const char *hex : {"0446", "048c", "044600", "048c00"}) {
+        const auto request = virtualrowerftms::applyTargetResistance(&device, true, QByteArray::fromHex(hex), settings);
+        EXPECT_EQ(request.response(), QByteArray::fromHex("800402"));
+    }
+    EXPECT_EQ(emitted, 0);
     EXPECT_TRUE(settings.value(QZSettings::zwift_erg).toBool());
 }

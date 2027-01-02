@@ -425,6 +425,7 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
         uint8_t maxRes = (uint8_t)newValue.at(3);
         if (maxRes >= 8 && maxRes <= 32) {
             max_resistance = maxRes;
+            max_resistance_known = true;
             qDebug() << QStringLiteral("max resistance from bike: ") + QString::number(max_resistance);
         }
     }
@@ -560,13 +561,10 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             index += 1;
         } else {
             if (watts())
-                KCal += ((((0.048 * ((double)watts()) + 1.19) *
-                           settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-                          200.0) /
+                KCal += ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
                          (60000.0 /
                           ((double)lastRefreshCharacteristicChanged.msecsTo(
-                              now)))); //(( (0.048* Output in watts +1.19) * body weight in
-                                                                // kg * 3.5) / 200 ) / 60
+                              now))));
         }
 
         qDebug() << (QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
@@ -714,12 +712,9 @@ void fitplusbike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
     if (watts())
         KCal +=
-            ((((0.048 * ((double)watts()) + 1.19) *
-               settings.value(QZSettings::weight, QZSettings::default_weight).toFloat() * 3.5) /
-              200.0) /
+            ((metric::cyclingCaloriesPerMinute(((double)watts()), settings.value(QZSettings::weight, QZSettings::default_weight).toFloat())) /
              (60000.0 / ((double)lastRefreshCharacteristicChanged.msecsTo(
-                            now)))); //(( (0.048* Output in watts +1.19) * body weight in kg
-                                                              //* 3.5) / 200 ) / 60
+                            now))));
     Distance += ((Speed.value() / 3600000.0) *
                  ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
 
@@ -854,6 +849,7 @@ void fitplusbike::btinit() {
         writeCharacteristic(initData1, sizeof(initData2), QStringLiteral("init"), false, false);
 
         max_resistance = 32;
+        max_resistance_known = true;
 
     } else {
 
@@ -1027,7 +1023,7 @@ void fitplusbike::serviceScanDone(void) {
             settings.setValue(QZSettings::ftms_bike, bluetoothDevice.name());
             qDebug() << "forcing FTMS bike since it has FTMS";
             if(homeform::singleton())
-                homeform::singleton()->setToastRequested(QObject::tr("FTMS bike found, restart the app to apply the change!"));
+                homeform::singleton()->requestRestartToApply(QObject::tr("FTMS bike found, restart the app to apply the change!"));
         }
     }
 }
@@ -1054,6 +1050,7 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             merach_MRK = true;
             if (device.name().startsWith(QStringLiteral("MRK-S29M-"))) {
                 max_resistance = 16;
+                max_resistance_known = true;
                 qDebug() << QStringLiteral("MRK-S29M max resistance set to 16");
             }
         } else if (device.name().startsWith(QStringLiteral("X100-"))) {
@@ -1065,6 +1062,7 @@ void fitplusbike::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if (device.name().toUpper().startsWith("H9110 OSAKA")) {
             qDebug() << QStringLiteral("H9110 OSAKA workaround enabled!");
             max_resistance = 32;
+            max_resistance_known = true;
             H9110_OSAKA = true;
         }
 

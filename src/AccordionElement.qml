@@ -7,12 +7,36 @@ ColumnLayout {
     property string title: ""
     // Modern look: icon before the title of a top-level section (a key of UiIcons.codes)
     property string iconName: ""
+    // The kinds of machine it is for, separated by a space (MachineFilter.qml); empty - for any
+    property string machines: ""
+    property var machineFilter: null
+    // Of another machine than the page shows: on the page only with the others brought up
+    readonly property bool otherMachine: machineFilter !== null && !machineFilter.fits(machines)
+    // Hidden, it holds no content: SharedSettings.qml may show some of its settings in another section meanwhile, and a
+    // switch tapped there would be left as it was here
+    property bool shown: !otherMachine || machineFilter.othersShown
+    visible: shown
+    // It shows the settings of the hidden sections that are for its machine too (SharedSettings.qml)
+    readonly property bool borrows: machineFilter !== null && machineFilter.borrows(machines)
+    // The kinds of machine it has settings for besides its own, each marked with machines there
+    property string lendsTo: ""
+    // A section inside another one: the settings of the same brand in two sections find each other by it
+    property string brand: ""
+    // The hidden sections of its brand, for SharedSettings.qml inside it
+    property var lenders: []
+    // Lent to another section: the MachineFilter, only the settings for its machine are shown
+    property var sharedBy: null
+    // The section it is lent from, and its title there when SharedSettings.qml gave it another one
+    property var lentFrom: null
+    property string standsFor: ""
     property alias color: accordionHeader.color
     property alias textColor: accordionText.color
     property alias textFont: accordionText.font.family
     property alias textFontSize: accordionText.font.pixelSize
     property alias indicatRectColor: indicatRect.color
     default property alias accordionContent: contentLoader.sourceComponent
+    // What is in the open section, null while it is closed
+    readonly property alias contentItem: contentLoader.item
 
     // Signal emitted when content becomes visible
     signal contentBecameVisible()
@@ -51,6 +75,7 @@ ColumnLayout {
             depth: rootElement.depth
             iconName: rootElement.iconName
             chevron: "expand_more"
+            dashed: rootElement.otherMachine
             onClicked: rootElement.isOpen = !rootElement.isOpen
 
             // A short copy of the header at the top of the page while the open section scrolls
@@ -68,7 +93,7 @@ ColumnLayout {
         color: "red"
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
-        height: window.textScale !== 1 ? Math.max(48, accordionText.y + accordionText.height + 13) : 48
+        height: Math.max(48, accordionText.y + accordionText.height + 13)
         Layout.preferredHeight: height
 
         Accessible.role: Accessible.Button         
@@ -95,9 +120,11 @@ ColumnLayout {
             color: "#FFFFFF"
             font: window.headerFont
             text: rootElement.title
-            // A bigger text can run under the arrow: a long title wraps, and the header grows
-            width: window.textScale !== 1 ? indicatImg.x - x - 8 : implicitWidth
-            wrapMode: window.labelWrap
+            // A long title wraps before the arrow at any text size, and the header grows
+            width: indicatImg.x - x - 8
+            wrapMode: Text.Wrap
+            // Beside the dot in every language: Arabic and Hebrew would go to the arrow
+            horizontalAlignment: Text.AlignLeft
         }
 
         Image {
@@ -121,7 +148,7 @@ ColumnLayout {
     // Loader with enhanced visibility handling
     Loader {
         id: contentLoader
-        active: rootElement.isOpen
+        active: rootElement.isOpen && rootElement.shown
         visible: false // Start invisible
         Layout.fillWidth: true
         // Modern look: inside the block of the section and inside the frames of its settings
@@ -156,6 +183,12 @@ ColumnLayout {
 
         onLoaded: {
             if (item) {
+                if (rootElement.sharedBy) {
+                    var kept = rootElement.sharedBy.marked(item)
+                    for (var i = 0; i < item.children.length; i++)
+                        if (kept.indexOf(item.children[i]) < 0)
+                            item.children[i].visible = false
+                }
                 item.Layout.fillWidth = true
                 visible = true
                 rootElement.contentBecameVisible()

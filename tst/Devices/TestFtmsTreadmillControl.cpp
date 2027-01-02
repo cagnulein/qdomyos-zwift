@@ -2,11 +2,13 @@
 #include <utility>
 
 #include "Tools/testsettings.h"
+#include "qzsettings.h"
 #include "characteristics/characteristicnotifier2acd.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "devices/elliptical.h"
 #include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
+#include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
@@ -15,7 +17,14 @@ class ControlPointTestTreadmill : public treadmill {
     void changeSpeed(double value) override { receivedSpeed = value; }
     void changeInclination(double grade, double) override { receivedIncline = grade; }
     void start() override { ++startCalls; }
-    void stop(bool) override { ++stopCalls; }
+    void stop(bool pause) override { ++stopCalls; treadmill::stop(pause); }
+    bool canStartStop() override { return permitsStartStop; }
+    void queueStartForTest() { treadmill::start(); }
+    int queuedStart() const { return requestStart; }
+    int queuedStop() const { return requestStop; }
+    int queuedPause() const { return requestPause; }
+    void reportSpeed(double speed) { Speed = speed; }
+    bool permitsStartStop = true;
     void reportIncline(double value) { Inclination = value; }
     void setStepCountForTest(double steps) { StepCount = steps; }
     void addStepsForTest(double steps) { StepCount += steps; }
@@ -37,7 +46,10 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsTreadmillControl")};
     ControlPointTestTreadmill treadmill;
     CharacteristicWriteProcessor2AD9 processor{1, 0, &treadmill, nullptr};
-    void SetUp() override { settings.activate(); }
+    void SetUp() override {
+        settings.qsettings.clear();
+        settings.activate();
+    }
 };
 } // namespace
 
@@ -67,7 +79,8 @@ TEST_F(FtmsTreadmillControlTest, DecodesSignedInclineAndHighBitPositiveTargets) 
     }
 }
 
-TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWithoutStartingOtherModels) {
+TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartForwardingAndQueuesStopOnce) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
     QList<QByteArray> forwarded;
     QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
                      [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &data) {
@@ -83,7 +96,114 @@ TEST_F(FtmsTreadmillControlTest, SharedProcessorPreservesStartStopForwardingWith
     }
     EXPECT_EQ(forwarded.size(), 3);
     EXPECT_EQ(treadmill.startCalls, 0u);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
+    EXPECT_EQ(treadmill.queuedStop(), 1);
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+}
+
+TEST_F(FtmsTreadmillControlTest, PauseThenFinishCancelsPendingStartAtRestAndWhileMoving) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
+    for (double speed : {1.0, 0.0}) {
+        treadmill.reportSpeed(speed);
+        treadmill.queueStartForTest();
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0802"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStart(), -1);
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), 1);
+        reply.clear();
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), -1);
+    }
+    EXPECT_EQ(treadmill.stopCalls, 4u);
+    EXPECT_EQ(treadmill.startCalls, 0u);
+}
+
+TEST_F(FtmsTreadmillControlTest, RejectsMalformedStopAndUnsupportedControl) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
+    unsigned forwarded = 0;
+    QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                     [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &) { ++forwarded; });
+    treadmill.queueStartForTest();
+    for (const char *packet : {"08", "0800", "0803", "080100"}) {
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex(packet), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800803"));
+        EXPECT_EQ(treadmill.queuedStop(), -1);
+        EXPECT_EQ(treadmill.queuedStart(), 1);
+    }
+    treadmill.permitsStartStop = false;
+    QByteArray reply;
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800802"));
     EXPECT_EQ(treadmill.stopCalls, 0u);
+    EXPECT_EQ(forwarded, 0u);
+}
+
+TEST_F(FtmsTreadmillControlTest, DuplicateFinishLeavesSingleStopPending) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
+    for (int i = 0; i < 2; ++i) {
+        QByteArray reply;
+        ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+        EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+        EXPECT_EQ(treadmill.queuedStop(), 1);
+        EXPECT_EQ(treadmill.queuedPause(), -1);
+        EXPECT_EQ(treadmill.queuedStart(), -1);
+    }
+}
+
+TEST_F(FtmsTreadmillControlTest, ExternalFinishIsOptInAndPauseRemainsIndependent) {
+    unsigned forwarded = 0;
+    QObject::connect(&processor, &CharacteristicWriteProcessor2AD9::ftmsCharacteristicChanged,
+                     [&forwarded](const QLowEnergyCharacteristic &, const QByteArray &) { ++forwarded; });
+    EXPECT_FALSE(QZSettings::default_trainprogram_stop_at_end);
+    treadmill.reportSpeed(3.0);
+    treadmill.queueStartForTest();
+    QByteArray reply;
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedStart(), 1);
+    EXPECT_EQ(treadmill.queuedStop(), -1);
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+    EXPECT_EQ(treadmill.stopCalls, 0u);
+    EXPECT_EQ(forwarded, 0u);
+
+    // Explicitly disabled behaves the same; invalid Stop is still rejected.
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, false);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.stopCalls, 0u);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0800"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800803"));
+    EXPECT_EQ(forwarded, 0u);
+
+    // Pause remains available independently of workout-end Stop.
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0802"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedPause(), 1);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
+    EXPECT_EQ(forwarded, 1u);
+
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, true);
+    reply.clear();
+    ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex("0801"), reply), CP_OK);
+    EXPECT_EQ(reply, QByteArray::fromHex("800801"));
+    EXPECT_EQ(treadmill.queuedPause(), -1);
+    EXPECT_EQ(treadmill.stopCalls, 2u);
+    EXPECT_EQ(forwarded, 2u);
+}
+
+TEST_F(FtmsTreadmillControlTest, ManualStopDoesNotDependOnWorkoutEndSetting) {
+    settings.qsettings.setValue(QZSettings::trainprogram_stop_at_end, false);
+    treadmill.stop(false);
+    EXPECT_EQ(treadmill.queuedStop(), 1);
+    EXPECT_EQ(treadmill.stopCalls, 1u);
 }
 
 TEST_F(FtmsTreadmillControlTest, SharedDecoderPreservesEllipticalInclineRouting) {
@@ -166,4 +286,52 @@ TEST(KingsmithNativeStepsTest, IgnoresInvalidCountersAndCadenceSpikes) {
     EXPECT_DOUBLE_EQ(tracker.update(108, 3000, true, true).cadence, 0);
     EXPECT_DOUBLE_EQ(tracker.update(120, 4000, true, true).cadence, 0);
     EXPECT_DOUBLE_EQ(tracker.update(121, 5000, true, false).cadence, 0);
+}
+
+// Exercise the actual guard shared by physical speed and incline commands.
+class DomyosTcFtmsControlTestAccess {
+  public:
+    static void select(horizontreadmill &device, bool domyosTc) { device.domyos_tc_treadmill = domyosTc; }
+    static void requested(horizontreadmill &device) { device.domyos_tc_ftms_control_requested = true; }
+    static bool needsPreamble(horizontreadmill &device) { return device.domyosTcNeedsFtmsPreamble(); }
+    static void report(horizontreadmill &device, double machine, double displayed) {
+        device.rawSpeed = machine;
+        device.Speed = displayed;
+    }
+    static void disconnect(horizontreadmill &device) {
+        device.controllerStateChanged(QLowEnergyController::UnconnectedState);
+    }
+};
+
+TEST(DomyosTcFtmsControl, FirstTargetAndReconnectRequirePreambleEvenWhenMoving) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::report(device, 8, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::disconnect(device);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::requested(device);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, UsesPhysicalSpeedNotExternalSensorSpeed) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, true);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    DomyosTcFtmsControlTestAccess::report(device, 0, 8);
+    EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    DomyosTcFtmsControlTestAccess::report(device, 8, 0);
+    EXPECT_FALSE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+}
+
+TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
+    horizontreadmill device(false, false);
+    DomyosTcFtmsControlTestAccess::select(device, false);
+    DomyosTcFtmsControlTestAccess::requested(device);
+    for (double machine : {0.0, 8.0}) {
+        DomyosTcFtmsControlTestAccess::report(device, machine, machine);
+        EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
+    }
 }

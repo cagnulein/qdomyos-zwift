@@ -40,6 +40,7 @@ class skandikawiribike : public bike {
     ~skandikawiribike();
     bool connected() override;
     resistance_t maxResistance() override { return max_resistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     resistance_t pelotonToBikeResistance(int pelotonResistance) override { return (pelotonResistance * max_resistance) / 100; }
 
   private:

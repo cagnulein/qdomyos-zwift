@@ -29,7 +29,19 @@ html.modern .heart_avg, html.modern .heart_max {
 html.modern td[class^="summary_"] {
     font-size: 18px !important;
     font-weight: 600 !important;
-    padding-bottom: 10px;
+    vertical-align: top;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+/* The summary in blocks: a label 2 px above its value, 16 px between the blocks; the values at the
+   top, so a value beside a wrapped one stays on its line */
+html.modern table[background] tr[align="center"] td,
+html.modern .summary_steps_table tr[align="center"] td {
+    padding-top: 16px;
+    padding-bottom: 2px;
+}
+html.modern table[background] tr[align="center"]:first-child td {
+    padding-top: 0;
 }
 html.modern hr,
 html.modern br {
@@ -39,9 +51,21 @@ html.modern br {
 html.modern table[background] {
     background-color: var(--qz-surface);
     border-radius: var(--qz-radius-card, 16px);
-    padding: 8px 4px;
-    border-spacing: 0 4px;
+    padding: 12px 4px;
+    border-spacing: 0;
     margin-top: 8px;
+}
+/* The step count below it (a table without the logo): the bottom of the same card */
+html.modern table[background][data-has-steps] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: 0;
+}
+html.modern .summary_steps_table {
+    background-color: var(--qz-surface);
+    border-radius: 0 0 var(--qz-radius-card, 16px) var(--qz-radius-card, 16px);
+    padding: 0 4px 12px;
+    border-spacing: 0;
 }
 /* The chart cards: the canvas fills them with the same colour (qzChartTheme.background) */
 html.modern div[style*="background-color:white"] {

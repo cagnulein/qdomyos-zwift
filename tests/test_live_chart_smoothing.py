@@ -155,9 +155,10 @@ def htm_scripts(page):
 
 
 def page_sources(page):
-    """The scripts the harness runs, in the order of the .htm: the moving average, the page
-    script and the heart chart below it, which shares the globals of the page."""
-    wanted = ("livesmooth.js", page["script"], "dochartliveheart.js")
+    """The scripts the harness runs, in the order of the .htm: globals.js (the time axis of the
+    charts), the moving average, the page script and the heart chart below it, which shares the
+    globals of the page."""
+    wanted = ("globals.js", "livesmooth.js", page["script"], "dochartliveheart.js")
     return [name for name in htm_scripts(page) if name in wanted]
 
 
@@ -188,13 +189,13 @@ def harness(page, smooth, session, live):
 
 class LiveChartSmoothing(unittest.TestCase):
     def test_page_loads_the_moving_average(self):
-        # the .htm loads livesmooth.js before the page script, and the app has it in its
-        # resources: the page is served from qml.qrc
+        # the .htm loads globals.js and livesmooth.js before the page script, and the app has
+        # them in its resources: the page is served from qml.qrc
         qrc = (ROOT / "src/qml.qrc").read_text(encoding="utf-8")
         for page in (BIKE, TREADMILL):
             with self.subTest(page=page["htm"]):
                 sources = page_sources(page)
-                self.assertEqual(sources, ["livesmooth.js", page["script"], "dochartliveheart.js"])
+                self.assertEqual(sources, ["globals.js", "livesmooth.js", page["script"], "dochartliveheart.js"])
                 for name in [page["htm"]] + sources:
                     self.assertIn("<file>inner_templates/chartjs/%s</file>" % name, qrc)
 
@@ -235,6 +236,20 @@ class LiveChartSmoothing(unittest.TestCase):
                 for before, after in zip(lines, lines[1:]):
                     self.assertEqual(after["points"][:len(before["points"])], before["points"])
                     self.assertEqual(len(after["points"]), len(before["points"]) + 1)
+
+    def test_lost_connection_draws_zero(self):
+        # the message keeps the last value for the tiles and says that it is not recorded
+        for page in (BIKE, TREADMILL):
+            for smooth, seconds in ((str(OFF), 0), ("3", 5)):
+                with self.subTest(page=page["script"], smooth=smooth):
+                    session, live = workout(page, 10, 12, seed=11)
+                    raw = raw_line(page, session + live)
+                    for i in range(4, 9):
+                        live[i][page["field"] + "_not_recorded"] = True
+                        raw[len(session) + i]["y"] = 0
+                    lines = harness(page, smooth, session, live)
+                    expected = trailing(raw, seconds, page["digits"]) if seconds else raw
+                    self.assertEqual(lines[-1]["points"], expected)
 
     def test_page_opened_with_no_history(self):
         # the page opened at the start of the workout: every point comes from a message

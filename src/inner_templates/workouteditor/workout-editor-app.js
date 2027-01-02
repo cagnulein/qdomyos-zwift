@@ -43,16 +43,20 @@
         { key: 'waitForLap', label: 'Wait for Lap', type: 'bool', group: 'advanced', devices: 'all', noToggle: true },
         { key: 'distance', labelKey: 'workoutEditor.distance', label: 'Distance', type: 'number', unitKey: 'distance', step: 0.1, min: 0, group: 'basic', devices: 'all', defaultValue: -1 },
         { key: 'speed', labelKey: 'workoutEditor.speed', label: 'Speed', type: 'number', unitKey: 'speed', step: 0.1, min: 0, group: 'basic', devices: ['treadmill'], defaultValue: () => state.miles ? 6.0 : 9.5 },
+        { key: 'speedto', labelKey: 'workoutEditor.speed', label: 'Speed', type: 'number', unitKey: 'speed', step: 0.1, min: 0, group: 'basic', devices: ['treadmill'], rampOf: 'speed' },
         { key: 'pace', labelKey: 'workoutEditor.pace', label: 'Pace', type: 'pace', unitKey: 'pace', group: 'basic', devices: ['treadmill'], syncWith: 'speed' },
+        { key: 'paceto', labelKey: 'workoutEditor.pace', label: 'Pace', type: 'pace', unitKey: 'pace', group: 'basic', devices: ['treadmill'], syncWith: 'speedto', rampOf: 'speed' },
         { key: 'inclination', labelKey: 'workoutEditor.incline', label: 'Incline', type: 'number', unitSuffix: '%', step: 0.5, min: -10, max: 40, group: 'basic', devices: ['treadmill', 'elliptical'], defaultValue: 1.0 },
+        { key: 'inclinationto', labelKey: 'workoutEditor.incline', label: 'Incline', type: 'number', unitSuffix: '%', step: 0.5, min: -10, max: 40, group: 'basic', devices: ['treadmill', 'elliptical'], rampOf: 'inclination' },
         { key: 'resistance', labelKey: 'workoutEditor.resistance', label: 'Resistance', type: 'number', step: 1, min: 0, max: 100, group: 'basic', devices: ['bike', 'elliptical', 'rower'], defaultValue: 20 },
+        { key: 'resistanceto', labelKey: 'workoutEditor.resistance', label: 'Resistance', type: 'number', step: 1, min: 0, max: 100, group: 'basic', devices: ['bike', 'elliptical', 'rower'], rampOf: 'resistance' },
         { key: 'cadence', labelKey: 'workoutEditor.cadence', label: 'Cadence', type: 'number', unitSuffix: 'rpm', min: 0, max: 300, group: 'basic', devices: ['bike', 'elliptical', 'rower', 'treadmill'], defaultValue: 80 },
+        { key: 'cadenceto', labelKey: 'workoutEditor.cadence', label: 'Cadence', type: 'number', unitSuffix: 'rpm', min: 0, max: 300, group: 'basic', devices: ['bike', 'elliptical', 'rower'], rampOf: 'cadence' },
         { key: 'power', labelKey: 'workoutEditor.power', label: 'Power', type: 'number', unitSuffix: 'W', min: 0, max: 3000, group: 'basic', devices: ['bike', 'rower', 'treadmill'], defaultValue: 150 },
+        { key: 'powerto', labelKey: 'workoutEditor.power', label: 'Power', type: 'number', unitSuffix: 'W', min: 0, max: 3000, group: 'basic', devices: ['bike', 'rower'], rampOf: 'power' },
+        { key: 'powerrampunit', labelKey: 'workoutEditor.powerRampUnit', label: 'Ramp Unit', type: 'select', options: ['W', '% FTP'], group: 'basic', devices: ['bike', 'rower'], defaultValue: 'W', rampOf: 'power' },
         { key: 'lower_cadence', label: 'Cadence Min', type: 'number', unitSuffix: 'rpm', min: 0, max: 300, group: 'advanced', devices: 'all' },
         { key: 'upper_cadence', label: 'Cadence Max', type: 'number', unitSuffix: 'rpm', min: 0, max: 300, group: 'advanced', devices: 'all' },
-        { key: 'powerrampunit', labelKey: 'workoutEditor.powerRampUnit', label: 'Ramp Unit', type: 'select', options: ['W', '% FTP'], group: 'advanced', devices: ['bike', 'rower'], defaultValue: 'W', noToggle: true },
-        { key: 'powerfrom', labelKey: 'workoutEditor.powerRampFrom', label: 'Ramp From', type: 'number', min: 0, max: 2000, group: 'advanced', devices: ['bike', 'rower'], defaultValue: 100 },
-        { key: 'powerto', labelKey: 'workoutEditor.powerRampTo', label: 'Ramp To', type: 'number', min: 0, max: 2000, group: 'advanced', devices: ['bike', 'rower'], defaultValue: 200 },
         { key: 'forcespeed', labelKey: 'workoutEditor.forceSpeed', label: 'Force Speed', type: 'bool', group: 'basic', devices: ['treadmill'], linkedTo: 'speed' },
         { key: 'pidHRMode', labelKey: 'workoutEditor.pidHrMode', label: 'HR PID actuator', type: 'select', options: [
             { value: 'default', labelKey: 'workoutEditor.pidHrModeDefault', label: 'Default' },
@@ -71,6 +75,129 @@
         { key: 'maxResistance', labelKey: 'workoutEditor.maxResistance', label: 'Max Resistance', type: 'number', min: -1, max: 100, group: 'advanced', devices: ['bike', 'elliptical'] },
         { key: 'mets', label: 'METS', type: 'number', min: -1, max: 40, group: 'advanced', devices: 'all' }
     ];
+
+    // The targets that can go gradually from one value to another over an interval: the target field holds the start,
+    // the field with rampOf the end. rise - how far above the start the end is when the ramp is switched on
+    const RAMPS = {
+        speed: { to: 'speedto', rise: 2 },
+        inclination: { to: 'inclinationto', rise: 4 },
+        resistance: { to: 'resistanceto', rise: 10 },
+        cadence: { to: 'cadenceto', rise: 10 },
+        power: { to: 'powerto', rise: 80 }
+    };
+
+    function hasRamp(key) {
+        return !!RAMPS[key] && isFieldValidForDevice(findField(RAMPS[key].to), state.device);
+    }
+
+    // A ramp needs the length of the interval in time
+    function timed(row) {
+        return row.__enabled_duration !== false && row.waitForLap !== true;
+    }
+
+    function canRamp(row, key) {
+        return hasRamp(key) && row['__enabled_' + key] !== false && timed(row);
+    }
+
+    function rampOn(row, key) {
+        return row['__ramp_' + key] === true && canRamp(row, key);
+    }
+
+    function findField(key) {
+        return FIELD_DEFS.find(f => f.key === key);
+    }
+
+    function rampInFtp(row) {
+        return rampOn(row, 'power') && row.powerrampunit === '% FTP';
+    }
+
+    function rampNeedsDuration() {
+        return t('workoutEditor.rampNeedsDuration', 'Needs a duration: the value changes over time');
+    }
+
+    function toggleRamp(index, key) {
+        const row = state.intervals[index];
+        const ramp = RAMPS[key];
+        if (!timed(row)) {
+            document.getElementById(`field-error-${index}-${key}`).textContent =
+                [fieldError(findField(key), row), rampNeedsDuration()].filter(Boolean).join('. ');
+            return;
+        }
+        if (row['__enabled_' + key] === false) {
+            // the same as its checkbox, which also fills in an empty value
+            const box = selectors.intervalList.querySelector(`input[type="checkbox"][data-index="${index}"][data-key="${key}"]`);
+            if (box) {
+                box.click();
+            }
+            row['__ramp_' + key] = false;
+        }
+        if (rampOn(row, key)) {
+            row['__ramp_' + key] = false;
+            leaveFtpUnit(row);
+        } else {
+            row['__ramp_' + key] = true;
+            if (row[ramp.to] === undefined) {
+                const max = findField(ramp.to).max;
+                const end = Math.round(((Number(row[key]) || 0) + ramp.rise) * 10) / 10;
+                row[ramp.to] = max === undefined ? end : Math.min(max, end);
+            }
+        }
+        renderIntervals();
+        updateChart();
+        const button = selectors.intervalList.querySelector(`button[data-index="${index}"][data-ramp="${key}"]`);
+        if (button) {
+            button.focus();
+        }
+    }
+
+    // An interval without a power ramp (switched off, or the machine or the interval cannot have one now) has its power
+    // in watts, and the ramp goes on in watts when it is back. watts: the start as the app counted it, for a workout
+    // just loaded
+    function leaveFtpUnit(row, watts) {
+        if (row.powerrampunit !== '% FTP' || rampOn(row, 'power')) {
+            return;
+        }
+        setPowerUnit(row, 'W');
+        if (watts !== undefined) {
+            row.power = watts;
+        }
+    }
+
+    // Both ends of a power ramp in the other unit
+    function setPowerUnit(row, unit) {
+        if ((row.powerrampunit || 'W') === unit) {
+            return;
+        }
+        ['power', 'powerto'].forEach(key => {
+            if (row[key] !== undefined) {
+                row[key] = Math.round(unit === 'W' ? ftpToWatts(row[key]) : Number(row[key]) * 100 / (state.ftp || 200));
+            }
+        });
+        row.powerrampunit = unit;
+    }
+
+    function ftpToWatts(percent) {
+        return Number(percent) / 100 * (state.ftp || 200);
+    }
+
+    // The points of a ramp on the chart
+    function rampPoints(row, key, start, end) {
+        const inFtp = key === 'power' && rampInFtp(row);
+        const from = inFtp ? ftpToWatts(row[key]) : Number(row[key]);
+        const to = inFtp ? ftpToWatts(row[RAMPS[key].to]) : Number(row[RAMPS[key].to]);
+        if (key !== 'resistance') {
+            return [{ x: start, y: from }, { x: end, y: to }];
+        }
+        // the resistance goes by whole levels
+        const levels = Math.round(Math.abs(to - from)) + 1;
+        const points = [];
+        for (let i = 0; i < levels; i++) {
+            const y = from < to ? from + i : from - i;
+            points.push({ x: start + (end - start) * i / levels, y });
+            points.push({ x: start + (end - start) * (i + 1) / levels, y });
+        }
+        return points;
+    }
 
     const SERIES_DEFS = {
         treadmill: [
@@ -409,6 +536,7 @@
         state.intervals.forEach(interval => {
             // a typed pace is per km or per mile; in the other units it is read from the speed again
             delete interval.__pace;
+            delete interval.__paceto;
             FIELD_DEFS.forEach(def => {
                 if (def.unitKey !== 'distance' && def.unitKey !== 'speed') {
                     return;
@@ -512,7 +640,7 @@
         const fileUrl = fileObj.url;
 
         if (/\.fit$/i.test(name)) {
-            sendMessage('gettrainingprogram', { url: fileUrl }, 'R_gettrainingprogram')
+            sendMessage('gettrainingprogram', { url: fileUrl, editor: true }, 'R_gettrainingprogram_editor')
                 .then(content => {
                     const rows = Array.isArray(content && content.list) ? content.list : [];
                     if (!rows.length) {
@@ -534,7 +662,7 @@
 
         // Wait a bit for the file to load, then get the program rows
         setTimeout(() => {
-            sendMessage('gettrainingprogram', '', 'R_gettrainingprogram')
+            sendMessage('gettrainingprogram', { editor: true }, 'R_gettrainingprogram_editor')
                 .then(content => {
                     const rows = Array.isArray(content && content.list) ? content.list : [];
                     if (!rows.length) {
@@ -558,6 +686,7 @@
             intervalsMiles = state.miles;
         }
         state.device = deviceHint || detectDevice(state.intervals) || state.device;
+        state.intervals.forEach((interval, idx) => leaveFtpUnit(interval, rows[idx].power));
         selectors.device.value = state.device;
         selectors.name.value = name;
         state.lastSaved = name;
@@ -745,20 +874,18 @@
                 }
             }
         });
-        // FTP% ramp (from backend that collapsed the rows)
-        if (row.powerzonefrom !== undefined && row.powerzonefrom !== null && Number(row.powerzonefrom) >= 0) {
-            out.powerrampunit = '% FTP';
-            out['__enabled_powerrampunit'] = true;
-            out.powerfrom = Math.round(Number(row.powerzonefrom) * 100);
-            out['__enabled_powerfrom'] = true;
+        Object.keys(RAMPS).forEach(key => {
+            out['__ramp_' + key] = row[RAMPS[key].to] !== undefined;
+        });
+        // The start of a power ramp comes apart from the power, in the unit of the ramp
+        if (row.powerzonefrom !== undefined) {
+            out.power = Math.round(Number(row.powerzonefrom) * 100);
             out.powerto = Math.round(Number(row.powerzoneto) * 100);
-            out['__enabled_powerto'] = true;
-        }
-        // Watts ramp
-        else if (row.powerfrom !== undefined && row.powerfrom !== null && Number(row.powerfrom) >= 0) {
-            out.powerrampunit = 'W';
-            out['__enabled_powerrampunit'] = true;
-            // powerfrom/powerto already read by the FIELD_DEFS loop above
+            out.__ramp_power = true;
+            out.__enabled_power = true;
+        } else if (row.powerfrom !== undefined) {
+            out.power = Number(row.powerfrom);
+            out.__enabled_power = true;
         }
         out.__enabled_duration = out.__enabled_distance === true || out.waitForLap === true ? false : true;
         out.__selected = false;
@@ -897,6 +1024,7 @@
             return;
         }
         state.intervals.forEach((row, index) => {
+            leaveFtpUnit(row);
             const card = document.createElement('div');
             card.className = 'interval-card';
             if (row.__selected) {
@@ -943,18 +1071,19 @@
 
             const grid = document.createElement('div');
             grid.className = 'field-grid';
+            let rampPair = null;
 
             FIELD_DEFS.forEach(field => {
                 if (!shouldRenderField(field)) {
                     return;
                 }
                 // Skip linked fields entirely from UI rendering
-                if (field.linkedTo) {
+                if (field.linkedTo || (field.rampOf && !rampOn(row, field.rampOf))) {
                     return;
                 }
                 const value = row[field.key];
                 // For pace field, use speed's enabled state; fields without a toggle are always enabled
-                const isEnabled = field.noToggle ? true : (field.syncWith ? (row['__enabled_' + field.syncWith] !== false) : (row['__enabled_' + field.key] !== false));
+                const isEnabled = field.noToggle || field.rampOf ? true : (field.syncWith ? (row['__enabled_' + field.syncWith] !== false) : (row['__enabled_' + field.key] !== false));
                 const fieldWrap = document.createElement('div');
                 fieldWrap.className = 'field';
                 if (!isEnabled) {
@@ -966,7 +1095,7 @@
                 const labelWrap = document.createElement('label');
                 labelWrap.className = 'field-label';
 
-                const allowToggle = field.key !== 'name' && !field.linkedTo && !field.syncWith && !field.noToggle;
+                const allowToggle = field.key !== 'name' && !field.linkedTo && !field.syncWith && !field.noToggle && !field.rampOf;
                 if (allowToggle) {
                     const enableCheckbox = document.createElement('input');
                     enableCheckbox.type = 'checkbox';
@@ -1016,7 +1145,15 @@
                 const labelText = document.createElement('span');
                 labelText.textContent = resolveFieldLabel(field, row);
                 labelWrap.appendChild(labelText);
-                fieldWrap.appendChild(labelWrap);
+                if (hasRamp(field.key)) {
+                    const head = document.createElement('div');
+                    head.className = 'field-head';
+                    head.appendChild(labelWrap);
+                    head.appendChild(rampButton(index, field));
+                    fieldWrap.appendChild(head);
+                } else {
+                    fieldWrap.appendChild(labelWrap);
+                }
 
                 if (field.type === 'bool') {
                     const checkbox = document.createElement('input');
@@ -1043,9 +1180,14 @@
                         sel.appendChild(option);
                     });
                     sel.addEventListener('change', () => {
-                        row[field.key] = sel.value;
+                        if (field.key === 'powerrampunit') {
+                            setPowerUnit(row, sel.value);
+                        } else {
+                            row[field.key] = sel.value;
+                        }
                         row['__enabled_' + field.key] = true;
                         renderIntervals();
+                        updateChart();
                     });
                     fieldWrap.appendChild(sel);
                     // the box of a list takes the taps for it (workout-editor.css)
@@ -1066,10 +1208,10 @@
                         input.type = 'text';
                         // Calculate pace from speed; keep text that failed the check so the user can fix it
                         const speedValue = field.syncWith ? row[field.syncWith] : null;
-                        if (row.__bad_pace !== undefined) {
-                            input.value = row.__bad_pace;
+                        if (row['__bad_' + field.key] !== undefined) {
+                            input.value = row['__bad_' + field.key];
                         } else {
-                            input.value = speedValue ? shownPace(row, speedValue) : '';
+                            input.value = speedValue ? shownPace(row, field.key, speedValue) : '';
                         }
                         input.placeholder = 'mm:ss';
                     } else if (field.type === 'text') {
@@ -1081,6 +1223,10 @@
                         if (field.min !== undefined) input.min = field.min;
                         if (field.max !== undefined) input.max = field.max;
                         input.value = value !== undefined ? value : '';
+                    }
+                    if (field.rampOf) {
+                        // its caption is only "to"
+                        input.setAttribute('aria-label', `${fieldName(field)}, ${resolveFieldLabel(field, row)}`);
                     }
                     // Use 'change' event for duration, pace, and number fields to prevent keyboard from closing during typing
                     input.addEventListener(field.type === 'duration' || field.type === 'pace' || field.type === 'number' ? 'change' : 'input', handleFieldChange);
@@ -1125,7 +1271,18 @@
                     showFieldError(input, isEnabled ? fieldError(field, row) : '');
                 }
 
-                grid.appendChild(fieldWrap);
+                // Both ends of a ramp in one cell, the end under the start
+                const rampKey = field.rampOf || (RAMPS[field.syncWith] ? field.syncWith : field.key);
+                if (rampOn(row, rampKey)) {
+                    if (!field.rampOf) {
+                        rampPair = document.createElement('div');
+                        rampPair.className = 'ramp-pair';
+                        grid.appendChild(rampPair);
+                    }
+                    rampPair.appendChild(fieldWrap);
+                } else {
+                    grid.appendChild(fieldWrap);
+                }
             });
 
             card.appendChild(grid);
@@ -1148,11 +1305,42 @@
         return Array.isArray(field.devices) && field.devices.indexOf(state.device) >= 0;
     }
 
+    // Slope: the target changes gradually over the interval
+    function rampButton(index, field) {
+        const row = state.intervals[index];
+        const on = rampOn(row, field.key);
+        const text = `${fieldName(field)}: ${t('workoutEditor.rampToggle', 'change gradually')}` +
+            (timed(row) ? '' : `. ${rampNeedsDuration()}`);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = timed(row) ? 'ramp-toggle' : 'ramp-toggle off';
+        btn.dataset.index = index;
+        btn.dataset.ramp = field.key;
+        btn.title = text;
+        btn.setAttribute('aria-label', text);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h4L17 7h4"/></svg>';
+        btn.addEventListener('click', () => toggleRamp(index, field.key));
+        return btn;
+    }
+
+    function fieldName(field) {
+        return field.labelKey ? t(field.labelKey, field.label) : field.label;
+    }
+
     function resolveFieldLabel(field, interval) {
         if (typeof field.label === 'function') {
             return field.label();
         }
-        const label = field.labelKey ? t(field.labelKey, field.label) : field.label;
+        let label = fieldName(field);
+        const rampKey = RAMPS[field.syncWith] ? field.syncWith : field.key;
+        if (interval && !field.rampOf && rampOn(interval, rampKey)) {
+            // the unit is in the caption of the other end
+            return t('workoutEditor.rampFrom', '{name}, from').replace('{name}', label);
+        }
+        if (field.rampOf && field.type !== 'select') {
+            label = t('workoutEditor.rampTo', 'to');
+        }
         if (field.unitKey === 'distance') {
             return `${label} (${unitLabel(state.miles ? 'mi' : 'km')})`;
         }
@@ -1162,7 +1350,7 @@
         if (field.unitKey === 'pace') {
             return `${label} (${unitLabel(state.miles ? 'min/mi' : 'min/km')})`;
         }
-        if ((field.key === 'powerfrom' || field.key === 'powerto') && interval) {
+        if (field.key === 'powerto' && interval) {
             const unit = interval.powerrampunit || 'W';
             return `${label} (${unitLabel(unit)})`;
         }
@@ -1238,25 +1426,25 @@
                 // Keep what the user typed: it is shown with the reason and blocks saving
                 state.intervals[index][key] = target.value.trim();
             }
-            showFieldError(target, fieldError(FIELD_DEFS.find(f => f.key === key), state.intervals[index]));
+            showFieldError(target, fieldError(findField(key), state.intervals[index]));
         } else if (type === 'pace') {
             const raw = target.value;
             // Format pace input as mm:ss
             const formatted = formatPaceInput(raw);
             if (!isValidPace(raw, formatted)) {
                 // Keep the typed text and the current speed until the pace is fixed
-                state.intervals[index].__bad_pace = raw;
-                showFieldError(target, fieldError(FIELD_DEFS.find(f => f.key === key), state.intervals[index]));
+                state.intervals[index]['__bad_' + key] = raw;
+                showFieldError(target, fieldError(findField(key), state.intervals[index]));
                 return;
             }
-            delete state.intervals[index].__bad_pace;
+            delete state.intervals[index]['__bad_' + key];
             target.value = formatted;
             // Convert pace to speed and update speed field
             const speed = paceToSpeed(formatted);
-            state.intervals[index].__pace = formatted;
+            state.intervals[index]['__' + key] = formatted;
             if (speed > 0) {
                 // Find the syncWith field (should be 'speed')
-                const field = FIELD_DEFS.find(f => f.key === key);
+                const field = findField(key);
                 if (field && field.syncWith) {
                     state.intervals[index][field.syncWith] = speed;
                 }
@@ -1276,11 +1464,12 @@
                 delete state.intervals[index]['__bad_' + key];
             }
             // If this is a speed field, re-render to update pace (uses 'change' event so keyboard is already closed)
-            if (key === 'speed') {
-                delete state.intervals[index].__bad_pace;
+            const paceField = FIELD_DEFS.find(f => f.syncWith === key);
+            if (paceField) {
+                delete state.intervals[index]['__bad_' + paceField.key];
                 renderIntervals();
             } else {
-                showFieldError(target, fieldError(FIELD_DEFS.find(f => f.key === key), state.intervals[index]));
+                showFieldError(target, fieldError(findField(key), state.intervals[index]));
             }
         } else {
             const raw = target.value;
@@ -1324,8 +1513,8 @@
             const seconds = newSeconds % 60;
             const newPace = minutes + ':' + seconds.toString().padStart(2, '0');
             input.value = newPace;
-            delete state.intervals[index].__bad_pace;
-            state.intervals[index].__pace = newPace;
+            delete state.intervals[index]['__bad_' + key];
+            state.intervals[index]['__' + key] = newPace;
 
             // Convert to speed and update
             const speed = paceToSpeed(newPace);
@@ -1359,8 +1548,9 @@
             delete state.intervals[index]['__bad_' + key];
 
             // If this is speed, re-render to update pace
-            if (key === 'speed') {
-                delete state.intervals[index].__bad_pace;
+            const paceField = FIELD_DEFS.find(f => f.syncWith === key);
+            if (paceField) {
+                delete state.intervals[index]['__bad_' + paceField.key];
                 renderIntervals();
             } else {
                 showFieldError(input, fieldError(field, state.intervals[index]));
@@ -1386,7 +1576,7 @@
         } else if (field.type === 'duration') {
             typed[field.key] = target.value.trim();
         } else if (field.type === 'pace') {
-            typed.__bad_pace = isValidPace(target.value, formatPaceInput(target.value)) ? undefined : target.value;
+            typed['__bad_' + field.key] = isValidPace(target.value, formatPaceInput(target.value)) ? undefined : target.value;
         }
         showFieldError(target, fieldError(field, typed));
     }
@@ -1410,7 +1600,7 @@
         } else {
             delete row['__bad_' + key];
         }
-        showFieldError(target, fieldError(FIELD_DEFS.find(f => f.key === key), row));
+        showFieldError(target, fieldError(findField(key), row));
         updateChart();
     }
 
@@ -1426,7 +1616,8 @@
             }
             const value = row[field.key];
             if (value === undefined || value === null || value === '') {
-                return '';
+                // a ramp needs both its ends
+                return field.rampOf || rampOn(row, field.key) ? t('workoutEditor.enterNumber', 'Enter a number') : '';
             }
             const hasMin = field.min !== undefined;
             const hasMax = field.max !== undefined;
@@ -1450,7 +1641,7 @@
             }
             return '';
         }
-        if (field.type === 'pace' && row.__bad_pace !== undefined) {
+        if (field.type === 'pace' && row['__bad_' + field.key] !== undefined) {
             return t('workoutEditor.paceFormat', 'Enter the pace as mm:ss, at least 1:00');
         }
         return '';
@@ -1479,17 +1670,15 @@
             if (field.linkedTo || !isFieldValidForDevice(field, state.device)) {
                 return;
             }
-            const enabled = field.noToggle ? true
+            if (field.rampOf && !rampOn(row, field.rampOf)) {
+                return;
+            }
+            const enabled = field.noToggle || field.rampOf ? true
                 : (field.syncWith ? row['__enabled_' + field.syncWith] !== false : row['__enabled_' + field.key] !== false);
             if (!enabled) {
                 return;
             }
             if ((field.key === 'duration' && !durationEnabled) || (field.key === 'distance' && durationEnabled)) {
-                return;
-            }
-            // The power ramp is saved only when both ends are enabled
-            if ((field.key === 'powerfrom' || field.key === 'powerto') &&
-                (row.__enabled_powerfrom === false || row.__enabled_powerto === false)) {
                 return;
             }
             const message = fieldError(field, row);
@@ -1677,7 +1866,7 @@
             }
             announce(t('workoutEditor.fixField', 'Interval {number}, {field}: {error}')
                 .replace('{number}', i + 1)
-                .replace('{field}', resolveFieldLabel(field, state.intervals[i]))
+                .replace('{field}', (field.rampOf ? `${fieldName(field)}, ` : '') + resolveFieldLabel(field, state.intervals[i]))
                 .replace('{error}', message), true);
             return null;
         }
@@ -1715,8 +1904,8 @@
                     return;
                 }
 
-                // Power ramp fields are handled separately after this loop
-                if (['powerrampunit', 'powerfrom', 'powerto'].includes(field.key)) {
+                // The power ramp is handled separately after this loop
+                if (field.rampOf && (field.rampOf === 'power' || !rampOn(interval, field.rampOf))) {
                     return;
                 }
 
@@ -1741,7 +1930,7 @@
                 }
 
                 // Non-toggle selectors such as PID HR mode are always saved.
-                const isEnabled = field.noToggle || interval['__enabled_' + field.key] !== false;
+                const isEnabled = field.noToggle || field.rampOf || interval['__enabled_' + field.key] !== false;
                 if (!isEnabled) {
                     return;
                 }
@@ -1762,17 +1951,13 @@
             });
 
             // Power ramp
-            const rampFromEnabled = interval['__enabled_powerfrom'] !== false;
-            const rampToEnabled = interval['__enabled_powerto'] !== false;
-            if (rampFromEnabled && rampToEnabled &&
-                isFieldValidForDevice({ devices: ['bike', 'rower'] }, state.device) &&
-                interval.powerfrom !== undefined && interval.powerto !== undefined) {
-                const unit = interval.powerrampunit || 'W';
-                if (unit === '% FTP') {
-                    row.powerzonefrom = Number(interval.powerfrom) / 100;
+            if (rampOn(interval, 'power')) {
+                delete row.power;
+                if (rampInFtp(interval)) {
+                    row.powerzonefrom = Number(interval.power) / 100;
                     row.powerzoneto = Number(interval.powerto) / 100;
                 } else {
-                    row.powerfrom = Number(interval.powerfrom);
+                    row.powerfrom = Number(interval.power);
                     row.powerto = Number(interval.powerto);
                 }
             }
@@ -1843,7 +2028,7 @@
             color: def.color,
             unit: unitLabel(typeof def.unit === 'function' ? def.unit() : def.unit),
             axisLabel: typeof def.axisLabel === 'function' ? def.axisLabel() : def.axisLabel,
-            stepped: def.stepped !== false,
+            stepped: def.stepped !== false && !state.intervals.some(row => rampOn(row, def.key)),
             points: []
         }));
 
@@ -1879,20 +2064,8 @@
             });
             rows.push(Object.assign({ start, durationSeconds: duration }, intervalCopy));
             series.forEach(serie => {
-                // For the power series, check if we have a power ramp (powerfrom/powerto)
-                if (serie.key === 'power' &&
-                    interval['__enabled_powerfrom'] !== false &&
-                    interval['__enabled_powerto'] !== false &&
-                    interval.powerfrom !== undefined && interval.powerto !== undefined) {
-                    const rampUnit = interval.powerrampunit || 'W';
-                    const fromVal = rampUnit === '% FTP'
-                        ? Number(interval.powerfrom) / 100 * (state.ftp || 200)
-                        : Number(interval.powerfrom);
-                    const toVal = rampUnit === '% FTP'
-                        ? Number(interval.powerto) / 100 * (state.ftp || 200)
-                        : Number(interval.powerto);
-                    serie.points.push({ x: start, y: fromVal });
-                    serie.points.push({ x: end, y: toVal });
+                if (rampOn(interval, serie.key)) {
+                    serie.points.push(...rampPoints(interval, serie.key, start, end));
                     return;
                 }
                 // Skip disabled fields in the chart
@@ -1990,9 +2163,10 @@
     // The pace the user typed or stepped to, while the speed is still the one made from it:
     // the speed keeps one decimal, so the pace read back from it moved ("7:00" became "6:59",
     // and +/- went by 3 or 4 seconds instead of 5)
-    function shownPace(row, speed) {
-        if (row.__pace !== undefined && paceToSpeed(row.__pace) === Number(speed)) {
-            return row.__pace;
+    function shownPace(row, key, speed) {
+        const typed = row['__' + key];
+        if (typed !== undefined && paceToSpeed(typed) === Number(speed)) {
+            return typed;
         }
         return speedToPace(speed);
     }

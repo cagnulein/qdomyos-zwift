@@ -20,7 +20,8 @@
 
     <supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/>
 	 <application android:hardwareAccelerated="true" android:debuggable="false" android:name="org.qtproject.qt5.android.bindings.QtApplication" android:label="qdomyos-zwift" android:extractNativeLibs="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:usesCleartextTraffic="true">
-             <activity android:theme="@style/Theme.AppCompat" android:exported="true" android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density" android:name="org.cagnulen.qdomyoszwift.CustomQtActivity" android:label="QZ" android:launchMode="singleTop" android:enableOnBackInvokedCallback="false">
+             <!-- assetsPaths: changing the system colors (Android 12+ wallpaper palette) recreates the activity otherwise, and QZ has to restart then (CustomQtActivity.onCreate, QTBUG-38971), which interrupts a workout (the next start offers to continue it). Any new config change that can recreate the activity belongs here too. -->
+             <activity android:theme="@style/Theme.AppCompat" android:exported="true" android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density|assetsPaths" android:name="org.cagnulen.qdomyoszwift.CustomQtActivity" android:label="QZ" android:launchMode="singleTop" android:enableOnBackInvokedCallback="false">
 		      <intent-filter>
 				    <action android:name="android.intent.action.MAIN"/>
 					 <category android:name="android.intent.category.LAUNCHER"/>
@@ -98,6 +99,7 @@
 				    android:name=".ForegroundService"
 					 android:enabled="true"
                                          android:foregroundServiceType="connectedDevice"
+                                         android:stopWithTask="true"
                                          android:exported="false"></service>
                 <service
                     android:name=".WearableMessageListenerService"
@@ -113,7 +115,10 @@
                     </intent-filter>
                 </service>
 				<service android:name=".ChannelService"></service>
-				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true"/>
+				<!-- stopWithTask (here and on ForegroundService): removing the QZ task from Recents stops these services
+				     at once, so no restart is scheduled for them even when the process dies before QZ stops them itself
+				     (the system kills the app right after the swipe, as OxygenOS 16 does) -->
+				<service android:name=".FloatingWindowGFG" android:enabled="true" android:exported="true" android:stopWithTask="true"/>
 
             <service android:name="com.cgutman.androidremotedebugger.service.ShellService"
 				    android:enabled="true"

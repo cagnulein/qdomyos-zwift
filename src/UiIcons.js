@@ -75,6 +75,7 @@ var codes = {
     "sports_score": 0xf06e,
     "stop": 0xe047,
     "straighten": 0xe41c,
+    "target": 0xe719,
     "timer": 0xe425,
     "trending_up": 0xe8e5,
     "tune": 0xe429,

@@ -81,8 +81,14 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.maxResistance", QT_TRANSLATE_NOOP("WebTranslations", "Max Resistance")},
     {"workoutEditor.ramp", QT_TRANSLATE_NOOP("WebTranslations", "Ramp")},
     {"workoutEditor.powerRampUnit", QT_TRANSLATE_NOOP("WebTranslations", "Ramp Unit")},
-    {"workoutEditor.powerRampFrom", QT_TRANSLATE_NOOP("WebTranslations", "Ramp From")},
-    {"workoutEditor.powerRampTo", QT_TRANSLATE_NOOP("WebTranslations", "Ramp To")},
+    //: Workout editor, caption of the first of two fields: the target ("Speed", "Incline"...) changes from this value to another one during the interval. The second field is "to".
+    {"workoutEditor.rampFrom", QT_TRANSLATE_NOOP("WebTranslations", "{name}, from")},
+    //: Workout editor, caption of the second of two fields, after "Speed, from": the value at the end of the interval. A unit follows: "to (km/h)".
+    {"workoutEditor.rampTo", QT_TRANSLATE_NOOP("WebTranslations", "to")},
+    //: Workout editor, tooltip of a button next to a target, after its name: "Speed: change gradually" (from one value to another during the interval).
+    {"workoutEditor.rampToggle", QT_TRANSLATE_NOOP("WebTranslations", "change gradually")},
+    //: Workout editor, shown under a target after a tap on its button "change gradually" in an interval without a duration (it has a distance or waits for the Lap button). "Duration" is a field of the interval.
+    {"workoutEditor.rampNeedsDuration", QT_TRANSLATE_NOOP("WebTranslations", "Needs a duration: the value changes over time")},
     {"workoutEditor.strokeRate", QT_TRANSLATE_NOOP("WebTranslations", "Stroke Rate")},
     {"workoutEditor.strokesPerMinute", QT_TRANSLATE_NOOP("WebTranslations", "Strokes/min")},
     {"workoutEditor.speedMph", QT_TRANSLATE_NOOP("WebTranslations", "Speed (mph)")},
@@ -219,6 +225,10 @@ const WebTranslationEntry entries[] = {
     {"chart.fullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Full screen")},
     {"chart.exitFullScreen", QT_TRANSLATE_NOOP("WebTranslations", "Exit full screen")},
     {"chart.swipeHint", QT_TRANSLATE_NOOP("WebTranslations", "Swipe left or right to switch charts")},
+    //: Read by the screen reader for the play button of a full screen chart: the charts then change by themselves.
+    {"chart.startAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Switch charts automatically")},
+    //: Read by the screen reader for the pause button of a full screen chart.
+    {"chart.stopAutoSwitch", QT_TRANSLATE_NOOP("WebTranslations", "Stop switching charts automatically")},
     {"floating.pelotonWorkoutProgress", QT_TRANSLATE_NOOP("WebTranslations", "Peloton Workout in progress!")},
     {"floating.followResistanceQuestion", QT_TRANSLATE_NOOP("WebTranslations", "Do you want to follow the resistance?")},
     {"floating.avg", QT_TRANSLATE_NOOP("WebTranslations", "AVG")},
@@ -301,6 +311,8 @@ const WebTranslationEntry entries[] = {
     {"workoutEditor.durationZero", QT_TRANSLATE_NOOP("WebTranslations", "The duration must be longer than 0")},
     {"workoutEditor.paceFormat", QT_TRANSLATE_NOOP("WebTranslations", "Enter the pace as mm:ss, at least 1:00")},
     {"workoutEditor.fixField", QT_TRANSLATE_NOOP("WebTranslations", "Interval {number}, {field}: {error}")},
+    //: Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.
+    {"map.needsInternet", QT_TRANSLATE_NOOP("WebTranslations", "The map background needs the internet")},
 };
 } // namespace
 

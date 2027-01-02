@@ -1,5 +1,6 @@
 #include "ypooelliptical.h"
 #include "devices/ftmsbike/ftmsbike.h"
+#include "devices/dyacomodels.h"
 #include "virtualdevices/virtualtreadmill.h"
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
@@ -83,6 +84,8 @@ void ypooelliptical::forceResistance(resistance_t requestResistance) {
     if(E35 || SCH_590E || SCH_411_510E || KETTLER || CARDIOPOWER_EEGO || MYELLIPTICAL || SKANDIKA || DOMYOS || FEIER || MX_AS || FTMS || SOLE_E25 || TRUE_ELLIPTICAL) {
         uint8_t write[] = {FTMS_SET_TARGET_RESISTANCE_LEVEL, 0x00};
         write[1] = ((uint16_t)requestResistance * 10) & 0xFF;
+        if (SOLE_E25) // Dyaco ellipticals: cap instead of wrapping above level 25, as the vendor app does
+            write[1] = (uint8_t)qMin<uint16_t>((uint16_t)requestResistance * 10, 255);
         writeCharacteristic(&gattFTMSWriteCharControlPointId, gattFTMSService, write, sizeof(write),
                             QStringLiteral("forceResistance ") + QString::number(requestResistance));
     } else {
@@ -1142,7 +1145,15 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("DOMYOS-EL"))) {
             DOMYOS = true;
             qDebug() << "DOMYOS workaround ON!";
-        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-"))) {
+        } else if(device.name().toUpper().startsWith(QStringLiteral("FEIER-EM-")) ||
+                  // FED Fitness app (Feier / YOSUDA) ellipticals: same FTMS control point as FEIER-EM-
+                  device.name().toUpper().startsWith(QStringLiteral("YOSUDA-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("NICEDAY-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("UPGO-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("YSD-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("ND-EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED_EM")) ||
+                  device.name().toUpper().startsWith(QStringLiteral("FED-TYJ-EV"))) {
             FEIER = true;
             qDebug() << "FEIER workaround ON!";
         } else if(device.name().toUpper().startsWith(QStringLiteral("MX-AS "))) {
@@ -1156,6 +1167,16 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         } else if(device.name().toUpper().startsWith(QStringLiteral("E25"))) {
             SOLE_E25 = true;
             qDebug() << "SOLE_E25 workaround ON!";
+        } else if(device.name().compare(QStringLiteral("SCH_490"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
+                  device.name().compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0) {
+            // Schwinn 490 (the same console as the 590E) and Max Trainer SE (the same FTMS cross trainer service)
+            SCH_590E = true;
+            qDebug() << "SCH_590E workaround ON!";
+        } else if(isDyacoModelName(device.name(), dyacoFtmsEllipticals())) {
+            // other Dyaco (Sole/Spirit/Xterra) FTMS ellipticals: the vendor app drives them as the E25
+            SOLE_E25 = true;
+            qDebug() << "SOLE_E25 workaround ON (Dyaco FTMS elliptical)!";
         }
 
         QSettings settings;
@@ -1170,7 +1191,8 @@ void ypooelliptical::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         }
 
         QString ftms_elliptical_setting = settings.value(QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical).toString();
-        if(ftms_elliptical_setting != QStringLiteral("Disabled") && device.name().toUpper() == ftms_elliptical_setting.toUpper()) {
+        if(device.name().startsWith(QStringLiteral("JFEPANDES7.1 "), Qt::CaseInsensitive) ||
+           (ftms_elliptical_setting != QStringLiteral("Disabled") && device.name().toUpper() == ftms_elliptical_setting.toUpper())) {
             FTMS = true;
             qDebug() << "FTMS Elliptical workaround ON!";
         }

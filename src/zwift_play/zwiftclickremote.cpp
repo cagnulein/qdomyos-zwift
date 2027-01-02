@@ -73,7 +73,7 @@ void zwiftclickremote::update() {
         countRxTimeout++;
         if (countRxTimeout == 10 && !playDevice->singleRightClickV2) {
             if (homeform::singleton())
-                homeform::singleton()->setToastRequested(QObject::tr("Zwift device: UPGRADE THE FIRMWARE!"));
+                homeform::singleton()->setToastUntilTapped(QObject::tr("Zwift device: UPGRADE THE FIRMWARE!"));
         }
     }
 }

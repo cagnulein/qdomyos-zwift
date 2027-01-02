@@ -56,8 +56,7 @@ class ProformRowerTelemetryParser {
 class proformrower : public rower {
     Q_OBJECT
   public:
-
-    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override { return {true, true, 1, static_cast<int>(max_resistance), 1}; }
+    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override;
     proformrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
 
@@ -90,6 +89,8 @@ class proformrower : public rower {
 
     bool initDone = false;
     bool initRequest = false;
+    bool sportRlPfrw48120 = false;
+    bool sportRlSecurityAccepted = false;
 
     bool noWriteResistance = false;
     bool noHeartService = false;
