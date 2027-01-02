@@ -63,6 +63,7 @@ UiFrame {
     Accessible.name: (caption !== "" ? caption + ": " : "") + text
     Accessible.checkable: true
     Accessible.checked: selected
-    Accessible.focusable: true
+    Accessible.focusable: !window.modalOpen
+    Accessible.ignored: window.modalOpen
     Accessible.onPressAction: chosen()
 }

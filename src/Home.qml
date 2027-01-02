@@ -2408,9 +2408,9 @@ HomeForm {
             Accessible.role: Accessible.StaticText
             Accessible.name: name + ": " + value
             Accessible.description: shownLine !== "" ? shownLine : qsTr("Current value: ") + value
-            // the tile of a speed goal is read by its button (requiredSpeedTap)
-            Accessible.focusable: !largeButton && !writable && !requiredSpeedTap.enabled && id1.enabled && !window.modalOpen
-            Accessible.ignored: largeButton || writable || requiredSpeedTap.enabled || !id1.enabled || window.modalOpen
+            // the tile of a speed goal is read by its button (requiredSpeedTap), the goal too (workoutGoalTap)
+            Accessible.focusable: !largeButton && !writable && !requiredSpeedTap.enabled && !workoutGoalTap.enabled && id1.enabled && !window.modalOpen
+            Accessible.ignored: largeButton || writable || requiredSpeedTap.enabled || workoutGoalTap.enabled || !id1.enabled || window.modalOpen
 
 
             SequentialAnimation on rotation {
@@ -2503,8 +2503,8 @@ HomeForm {
                 onClicked: search()
                 Accessible.role: Accessible.Button
                 Accessible.name: name + ": " + value
-                Accessible.focusable: true
-                Accessible.ignored: !enabled
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) search() }
             }
 
@@ -2525,6 +2525,7 @@ HomeForm {
 
             // The Goal tile: a tap opens the goal
             MouseArea {
+                id: workoutGoalTap
                 objectName: "workoutGoalTap"
                 width: id1.width - 2 * settings.ui_zoom / 100
                 height: id1.height - 2 * settings.ui_zoom / 100
@@ -2532,8 +2533,8 @@ HomeForm {
                 onClicked: window.openWorkoutGoal()
                 Accessible.role: Accessible.Button
                 Accessible.name: name + ", " + value + " " + secondLine + ". " + qsTr("Edit goal")
-                Accessible.focusable: true
-                Accessible.ignored: !enabled
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) window.openWorkoutGoal() }
             }
 
@@ -2751,9 +2752,10 @@ HomeForm {
                     font.bold: true
                     visible: !largeButton && !modernTile.charted
                     // Writable tiles: the value is read here, as myValue of the classic tile (the tile
-                    // item itself is ignored for them); the other tiles are read by the tile item
+                    // item itself is ignored for them); the other tiles are read by the tile item.
+                    // The Resistance tile draws the level against its limit: "Resistance: 8 of 32, target 19"
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: name + ": " + value
+                    Accessible.name: [name + ": " + value, levelText(level, true)].filter(Boolean).join(" ")
                     Accessible.description: qsTr("Adjustable. Current value: ") + value
                     Accessible.focusable: writable && id1.enabled && !window.modalOpen
                     Accessible.ignored: !writable || !id1.enabled || window.modalOpen

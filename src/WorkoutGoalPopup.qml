@@ -67,6 +67,8 @@ UiPopup {
     padding: 24
     modal: true
     focus: true
+    // iOS: VoiceOver took the element at the place of the pressed tile
+    onOpened: if (Qt.platform.os === "ios") rootItem.accessibilityFocus(title)
 
     contentItem: Item {
         Flickable {
@@ -83,6 +85,7 @@ UiPopup {
                 spacing: 12
 
                 Label {
+                    id: title
                     width: parent.width
                     text: qsTr("Workout Goal")
                     font.pixelSize: goalPopup.modern ? window.ui.fontTitle : window.fontPx(18)
@@ -93,6 +96,7 @@ UiPopup {
                     Accessible.name: text
                 }
                 UiChips {
+                    inWindow: true
                     width: parent.width + 8
                     base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
                     caption: qsTr("Goal:")
@@ -140,6 +144,7 @@ UiPopup {
                     }
                 }
                 UiChips {
+                    inWindow: true
                     width: parent.width + 8
                     base: goalPopup.modern ? window.ui.surfaceHigh : goalPopup.Material.dialogColor
                     closeRows: true

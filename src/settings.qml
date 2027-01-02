@@ -17347,7 +17347,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             settings.sportplus_sp_mr_009_ie = checked;
                             window.settings_restart_to_apply = true;
                         }
-                        Accessible.onPressAction: { toggle(); settings.sportplus_sp_mr_009_ie = checked; window.settings_restart_to_apply = true; }
                     }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
@@ -17452,7 +17451,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.ftms_rower_calibrated_distance
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: { settings.ftms_rower_calibrated_distance = checked; window.settings_restart_to_apply = true; }
                     }
 

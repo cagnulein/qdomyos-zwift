@@ -207,6 +207,8 @@ ColumnLayout {
                 readonly property real most: cards.rows.reduce(function (most, row) { return Math.max(most, row.crankset / row.cog) }, 0.01)
                 readonly property string summary: row === null ? ""
                     : qsTr("Gear %1 · %2 · ×%3").arg(row.gear).arg(row.crankset + "/" + row.cog).arg((row.crankset / row.cog).toFixed(2))
+                // What VoiceOver says after a swipe up or down (QAccessibleQuickItem::currentValue() reads it)
+                readonly property string value: summary
                 function choose(index) {
                     chosen = Math.max(0, Math.min(count - 1, index))
                 }
