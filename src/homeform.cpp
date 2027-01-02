@@ -4128,7 +4128,7 @@ void homeform::trainProgramSignals() {
                    &bluetoothdevice::workoutEventStateChanged);
         disconnect(trainProgram, &trainprogram::changeTimestamp, this, &homeform::changeTimestamp);
         disconnect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
-        disconnect(trainProgram, &trainprogram::intervalTransitionApplied, this,
+        disconnect(trainProgram, &trainprogram::intervalStarted, this,
                    &homeform::onTrainingProgramIntervalTransition);
         disconnect(trainProgram, &trainprogram::zwiftLoginState, this, &homeform::zwiftLoginState);
 
@@ -4139,7 +4139,7 @@ void homeform::trainProgramSignals() {
         // the end of the program removes the black layer even when "Stop at the end" is off
         connect(trainProgram, &trainprogram::programFinished, this, &homeform::blackScreenDismissRequested);
         connect(trainProgram, &trainprogram::toastRequest, this, &homeform::onToastRequested);
-        connect(trainProgram, &trainprogram::intervalTransitionApplied, this,
+        connect(trainProgram, &trainprogram::intervalStarted, this,
                 &homeform::onTrainingProgramIntervalTransition);
         // Connect training program speed changes to reset HR PID timer
         connect(trainProgram, &trainprogram::changeSpeed, this,

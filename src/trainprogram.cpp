@@ -987,6 +987,7 @@ void trainprogram::scheduler() {
         currentStepDistance = 0;
         lastOdometer = odometerFromTheDevice;
         emit intervalTransitionApplied();
+        emit intervalStarted();
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             if (rows.at(0).forcespeed && rows.at(0).speed) {
                 qDebug() << QStringLiteral("trainprogram change speed") + QString::number(rows.at(0).speed);
@@ -1244,6 +1245,8 @@ void trainprogram::scheduler() {
                     emit lap();
                 }
 
+                const int leftStep = currentStep;
+                const trainrow leftRow = rows.at(currentStep);
                 if (!distanceStep)
                     currentStep = calculatedLine;
                 else
@@ -1260,7 +1263,11 @@ void trainprogram::scheduler() {
                 rows[currentStep].started = QDateTime::currentDateTime();
 
                 currentStepDistance = 0;
-                applyCurrentStepSettings();
+                // an interval starts with a row that has no elapsed time of a ramp
+                bool sameRamp = currentStep > leftStep;
+                for (int i = leftStep + 1; i <= currentStep && sameRamp; i++)
+                    sameRamp = rows.at(i).rampElapsed != QTime(0, 0, 0);
+                applyCurrentStepSettings(sameRamp ? &leftRow : nullptr);
             } else {
                 end();
                 distanceEvaluation = false;
@@ -1551,17 +1558,24 @@ bool trainprogram::fitWorkoutMatchesDevice() const {
            workoutimport::isFitDeviceCompatible(loadedDeviceType, bluetoothManager->device()->deviceType());
 }
 
-void trainprogram::applyCurrentStepSettings() {
+void trainprogram::applyCurrentStepSettings(const trainrow *rampRow) {
     if (!bluetoothManager || !bluetoothManager->device() || currentStep >= (uint16_t)rows.length() ||
         !fitWorkoutMatchesDevice())
         return;
 
     QSettings settings;
     auto setErgMode = [&settings](bool enabled) { settings.setValue(QZSettings::zwift_erg, enabled); };
+    const bool sameInclination = rampRow && rampRow->inclination == rows.at(currentStep).inclination;
+    // zoneHR 0: the speed is compensated for a change of the incline (homeform::update()), so it is sent again
+    const bool sameSpeed = rampRow && rampRow->speed == rows.at(currentStep).speed &&
+                           (sameInclination || rows.at(currentStep).zoneHR != 0);
+    const bool sameResistance = rampRow && rampRow->resistance == rows.at(currentStep).resistance;
     emit intervalTransitionApplied();
+    if (!rampRow)
+        emit intervalStarted();
 
     if (bluetoothManager->device()->deviceType() == TREADMILL) {
-        if (rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {
+        if (!sameSpeed && rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {
             qDebug() << QStringLiteral("trainprogram change speed ") +
                             QString::number(rows.at(currentStep).speed);
             double speed;
@@ -1572,7 +1586,7 @@ void trainprogram::applyCurrentStepSettings() {
             }
             emit changeSpeed(speed);
         }
-        if (rows.at(currentStep).inclination != -200) {
+        if (!sameInclination && rows.at(currentStep).inclination != -200) {
             double inc;
             if (!isnan(rows.at(currentStep).latitude) && !isnan(rows.at(currentStep).longitude)) {
                 inc = avgInclinationNext100Meters(currentStep);
@@ -1602,7 +1616,7 @@ void trainprogram::applyCurrentStepSettings() {
             emit changePower(rows.at(currentStep).power);
         }
     } else if (bluetoothManager->device()->deviceType() == ROWING) {
-        if (rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {
+        if (!sameSpeed && rows.at(currentStep).forcespeed && rows.at(currentStep).speed) {
             qDebug() << QStringLiteral("trainprogram change speed ") +
                             QString::number(rows.at(currentStep).speed);
             double speed;
@@ -1624,14 +1638,14 @@ void trainprogram::applyCurrentStepSettings() {
             setErgMode(true);
             emit changePower(rows.at(currentStep).power);
         }
-        if (rows.at(currentStep).resistance != -1) {
+        if (!sameResistance && rows.at(currentStep).resistance != -1) {
             qDebug() << QStringLiteral("trainprogram change resistance ") +
                             QString::number(rows.at(currentStep).resistance);
             setErgMode(false);
             emit changeResistance(rows.at(currentStep).resistance);
         }
     } else {
-        if (rows.at(currentStep).resistance != -1) {
+        if (!sameResistance && rows.at(currentStep).resistance != -1) {
             qDebug() << QStringLiteral("trainprogram change resistance ") +
                             QString::number(rows.at(currentStep).resistance);
             setErgMode(false);
@@ -1654,7 +1668,7 @@ void trainprogram::applyCurrentStepSettings() {
             setErgMode(false);
             emit changeRequestedPelotonResistance(rows.at(currentStep).requested_peloton_resistance);
         }
-        if (rows.at(currentStep).inclination != -200 &&
+        if (!sameInclination && rows.at(currentStep).inclination != -200 &&
             (bluetoothManager->device()->deviceType() == BIKE ||
              bluetoothManager->device()->deviceType() == ELLIPTICAL)) {
             double inc = rows.at(currentStep).inclination;
@@ -1932,14 +1946,26 @@ bool trainprogram::saveXML(const QString &filename, const QList<trainrow> &rows,
             if (row.speed >= 0) {
                 stream.writeAttribute(QStringLiteral("speed"), QString::number(row.speed));
             }
+            if (row.speed >= 0 && row.rampSpeedTo >= 0) {
+                stream.writeAttribute(QStringLiteral("speedfrom"), QString::number(row.speed));
+                stream.writeAttribute(QStringLiteral("speedto"), QString::number(row.rampSpeedTo));
+            }
             if (row.minSpeed >= 0) {
                 stream.writeAttribute(QStringLiteral("minspeed"), QString::number(row.minSpeed));
             }
             if (row.inclination >= -50) {
                 stream.writeAttribute(QStringLiteral("inclination"), QString::number(row.inclination));
             }
+            if (row.inclination >= -50 && row.rampInclinationTo >= -50) {
+                stream.writeAttribute(QStringLiteral("inclinationfrom"), QString::number(row.inclination));
+                stream.writeAttribute(QStringLiteral("inclinationto"), QString::number(row.rampInclinationTo));
+            }
             if (row.resistance >= 0) {
                 stream.writeAttribute(QStringLiteral("resistance"), QString::number(row.resistance));
+            }
+            if (row.resistance >= 0 && row.rampResistanceTo >= 0) {
+                stream.writeAttribute(QStringLiteral("resistancefrom"), QString::number(row.resistance));
+                stream.writeAttribute(QStringLiteral("resistanceto"), QString::number(row.rampResistanceTo));
             }
             if (row.lower_resistance >= 0) {
                 stream.writeAttribute(QStringLiteral("lower_resistance"), QString::number(row.lower_resistance));
@@ -1979,6 +2005,10 @@ bool trainprogram::saveXML(const QString &filename, const QList<trainrow> &rows,
             }
             if (row.cadence >= 0) {
                 stream.writeAttribute(QStringLiteral("cadence"), QString::number(row.cadence));
+            }
+            if (row.cadence >= 0 && row.rampCadenceTo >= 0) {
+                stream.writeAttribute(QStringLiteral("cadencefrom"), QString::number(row.cadence));
+                stream.writeAttribute(QStringLiteral("cadenceto"), QString::number(row.rampCadenceTo));
             }
             if (row.lower_cadence >= 0) {
                 stream.writeAttribute(QStringLiteral("lower_cadence"), QString::number(row.lower_cadence));
@@ -2139,6 +2169,140 @@ trainprogram *trainprogram::load(const QString &filename, bluetooth *b, QString 
     }
 }
 
+namespace {
+// The target of a ramp in the given second: it goes from one end to the other in equal steps and holds both ends as long
+// as each step between them. A ramp too short for its steps changes every second
+double rampTarget(double from, double to, double step, int second, int seconds) {
+    const int steps = qCeil(fabs(to - from) / step - 0.0001);
+    if (steps == 0)
+        return to;
+    if (seconds > 1 && second == seconds - 1)
+        return to;
+    if (steps + 1 > seconds)
+        return seconds > 1 ? from + (to - from) * second / (seconds - 1) : from;
+    const int i = static_cast<int>(static_cast<qint64>(second) * (steps + 1) / seconds);
+    if (i >= steps)
+        return to;
+    return from < to ? from + step * i : from - step * i;
+}
+
+// The same for the power (watts or a fraction of FTP). Its last step is one before the end: the end is where the next
+// interval starts
+double rampPowerTarget(double from, double to, double step, int second, int seconds) {
+    const int steps = static_cast<int>(fabs(to - from) / step);
+    if (steps == 0)
+        return from;
+    if (steps > seconds)
+        return seconds > 1 ? from + (to - from) * second / (seconds - 1) : from;
+    const int i = static_cast<int>((static_cast<qint64>(second + 1) * steps - 1) / seconds);
+    return from < to ? from + step * i : from - step * i;
+}
+} // namespace
+
+QList<trainrow> trainprogram::expandRamp(const trainrow &row, double ftp) {
+    const int seconds = QTime(0, 0, 0).secsTo(row.duration);
+    const bool speedRamp = row.speed >= 0 && row.rampSpeedTo >= 0;
+    const bool inclinationRamp = row.inclination >= -50 && row.rampInclinationTo >= -50;
+    const bool resistanceRamp = row.resistance >= 0 && row.rampResistanceTo >= 0;
+    const bool cadenceRamp = row.cadence >= 0 && row.rampCadenceTo >= 0;
+    const bool powerRamp = row.rampPowerFromOriginal >= 0 && row.rampPowerToOriginal >= 0;
+
+    trainrow plain(row);
+    plain.rampSpeedTo = -1;
+    plain.rampInclinationTo = -200;
+    plain.rampResistanceTo = -1;
+    plain.rampCadenceTo = -1;
+    if (seconds <= 0 || (!speedRamp && !inclinationRamp && !resistanceRamp && !cadenceRamp && !powerRamp))
+        return {plain};
+
+    plain.textEvents.clear();
+    if (speedRamp || (powerRamp && row.rampIsFtpFraction))
+        plain.forcespeed = true;
+
+    QList<trainrow> list;
+    for (int s = 0; s < seconds; s++) {
+        trainrow r(plain);
+        if (speedRamp)
+            r.speed = rampTarget(row.speed, row.rampSpeedTo, 0.1, s, seconds);
+        if (inclinationRamp)
+            r.inclination = rampTarget(row.inclination, row.rampInclinationTo, 0.5, s, seconds);
+        if (resistanceRamp)
+            r.resistance = qRound(rampTarget(row.resistance, row.rampResistanceTo, 1, s, seconds));
+        if (cadenceRamp)
+            r.cadence = qRound(rampTarget(row.cadence, row.rampCadenceTo, 1, s, seconds));
+        if (powerRamp && row.rampIsFtpFraction)
+            r.power = rampPowerTarget(row.rampPowerFromOriginal, row.rampPowerToOriginal, 0.01, s, seconds) * ftp;
+        else if (powerRamp)
+            r.power = rampPowerTarget(row.rampPowerFromOriginal, row.rampPowerToOriginal, 1, s, seconds);
+
+        if (!list.isEmpty() && list.last().speed == r.speed && list.last().inclination == r.inclination &&
+            list.last().resistance == r.resistance && list.last().cadence == r.cadence &&
+            list.last().power == r.power) {
+            list.last().duration = list.last().duration.addSecs(1);
+        } else {
+            r.duration = QTime(0, 0, 1);
+            r.rampElapsed = QTime(0, 0, 0).addSecs(s);
+            list.append(r);
+        }
+    }
+
+    for (trainrow &r : list) {
+        const int start = QTime(0, 0, 0).secsTo(r.rampElapsed);
+        const int end = start + QTime(0, 0, 0).secsTo(r.duration);
+        r.rampDuration = QTime(0, 0, 0).addSecs(seconds - end);
+        for (trainrow::TextEvent event : row.textEvents) {
+            const int offset = static_cast<int>(event.timeoffset);
+            // one after the end of the interval stays on the last row, where it is not shown, as in a plain interval
+            if (offset >= start && (offset < end || end == seconds)) {
+                event.timeoffset = offset - start;
+                r.textEvents.append(event);
+            }
+        }
+    }
+    return list;
+}
+
+QList<trainrow> trainprogram::compactRamps(const QList<trainrow> &rows) {
+    QList<trainrow> list;
+    int i = 0;
+    while (i < rows.length()) {
+        int end = i + 1;
+        while (end < rows.length() && rows.at(end).rampElapsed != QTime(0, 0, 0))
+            end++;
+        const trainrow &first = rows.at(i);
+        const trainrow &last = rows.at(end - 1);
+        // the watts of an imported ramp (ZWO, ERG) do not tell its ends: they are rounded, one row for each second
+        if (end == i + 1 || (first.power != last.power && first.rampPowerFromOriginal < 0)) {
+            list.append(rows.mid(i, end - i));
+            i = end;
+            continue;
+        }
+
+        trainrow row(first);
+        row.rampDuration = QTime(0, 0, 0);
+        if (first.speed != last.speed)
+            row.rampSpeedTo = last.speed;
+        if (first.inclination != last.inclination)
+            row.rampInclinationTo = last.inclination;
+        if (first.resistance != last.resistance)
+            row.rampResistanceTo = last.resistance;
+        if (first.cadence != last.cadence)
+            row.rampCadenceTo = last.cadence;
+        int seconds = QTime(0, 0, 0).secsTo(first.duration);
+        for (int r = i + 1; r < end; r++) {
+            for (trainrow::TextEvent event : rows.at(r).textEvents) {
+                event.timeoffset += seconds;
+                row.textEvents.append(event);
+            }
+            seconds += QTime(0, 0, 0).secsTo(rows.at(r).duration);
+        }
+        row.duration = QTime(0, 0, 0).addSecs(seconds);
+        list.append(row);
+        i = end;
+    }
+    return list;
+}
+
 QList<trainrow> trainprogram::loadXML(const QString &filename, BLUETOOTH_TYPE device_type) {
     QList<trainrow> list;
     QFile input(filename);
@@ -2178,7 +2342,6 @@ QList<trainrow> trainprogram::loadXML(const QString &filename, BLUETOOTH_TYPE de
 
         trainrow row;
         QXmlStreamAttributes atts = stream.attributes();
-        bool ramp = false;
         if (!atts.isEmpty()) {
             if (atts.hasAttribute(QStringLiteral("duration"))) {
                 row.duration = QTime::fromString(atts.value(QStringLiteral("duration")).toString(), QStringLiteral("hh:mm:ss"));
@@ -2292,201 +2455,67 @@ QList<trainrow> trainprogram::loadXML(const QString &filename, BLUETOOTH_TYPE de
                                 settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
                 }
             }
-            if (atts.hasAttribute(QStringLiteral("speedfrom")) && atts.hasAttribute(QStringLiteral("speedto")) &&
-                atts.hasAttribute(QStringLiteral("duration"))) {
-                double speedFrom = atts.value(QStringLiteral("speedfrom")).toDouble();
-                double speedTo = atts.value(QStringLiteral("speedto")).toDouble();
-                QTime duration = QTime::fromString(atts.value(QStringLiteral("duration")).toString(), QStringLiteral("hh:mm:ss"));
-                int durationS = duration.hour() * 3600 + duration.minute() * 60 + duration.second();
-                int speedDelta = (fabs(speedTo - speedFrom) / 0.1);    // 0.1 min step for speed
-                int durationStep;
-                double speedStep;
-                int spareSeconds;
-                if(speedDelta == 0)
-                    speedDelta = 1;
-                if(speedDelta <= durationS) {
-                    durationStep = durationS / speedDelta;
-                    speedStep = 0.1;
-                    spareSeconds = durationS % speedDelta;
-                } else {
-                    durationStep = 1;
-                    speedStep = fabs(speedTo - speedFrom) / (durationS - 1);
-                    speedDelta = durationS - 1;
-                    spareSeconds = 0;
+            if (atts.hasAttribute(QStringLiteral("duration"))) {
+                if (atts.hasAttribute(QStringLiteral("speedfrom")) && atts.hasAttribute(QStringLiteral("speedto"))) {
+                    row.speed = atts.value(QStringLiteral("speedfrom")).toDouble();
+                    row.rampSpeedTo = atts.value(QStringLiteral("speedto")).toDouble();
                 }
-                int spareSum = 0;
-                for (int i = 0; i < speedDelta; i++) {
-                    trainrow rowI(row);
-                    int spare = 0;
-                    if (spareSeconds)
-                        spare = (i % spareSeconds == 0 && i > 0) ? 1 : 0;
-                    spareSum += spare;
-                    if (i == speedDelta && spareSum < spareSeconds) {
-                        spare += (spareSeconds - spareSum) - durationStep;
-                        spareSum = spareSeconds;
-                    }
-                    rowI.duration = QTime(0, 0, 0, 0).addSecs(durationStep + spare);
-                    rowI.rampElapsed = QTime(0, 0, 0, 0).addSecs((durationStep * i) + spareSum);
-                    rowI.rampDuration = QTime(0, 0, 0, 0).addSecs(durationS - (durationStep * i) - spareSum - durationStep + spare);
-                    rowI.forcespeed = 1;
-                    if (speedFrom < speedTo) {
-                        rowI.speed = speedFrom + (speedStep * i);
-                    } else {
-                        rowI.speed = speedFrom - (speedStep * i);
-                    }
-                    qDebug() << "TrainRow" << rowI.toString();
-                    if (insideRepeat) {
-                        repeatRows.append(rowI);
-                    } else {
-                        list.append(rowI);
-                    }
+                if (atts.hasAttribute(QStringLiteral("inclinationfrom")) &&
+                    atts.hasAttribute(QStringLiteral("inclinationto"))) {
+                    row.inclination = atts.value(QStringLiteral("inclinationfrom")).toDouble();
+                    row.rampInclinationTo = atts.value(QStringLiteral("inclinationto")).toDouble();
                 }
-                ramp = true;
-            }
-            if (atts.hasAttribute(QStringLiteral("powerzonefrom")) && atts.hasAttribute(QStringLiteral("powerzoneto")) &&
-                atts.hasAttribute(QStringLiteral("duration"))) {
-                QSettings settings;
-                double speedFrom = atts.value(QStringLiteral("powerzonefrom")).toDouble();
-                double speedTo = atts.value(QStringLiteral("powerzoneto")).toDouble();
-                QTime duration = QTime::fromString(atts.value(QStringLiteral("duration")).toString(), QStringLiteral("hh:mm:ss"));
-                int durationS = duration.hour() * 3600 + duration.minute() * 60 + duration.second();
-                int speedDelta = (fabs(speedTo - speedFrom) / 0.01);    // 0.01 min step for speed
-                int durationStep;
-                double speedStep;
-                int spareSeconds;
-                if(speedDelta == 0)
-                    speedDelta = 1;
-                if(speedDelta <= durationS) {
-                    durationStep = durationS / speedDelta;
-                    speedStep = 0.01;
-                    spareSeconds = durationS % speedDelta;
-                } else {
-                    durationStep = 1;
-                    speedStep = fabs(speedTo - speedFrom) / (durationS - 1);
-                    speedDelta = durationS - 1;
-                    spareSeconds = 0;
+                if (atts.hasAttribute(QStringLiteral("resistancefrom")) &&
+                    atts.hasAttribute(QStringLiteral("resistanceto"))) {
+                    row.resistance = atts.value(QStringLiteral("resistancefrom")).toInt();
+                    row.rampResistanceTo = atts.value(QStringLiteral("resistanceto")).toInt();
                 }
-                int spareSum = 0;
-                for (int i = 0; i < speedDelta; i++) {
-                    trainrow rowI(row);
-                    int spare = 0;
-                    if (spareSeconds) {
-                        int before = (int)((qint64)i * spareSeconds / speedDelta);
-                        int after = (int)((qint64)(i + 1) * spareSeconds / speedDelta);
-                        spare = after - before;
-                    }
-                    spareSum += spare;
-                    rowI.duration = QTime(0, 0, 0, 0).addSecs(durationStep + spare);
-                    rowI.rampElapsed = QTime(0, 0, 0, 0).addSecs((durationStep * i) + spareSum - spare);
-                    rowI.rampDuration = QTime(0, 0, 0, 0).addSecs(durationS - (durationStep * (i + 1)) - spareSum);
-                    rowI.forcespeed = 1;
-                    if (speedFrom < speedTo) {
-                        if(device_type == TREADMILL) {
-                            rowI.power = (speedFrom + (speedStep * i)) *
-                                         settings.value(QZSettings::ftp_run, QZSettings::default_ftp_run).toDouble();
-                        } else {
-                            rowI.power = (speedFrom + (speedStep * i)) *
-                                         settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-                        }
-                    } else {
-                        if(device_type == TREADMILL) {
-                            rowI.power = (speedFrom - (speedStep * i)) *
-                                         settings.value(QZSettings::ftp_run, QZSettings::default_ftp_run).toDouble();
-                        } else {
-                            rowI.power = (speedFrom - (speedStep * i)) *
-                                         settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
-                        }
-                    }
-                    rowI.rampIsFtpFraction = true;
-                    rowI.rampPowerFromOriginal = speedFrom;
-                    rowI.rampPowerToOriginal = speedTo;
-                    qDebug() << "TrainRow" << rowI.toString();
-                    if (insideRepeat) {
-                        repeatRows.append(rowI);
-                    } else {
-                        list.append(rowI);
-                    }
+                if (atts.hasAttribute(QStringLiteral("cadencefrom")) && atts.hasAttribute(QStringLiteral("cadenceto"))) {
+                    row.cadence = atts.value(QStringLiteral("cadencefrom")).toInt();
+                    row.rampCadenceTo = atts.value(QStringLiteral("cadenceto")).toInt();
                 }
-                ramp = true;
-            }
-            if (atts.hasAttribute(QStringLiteral("powerfrom")) && atts.hasAttribute(QStringLiteral("powerto")) &&
-                atts.hasAttribute(QStringLiteral("duration"))) {
-                int powerFrom = atts.value(QStringLiteral("powerfrom")).toInt();
-                int powerTo = atts.value(QStringLiteral("powerto")).toInt();
-                QTime duration = QTime::fromString(atts.value(QStringLiteral("duration")).toString(), QStringLiteral("hh:mm:ss"));
-                int durationS = duration.hour() * 3600 + duration.minute() * 60 + duration.second();
-                int powerDelta = abs(powerTo - powerFrom);
-                int durationStep;
-                double powerStep;
-                int spareSeconds;
-                if (powerDelta == 0)
-                    powerDelta = 1;
-                if (powerDelta <= durationS) {
-                    durationStep = durationS / powerDelta;
-                    powerStep = 1.0;
-                    spareSeconds = durationS % powerDelta;
-                } else {
-                    durationStep = 1;
-                    powerStep = (double)abs(powerTo - powerFrom) / (durationS - 1);
-                    powerDelta = durationS - 1;
-                    spareSeconds = 0;
+                if (atts.hasAttribute(QStringLiteral("powerzonefrom")) &&
+                    atts.hasAttribute(QStringLiteral("powerzoneto"))) {
+                    row.rampIsFtpFraction = true;
+                    row.rampPowerFromOriginal = atts.value(QStringLiteral("powerzonefrom")).toDouble();
+                    row.rampPowerToOriginal = atts.value(QStringLiteral("powerzoneto")).toDouble();
+                } else if (atts.hasAttribute(QStringLiteral("powerfrom")) &&
+                           atts.hasAttribute(QStringLiteral("powerto"))) {
+                    row.rampPowerFromOriginal = atts.value(QStringLiteral("powerfrom")).toInt();
+                    row.rampPowerToOriginal = atts.value(QStringLiteral("powerto")).toInt();
                 }
-                int spareSum = 0;
-                for (int i = 0; i < powerDelta; i++) {
-                    trainrow rowI(row);
-                    int spare = 0;
-                    if (spareSeconds) {
-                        int before = (int)((qint64)i * spareSeconds / powerDelta);
-                        int after = (int)((qint64)(i + 1) * spareSeconds / powerDelta);
-                        spare = after - before;
-                    }
-                    spareSum += spare;
-                    rowI.duration = QTime(0, 0, 0, 0).addSecs(durationStep + spare);
-                    rowI.rampElapsed = QTime(0, 0, 0, 0).addSecs((durationStep * i) + spareSum - spare);
-                    rowI.rampDuration = QTime(0, 0, 0, 0).addSecs(durationS - (durationStep * (i + 1)) - spareSum);
-                    if (powerFrom <= powerTo) {
-                        rowI.power = (int)(powerFrom + (powerStep * i));
-                    } else {
-                        rowI.power = (int)(powerFrom - (powerStep * i));
-                    }
-                    rowI.rampIsFtpFraction = false;
-                    rowI.rampPowerFromOriginal = (double)powerFrom;
-                    rowI.rampPowerToOriginal = (double)powerTo;
-                    qDebug() << "TrainRow (power ramp)" << rowI.toString();
-                    if (insideRepeat) {
-                        repeatRows.append(rowI);
-                    } else {
-                        list.append(rowI);
-                    }
-                }
-                ramp = true;
             }
 
-            if(!ramp) {
-                // Read any child textEvent elements
-                while (stream.readNextStartElement()) {
-                    if (stream.name().toString().toLower() == QStringLiteral("textevent")) {
-                        QXmlStreamAttributes textEventAtts = stream.attributes();
-                        if (textEventAtts.hasAttribute(QStringLiteral("timeoffset")) &&
-                            textEventAtts.hasAttribute(QStringLiteral("message"))) {
-                            trainrow::TextEvent evt;
-                            evt.timeoffset = textEventAtts.value(QStringLiteral("timeoffset")).toUInt();
-                            evt.message = textEventAtts.value(QStringLiteral("message")).toString();
-                            row.textEvents.append(evt);
-                            qDebug() << "Loaded textevent: timeoffset=" << evt.timeoffset << " message=" << evt.message;
-                        }
-                        stream.skipCurrentElement();
-                    } else {
-                        stream.skipCurrentElement();
+            // Read any child textEvent elements
+            while (stream.readNextStartElement()) {
+                if (stream.name().toString().toLower() == QStringLiteral("textevent")) {
+                    QXmlStreamAttributes textEventAtts = stream.attributes();
+                    if (textEventAtts.hasAttribute(QStringLiteral("timeoffset")) &&
+                        textEventAtts.hasAttribute(QStringLiteral("message"))) {
+                        trainrow::TextEvent evt;
+                        evt.timeoffset = textEventAtts.value(QStringLiteral("timeoffset")).toUInt();
+                        evt.message = textEventAtts.value(QStringLiteral("message")).toString();
+                        row.textEvents.append(evt);
+                        qDebug() << "Loaded textevent: timeoffset=" << evt.timeoffset << " message=" << evt.message;
                     }
-                }
-
-                if (insideRepeat) {
-                    repeatRows.append(row);
+                    stream.skipCurrentElement();
                 } else {
-                    list.append(row);
+                    stream.skipCurrentElement();
                 }
-                qDebug() << row.toString();
+            }
+
+            QSettings settings;
+            const double ftp = device_type == TREADMILL
+                                   ? settings.value(QZSettings::ftp_run, QZSettings::default_ftp_run).toDouble()
+                                   : settings.value(QZSettings::ftp, QZSettings::default_ftp).toDouble();
+            const QList<trainrow> expanded = expandRamp(row, ftp);
+            for (const trainrow &r : expanded) {
+                qDebug() << "TrainRow" << r.toString();
+            }
+            if (insideRepeat) {
+                repeatRows.append(expanded);
+            } else {
+                list.append(expanded);
             }
         }
     }

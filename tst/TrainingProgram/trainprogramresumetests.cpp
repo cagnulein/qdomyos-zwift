@@ -1,3 +1,4 @@
+#include <QTemporaryDir>
 #include <QThread>
 #include <gtest/gtest.h>
 
@@ -282,4 +283,256 @@ TEST(TrainProgramStepsTest, ARampIsOneStep) {
     EXPECT_EQ(3, trainprogram::logicalSteps(rows, rows.size()));
     EXPECT_EQ(2, trainprogram::logicalSteps(rows, 4));
     EXPECT_EQ(0, trainprogram::logicalSteps(rows, 0));
+}
+
+// Ramps: loadXML() splits an interval that goes gradually from one value to another into rows, compactRamps() gives the
+// interval back to the Workout Editor
+namespace {
+QList<trainrow> savedAndLoaded(const trainrow &row, BLUETOOTH_TYPE type) {
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("ramp.xml"));
+    EXPECT_TRUE(trainprogram::saveXML(file, {row}, type));
+    return trainprogram::loadXML(file, type);
+}
+
+// The rows follow each other without a gap and take the whole interval
+void expectWholeInterval(const QList<trainrow> &rows, int seconds) {
+    int elapsed = 0;
+    for (const trainrow &row : rows) {
+        const int length = QTime(0, 0, 0).secsTo(row.duration);
+        EXPECT_GT(length, 0);
+        EXPECT_EQ(elapsed, QTime(0, 0, 0).secsTo(row.rampElapsed));
+        elapsed += length;
+        EXPECT_EQ(seconds - elapsed, QTime(0, 0, 0).secsTo(row.rampDuration));
+    }
+    EXPECT_EQ(seconds, elapsed);
+}
+} // namespace
+
+TEST(TrainProgramRampTest, ASpeedRampTakesItsWholeTime) {
+    // 100 s in 60 steps of 0.1 km/h came out 61 s long
+    for (int seconds : {1, 2, 45, 60, 61, 95, 100, 119, 180, 300}) {
+        trainrow row;
+        row.duration = QTime(0, 0, 0).addSecs(seconds);
+        row.speed = 8;
+        row.rampSpeedTo = 14;
+        const QList<trainrow> rows = savedAndLoaded(row, TREADMILL);
+        expectWholeInterval(rows, seconds);
+        EXPECT_DOUBLE_EQ(8, rows.first().speed);
+        EXPECT_TRUE(rows.first().forcespeed);
+        if (seconds > 1) {
+            EXPECT_DOUBLE_EQ(14, rows.last().speed);
+        }
+    }
+}
+
+TEST(TrainProgramRampTest, APowerRampIsSplitAsBefore) {
+    trainrow row;
+    row.duration = QTime(0, 2, 0);
+    row.rampPowerFromOriginal = 100;
+    row.rampPowerToOriginal = 200;
+    QList<trainrow> rows = savedAndLoaded(row, BIKE);
+    expectWholeInterval(rows, 120);
+    ASSERT_EQ(100, rows.size());
+    EXPECT_EQ(100, rows.first().power);
+    EXPECT_EQ(199, rows.last().power);
+    EXPECT_EQ(QTime(0, 0, 2), rows.at(4).duration); // the 20 s left over are spread
+
+    // fewer seconds than watts: it was a second short
+    row.duration = QTime(0, 0, 50);
+    rows = savedAndLoaded(row, BIKE);
+    expectWholeInterval(rows, 50);
+    EXPECT_EQ(200, rows.last().power);
+}
+
+TEST(TrainProgramRampTest, SeveralTargetsRampInOneInterval) {
+    trainrow row;
+    row.duration = QTime(0, 5, 0);
+    row.speed = 10;
+    row.rampSpeedTo = 5;
+    row.inclination = 6;
+    row.rampInclinationTo = -1;
+    const QList<trainrow> rows = savedAndLoaded(row, TREADMILL);
+    expectWholeInterval(rows, 300); // the interval once, not once for each target
+    EXPECT_DOUBLE_EQ(5, rows.last().speed);
+    EXPECT_DOUBLE_EQ(-1, rows.last().inclination);
+    for (int i = 1; i < rows.size(); i++) {
+        EXPECT_LE(rows.at(i).speed, rows.at(i - 1).speed);
+        EXPECT_LE(rows.at(i).inclination, rows.at(i - 1).inclination);
+    }
+}
+
+TEST(TrainProgramRampTest, ResistanceAndCadenceGoByWholeNumbers) {
+    trainrow row;
+    row.duration = QTime(0, 1, 50);
+    row.resistance = 15;
+    row.rampResistanceTo = 25;
+    QList<trainrow> rows = savedAndLoaded(row, BIKE);
+    expectWholeInterval(rows, 110);
+    ASSERT_EQ(11, rows.size()); // each level as long as the others
+    for (int i = 0; i < rows.size(); i++) {
+        EXPECT_EQ(15 + i, rows.at(i).resistance);
+        EXPECT_EQ(QTime(0, 0, 10), rows.at(i).duration);
+    }
+
+    trainrow cadence;
+    cadence.duration = QTime(0, 0, 30);
+    cadence.cadence = 90;
+    cadence.rampCadenceTo = 80;
+    rows = savedAndLoaded(cadence, ROWING);
+    expectWholeInterval(rows, 30);
+    EXPECT_EQ(90, rows.first().cadence);
+    EXPECT_EQ(80, rows.last().cadence);
+}
+
+TEST(TrainProgramRampTest, TheEditorGetsTheIntervalBack) {
+    trainrow row;
+    row.duration = QTime(0, 1, 40);
+    row.speed = 6.5;
+    row.rampSpeedTo = 10.2;
+    row.inclination = 1;
+    row.rampInclinationTo = 4.3;
+    trainrow::TextEvent name, later;
+    name.message = QStringLiteral("Warm up");
+    later.timeoffset = 70;
+    later.message = QStringLiteral("30 seconds left");
+    row.textEvents = {name, later};
+    trainrow plain;
+    plain.duration = QTime(0, 1, 0);
+    plain.speed = 10.2;
+    trainrow power;
+    power.duration = QTime(0, 0, 30);
+    power.rampPowerFromOriginal = 0.5;
+    power.rampPowerToOriginal = 0.75;
+    power.rampIsFtpFraction = true;
+
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("ramp.xml"));
+    // the same ramp twice in a row stays two intervals
+    ASSERT_TRUE(trainprogram::saveXML(file, {row, row, plain, power, power}, TREADMILL));
+    const QList<trainrow> rows = trainprogram::compactRamps(trainprogram::loadXML(file, TREADMILL));
+    ASSERT_EQ(5, rows.size());
+    for (int i : {0, 1}) {
+        EXPECT_EQ(row.duration, rows.at(i).duration);
+        EXPECT_DOUBLE_EQ(6.5, rows.at(i).speed);
+        EXPECT_DOUBLE_EQ(10.2, rows.at(i).rampSpeedTo);
+        EXPECT_DOUBLE_EQ(1, rows.at(i).inclination);
+        EXPECT_DOUBLE_EQ(4.3, rows.at(i).rampInclinationTo);
+        ASSERT_EQ(2, rows.at(i).textEvents.size());
+        EXPECT_EQ(0u, rows.at(i).textEvents.at(0).timeoffset);
+        EXPECT_EQ(name.message, rows.at(i).textEvents.at(0).message);
+        EXPECT_EQ(70u, rows.at(i).textEvents.at(1).timeoffset);
+        EXPECT_EQ(later.message, rows.at(i).textEvents.at(1).message);
+    }
+    EXPECT_DOUBLE_EQ(-1, rows.at(2).rampSpeedTo);
+    EXPECT_EQ(QTime(0, 0, 30), rows.at(4).duration);
+    EXPECT_DOUBLE_EQ(0.75, rows.at(4).rampPowerToOriginal);
+    EXPECT_TRUE(rows.at(4).rampIsFtpFraction);
+}
+
+TEST(TrainProgramRampTest, AnImportedPowerRampStaysAsItIs) {
+    // a ZWO or ERG file: the watts of each second, without the ends
+    QList<trainrow> rows;
+    for (int i = 0; i < 5; i++) {
+        trainrow row;
+        row.duration = QTime(0, 0, 1);
+        row.rampElapsed = QTime(0, 0, i);
+        row.power = 100 + i * 3;
+        rows.append(row);
+    }
+    EXPECT_EQ(5, trainprogram::compactRamps(rows).size());
+}
+
+TEST_F(TrainProgramResumeTest, ARampSendsOnlyWhatChanges) {
+    trainrow ramp = step(60, 8);
+    ramp.rampSpeedTo = 9;
+    ramp.inclination = 2;
+    trainrow next = step(60, 9);
+    next.inclination = 2;
+    QList<trainrow> rows = trainprogram::expandRamp(ramp, 200);
+    const int rampRows = rows.size();
+    ASSERT_GT(rampRows, 5);
+    rows.append(next);
+
+    trainprogram program(rows, manager);
+    listen(program);
+    int transitions = 0, intervals = 0;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied, [&transitions]() { ++transitions; });
+    QObject::connect(&program, &trainprogram::intervalStarted, [&intervals]() { ++intervals; });
+    QList<double> inclinations;
+    QObject::connect(&program, &trainprogram::changeInclination,
+                     [&inclinations](double grade, double) { inclinations.append(grade); });
+    program.restart();
+    program.scheduler();
+    EXPECT_EQ(QList<double>{8}, speeds);
+    EXPECT_EQ(QList<double>{2}, inclinations);
+
+    // the runner may have changed the incline by now: the next step of the speed does not bring it back
+    program.increaseElapsedTime(20);
+    program.scheduler();
+    EXPECT_EQ(2, speeds.size());
+    EXPECT_GT(speeds.last(), 8);
+    EXPECT_EQ(QList<double>{2}, inclinations);
+
+    // the next interval sends all its targets
+    program.increaseElapsedTime(45);
+    program.scheduler();
+    EXPECT_EQ(rampRows, program.currentRowIndex());
+    EXPECT_DOUBLE_EQ(9, speeds.last());
+    EXPECT_EQ((QList<double>{2, 2}), inclinations);
+    EXPECT_EQ(3, transitions);
+    EXPECT_EQ(2, intervals);
+}
+
+TEST_F(TrainProgramResumeTest, AJumpIntoAnotherRampSendsAllItsTargets) {
+    trainrow ramp = step(60, 8);
+    ramp.rampSpeedTo = 9;
+    ramp.inclination = 2;
+    const QList<trainrow> one = trainprogram::expandRamp(ramp, 200);
+    trainprogram program(one + one, manager);
+    listen(program);
+    int transitions = 0, intervals = 0;
+    QObject::connect(&program, &trainprogram::intervalTransitionApplied, [&transitions]() { ++transitions; });
+    QObject::connect(&program, &trainprogram::intervalStarted, [&intervals]() { ++intervals; });
+    QList<double> inclinations;
+    QObject::connect(&program, &trainprogram::changeInclination,
+                     [&inclinations](double grade, double) { inclinations.append(grade); });
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(90); // the timer stood: over the start of the second ramp
+    program.scheduler();
+    EXPECT_GT(program.currentRowIndex(), one.size());
+    EXPECT_EQ((QList<double>{2, 2}), inclinations);
+    EXPECT_EQ(2, transitions);
+    EXPECT_EQ(2, intervals);
+}
+
+TEST_F(TrainProgramResumeTest, AnInclineRampSendsTheSpeedAgainWithoutAHeartZone) {
+    // zonehr="0": homeform compensates the speed for a change of the incline, the next step sends it again
+    trainrow ramp = step(60, 8);
+    ramp.zoneHR = 0;
+    ramp.inclination = 1;
+    ramp.rampInclinationTo = 4;
+    trainprogram program(trainprogram::expandRamp(ramp, 200), manager);
+    listen(program);
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(20);
+    program.scheduler();
+    EXPECT_EQ((QList<double>{8, 8}), speeds);
+}
+
+TEST_F(TrainProgramResumeTest, ARampWithoutInclineKeepsTheSpeedOfTheRunner) {
+    trainrow ramp = step(60, 8);
+    ramp.zoneHR = 0;
+    ramp.cadence = 80;
+    ramp.rampCadenceTo = 90;
+    trainprogram program(trainprogram::expandRamp(ramp, 200), manager);
+    listen(program);
+    program.restart();
+    program.scheduler();
+    program.increaseElapsedTime(20);
+    program.scheduler();
+    EXPECT_GT(program.currentRowIndex(), 0);
+    EXPECT_EQ(QList<double>{8}, speeds);
 }
