@@ -2684,7 +2684,9 @@ void proformbike::btinit() {
     nordictrack_gx_44_pro = settings.value(QZSettings::nordictrack_gx_44_pro, QZSettings::default_nordictrack_gx_44_pro).toBool();
     proform_bike_PFEVEX71316_0 = settings.value(QZSettings::proform_bike_PFEVEX71316_0, QZSettings::default_proform_bike_PFEVEX71316_0).toBool();
     proform_xbike = settings.value(QZSettings::proform_xbike, QZSettings::default_proform_xbike).toBool();
-    proform_225_csx_PFEX32925_INT_0 = settings.value(QZSettings::proform_225_csx_PFEX32925_INT_0, QZSettings::default_proform_225_csx_PFEX32925_INT_0).toBool();
+    proform_225_csx_PFEVEX74016_0 = settings.value(QZSettings::proform_225_csx_PFEVEX74016_0, QZSettings::default_proform_225_csx_PFEVEX74016_0).toBool();
+    // The PFEVEX74016.0 works like the PFEX32925 INT.0, except for its own unlock key
+    proform_225_csx_PFEX32925_INT_0 = proform_225_csx_PFEVEX74016_0 || settings.value(QZSettings::proform_225_csx_PFEX32925_INT_0, QZSettings::default_proform_225_csx_PFEX32925_INT_0).toBool();
     proform_csx210 = settings.value(QZSettings::proform_csx210, QZSettings::default_proform_csx210).toBool();
     nordictrack_vr21 = settings.value(QZSettings::nordictrack_vr21, QZSettings::default_nordictrack_vr21).toBool();
     proform_bike_325_csx_PFEX439210INT_0 = settings.value(QZSettings::proform_bike_325_csx_PFEX439210INT_0, QZSettings::default_proform_bike_325_csx_PFEX439210INT_0).toBool();
@@ -2903,6 +2905,19 @@ void proformbike::btinit() {
                             0x0f, 0x00, 0x10, 0x00, 0xc0, 0x1c, 0x4c, 0x00, 0x00, 0xe0};
         uint8_t init25[] = {0xff, 0x07, 0x00, 0x00, 0x00, 0x10, 0x00, 0x08, 0x5d, 0x00,
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+        // Key computed from this console's 0x81, 0x82 and 0x84 replies (see FitProProtocol::computeUnlock)
+        const uint8_t unlock1_PFEVEX74016[] = {0x00, 0x12, 0x02, 0x04, 0x02, 0x28, 0x07, 0x28, 0x90, 0x04,
+                                               0x00, 0x65, 0x88, 0xb1, 0xd8, 0x0d, 0x30, 0x61, 0x90, 0xc5};
+        const uint8_t unlock2_PFEVEX74016[] = {0x01, 0x12, 0x08, 0x31, 0x78, 0xbd, 0xe0, 0x21, 0x60, 0xa5,
+                                               0xe8, 0x51, 0x98, 0xcd, 0x30, 0x61, 0xd0, 0x05, 0x68, 0xd1};
+        const uint8_t unlock3_PFEVEX74016[] = {0xff, 0x08, 0x38, 0x9d, 0xc0, 0x80, 0x02, 0x00, 0x00, 0xf4,
+                                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        if (proform_225_csx_PFEVEX74016_0) {
+            memcpy(init14, unlock1_PFEVEX74016, sizeof(init14));
+            memcpy(init15, unlock2_PFEVEX74016, sizeof(init15));
+            memcpy(init16, unlock3_PFEVEX74016, sizeof(init16));
+        }
 
         // Write the initialization sequence
         writeCharacteristic(init1, sizeof(init1), QStringLiteral("init"), false, false);

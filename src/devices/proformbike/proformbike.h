@@ -106,6 +106,7 @@ class proformbike : public bike {
     bool proform_bike_325_csx_PFEX439210INT_0 = false;
     bool nordictrack_gx_le = false;
     bool nordictrack_vx450 = false;
+    bool proform_225_csx_PFEVEX74016_0 = false;
 
 #ifdef Q_OS_IOS
     lockscreen *h = 0;
