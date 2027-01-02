@@ -210,3 +210,9 @@ Some rowers advertising with a `FIT-` Bluetooth name may be routed to a treadmil
 In that test the owner confirmed more realistic pace, but QZ distance still advanced in 10 m steps because the Bluetooth distance counter used that resolution. The console itself showed individual metres in manual mode and switched to an APP screen without live metrics when Bluetooth was enabled. QZ cannot display exact intervening metres if the console does not transmit them.
 
 This is a confirmation of the tested Android build and rower, not every FIT- model, later revisions of the open PR, stable-store availability or independently measured pace accuracy.
+
+## My BH Kingston rower advertises as XCX- but QZ treats it as a bike or shows no data. Is there a tested rower setup?
+
+In a test build containing the discovery and initialization changes in [PR #6665](https://github.com/cagnulein/qdomyos-zwift/pull/6665), select the physical Kingston rower's advertised `XCX-` name under **Settings > Rower Options > FTMS Rower**. Close other apps connected to the rower, restart QZ, and verify live rowing metrics in QZ before pairing a separate training app.
+
+A BH Kingston owner confirmed that the January 1, 2027 Android test build from this branch restored local rowing data in QZ. The change is still experimental and unmerged, and the confirmation does not establish MyWhoosh rowing support or physical resistance control.
