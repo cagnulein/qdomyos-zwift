@@ -642,6 +642,105 @@ TEST(QFitExport, HalfCadenceSessionStatistics) {
 }
 
 
+TEST(QFitExport, RowingStrokeFieldsAndCadenceAreNotHalved) {
+    QTemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    QSettings settings;
+    const QString key = QZSettings::powr_sensor_running_cadence_half_on_strava;
+    struct RestoreSetting {
+        QSettings &settings;
+        QString key;
+        bool existed;
+        QVariant previous;
+        ~RestoreSetting() {
+            if (existed) settings.setValue(key, previous);
+            else settings.remove(key);
+            settings.sync();
+        }
+    } restore{settings, key, settings.contains(key), settings.value(key)};
+    settings.setValue(key, true);
+    settings.sync();
+
+    QList<SessionLine> workout;
+    const auto start = QDateTime::currentDateTime();
+    for (int i = 0; i < 4; ++i) {
+        SessionLine line;
+        line.time = start.addSecs(i);
+        line.elapsedTime = i;
+        line.speed = 8.0;
+        line.distance = i * 0.01;
+        line.cadence = 20 + i * 2;
+        line.watt = 30;
+        line.totalStrokes = i + 1;
+        line.avgStrokesRate = 23;
+        line.maxStrokesRate = 26;
+        line.lapTrigger = i == 1;
+        workout.append(line);
+    }
+    struct Reader : fit::MesgListener {
+        std::vector<fit::RecordMesg> records;
+        std::vector<fit::LapMesg> laps;
+        std::vector<fit::SessionMesg> sessions;
+        void OnMesg(fit::Mesg &mesg) override {
+            if (mesg.GetNum() == FIT_MESG_NUM_RECORD) records.emplace_back(mesg);
+            if (mesg.GetNum() == FIT_MESG_NUM_LAP) laps.emplace_back(mesg);
+            if (mesg.GetNum() == FIT_MESG_NUM_SESSION) sessions.emplace_back(mesg);
+        }
+    };
+    const QString path = directory.filePath("rowing.fit");
+    qfit::save(path, workout, ROWING);
+    std::ifstream file(path.toStdString(), std::ios::binary);
+    ASSERT_TRUE(file.is_open());
+    fit::Decode decoder;
+    Reader reader;
+    ASSERT_TRUE(decoder.Read(file, reader));
+    ASSERT_EQ(reader.records.size(), 4u);
+    ASSERT_EQ(reader.sessions.size(), 1u);
+    ASSERT_EQ(reader.laps.size(), 2u);
+    for (size_t i = 0; i < reader.records.size(); ++i) {
+        EXPECT_EQ(reader.records[i].GetCadence(), 20 + i * 2);
+        EXPECT_TRUE(reader.records[i].IsTotalCyclesValid());
+        EXPECT_EQ(reader.records[i].GetTotalCycles(), i + 1);
+    }
+    const auto &summary = reader.sessions.front();
+    EXPECT_EQ(summary.GetSport(), FIT_SPORT_ROWING);
+    EXPECT_EQ(summary.GetSubSport(), FIT_SUB_SPORT_INDOOR_ROWING);
+    EXPECT_EQ(summary.GetTotalCycles(), 4u);
+    EXPECT_EQ(summary.GetAvgCadence(), 23);
+    EXPECT_EQ(summary.GetMaxCadence(), 26);
+    for (const auto &lap : reader.laps) {
+        EXPECT_EQ(lap.GetSubSport(), FIT_SUB_SPORT_INDOOR_ROWING);
+        EXPECT_EQ(lap.GetTotalCycles(), 2u);
+    }
+    EXPECT_EQ(reader.laps[0].GetAvgCadence(), 21);
+    EXPECT_EQ(reader.laps[1].GetAvgCadence(), 25);
+
+    // Round-trip the field presence, not just a decoded zero. Preserve a
+    // real external power stream even on the console with invalid native watts.
+    auto checkPower = [&](const QString &model, int watts, bool present, const QString &name) {
+        for (auto &row : workout)
+            row.watt = watts;
+        const QString output = directory.filePath(name);
+        qfit::save(output, workout, ROWING, QFIT_PROCESS_NONE, FIT_SPORT_INVALID, "", model);
+        std::ifstream input(output.toStdString(), std::ios::binary);
+        ASSERT_TRUE(input.is_open());
+        Reader decoded;
+        fit::Decode decode;
+        ASSERT_TRUE(decode.Read(input, decoded));
+        ASSERT_EQ(4u, decoded.records.size());
+        for (const auto &record : decoded.records) {
+            EXPECT_EQ(present, bool(record.IsPowerValid()));
+            if (present)
+                EXPECT_EQ(watts, record.GetPower());
+        }
+    };
+    checkPower("FS-4B6400", 0, false, "no_power.fit");
+    checkPower("FS-4B6400", 125, true, "external_power.fit");
+    checkPower("FS-442900", 125, true, "native_power.fit");
+    checkPower("FS-442900", 0, true, "idle_power.fit");
+}
+
+
 TEST(QFitExport, TreadmillNativeStepsInSessionAndLaps) {
     QTemporaryDir tempDir;
     ASSERT_TRUE(tempDir.isValid());
