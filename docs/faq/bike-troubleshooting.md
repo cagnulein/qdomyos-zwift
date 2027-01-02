@@ -83,6 +83,8 @@ If control still drops, note whether the **QZ-to-bike** connection or only the *
 
 A rider replacing a treadmill confirmed that clearing QZ's Android app data restored connection; the previous treadmill was subsequently identified as the saved **Manual Device**. Check and clear that filter **before** resetting app data, since a data reset may remove local settings and profiles. In another confirmed case, selecting the intended trainer under **Manual Device** restored discovery among multiple nearby machines.
 
+**Wahoo KICKR CORE with a separate crank cadence sensor:** If QZ stays on the connection screen after disabling **Cadence Sensor as a Bike**, or QZ's virtual gear number changes without the expected resistance response, check whether Manual Device is still set to the cadence sensor. Select the physical KICKR CORE under **Manual Device**, keep the crank sensor selected only as an accessory under **Cadence Sensor**, and leave **Cadence Sensor as a Bike** off. Restart QZ with both devices awake. A KICKR CORE v1 rider using QZ on iPhone, Zwift Play and ROUVY on Apple TV confirmed that correcting this mistaken selection restored the trainer connection and that resistance increased correctly with virtual gears. This is a main-device selection issue, not a reason to change the virtual gear ratios or disable an intended cadence-only bike setup.
+
 ## MyWhoosh connects to QZ for my Echelon bike, but power stays at 0 W. What should I check?
 
 If the Echelon bike itself is already working normally in QZ and MyWhoosh can see/connect to the QZ device but the workout data remains at zero, check whether **Virtual Echelon** is still enabled from a previous setup or unlock attempt.
@@ -386,3 +388,11 @@ Use the FTMS bike driver, not a standalone cycling sensor as the equipment sourc
 An iPhone owner confirmed live cadence, speed, power and displayed resistance after enabling Hammer Racer support and restarting, followed by successful data reception in Zwift. That does not establish power accuracy or automatic resistance control.
 
 The tested console sent instantaneous watts through FTMS but did not include a resistance level. QZ therefore calculated an equivalent resistance from the received power and cadence; that fallback resistance does **not** generate the watts sent to Zwift. The owner observed that the reported watts and resistance did not materially change when the physical knob was turned at similar cadence. Changing a resistance offset cannot recover the physical knob position or correct the underlying power measurement. Leave Watt Gain and Offset at their defaults unless you have a reference measurement; an independent compatible power meter is an alternative for measured watts.
+
+## Does the Daum Premium 8i work over TCP/IP on iOS?
+
+iOS TCP/IP support for the Daum Premium ergometer is being tested in [PR #6508](https://github.com/cagnulein/qdomyos-zwift/pull/6508). It is separate from the classic Daum USB serial option on Android. In an iOS test build containing the TCP discovery change, set **Settings > Bike Options > Daum Bike Options > Serial Port** to `tcp://<ergometer-ip>:<port>` using the actual address and port of your ergometer. This change does not add iOS serial support.
+
+An owner of the **Daum Premium 8i** confirmed that QZ 2.22 TestFlight build **1842** detected the ergometer and displayed watts, cadence and workout time matching its console. The same network and settings did not work in main-branch build **1848**, while reinstalling build 1842 restored the connection immediately. If testing this branch, keep the known working build in TestFlight rather than letting an automatic update replace it with a build without the fix.
+
+The PR is still unmerged; the test confirms local telemetry on that specific build, not controlled power changes, ROUVY pairing or stable iOS release support.
