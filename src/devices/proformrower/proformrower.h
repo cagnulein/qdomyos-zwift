@@ -56,6 +56,7 @@ class ProformRowerTelemetryParser {
 class proformrower : public rower {
     Q_OBJECT
   public:
+    FtmsRowerResistanceCapabilities ftmsResistanceCapabilities() const override;
     proformrower(bool noWriteResistance, bool noHeartService);
     bool connected() override;
 

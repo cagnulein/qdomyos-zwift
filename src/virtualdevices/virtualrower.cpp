@@ -1,5 +1,6 @@
 #include "virtualdevices/virtualrower.h"
 #include "virtualdevices/virtualrowercadence.h"
+#include "virtualdevices/virtualrowerftms.h"
 #include "devices/echelonrower/echelonrower.h"
 #include "qsettings.h"
 #include "qzsettings.h"
@@ -152,6 +153,7 @@ const char *virtualrower::androidAdvertisingMethod(bool pm5Mode) {
 
 virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHeartService) {
     Rower = t;
+    ftmsResistanceWritesAllowed = !noWriteResistance;
 
     this->noHeartService = noHeartService;
 
@@ -220,31 +222,19 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
                 serviceDataFIT.setType(QLowEnergyServiceData::ServiceTypePrimary);
                 QLowEnergyCharacteristicData charDataFIT;
                 charDataFIT.setUuid((QBluetoothUuid::CharacteristicType)0x2ACC); // FitnessMachineFeatureCharacteristicUuid
-                QByteArray valueFIT;
-
-                valueFIT.append((char)0x83);
-                valueFIT.append((char)0x14);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x0C);
-                valueFIT.append((char)0xe0);
-                valueFIT.append((char)0x00);
-                valueFIT.append((char)0x00);
-                charDataFIT.setValue(valueFIT);
+                const auto *physicalRower = qobject_cast<rower *>(Rower);
+                const FtmsRowerResistanceCapabilities caps =
+                    physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
+                charDataFIT.setValue(virtualrowerftms::machineFeatures(caps.hasTelemetry,
+                    caps.canControl && ftmsResistanceWritesAllowed));
                 charDataFIT.setProperties(QLowEnergyCharacteristic::Read);
 
                 QLowEnergyCharacteristicData charDataFIT2;
                 charDataFIT2.setUuid(
                     (QBluetoothUuid::CharacteristicType)0x2AD6); // supported_resistance_level_rangeCharacteristicUuid
                 charDataFIT2.setProperties(QLowEnergyCharacteristic::Read);
-                QByteArray valueFIT2;
-                valueFIT2.append((char)0x0A); // min resistance value
-                valueFIT2.append((char)0x00); // min resistance value
-                valueFIT2.append((char)0x96); // max resistance value
-                valueFIT2.append((char)0x00); // max resistance value
-                valueFIT2.append((char)0x0A); // step resistance
-                valueFIT2.append((char)0x00); // step resistance
-                charDataFIT2.setValue(valueFIT2);
+                charDataFIT2.setValue(virtualrowerftms::supportedResistanceRange(
+                    caps.minLevel, caps.maxLevel, caps.stepLevel));
 
                 QLowEnergyCharacteristicData charDataFIT3;
                 charDataFIT3.setUuid((QBluetoothUuid::CharacteristicType)0x2AD9); // Fitness Machine Control Point
@@ -289,7 +279,8 @@ virtualrower::virtualrower(bluetoothdevice *t, bool noWriteResistance, bool noHe
 
                 serviceDataFIT.setUuid((QBluetoothUuid::ServiceClassUuid)0x1826); // FitnessMachineServiceUuid
                 serviceDataFIT.addCharacteristic(charDataFIT);
-                serviceDataFIT.addCharacteristic(charDataFIT2);
+                if (caps.canControl && ftmsResistanceWritesAllowed)
+                    serviceDataFIT.addCharacteristic(charDataFIT2);
                 serviceDataFIT.addCharacteristic(charDataFIT3);
                 serviceDataFIT.addCharacteristic(charDataFIT4);
                 serviceDataFIT.addCharacteristic(charDataFIT5);
@@ -504,14 +495,17 @@ virtualrower::~virtualrower() {
 }
 
 void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue) {
+    if (newValue.isEmpty())
+        return;
     QByteArray reply;
+    bool notifyResistanceChange = false;
+    int requestedResistance = 0;
     QSettings settings;
     if (characteristic.uuid().toUInt16() == 0x2AD9 && !newValue.isEmpty() &&
         newValue.at(0) == FTMS_SET_TARGET_POWER) {
         settings.setValue(QZSettings::zwift_erg, true);
     } else if (characteristic.uuid().toUInt16() == 0x2AD9 && !newValue.isEmpty() &&
                (newValue.at(0) == FTMS_SET_TARGET_INCLINATION ||
-                newValue.at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
                 newValue.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS)) {
         settings.setValue(QZSettings::zwift_erg, false);
     }
@@ -526,18 +520,11 @@ void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &charact
     case 0x2AD9: // Fitness Machine Control Point
 
         if ((char)newValue.at(0) == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
-
-            // Set Target Resistance
-            resistance_t uresistance = newValue.at(1);
-            uresistance = uresistance / 10;
-            /*
-            if (force_resistance && !erg_mode) {
-                rower->changeResistance(uresistance);
-            }*/
-            qDebug() << QStringLiteral("new requested resistance ") + QString::number(uresistance);
-            reply.append((quint8)FTMS_RESPONSE_CODE);
-            reply.append((quint8)FTMS_SET_TARGET_RESISTANCE_LEVEL);
-            reply.append((quint8)FTMS_SUCCESS);
+            const auto request = virtualrowerftms::applyTargetResistance(
+                qobject_cast<rower *>(Rower), ftmsResistanceWritesAllowed, newValue, settings);
+            reply = request.response();
+            notifyResistanceChange = request.accepted();
+            requestedResistance = request.level;
         } else if ((char)newValue.at(0) == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS) // simulation parameter
 
         {
@@ -578,6 +565,8 @@ void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &charact
             reply.append((quint8)FTMS_NOT_SUPPORTED);
         }
 
+        if (!serviceFIT || !leController)
+            return;
         QLowEnergyCharacteristic characteristic =
             serviceFIT->characteristic((QBluetoothUuid::CharacteristicType)0x2AD9);
         Q_ASSERT(characteristic.isValid());
@@ -587,6 +576,14 @@ void virtualrower::characteristicChanged(const QLowEnergyCharacteristic &charact
             return;
         }
         writeCharacteristic(serviceFIT, characteristic, reply);
+        if (notifyResistanceChange) {
+            const QLowEnergyCharacteristic status =
+                serviceFIT->characteristic((QBluetoothUuid::CharacteristicType)0x2ADA);
+            if (status.isValid()) {
+                writeCharacteristic(serviceFIT, status,
+                                    virtualrowerftms::targetResistanceChangedStatus(requestedResistance));
+            }
+        }
         break;
     }
 
@@ -1090,6 +1087,12 @@ void virtualrower::rowerProvider() {
 
             value.append(char(Rower->currentHeart().value())); // Actual value.
             value.append((char)0);                             // Bkool FTMS protocol HRM offset 1280 fix
+
+            const auto *physicalRower = qobject_cast<rower *>(Rower);
+            const auto caps = physicalRower ? physicalRower->ftmsResistanceCapabilities() : FtmsRowerResistanceCapabilities{};
+            if (caps.hasTelemetry)
+                value = virtualrowerftms::withResistanceTelemetry(value,
+                    qRound(Rower->currentResistance().value()), true);
 
             if (!serviceFIT) {
                 qDebug() << QStringLiteral("serviceFIT not available");

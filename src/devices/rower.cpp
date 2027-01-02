@@ -2,6 +2,7 @@
 #include "rower.h"
 #include "qdebugfixup.h"
 #include <QSettings>
+#include <cmath>
 
 rower::rower() {}
 
@@ -22,6 +23,25 @@ void rower::changeResistance(resistance_t resistance) {
         resistance = lastRawRequestedResistanceValue;
     }
 
+    applyResistanceRequest(resistance);
+}
+
+bool rower::changeFtmsResistance(int level) {
+    const auto caps = ftmsResistanceCapabilities();
+    if (!caps.canControl || !autoResistance() || caps.stepLevel <= 0 ||
+        level < caps.minLevel || level > caps.maxLevel || (level - caps.minLevel) % caps.stepLevel != 0)
+        return false;
+    const double effective = level * m_difficult + gears();
+    // Reject rather than wrap or report success for a target outside the physical range.
+    if (!std::isfinite(effective) || effective < caps.minLevel || effective > caps.maxLevel)
+        return false;
+    // External control requests are explicit raw targets, not a local reapplication
+    // of the current telemetry after changing the difficulty setting.
+    applyResistanceRequest(level);
+    return true;
+}
+
+void rower::applyResistanceRequest(resistance_t resistance) {
     lastRawRequestedResistanceValue = resistance;
     lastRawRequestedResistanceDifficult = m_difficult;
     if (autoResistanceEnable) {

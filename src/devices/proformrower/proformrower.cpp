@@ -116,6 +116,16 @@ proformrower::proformrower(bool noWriteResistance, bool noHeartService) {
     refresh->start(200ms);
 }
 
+FtmsRowerResistanceCapabilities proformrower::ftmsResistanceCapabilities() const {
+    // I_RW is shared by several profiles. Only the 750R has been verified with a virtual FTMS client.
+    const QSettings settings;
+    if (!bluetoothDevice.name().startsWith(QStringLiteral("I_RW"), Qt::CaseInsensitive) || sportRlPfrw48120 ||
+        settings.value(QZSettings::proform_rower_sport_rl, QZSettings::default_proform_rower_sport_rl).toBool() ||
+        !settings.value(QZSettings::proform_rower_750r, QZSettings::default_proform_rower_750r).toBool())
+        return {};
+    return {true, !noWriteResistance, 1, static_cast<int>(max_resistance), 1};
+}
+
 void proformrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log,
                                        bool wait_for_response) {
     QEventLoop loop;
