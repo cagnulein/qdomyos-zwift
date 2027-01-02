@@ -325,6 +325,11 @@ void bluetooth::onHomeformReady() {
     }
 #endif
     QTimer::singleShot(0, this, &bluetooth::makeFakeDeviceAtStart);
+    // the DirCon machine chosen in the settings was found while the main page was loading
+    QTimer::singleShot(0, this, [this]() {
+        if (!device() && dirconDiscovery && !dirconDiscovery->findDeviceByName(filterDevice).displayName.isEmpty())
+            onDirconDeviceDiscovered(filterDevice);
+    });
 }
 
 bool bluetooth::fakeDeviceOn() const {
@@ -346,11 +351,12 @@ void bluetooth::makeFakeDeviceAtStart() {
 
     // The usual chain: with a sensor or controller on in the settings and not found yet it makes nothing, and
     // the fake device comes with a later device found or at the end of the search, as before
-    searchBesideFakeDevice = true;
+    searchBesideDevice = true;
     deviceDiscovered(QBluetoothDeviceInfo());
-    searchBesideFakeDevice = fakeBike || fakeElliptical || fakeRower || fakeTreadmill;
+    searchBesideDevice =
+        fakeBike || fakeElliptical || fakeRower || fakeTreadmill || wahooDirconBike || wahooDirconTreadmill;
     // the network search has nothing to look for any more: it could connect a second machine
-    if (searchBesideFakeDevice && dirconDiscovery)
+    if (searchBesideDevice && dirconDiscovery)
         dirconDiscovery->stopDiscovery();
 }
 
@@ -377,7 +383,12 @@ bool bluetooth::connectMoxyOrCoreSensor(const QBluetoothDeviceInfo &b) {
 }
 
 void bluetooth::stopWaitingForAccessories() {
-    if (device() || devices.isEmpty())
+    if (device())
+        return;
+    // the DirCon machine chosen in the settings, if it was waiting for them
+    if (homeformLoaded && !onlyDiscover && !gymModeEnabled() && tryConnectSelectedDirconDevice())
+        return;
+    if (devices.isEmpty())
         return;
     debug(QStringLiteral("BTLE search over, not waiting for sensors and controllers any more"));
     forceHeartBeltOffForTimeout = true;
@@ -612,8 +623,14 @@ int bluetooth::searchNow() {
 }
 
 void bluetooth::searchForDeviceList() {
-    if (!useDiscovery || !discoveryAgent || discoveryAgent->isActive())
+    if (!useDiscovery || !discoveryAgent)
         return;
+    if (discoveryAgent->isActive()) {
+        // connecting the machine during this Bluetooth search stopped the network one, and the list needs it
+        if (searchBesideDevice && dirconDiscovery)
+            dirconDiscovery->startDiscovery();
+        return;
+    }
 
     if (!device()) {
         searchNow();
@@ -855,7 +872,8 @@ void bluetooth::connectDirconDevice(const DirconDeviceInfo &deviceInfo) {
              << "port:" << deviceInfo.port
              << "isTreadmill:" << deviceInfo.isTreadmill;
 
-    this->stopDiscovery();
+    if (!searchBesideDevice)
+        this->stopDiscovery();
     if (dirconDiscovery) {
         dirconDiscovery->stopDiscovery();
     }
@@ -893,14 +911,15 @@ void bluetooth::connectDirconDevice(const DirconDeviceInfo &deviceInfo) {
 }
 
 void bluetooth::onDirconDeviceDiscovered(const QString &displayName) {
-#ifndef Q_OS_IOS
-    if (volavaUsbBike)
+    // a machine is connected already: the network search only fills the device list
+    if (device())
         return;
-#endif
-    if (filterDevice.compare(displayName, Qt::CaseInsensitive) == 0 &&
-        (!discoveryAgent || !discoveryAgent->isActive())) {
+    if (filterDevice.compare(displayName, Qt::CaseInsensitive) != 0)
+        return;
+    if (!discoveryAgent || !discoveryAgent->isActive())
         tryConnectSelectedDirconDevice();
-    }
+    else if (homeformLoaded)
+        deviceDiscovered(QBluetoothDeviceInfo()); // it knows whether an accessory is still searched for
 }
 
 bool bluetooth::gymModeEnabled() const {
@@ -1526,7 +1545,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     }
 
 #ifdef Q_OS_WIN
-    if (this->device() && !searchBesideFakeDevice) {
+    if (this->device() && !searchBesideDevice) {
         qDebug() << QStringLiteral("bluetooth::finished but discoveryAgent is not active");
         return;
     }
@@ -1536,10 +1555,33 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     if (speed_sensor_as_bike && !cscFound)
         cscFound = cscSensorAvaiable();
     const bool speedSensorFound = !speed_sensor_as_bike || speedSensorAvaiable();
-    bool searchDevices = (heartRateBeltFound && ftmsAccessoryFound && cscFound && speedSensorFound && powerSensorFound && eliteRizerFound &&
-                          eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound && sramDeviceFound && shimanoDi2DeviceFound &&
-                          cycplusBC2DeviceFound && thinkriderDeviceFound) ||
-                         forceHeartBeltOffForTimeout;
+    const bool accessoriesFound = heartRateBeltFound && ftmsAccessoryFound && cscFound && speedSensorFound && powerSensorFound &&
+                                  eliteRizerFound && eliteSterzoSmartFound && fitmetriaFanfitFound && zwiftDeviceFound &&
+                                  sramDeviceFound && shimanoDi2DeviceFound && cycplusBC2DeviceFound && thinkriderDeviceFound;
+    const bool searchDevices = accessoriesFound || forceHeartBeltOffForTimeout;
+
+    // The DirCon machine chosen in the settings does not need the rest of the search. The accessories are connected with the
+    // machine, from the list of the devices found so far. So while one of them is missing the machine waits for finished(),
+    // also when an earlier search gave the accessory up (forceHeartBeltOffForTimeout): it may be found in this one.
+    // It also waits with the fans or the Zwift controllers on, there may be more of them than the search waits for, and
+    // when a machine was picked in the gym mode window
+    const bool severalAccessories =
+        settings.value(QZSettings::fitmetria_fanfit_enable, QZSettings::default_fitmetria_fanfit_enable).toBool() ||
+        settings.value(QZSettings::zwift_click, QZSettings::default_zwift_click).toBool() ||
+        settings.value(QZSettings::zwift_play, QZSettings::default_zwift_play).toBool();
+    if (!this->device() && homeformLoaded && !severalAccessories && gymModeSessionDevice.isEmpty() && dirconDiscovery &&
+        !dirconDiscovery->findDeviceByName(filterDevice).displayName.isEmpty()) {
+        if (accessoriesFound) {
+            searchBesideDevice = true; // for the MOXY6 and CORE sensors
+            tryConnectSelectedDirconDevice();
+        } else if (device.isValid()) {
+            // the accessories were looked for before this device got into the list: once more, it may be the last one
+            QTimer::singleShot(0, this, [this]() {
+                if (!this->device())
+                    deviceDiscovered(QBluetoothDeviceInfo());
+            });
+        }
+    }
 
     if (searchDevices) {
         const QString effectiveFilterDevice =
@@ -1672,7 +1714,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                     this->signalBluetoothDeviceConnected(m3iBike);
                 }
             } else if (fake_bike) {
-                if (!searchBesideFakeDevice)
+                if (!searchBesideDevice)
                     this->stopDiscovery();
                 fakeBike = new fakebike(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
@@ -1687,7 +1729,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 this->signalBluetoothDeviceConnected(fakeBike);
             } else if (fakedevice_elliptical) {
-                if (!searchBesideFakeDevice)
+                if (!searchBesideDevice)
                     this->stopDiscovery();
                 fakeElliptical = new fakeelliptical(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
@@ -1703,7 +1745,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 this->signalBluetoothDeviceConnected(fakeElliptical);
             } else if (fakedevice_rower) {
-                if (!searchBesideFakeDevice)
+                if (!searchBesideDevice)
                     this->stopDiscovery();
                 fakeRower = new fakerower(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
@@ -1718,7 +1760,7 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 }
                 this->signalBluetoothDeviceConnected(fakeRower);
             } else if (fakedevice_treadmill) {
-                if (!searchBesideFakeDevice)
+                if (!searchBesideDevice)
                     this->stopDiscovery();
                 fakeTreadmill = new faketreadmill(noWriteResistance, noHeartService, false);
                 emit deviceConnected(b);
@@ -5633,7 +5675,7 @@ void bluetooth::restart() {
 
     // the trainer is gone: the search still running may connect the next one
     deviceListScan = false;
-    searchBesideFakeDevice = false;
+    searchBesideDevice = false;
 
     if (settings.value(QZSettings::bluetooth_no_reconnection, QZSettings::default_bluetooth_no_reconnection).toBool()) {
         exit(EXIT_SUCCESS);

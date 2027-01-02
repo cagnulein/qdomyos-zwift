@@ -35,6 +35,10 @@ wahoodirconbike::wahoodirconbike(const DirconDeviceInfo &deviceInfo, bool noWrit
     connectionTimer->setSingleShot(true);
     connect(connectionTimer, &QTimer::timeout, this, &wahoodirconbike::connectionTimeout);
 
+    retryTimer = new QTimer(this);
+    retryTimer->setSingleShot(true);
+    connect(retryTimer, &QTimer::timeout, this, &wahoodirconbike::connectToDevice);
+
     // Start connection
     connectToDevice();
 
@@ -78,6 +82,9 @@ void wahoodirconbike::disconnectFromDevice() {
     initDone = false;
 
     if (tcpSocket) {
+        // not accepted yet: nothing to close, and waiting for it would stop the interface for a second
+        if (tcpSocket->state() == QTcpSocket::ConnectingState)
+            tcpSocket->abort();
         tcpSocket->disconnectFromHost();
         if (tcpSocket->state() != QTcpSocket::UnconnectedState) {
             tcpSocket->waitForDisconnected(1000);
@@ -86,6 +93,9 @@ void wahoodirconbike::disconnectFromDevice() {
 
     if (connectionTimer) {
         connectionTimer->stop();
+    }
+    if (retryTimer) {
+        retryTimer->stop();
     }
 }
 
@@ -112,10 +122,20 @@ void wahoodirconbike::onTcpError(QAbstractSocket::SocketError error) {
     qDebug() << "WahooDirconBike: TCP error" << error << tcpSocket->errorString();
     isConnected = false;
     emit disconnected();
+    retryFirstConnection();
+}
+
+void wahoodirconbike::retryFirstConnection() {
+    if (connectionAccepted)
+        return;
+    qDebug() << "WahooDirconBike: not accepted yet, trying again in 2 s";
+    connectionTimer->stop();
+    retryTimer->start(2000);
 }
 
 void wahoodirconbike::onTcpDataReceived() {
     QByteArray data = tcpSocket->readAll();
+    connectionAccepted = true;
     receiveBuffer.append(data);
 
     // Parse DirCon packets from buffer
@@ -148,6 +168,7 @@ void wahoodirconbike::connectionTimeout() {
     qDebug() << "WahooDirconBike: connection timeout";
     disconnectFromDevice();
     emit disconnected();
+    retryFirstConnection();
 }
 
 void wahoodirconbike::sendDiscoverServices() {
