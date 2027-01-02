@@ -38,16 +38,12 @@ This setup was explicitly confirmed working in a support case where the original
 
 ## MyWhoosh does not see or use QZ's virtual rower correctly. What should I try?
 
-For MyWhoosh, enable both QZ's **Virtual Rower** and **PM5** emulation, then connect MyWhoosh to the virtual rower advertised by QZ.
+Enable **Virtual Rower** in QZ and confirm that the physical rower's live metrics update in QZ before pairing the virtual rower in MyWhoosh. There are two virtual-rower protocol modes:
 
-1. Enable **Virtual Rower** in QZ.
-2. Enable the **PM5** compatibility option for the virtual rower.
-3. Restart the virtual connection if necessary.
-4. In MyWhoosh, select the QZ/PM5 rower as the rowing device.
+- **Virtual Rower as PM5** enabled: QZ emulates Concept2 PM5. A Domyos rower owner confirmed that enabling both options and connecting MyWhoosh from a second Android tablet worked.
+- **Virtual Rower as PM5** disabled: QZ exposes the standard FTMS rowing protocol. A **PF R500** owner using iOS TestFlight build **1839** explicitly confirmed that MyWhoosh received usable rowing data after disabling PM5 emulation while leaving Virtual Rower enabled; with PM5 enabled, MyWhoosh saw the device but received no rowing data.
 
-If discovery is unreliable with QZ and MyWhoosh on the same device, run them on separate devices and let MyWhoosh connect over Bluetooth to the device running QZ.
-
-This differs from apps such as EXR or Kinomap, where standard FTMS rowing may be preferable. In a confirmed support case with a Domyos rower, enabling both Virtual Rower and PM5 emulation and connecting MyWhoosh from a second Android tablet made the setup work correctly.
+If the first mode is unsuccessful, try the other one, fully restart QZ, and re-pair the virtual rower in MyWhoosh. Run MyWhoosh on a separate device if discovery is unreliable on the same device. The right protocol can depend on the receiving app, platform and build; PM5 emulation is not universally required by MyWhoosh. Standard FTMS may also be preferable with apps such as EXR or Kinomap. This does not establish compatibility with watches or other apps that specifically require a physical Concept2 PM5.
 
 ## EXR connects to QZ as a PM5 but does not receive usable rowing data or disconnects. What should I try?
 
@@ -118,6 +114,8 @@ The current QZ code (`homeform.cpp`) evaluates heart-rate zone control during an
 ## Why can changing Speed Gain alter my rowing pace without changing QZ's distance?
 
 For FTMS rowers that supply total distance, QZ normally uses the rower's reported distance independently of the calibrated speed. **Speed Gain** can therefore change displayed speed and pace without rescaling the odometer. If total distance is not supplied, QZ calculates distance from speed over time; some device-specific implementations also use calculated distance. A speed calibration is not a universal distance-calibration control.
+
+For supported FTMS rowers (excluding Concept2 PM5), a build containing [PR #6142](https://github.com/cagnulein/qdomyos-zwift/pull/6142), now merged into master, offers **Settings > Rower Options > Calculate distance from calibrated speed**. It is off by default. Enable it before a workout and restart QZ; the odometer will integrate displayed speed, including Speed Gain and Speed Offset, instead of using the rower's distance counter. The calculated distance is also used for QZ's recorded session/export. A **JOROTO MR380** owner confirmed that distance and calibrated pace matched consistently in the iOS TestFlight build and that the setup worked with MyWhoosh. The report did not separately verify FIT export or absolute distance accuracy. This changes distance calculation, not the physical measurement of stroke force; it cannot recover effort information that the rower does not transmit.
 
 ## My ProForm Sport RL connects to QZ but the rowing metrics sometimes stay at zero. What can I try?
 
@@ -196,3 +194,25 @@ An Android user confirmed that QZ connected to a physical SmartRow pulley and se
 If the native ProForm rower connection otherwise works, update QZ to the latest Android beta via Google Play (see [Android](android.md)). Keep the existing matching native rower profile and **FTMS Rower** disabled if that is how the machine connects; there is no need to change the stroke-rate tile or Garmin settings merely to compensate for these readings.
 
 A ProForm 750R owner reported repeated spikes near 144 strokes per minute on both native profile tests, then explicitly confirmed that updating to the QZ 2.22.0 beta resolved the stroke-rate issue. The exact beta build was not reported. This confirms the stroke-rate correction, not the separate distance behavior when the console resets its counter after warm-up.
+
+## My SportPlus SP-MR-009-iE appears as an exercise bike. How do I record rowing workouts?
+
+In a build containing [merged PR #6159](https://github.com/cagnulein/qdomyos-zwift/pull/6159), enable **Settings > Rower Options > SportPlus SP-MR-009-iE**, save and fully restart QZ.
+
+This switch defaults to off because both this rower and some exercise bikes advertise as `Cardiofit`. Enable it specifically for the SportPlus SP-MR-009-iE rower. Start a new rowing workout after reconnecting; newly recorded FIT activities use the indoor-rowing activity type.
+
+An iOS TestFlight user confirmed the activity was recorded as Indoor Rowing in Garmin Connect, then confirmed that a longer 30-minute session worked well. The driver uses the console distance counter and estimates speed and power; the confirmation does not establish absolute accuracy for every metric. The change is merged, but a build containing it is required.
+
+## Why is my FIT- rower's pace much slower than expected and distance jumps in 10 m steps?
+
+Some rowers advertising with a `FIT-` Bluetooth name may be routed to a treadmill driver, or report an instantaneous pace inconsistent with their distance counter. In the Android test build from December 29, 2026 associated with [open PR #5745](https://github.com/cagnulein/qdomyos-zwift/pull/5745), selecting the rower under **FTMS Rower** and using the revised distance-based speed calculation improved the pace shown on the tested rower. Follow any restart prompt after selecting the rower. Earlier experimental builds also used a FIT- FTMS Rower switch, where present.
+
+In that test the owner confirmed more realistic pace, but QZ distance still advanced in 10 m steps because the Bluetooth distance counter used that resolution. The console itself showed individual metres in manual mode and switched to an APP screen without live metrics when Bluetooth was enabled. QZ cannot display exact intervening metres if the console does not transmit them.
+
+This is a confirmation of the tested Android build and rower, not every FIT- model, later revisions of the open PR, stable-store availability or independently measured pace accuracy.
+
+## My BH Kingston rower advertises as XCX- but QZ treats it as a bike or shows no data. Is there a tested rower setup?
+
+In a test build containing the discovery and initialization changes in [PR #6665](https://github.com/cagnulein/qdomyos-zwift/pull/6665), select the physical Kingston rower's advertised `XCX-` name under **Settings > Rower Options > FTMS Rower**. Close other apps connected to the rower, restart QZ, and verify live rowing metrics in QZ before pairing a separate training app.
+
+A BH Kingston owner confirmed that the January 1, 2027 Android test build from this branch restored local rowing data in QZ. The change is still experimental and unmerged, and the confirmation does not establish MyWhoosh rowing support or physical resistance control.

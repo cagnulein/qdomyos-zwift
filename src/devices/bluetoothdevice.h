@@ -292,6 +292,11 @@ class bluetoothdevice : public QObject {
     virtualdevice *VirtualDevice();
 
     /**
+     * @brief closeVirtualDevice Ends the virtual bridge: its Bluetooth advertising and its network port are free again.
+     */
+    void closeVirtualDevice();
+
+    /**
      * @brief watts Calculates the amount of power used. Units: watts
      * @param weight The weight of the rider. Units: kg
      */
@@ -602,6 +607,13 @@ class bluetoothdevice : public QObject {
      * @brief Overridden in subclasses to specify the maximum resistance level supported by the device.
      */
     virtual resistance_t maxResistance();
+
+    /**
+     * @brief The highest level currentResistance() can show on this machine, 0 when it is not known. A driver returns it only
+     * when its limit is the one of the machine and currentResistance() is on the same scale; maxResistance() is 100 also
+     * where nobody knows, and in some drivers it is watts. Used to draw the Resistance tile, not to limit the commands.
+     */
+    virtual resistance_t resistanceLimit() { return 0; }
 
     // Metrics for core temperature data
     metric CoreBodyTemperature;  // Core body temperature in °C or °F

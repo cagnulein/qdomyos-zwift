@@ -41,7 +41,7 @@ fakerower::fakerower(bool noWriteResistance, bool noHeartService, bool noVirtual
 
 void fakerower::update() {
     QSettings settings;
-    QDateTime now = QDateTime::currentDateTime();
+    QDateTime now = QZClock::currentDateTime();
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
@@ -82,8 +82,7 @@ void fakerower::update() {
     }
 
 
-    Distance += ((Speed.value() / (double)3600.0) /
-                 ((double)1000.0 / (double)(lastRefreshCharacteristicChanged.msecsTo(QDateTime::currentDateTime()))));
+    Distance += ((Speed.value() / (double)3600.0) / ((double)1000.0 / (double)sinceLastUpdate));
     lastRefreshCharacteristicChanged = now;
 
     // ******************************************* virtual bike init *************************************

@@ -50,6 +50,8 @@ On Android, a **2018 Racer S** owner previously confirmed correct cadence, power
 
 The tested Android and iOS results are platform-specific. They do not establish that the current store releases include the changes, that every Racer S generation uses the same protocol, or that automatic resistance has been verified on iOS.
 
+A separate Racer S owner also reported successful ROUVY operation after updating QZ through the Google Play Android beta program; the initial non-beta installation had not allowed the expected watt adjustment or felt incline response. The exact beta version and individual control modes were not reported. If using the Android store release and encountering these symptoms, try a current beta containing the BLE support rather than assuming that the hardware cannot be controlled.
+
 ## Is a Bodytone DS60 advertising as SMB1 compatible with QZ and MyWhoosh?
 
 Yes. QZ recognizes Bluetooth fitness bikes advertising with an **SMB1** name through its FTMS bike support. A confirmed Bodytone DS60/SMB1 setup connected to QZ and supported automatic resistance control from MyWhoosh through QZ.
@@ -280,7 +282,7 @@ An iOS beta tester confirmed speed and incline control, including automatic chan
 
 ## Can QZ control the Horizon 5.0Ui exercise bike during its own workouts?
 
-A Horizon 5.0Ui owner on iPhone confirmed that QZ automatically adjusted resistance during custom interval workouts and synchronized workouts with Apple Health. This is a confirmed local QZ capability for that bike. MyWhoosh automatic terrain control on the same iPhone was not tested in that report; see the [same-device MyWhoosh setup](mywhoosh.md#can-qz-and-mywhoosh-run-on-the-same-phone-or-tablet) for the applicable beta requirements.
+A Horizon 5.0Ui owner on iPhone confirmed that QZ automatically adjusted resistance during custom interval workouts and synchronized workouts with Apple Health. This is a confirmed local QZ capability for that bike. MyWhoosh automatic terrain control on the same iPhone was not tested in that report; see the [same-device MyWhoosh setup](mywhoosh.md#can-qz-and-mywhoosh-run-on-the-same-phone-or-tablet) for the applicable build requirements.
 
 ## My Adidas C-1 exercise bike is detected but QZ stays on the connecting screen. What should I try?
 
@@ -301,8 +303,56 @@ A NordicTrack T Series 9 owner (model NTEX50725CW-INT.0) confirmed using QZ on a
 
 A separate T Series 9 owner on Android confirmed that disabling **Virtual iFit** in **Experimental Settings** and restarting QZ resolved a MyWhoosh virtual-device discovery problem after the physical bike already connected successfully.
 
-A separate owner of the exact **NTEX50725** model also confirmed live metrics on an iPhone via the `I_EB` discovery path, with iFIT closed. However, the physical resistance did not change when using QZ's Resistance + / Resistance - buttons while pedaling. These cases confirm telemetry and a MyWhoosh connection workaround on the reported setups, not manual remote resistance, automatic gradient resistance or ERG control for the exact NTEX50725 variant. The fact that iFIT can change the resistance does not by itself establish that QZ can use that control protocol.
+A separate owner of the exact **NTEX50725** model confirmed live metrics on an iPhone via the `I_EB` discovery path, with iFIT closed. The original build correctly read resistance changes made on the bike's console, but did not change the physical load using QZ's Resistance + / Resistance - buttons.
+
+**Confirmed experimental resistance control:** The same owner tested iOS QZ 2.22 TestFlight build **1873** containing the experimental generic bike profile ([PR #6118](https://github.com/cagnulein/qdomyos-zwift/pull/6118), not yet merged into master). In **Settings > Bike Options > Proform/Norditrack Options > Specific Model**, select **ProForm/NordicTrack Generic Bike (Experimental)**, keep the `I_EB` bike selected, close iFIT and fully restart QZ with the bike awake. Enable **Auto Resistance** and test small Resistance + / Resistance - changes while pedalling gently. The owner confirmed that both the console level and the resistance they felt changed in response to QZ.
+
+This establishes manual physical resistance control on that exact model in the tested beta. Automatic MyWhoosh gradient control, ERG, and other firmware/model variants have not been verified by this test; the feature is not established in the stable store build.
 
 ## Can QZ read cycling metrics from a Zipro Flame WM exercise bike?
 
 A Zipro Flame WM (iConsole+) owner confirmed that QZ detected the bike and displayed cycling metrics on Android. The exact QZ build and individual metrics were not specified. This establishes local telemetry on that setup, not remote resistance control or compatibility with every training app. Verify the intended training app separately before relying on the bridge.
+
+## Does QZ support the Trekkrunner TR4400 treadmill that uses Gfit.INTL?
+
+QZ has a proprietary RunnerT/Activio treadmill driver. The Trekkrunner TR4400 advertises as `RunnerT` and uses the proprietary service `e54eaa50-371b-476c-99a3-74d267e3edae`, not standard FTMS. Close Gfit.INTL and other apps using the treadmill, wake the treadmill and let QZ discover it automatically.
+
+An Android trial user confirmed live treadmill data, physical incline control while the belt was running, and the built-in GPX route in QZ's 3D map. Manual speed commands and automatic incline via Kinomap were not separately verified. Kinomap on the same Android tablet did not discover the virtual treadmill in that test; use a separate device for the training app if testing the virtual Bluetooth bridge, rather than assuming same-device pairing will work.
+
+## Can I use QZ with the original Apex Rides bike without the Apex app?
+
+The original Apex Rides bike can connect directly to QZ over its proprietary Bluetooth protocol; it is not an FTMS bike. Its Bluetooth name generally begins with `WLT8266BM`. Close the Apex app, wake the bike and let QZ connect. Resistance remains manually adjusted with the physical dial.
+
+If QZ shows false speed or cadence spikes even with the pedals stopped, use an updated build containing the Apex family handling (see [merged PR #5524](https://github.com/cagnulein/qdomyos-zwift/pull/5524)). An owner confirmed in iOS QZ 2.22 TestFlight build 1848 that speed stayed at zero at rest, speed and cadence followed pedalling, and the displayed resistance followed the dial during a completed standalone session.
+
+QZ estimates power for this bike; this test did not verify absolute power accuracy, automatic physical resistance control, or pairing with a third-party training app. Installing a test build is not the same as the fix being available in the stable store.
+
+## How do I configure a USB CSAFE elliptical connection on Android?
+
+For a compatible serial CSAFE console, use the **Life Fitness 95xi (CSAFE)** profile under **Settings > Elliptical Options** and enter a port name such as `COM1` in its **Serial Port** field. Connect a compatible USB serial adapter through USB OTG and allow Android's USB permission prompt, then restart QZ.
+
+In Android builds containing [merged PR #6071](https://github.com/cagnulein/qdomyos-zwift/pull/6071), QZ's CSAFE serial path uses 9600 baud; a conventional name such as `COM1` selects the first USB serial adapter. This is distinct from a local `/dev/...` serial device or the special `auto` internal-port search.
+
+The connector shape alone is not sufficient to determine the electrical interface or cable wiring. A CSAFE RJ45 port is not a network Ethernet port. Verify the manufacturer's documentation and the correct serial adapter/cable for your exact console before connecting anything. The Android configuration is supported in code; the Life Fitness 95X with an Engage touchscreen has not been hardware-verified by this case.
+
+## QZ detects my NOHrD bike but stays on the connection screen without tiles. What should I select?
+
+For a NOHrD bike exposing the Bluetooth Fitness Machine Service (FTMS), use QZ's generic FTMS bike selection rather than relying on automatic discovery alone.
+
+1. Wake the bike by pedalling and disconnect any other app connected to it (including nRF Connect if used to inspect its services).
+2. In **Settings > Bike Options > FTMS Bike**, select the bike's advertised `NOHRD` name and press **OK**.
+3. Fully close QZ and reopen it while the bike is awake. Check that the dashboard tiles appear and live cycling metrics update.
+
+An Android user explicitly confirmed that this restored the dashboard and bike metrics, including heart rate from a Garmin fēnix 8 running QZ Companion. This confirms live data on that FTMS bike, not physical resistance control or every NOHrD model. Garmin Connect activity upload is a separate integration from live watch heart rate.
+
+## Can QZ control the resistance and physical incline of a Domyos EL900 elliptical?
+
+Use a QZ build containing [merged PR #6670](https://github.com/cagnulein/qdomyos-zwift/pull/6670).
+
+1. Open **Settings > Elliptical Options > Domyos Elliptical Options**.
+2. Keep **Inclination Supported** enabled and enable **EL900: direct levels and control replies (restart QZ)**.
+3. Fully close and restart QZ. Reconnect the EL900 and test small changes at a comfortable effort before starting a program.
+
+An EL900 owner explicitly confirmed that a full QZ workout program worked on an iPad using QZ 2.22 TestFlight build **1868** and this configuration. The option uses the EL900's direct whole incline levels (1–15) and waits for matching motor-control replies instead of unrelated status packets.
+
+The setting defaults to off and should be enabled **only for the EL900**; a Bluetooth name beginning with `Domyos-EL` does not identify the model. The successful workout does not establish remote Stop behavior or availability in the older stable store build.

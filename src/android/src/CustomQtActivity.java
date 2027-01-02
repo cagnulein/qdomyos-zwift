@@ -1434,7 +1434,7 @@ public class CustomQtActivity extends QtActivity {
                     onInsetsChanged(top, bottom, left, right, waterfallTop, waterfallBottom, waterfallLeft, waterfallRight);
                     onSystemBarSideInsetsChanged(systemBarLeft, systemBarRight);
                 } catch (UnsatisfiedLinkError ignored) {
-                    // Qt not ready yet; insets will be re-applied once Qt initializes.
+                    // Qt not ready yet: AndroidStatusBar asks for the insets when it is created (requestInsets).
                 }
 
                 // Deferred correction: Qt 5.15 on some emulator configurations internally
@@ -1494,6 +1494,19 @@ public class CustomQtActivity extends QtActivity {
         intent.setType((mimeType == null || mimeType.isEmpty()) ? "*/*" : mimeType);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         startActivityForResult(Intent.createChooser(intent, "Select file"), requestCode);
+    }
+
+    // Called by AndroidStatusBar when it is created: the insets that came before it were lost
+    public static void requestInsets() {
+        final CustomQtActivity activity = accessibilityActivity;
+        if (activity == null)
+            return;
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                activity.getWindow().getDecorView().requestApplyInsets();
+            }
+        });
     }
 
     // This method is still needed for the QML check

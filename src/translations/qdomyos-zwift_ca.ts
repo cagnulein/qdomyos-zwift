@@ -26,12 +26,59 @@
         <translation>Mida</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Dibuix</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Aquesta mida només mostra el valor. Per a MITJ., MÀX. o un gràfic, trieu-ne una de més gran.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Mostra MITJ. i MÀX.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aspecte</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Restant</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Fet</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Anell</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Cadena</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Esglaons</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Arc</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Barra</translation>
     </message>
 </context>
 <context>
@@ -535,6 +582,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Tria un casset o els seus pinyons, fins a %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Tria els plats, fins a %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -762,6 +822,16 @@ Vols activar els serveis necessaris?</translation>
         <translation>Cancel·la</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>de %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>objectiu %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Torna a l’aplicació</translation>
     </message>
@@ -877,6 +947,10 @@ Vols activar els serveis necessaris?</translation>
         <source>Edit speed goal</source>
         <translation>Edita l’objectiu de velocitat</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Edita l’objectiu</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -955,6 +1029,48 @@ Roberto Viola</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Engega la bicicleta, la cinta de córrer o el rem i toca la icona de Bluetooth de la part superior per tornar a cercar.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Configuració per a: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Tot</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Rem</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>El·líptica</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Amaga la configuració d&apos;altres màquines</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Mostra la configuració d&apos;altres màquines</translation>
     </message>
 </context>
 <context>
@@ -1730,6 +1846,14 @@ Vols actualitzar la configuració de QZ?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>El servei Bluetooth de la cinta de córrer Kingsmith no està disponible. Es torna a intentar la connexió; si el problema continua, reinicia la cinta de córrer.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>S’està cercant %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>No s’ha trobat %1. Comprova que estigui encès i actiu.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1889,6 +2013,13 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Màxim: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Opcions de %1</translation>
     </message>
 </context>
 <context>
@@ -2189,6 +2320,57 @@ Vols actualitzar la configuració de QZ?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>La teva bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Les dents del plat i del pinyó on va la cadena. S’hi queda mentre pedales. Zwift Ride: plat 42, Zwift Cog: pinyó 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marxes virtuals</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalitzat</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Estàndard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Plats</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Aquesta taula no es va crear a partir de plats i un casset. Es queda com està fins que en desis de nous aquí.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marxa %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relacions de transmissió</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Més suau</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Més dura</translation>
     </message>
 </context>
 <context>
@@ -3464,6 +3646,11 @@ Vols actualitzar la configuració de QZ?</translation>
         <translation>Programes d&apos;entrenament</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>El fons del mapa necessita Internet</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>Actuador PID de freqüència cardíaca</translation>
@@ -3998,6 +4185,69 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objectiu de l’entrenament</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Objectiu:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distància</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Temps</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calories</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Desnivell positiu</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Redueix</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Augmenta</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Fet fins ara: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>El desnivell només es compta mentre hi ha inclinació.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>El mosaic «Objectiu» mostra quant queda. L’objectiu no atura l’entrenament.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Desa</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel·la</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Sense objectiu</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4435,6 +4685,14 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
         <translation>Perfils de marxes predefinits</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avançat</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La taula marxa per marxa, la mida de la roda i el protocol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Selecciona un perfil...</translation>
     </message>
@@ -4480,6 +4738,11 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Speed (%1/h)</source>
         <translation>Velocitat (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, inclinació</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4810,6 +5073,10 @@ Les preguntes següents adaptaran QZ al teu aparell i als teus objectius.</trans
     <message>
         <source>Pause</source>
         <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reprèn</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5720,6 +5987,73 @@ i reinicia QZ</translation>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cad. obj. (salts/min)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>de %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 restants</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Objectiu assolit</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>restant</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>falten uns %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Objectiu: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Desnivell: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% fet</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Objectiu assolit: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>S’ha desat l’objectiu. El mosaic apareix quan l’equip està connectat.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>S’ha afegit el mosaic «Objectiu» a la pàgina d’inici.</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -6350,6 +6684,10 @@ Si tries No, QZ activa Protocol sense diàmetre de roda (Configuració &gt; Opci
     <message>
         <source>Build %1 UTC</source>
         <translation>Compilació %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objectiu de l’entrenament</translation>
     </message>
 </context>
 <context>
@@ -12156,6 +12494,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Només per a l’antic rem DKN TC174. Configura «Bicicleta FTMS» i «Rem FTMS» com a «Desactivat» i reinicia QZ. Suport de diagnòstic només de lectura.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La mateixa cerca també busca els sensors de cadència i de potència triats (també un podòmetre de sabata) que encara no estan connectats.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ no troba el sensor en iniciar, toca el mosaic «Cadència» o «Nombre de passos» de la pàgina d’inici per tornar a cercar. Per cercar automàticament, activa «Cerca un sensor de freqüència cardíaca en iniciar» a «Opcions de freqüència cardíaca».</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -13067,6 +13413,14 @@ Per defecte: A = -0.96, B = 1.33</translation>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Només per a cinta de córrer. Mostra la velocitat necessària per assolir la mitjana objectiu en la durada triada. Toca la rajola per canviar els objectius; no controla la cinta.</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objectiu de l’entrenament</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>El que queda de l’objectiu de l’entrenament: una distància, un temps, calories o desnivell positiu. Trieu l’objectiu a «Objectiu de l’entrenament» del menú o amb un toc al mosaic.</translation>
     </message>
 </context>
 <context>

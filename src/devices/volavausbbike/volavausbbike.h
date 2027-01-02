@@ -16,6 +16,7 @@ public:
     bool connected() override;
     uint16_t watts() override;
     resistance_t maxResistance() override { return 100; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     void deviceDiscovered(const QBluetoothDeviceInfo &device);
 signals:
     void debug(QString message);

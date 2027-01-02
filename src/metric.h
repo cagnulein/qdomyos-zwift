@@ -3,6 +3,7 @@
 
 #include "bluetoothdevicetype.h"
 #include "qdebugfixup.h"
+#include "qzclock.h"
 #include "sessionline.h"
 #include <QDateTime>
 #include <math.h>
@@ -154,9 +155,9 @@ class metric {
     double m_lapMin = 999999999;
     double m_lapMax = 0;
 
-    QDateTime m_lastChanged = QDateTime::currentDateTimeUtc();
+    QDateTime m_lastChanged = QZClock::currentDateTimeUtc();
     quint64 m_updateSequence = 0;
-    QDateTime m_valueChanged = QDateTime::currentDateTimeUtc();
+    QDateTime m_valueChanged = QZClock::currentDateTimeUtc();
     double m_rateAtSec = 0;
 
     _metric_type m_type = METRIC_OTHER;

@@ -1,4 +1,8 @@
 #include <gtest/gtest.h>
+#include "characteristics/characteristicnotifier2acd.h"
+#include "characteristics/characteristicnotifier2a53.h"
+#include "characteristics/characteristicwriteprocessor2ad9.h"
+#include "qzsettings.h"
 
 #include "devices/fitshowtreadmill/fitshowstartspeedgate.h"
 #include "devices/fitshowtreadmill/fitshowstopcommand.h"
@@ -6,6 +10,17 @@
 #include "Tools/testsettings.h"
 #include <QBluetoothAddress>
 #include <QBluetoothDeviceInfo>
+
+TEST(FitShowDistance, PreservesLegacySpeedAtDefaultCalibration) {
+    EXPECT_DOUBLE_EQ(10.0, fitshowtreadmill::distanceSpeed(10.0, 6.44, 1.0, 0.0));
+}
+
+TEST(FitShowDistance, UsesCorrectedSpeedWithGainOrOffset) {
+    EXPECT_DOUBLE_EQ(6.44, fitshowtreadmill::distanceSpeed(10.0, 6.44, 0.61, 0.34));
+    EXPECT_DOUBLE_EQ(8.0, fitshowtreadmill::distanceSpeed(10.0, 8.0, 0.8, 0.0));
+    EXPECT_DOUBLE_EQ(9.0, fitshowtreadmill::distanceSpeed(10.0, 9.0, 1.0, -1.0));
+    EXPECT_DOUBLE_EQ(0.0, fitshowtreadmill::distanceSpeed(0.0, -1.0, 1.0, -1.0));
+}
 
 // The FitShow firmware may ACK speed commands while in its start countdown,
 // without applying those commands to the motor. Keep the queued workout target
@@ -191,7 +206,77 @@ protected:
         treadmill.forceSpeedOrIncline(speed, treadmill.rawInclination.value());
     }
     QByteArray queued(const TestTreadmill &treadmill) { return treadmill.bufferWrite; }
+    int inclineSent(TestTreadmill &treadmill, double incline) {
+        clearQueue(treadmill);
+        treadmill.forceSpeedOrIncline(1.0, incline);
+        const QByteArray command = queued(treadmill);
+        return command.size() == 5 ? int8_t(command.at(4)) : -100;
+    }
+    bool inclineIgnored(const TestTreadmill &treadmill) { return treadmill.inclineIgnored; }
+    void setNoblePro(TestTreadmill &treadmill) { treadmill.noblepro_connected = true; }
 };
+
+// The Trinfit T15 Pro of #4808: "02 50 03 28 fb 02 82 03" is 40 % to -5 %. With the minimum read as 251 every
+// command was -5
+TEST_F(FitShowTreadmillFeedbackTest, DeclineOfTheConsoleIsTheMinimum) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("02500328fb028203"));
+    EXPECT_EQ(3, inclineSent(treadmill, 3));
+    EXPECT_EQ(0, inclineSent(treadmill, 0));
+    EXPECT_EQ(-4, inclineSent(treadmill, -4));
+    EXPECT_EQ(-5, inclineSent(treadmill, -10));
+    EXPECT_EQ(40, inclineSent(treadmill, 50));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, ConsoleWithoutDeclineStopsAtZero) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    EXPECT_EQ(3, inclineSent(treadmill, 3));
+    EXPECT_EQ(0, inclineSent(treadmill, -4));
+    EXPECT_EQ(15, inclineSent(treadmill, 20));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, InclineOutsideTheRangeOfTheConsoleIsIgnored) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedPacket(treadmill, QByteArray::fromHex("02500328fb028203"));
+    feedRunning(treadmill, 82);
+    EXPECT_DOUBLE_EQ(0.0, treadmill.currentInclination().value());
+    EXPECT_TRUE(inclineIgnored(treadmill));
+    // a speed command repeats the inclination: with 82 it would ask for the maximum, 40 %
+    clearQueue(treadmill);
+    queueSpeedWithFeedbackIncline(treadmill, 1.5);
+    ASSERT_EQ(5, queued(treadmill).size());
+    EXPECT_EQ(0, int8_t(queued(treadmill).at(4)));
+    feedRunning(treadmill, 0xfb);
+    EXPECT_DOUBLE_EQ(-5.0, treadmill.currentInclination().value());
+    EXPECT_FALSE(inclineIgnored(treadmill));
+    feedRunning(treadmill, 82);
+    EXPECT_DOUBLE_EQ(-5.0, treadmill.currentInclination().value());
+    feedRunning(treadmill, 40);
+    EXPECT_DOUBLE_EQ(40.0, treadmill.currentInclination().value());
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, InclineIsNotCheckedWithoutTheRangeOfTheConsole) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    feedRunning(treadmill, 0xfd);
+    EXPECT_DOUBLE_EQ(-3.0, treadmill.currentInclination().value());
+    feedRunning(treadmill, 35);
+    EXPECT_DOUBLE_EQ(35.0, treadmill.currentInclination().value());
+}
+
+// The NoblePro sends the incline in halves: 26 is 13 %, inside its 20 %
+TEST_F(FitShowTreadmillFeedbackTest, HalvesOfTheNobleProAreInsideTheRange) {
+    TestTreadmill treadmill;
+    treadmill.makeController();
+    setNoblePro(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250031400024503"));
+    feedRunning(treadmill, 26);
+    EXPECT_DOUBLE_EQ(13.0, treadmill.currentInclination().value());
+}
 
 TEST_F(FitShowTreadmillFeedbackTest, SpeedCommandKeepsActualIncline) {
     TestTreadmill treadmill;
@@ -789,4 +874,56 @@ TEST_F(FitShowTreadmillFeedbackTest, V11NewManualSpeedAfterPauseDispatchWins) {
     treadmill.changeSpeed(3.0);
     feedStatus(treadmill, FITSHOW_STATUS_RUNNING, 8, 2);
     EXPECT_DOUBLE_EQ(3.0, treadmill.pendingSpeed());
+}
+
+TEST(VirtualUphillSpeed, PreservesFlatEffortAndNeverAccelerates) {
+    EXPECT_DOUBLE_EQ(0, treadmill::uphillSpeedAtEqualPower(0, 5));
+    EXPECT_DOUBLE_EQ(10, treadmill::uphillSpeedAtEqualPower(10, -3.01));
+    EXPECT_DOUBLE_EQ(10, treadmill::uphillSpeedAtEqualPower(10, 0));
+    EXPECT_DOUBLE_EQ(0, treadmill::uphillSpeedAtEqualPower(1, 15));
+    // Raw 12 km/h with 0.61 gain and +0.34 offset. Replay three Wahoo Run grades.
+    for (double grade : {3.90, 5.29, 2.12}) {
+        const double speed = treadmill::uphillSpeedAtEqualPower(7.66, grade);
+        EXPECT_LT(speed, 7.66);
+        EXPECT_NEAR(treadmill::wattsCalc(75, 7.66, 0), treadmill::wattsCalc(75, speed, grade), 1);
+    }
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, RouteOnlyChangesVirtualPacketsWhenEnabled) {
+    TestTreadmill belt;
+    belt.makeController();
+    feedStatus(belt, FITSHOW_STATUS_RUNNING, 120);
+    const double measured = belt.currentSpeed().value();
+    ASSERT_GT(measured, 5);
+    const double beforeSpeed = belt.pendingSpeed();
+    const double beforeIncline = belt.requestedInclination();
+    EXPECT_FALSE(belt.consumeVirtualGrade(5));
+    EXPECT_DOUBLE_EQ(measured, belt.virtualSpeedKmh());
+    testSettings.qsettings.setValue(QZSettings::virtual_treadmill_uphill_speed, true);
+    CharacteristicWriteProcessor2AD9 writer(1, 0, &belt, nullptr);
+    bool forwarded = false;
+    QObject::connect(&writer, &CharacteristicWriteProcessor::changeInclination,
+                     [&forwarded](double, double) { forwarded = true; });
+    writer.changeSlope(390, 0, 0);
+    EXPECT_FALSE(forwarded);
+    const double expected = treadmill::uphillSpeedAtEqualPower(measured, 3.9);
+    EXPECT_LT(expected, measured);
+    QByteArray ftms, rsc;
+    CharacteristicNotifier2ACD(&belt).notify(ftms);
+    CharacteristicNotifier2A53(&belt).notify(rsc);
+    ASSERT_GE(ftms.size(), 4);
+    ASSERT_GE(rsc.size(), 3);
+    EXPECT_EQ(qRound(expected * 100), quint8(ftms[2]) + 256 * quint8(ftms[3]));
+    EXPECT_EQ(int(expected / 3.6 * 256), quint8(rsc[1]) + 256 * quint8(rsc[2]));
+    EXPECT_DOUBLE_EQ(measured, belt.currentSpeed().value());
+    EXPECT_DOUBLE_EQ(beforeSpeed, belt.pendingSpeed());
+    EXPECT_DOUBLE_EQ(beforeIncline, belt.requestedInclination());
+    writer.changeSlope(-301, 0, 0);
+    EXPECT_DOUBLE_EQ(measured, belt.virtualSpeedKmh());
+    writer.changeSlope(529, 0, 0);
+    belt.clearVirtualGrade();
+    EXPECT_DOUBLE_EQ(measured, belt.virtualSpeedKmh());
+    testSettings.qsettings.setValue(QZSettings::virtual_treadmill_uphill_speed, false);
+    writer.changeSlope(390, 0, 0);
+    EXPECT_TRUE(forwarded);
 }

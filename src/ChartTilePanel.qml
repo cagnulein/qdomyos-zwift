@@ -3,7 +3,7 @@ import QtQuick.Controls 2.5
 
 // Modern look, edit mode of the home page: the size and the chart of a tile at the bottom of the page, over the tiles.
 // The chart options are the ones of the tile settings (TileChartRows); a tap stores and shows them at once
-// (homeform::setTileCells, setTileAveragesShown, setTileChart), there is no OK. The page is not dimmed and stays usable:
+// (homeform::setTileCells, setTileAveragesShown, setGearsDrawing, setResistanceDrawing, setTileChart), there is no OK. The page is not dimmed and stays usable:
 // the tile changes in sight, a tap on another tile brings its options here
 Item {
     id: panel
@@ -19,6 +19,8 @@ Item {
     property bool twoColumns: false
     // The tile can show a chart
     property bool hasChart: true
+    // Goal: it has looks of its own in the place of the chart
+    property bool isGoal: false
     readonly property int tileColumns: tile ? Math.max(1, tile.cellColumns) : 1
     readonly property real tileRows: !tile ? 1 : half ? 0.5 : Math.max(1, tile.cellRows)
     // The tile may be half a row high, and it is: the icon and the value. Its chart, AVG and MAX stay stored for the larger
@@ -27,6 +29,14 @@ Item {
     readonly property bool half: canBeHalf && tile !== null && tile.cellRows === 0.5
     // The tile has AVG and MAX to show or to hide
     readonly property bool hasAverages: tile !== null && tile.averages.maximum !== undefined
+    // The page has room for two cells side by side: with one column a tile of two is shown in one
+    property bool twoCells: true
+    // Two cells across, one down: the Gears tile has two drawings. Not with a table without teeth (wheelCircumference::gearsDrive)
+    readonly property bool hasDrawings: tile !== null && tile.identificator === "gears" && twoCells && tileColumns === 2 && tileRows === 1
+                                        && tile.drive.rings !== undefined
+    // The Resistance tile has three, also two cells high. Not when the limit of the machine is not known, and not under a chart
+    readonly property bool hasLevels: tile !== null && tile.identificator === "resistance" && twoCells && tileColumns === 2
+                                      && style === "off" && tile.level.limit !== undefined
     signal closeRequested()
     signal sizeChosen(int columns, real rows)
 
@@ -34,6 +44,8 @@ Item {
     readonly property Item heading: titleText
 
     readonly property string sizeCaption: qsTr("Size")
+    //: The picture on the Gears tile: "Cassette" (the sprockets from behind) or "Chain" (side view); on the Resistance tile: "Steps", "Arc" or "Bar"
+    readonly property string drawingCaption: qsTr("Drawing")
     readonly property string styleCaption: qsTranslate("settings-tiles", "Chart style:")
     readonly property string minutesCaption: qsTranslate("settings-tiles", "Minutes shown (all chart tiles):")
     // as homeform::tileChartStyle
@@ -145,7 +157,8 @@ Item {
             x: 16
             width: panel.width - 32
             // To the bottom of the last chips: they are 8 above the end of their touch area
-            height: !panel.hasChart ? sizes.y + sizes.height
+            height: goalLooks.visible ? Math.max(goalLooks.y + goalLooks.height, sizes.y + sizes.height)
+                                    : !panel.hasChart ? sizes.y + sizes.height
                                     : Math.max(styles.y + styles.height, minutes.y + minutes.height - 8)
 
             Text {
@@ -226,6 +239,117 @@ Item {
                     Accessible.focusable: !window.modalOpen
                     Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: { toggle(); clicked() }
+                }
+                Text {
+                    visible: panel.hasDrawings || panel.hasLevels
+                    width: parent.width
+                    topPadding: 12
+                    text: panel.drawingCaption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                    Accessible.ignored: true
+                }
+                Row {
+                    visible: panel.hasDrawings
+                    spacing: 8
+                    Repeater {
+                        model: [{ drawing: "cassette", text: qsTr("Cassette") }, { drawing: "chain", text: qsTr("Chain") }]
+                        TileDrawingCard {
+                            id: gearsCard
+                            width: (sizes.width - 8) / 2
+                            text: modelData.text
+                            caption: panel.drawingCaption
+                            selected: panel.tile !== null && panel.tile.drawing === modelData.drawing
+                            onChosen: rootItem.setGearsDrawing(modelData.drawing)
+                            sampleWidth: modelData.drawing === "chain" ? 140 : 110
+                            sample: GearsDrive {
+                                drive: ({ ring: 43, cog: 17, rings: [30, 43], cogs: [36, 32, 28, 24, 21, 19, 17, 15, 13, 11, 10], count: 15 })
+                                drawing: modelData.drawing
+                                numbers: false
+                                scaleUp: 1.2
+                                surface: gearsCard.solidFill
+                            }
+                        }
+                    }
+                }
+                Row {
+                    visible: panel.hasLevels
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            //: The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk
+                            { drawing: "steps", text: qsTr("Steps") },
+                            //: The level on the Resistance tile as a dial, like a speedometer
+                            { drawing: "arc", text: qsTr("Arc") },
+                            //: The level on the Resistance tile as a straight horizontal scale
+                            { drawing: "bar", text: qsTr("Bar") }
+                        ]
+                        TileDrawingCard {
+                            id: levelCard
+                            oneLine: true
+                            width: (sizes.width - 16) / 3
+                            text: modelData.text
+                            caption: panel.drawingCaption
+                            selected: panel.tile !== null && panel.tile.drawing === modelData.drawing
+                            onChosen: rootItem.setResistanceDrawing(modelData.drawing)
+                            sampleWidth: 90
+                            sample: ResistanceLevel {
+                                level: ({ now: 6, limit: 12, target: 8 })
+                                drawing: modelData.drawing
+                                numbers: false
+                                surface: levelCard.solidFill
+                            }
+                        }
+                    }
+                }
+            }
+            Column {
+                id: goalLooks
+                // half a row shows only the value
+                visible: panel.isGoal && !panel.half
+                x: panel.twoColumns ? sizes.width + 24 : 0
+                y: panel.twoColumns ? sizes.y : sizes.y + sizes.height + 16
+                width: sizes.width
+                spacing: 4
+                readonly property string caption: qsTr("Look")
+                property string look: ""
+                function load() { look = rootItem.workoutGoal().look || "left" }
+                Component.onCompleted: load()
+                Connections {
+                    target: rootItem
+                    function onWorkoutGoalChanged() { goalLooks.load() }
+                }
+                Text {
+                    width: parent.width
+                    text: goalLooks.caption
+                    color: window.ui.textMuted
+                    font.pixelSize: window.ui.fontLabelLarge
+                    font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                    Accessible.ignored: true
+                }
+                Row {
+                    spacing: 8
+                    Repeater {
+                        model: [
+                            //: Look of the Goal tile: the large number is what is left of the distance or the time
+                            ["left", qsTr("Left")],
+                            //: Look of the Goal tile: the large number is the distance or the time done so far, not "finished"
+                            ["done", qsTr("Done")],
+                            //: Look of the Goal tile: a ring that fills up
+                            ["ring", qsTr("Ring")]
+                        ]
+                        GoalLookCard {
+                            width: (goalLooks.width - 16) / 3
+                            look: modelData[0]
+                            text: modelData[1]
+                            caption: goalLooks.caption
+                            selected: goalLooks.look === look
+                            onChosen: rootItem.setWorkoutGoalLook(look)
+                        }
+                    }
                 }
             }
             Column {

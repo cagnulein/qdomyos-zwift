@@ -26,12 +26,59 @@
         <translation>ขนาด</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>ภาพ</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>ขนาดนี้​แสดง​เฉพาะ​ค่า หากต้องการ​ค่าเฉลี่ย ​ค่าสูงสุด ​หรือ​กราฟ ให้​เลือก​ขนาด​ที่​ใหญ่​กว่า</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>แสดงเฉลี่ยและ​สูงสุด</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>รูปแบบ</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>ที่เหลือ</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>ทำแล้ว</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>วงแหวน</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>เฟืองหลัง</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>โซ่</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>ขั้นบันได</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>ส่วนโค้ง</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>แถบ</translation>
     </message>
 </context>
 <context>
@@ -535,6 +582,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>เลือกชุดเฟืองหลังหรือเฟืองแต่ละใบ สูงสุด %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>เลือกใบจาน สูงสุด %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -762,6 +822,16 @@ Would you like to enable the required services?</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>จาก %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>เป้าหมาย %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>คืนให้แอป</translation>
     </message>
@@ -877,6 +947,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>แก้ไขเป้าหมาย​ความเร็ว</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>แก้ไขเป้าหมาย</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -955,6 +1029,48 @@ Roberto Viola</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>เปิดจักรยาน ลู่วิ่ง หรือ​เครื่องกรรเชียงบก แล้วแตะไอคอน Bluetooth ด้านบนเพื่อค้นหา​อีกครั้ง</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>การตั้งค่าสำหรับ: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>ทั้งหมด</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>จักรยาน</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>กรรเชียง</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>เดินวงรี</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>ซ่อนการตั้งค่าของเครื่องอื่น</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>แสดงการตั้งค่าของเครื่องอื่น</translation>
     </message>
 </context>
 <context>
@@ -1730,6 +1846,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>ไม่สามารถใช้​บริการ Bluetooth ของลู่วิ่ง Kingsmith ได้ กำลังลองเชื่อมต่อ​อีกครั้ง หากปัญหายังคงอยู่ ให้ปิดแล้วเปิดลู่วิ่ง​ใหม่</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>กำลังค้นหา %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>ไม่พบ %1 ตรวจสอบว่าเปิดอยู่​และไม่ได้อยู่ใน​โหมดพัก</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1889,6 +2013,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>สูงสุด: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>ตัวเลือก %1</translation>
     </message>
 </context>
 <context>
@@ -2189,6 +2320,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>วินาที</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>จักรยานของคุณ</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>จำนวนฟันของใบจานและเฟืองที่โซ่คล้องอยู่จริง โซ่จะอยู่ตำแหน่งนี้ตลอดขณะปั่น Zwift Ride: ใบจาน 42, Zwift Cog: เฟือง 14</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>เกียร์เสมือน</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>กำหนดเอง</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>มาตรฐาน (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>ใบจาน</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>เฟืองหลัง</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>ตารางนี้ไม่ได้สร้างจากใบจานและเฟืองหลัง และจะคงอยู่ตามเดิมจนกว่าคุณจะบันทึกค่าใหม่ที่นี่</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>เกียร์ %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>อัตราทดเกียร์</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>เบาลง</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>หนักขึ้น</translation>
     </message>
 </context>
 <context>
@@ -3464,6 +3646,11 @@ Do you want to update QZ settings?</source>
         <translation>โปรแกรมการฝึก</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>พื้นหลังของแผนที่ต้องใช้อินเทอร์เน็ต</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>ตัวกระตุ้น PID อัตราการเต้นหัวใจ</translation>
@@ -3998,6 +4185,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>นาที</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>เป้าหมาย​การออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>เป้าหมาย:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>ระยะทาง</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>เวลา</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>แคลอรี่</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>ความสูงสะสม</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>ลด</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>เพิ่ม</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>ทำไปแล้ว: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>ความสูงสะสมจะนับ​เฉพาะเมื่อมี​ความชัน</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>ไทล์ “เป้าหมาย” ​แสดงว่า​เหลืออีกเท่าใด ​เป้าหมาย​ไม่ได้หยุด​การออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>บันทึก</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>ยกเลิก</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>ไม่มีเป้าหมาย</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4435,6 +4685,14 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>โปรไฟล์เกียร์​สำเร็จรูป</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>ขั้นสูง</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>ตารางทีละเกียร์ ขนาดล้อ และโปรโตคอล</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>เลือกโปรไฟล์...</translation>
     </message>
@@ -4480,6 +4738,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>ความเร็ว (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, ความชัน</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4810,6 +5073,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Pause</source>
         <translation>พัก</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>ทำต่อ</translation>
     </message>
     <message>
         <source>Rec.</source>
@@ -5720,6 +5987,73 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>แคเดนซ์เป้า (ครั้ง/น.)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>จาก %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 ที่เหลือ</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>ถึงเป้าหมายแล้ว</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>ที่เหลือ</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 จาก %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>อีกประมาณ %1 นาที</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 นาที</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>เป้าหมาย: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>ไต่เขา: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>ทำแล้ว %1%</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>ถึงเป้าหมายแล้ว: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>บันทึกเป้าหมายแล้ว ​ไทล์จะปรากฏ​เมื่อเชื่อมต่ออุปกรณ์</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>เพิ่มไทล์ “เป้าหมาย” ​ในหน้าหลักแล้ว</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -6350,6 +6684,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>บิลด์ %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>เป้าหมาย​การออกกำลังกาย</translation>
     </message>
 </context>
 <context>
@@ -12156,6 +12494,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>สำหรับ​เครื่องกรรเชียงบก DKN TC174 รุ่นเก่าเท่านั้น ตั้งค่า “จักรยาน FTMS” และ “เครื่องกรรเชียงบก FTMS” เป็น “ปิดใช้งาน” แล้วเริ่ม QZ ใหม่ รองรับการวินิจฉัย​แบบอ่านอย่างเดียว</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>การค้นหาเดียวกันนี้​จะค้นหาเซ็นเซอร์แคเดนซ์​และเซ็นเซอร์กำลัง​ที่เลือกไว้ (รวมถึงเซ็นเซอร์​ติดรองเท้า) ​ที่ยังไม่ได้เชื่อมต่อด้วย</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>หาก QZ ไม่พบเซ็นเซอร์​เมื่อเริ่มต้น ​ให้แตะไทล์ &quot;แคเดนซ์&quot; หรือ &quot;จำนวนก้าว&quot; ​ในหน้าหลัก​เพื่อค้นหาอีกครั้ง ​หากต้องการค้นหา​โดยอัตโนมัติ ให้เปิด &quot;ค้นหาเซ็นเซอร์วัดชีพจรเมื่อเริ่มต้น&quot; ใน &quot;ตัวเลือกอัตราการเต้นของหัวใจ&quot;</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -13067,6 +13413,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>สำหรับลู่วิ่งเท่านั้น แสดงความเร็วที่​ต้องใช้เพื่อให้ถึง​ค่าเฉลี่ยเป้าหมาย​ภายในเวลาที่เลือก แตะไทล์เพื่อเปลี่ยน​เป้าหมาย โดยไทล์จะไม่​ควบคุมลู่วิ่ง</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>เป้าหมาย​การออกกำลังกาย</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ส่วนที่เหลือของ​เป้าหมาย​การออกกำลังกาย: ระยะทาง เวลา แคลอรี่ หรือความสูงสะสม เลือกเป้าหมายได้​จาก “เป้าหมาย​การออกกำลังกาย” ในเมนูหรือแตะที่​ไทล์</translation>
     </message>
 </context>
 <context>

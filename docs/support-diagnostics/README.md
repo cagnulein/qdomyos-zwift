@@ -11,15 +11,15 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Heart rate source diagnostics](heart-rate.md)
 - [Android installation and embedded consoles](android-installation.md)
 - [USB and serial-connected machines](usb-serial.md), including [Daum TCP initialization on iOS](usb-serial.md#daum-premium-tcp-settings-are-saved-but-qz-never-attempts-a-connection-on-ios)
-- [External speed and cadence sensors](external-sensors.md)
+- [External speed and cadence sensors](external-sensors.md), including [Garmin Companion inbound cadence](external-sensors.md#garmin-companion-displays-cadence-but-qz-receives-none)
 - [Rower telemetry and protocol intake](rower-telemetry.md)
 - [Test and beta build verification](test-builds.md), including [Peloton console live-metric acquisition before watch pairing](test-builds.md#an-embedded-peloton-bike-starts-qz-but-cannot-initialize-or-read-the-bike)
 - [Profiles and settings storage](profiles.md)
-- [GPX and training program control](training-programs.md), including [Garmin planned-workout download intake](training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear) and [Peloton class timing and effort](training-programs.md#peloton-class-transitions-lag-or-effort-differs-from-the-displayed-target)
+- [GPX and training program control](training-programs.md), including [Garmin planned-workout download intake](training-programs.md#garmin-connect-login-succeeds-but-a-planned-workout-does-not-appear), [Peloton class timing and effort](training-programs.md#peloton-class-transitions-lag-or-effort-differs-from-the-displayed-target), and [GPX video playback](training-programs.md#a-gpx-route-loads-and-the-video-menu-appears-but-playback-is-blank)
 - [Treadmill control diagnostics](treadmill-controls.md), including [Pause/Resume speed and console totals](treadmill-controls.md#qz-pause-preserves-local-totals-but-treadmill-resumes-at-minimum-speed-or-resets-its-console)
 - [Virtual device settings diagnostics](virtual-device-settings.md)
 - [Virtual profile diagnostic intake](virtual-profile-intake.md)
-- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work) and [Apple Health/Fitness splits](workout-recording.md#apple-health-or-fitness-shows-a-completed-treadmill-workout-but-no-interval-splits)
+- [Workout recording and history](workout-recording.md), including [missing treadmill step counts and exported step/cadence mismatches](workout-recording.md#treadmill-step-count-stays-at-zero-while-other-metrics-work), [Apple Health/Fitness splits](workout-recording.md#apple-health-or-fitness-shows-a-completed-treadmill-workout-but-no-interval-splits), [missing warm-up laps](workout-recording.md#automatic-program-laps-omit-the-end-of-the-warm-up), and [average speed/pace mismatch](workout-recording.md#average-speed-or-pace-tiles-disagree-with-recorded-distance-and-time)
 - [Power and training metrics](power-metrics.md)
 
 

@@ -12,11 +12,13 @@
 // segmentLabel of an open ended step}), stepped, floor - values below it mean "not set" and
 // leave a gap (0 by default, the incline goes down to -50); axisTitle - the title of its scale
 // ("label (unit)" by default); beginAtZero - false for a scale fitted to the values (by default
-// a scale starts at zero unless the floor is below it). A series without a set value is not
-// drawn. Options: storageKey (localStorage - per page origin, and the app gives its inner
+// a scale starts at zero unless the floor is below it); zones - [{from, color}] by rising from: alone on
+// its chart the area is in the colours of the zones, as on the chart tiles (ChartTile.qml), with a thin
+// edge on top of each step. A series without a set value is not drawn.
+// Options: storageKey (localStorage - per page origin, and the app gives its inner
 // server a new port at every start, so the choice lasts while the app runs); colors() - {tick,
-// grid, title} of the axes and {outline, tonal} of the chips (neutral greys for
-// a light page by default; the workout editor gives them in the ink of its page); timeTitle() -
+// grid, title} of the axes, {outline, tonal} of the chips, surface - the card, muted - the grey of
+// the lowest zone (a light page by default; the workout editor gives the ink of its page); timeTitle() -
 // the title of the time axis under the last chart; caption() - the words before the chips;
 // fitHeight() - the height in px the charts and the chips have to fit in: when the charts, each
 // no lower than BOX_MIN, do not fit, every metric is drawn on one shared chart until a chip is
@@ -81,8 +83,160 @@
         return (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
     }
 
+    // Round minutes for the marks of the time axis: by itself Chart.js takes round numbers of seconds,
+    // 1000 s is a mark at 16:40. A mark needs 46px, 60px with hours
+    var TIME_STEPS = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1200, 1800, 3600, 7200, 10800, 14400, 21600, 43200, 86400];
+
+    function timeTicks(axis) {
+        var length = axis.max - axis.min;
+        if (!(length > 0) || !(axis.width > 0)) {
+            return;
+        }
+        var most = Math.max(2, axis.width / (axis.max >= 3600 ? 60 : 46));
+        var step = TIME_STEPS.filter(function (s) { return length / s <= most; })[0];
+        if (!step) {
+            return;
+        }
+        var ticks = [];
+        for (var t = Math.ceil(axis.min / step) * step; t <= axis.max; t += step) {
+            ticks.push({ value: t });
+        }
+        axis.ticks = ticks;
+    }
+
+    // [r, g, b] of a CSS colour, a name too: the canvas gives it back as "#rrggbb"
+    function rgb(color) {
+        var ctx = document.createElement('canvas').getContext('2d');
+        ctx.fillStyle = color;
+        var hex = ctx.fillStyle;
+        return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+    }
+
+    function luminance(c) {
+        var l = c.map(function (v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+    }
+
+    // The colour moved to black on a light card, to white on a dark one, until it is 3:1 on the card
+    // (WCAG for a graphic): the pale yellow of a zone is lost on white
+    function edgeColor(c, card) {
+        var base = luminance(card);
+        var end = base > 0.18 ? 0 : 255;
+        for (var part = 0; part < 1; part += 0.05) {
+            var mixed = c.map(function (v) { return Math.round(v + (end - v) * part); });
+            var l = luminance(mixed);
+            if ((Math.max(l, base) + 0.05) / (Math.min(l, base) + 0.05) >= 3) {
+                return mixed;
+            }
+        }
+        return c;
+    }
+
+    // The colours of the zones on the card
+    function zoneColors(zones, c) {
+        var card = rgb(c.surface);
+        return zones.map(function (zone) {
+            // "white" is the zone below all the others: grey, seen on a card of any theme
+            var color = rgb(zone.color === 'white' ? c.muted : zone.color);
+            return { from: zone.from, fill: 'rgba(' + color.join(',') + ',0.6)', edge: 'rgb(' + edgeColor(color, card).join(',') + ')' };
+        });
+    }
+
+    // Draws a dataset with zones: the area in their colours and the edge on top of it. One path for all the parts
+    // of a zone: with a segment style of Chart.js for each part, a program that changes every second (a workout
+    // saved as a program) took the time of its changes squared
+    var zonePainter = {
+        id: 'qzZones',
+        beforeDatasetsDraw: function (chart) {
+            var dataset = chart.data.datasets[0];
+            if (!dataset || !dataset.zones) {
+                return;
+            }
+            var zones = dataset.zones, points = dataset.data, area = chart.chartArea, ctx = chart.ctx;
+            var xs = chart.scales.x, ys = chart.scales.y;
+            var top = points.reduce(function (most, p) { return Math.max(most, p.y || 0); }, 0);
+
+            function has(i) {
+                return i < points.length && points[i].y !== null;
+            }
+            function zoneOf(i) {
+                var n = 0;
+                while (n + 1 < zones.length && points[i].y >= zones[n + 1].from) {
+                    n++;
+                }
+                return n;
+            }
+            function to(command, i) {
+                ctx[command](xs.getPixelForValue(points[i].x), ys.getPixelForValue(points[i].y));
+            }
+
+            // the parts of each zone: from the point first to the point last
+            var parts = zones.map(function () { return []; });
+            for (var first = 0; first < points.length; first = last) {
+                var last = first + 1;
+                if (!has(first) || !has(last)) {
+                    continue;
+                }
+                var zone = zoneOf(first);
+                while (has(last + 1) && zoneOf(last) === zone) {
+                    last++;
+                }
+                parts[zone].push([first, last]);
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(area.left, area.top - 1, area.right - area.left, area.bottom - area.top + 1);
+            ctx.clip();
+            ctx.lineWidth = 1.5;
+            parts.forEach(function (list, n) {
+                ctx.fillStyle = zones[n].fill;
+                ctx.beginPath();
+                list.forEach(function (part) {
+                    ctx.moveTo(xs.getPixelForValue(points[part[0]].x), area.bottom);
+                    for (var i = part[0]; i <= part[1]; i++) {
+                        to('lineTo', i);
+                    }
+                    ctx.lineTo(xs.getPixelForValue(points[part[1]].x), area.bottom);
+                    ctx.closePath();
+                });
+                ctx.fill();
+                // The top of a step, not its sides: the sides of short intervals ran together into one block. A
+                // ramp changes a little every second and keeps its edge. Dashed on an open ended step
+                [false, true].forEach(function (dashed) {
+                    ctx.strokeStyle = zones[n].edge;
+                    ctx.setLineDash(dashed ? OPEN_ENDED_DASH : []);
+                    ctx.beginPath();
+                    list.forEach(function (part) {
+                        var drawing = false;
+                        for (var i = part[0]; i < part[1]; i++) {
+                            var side = Math.abs(points[i + 1].y - points[i].y) > top * 0.05;
+                            var open = !!(points[i].openEnded || points[i + 1].openEnded);
+                            if (side || open !== dashed) {
+                                drawing = false;
+                                continue;
+                            }
+                            if (!drawing) {
+                                to('moveTo', i);
+                                drawing = true;
+                            }
+                            to('lineTo', i + 1);
+                        }
+                    });
+                    ctx.stroke();
+                });
+            });
+            ctx.restore();
+        }
+    };
+
+    var OPEN_ENDED_DASH = [6, 5];
+
     function openEndedDash(ctx) {
-        return (ctx.p0.raw && ctx.p0.raw.openEnded) || (ctx.p1.raw && ctx.p1.raw.openEnded) ? [6, 5] : undefined;
+        return (ctx.p0.raw && ctx.p0.raw.openEnded) || (ctx.p1.raw && ctx.p1.raw.openEnded) ? OPEN_ENDED_DASH : undefined;
     }
 
     function axisTitle(series) {
@@ -160,7 +314,7 @@
             var touched = false;
 
             function colors() {
-                return Object.assign({ tick: '#666', grid: 'rgba(0, 0, 0, 0.05)', title: '#666',
+                return Object.assign({ tick: '#666', grid: 'rgba(0, 0, 0, 0.05)', title: '#666', surface: '#fff', muted: '#666',
                                        outline: '#79747e', tonal: '#e8def8' },
                                      options.colors ? options.colors() : {});
             }
@@ -184,13 +338,13 @@
                     x: {
                         type: 'linear',
                         min: 0,
+                        afterBuildTicks: timeTicks,
                         grid: { color: c.grid },
                         ticks: { color: c.tick, maxRotation: 0, includeBounds: false, callback: function (v) { return clock(v); } },
                         title: { display: last, text: timeTitle(), color: c.title }
                     }
                 };
-                // The axis ends with the workout; its end gets no tick of its own (includeBounds),
-                // which ran into the last round one
+                // The axis ends with the workout; a mark there only when that is a round time (timeTicks)
                 if (payload && typeof payload.totalSeconds === 'number' && payload.totalSeconds > 0) {
                     result.x.max = payload.totalSeconds;
                 }
@@ -212,7 +366,7 @@
                 var shared = group.length > 1;
                 return group.map(function (series, i) {
                     var color = series.color || '#3b82f6';
-                    return {
+                    var dataset = {
                         label: series.label,
                         unit: series.unit || '',
                         data: series.points,
@@ -227,12 +381,22 @@
                         spanGaps: false,
                         segment: { borderDash: openEndedDash }
                     };
+                    if (!shared && series.zones && series.zones.length) {
+                        // drawn by zonePainter; the point under the finger keeps the colour of the metric
+                        dataset.zones = zoneColors(series.zones, colors());
+                        dataset.fill = false;
+                        dataset.borderWidth = 0;
+                        dataset.pointBackgroundColor = color;
+                        dataset.pointBorderColor = color;
+                    }
+                    return dataset;
                 });
             }
 
             function config(group, last) {
                 return {
                     type: 'line',
+                    plugins: [zonePainter],
                     data: { datasets: datasets(group) },
                     options: {
                         responsive: true,
