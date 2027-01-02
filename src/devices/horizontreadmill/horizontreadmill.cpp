@@ -970,6 +970,57 @@ void horizontreadmill::btinit() {
 
 float horizontreadmill::float_one_point_round(float value) { return ((float)((int)(value * 10))) / 10; }
 
+void horizontreadmill::clearMovementRequests() {
+    requestSpeed = -1;
+    requestInclination = -100;
+    requestStart = -1;
+}
+
+void horizontreadmill::updateSerializedTargets() {
+    const bool stop = requestStop != -1;
+    const bool pause = requestPause != -1;
+    const bool start = requestStart != -1;
+    const double speed = requestSpeed;
+    const double grade = requestInclination;
+    clearMovementRequests();
+    requestStop = requestPause = -1;
+
+    if ((!initDone && !stop) || !gattFTMSService || !gattWriteCharControlPointId.isValid() ||
+        m_control->state() != QLowEnergyController::DiscoveredState) {
+        ftmsProcedure.reset();
+        return;
+    }
+    // Do not arm a procedure until the Control Point CCCD write has completed.
+    if (!ftmsIndicationsReady && !stop)
+        return;
+    const bool failed = ftmsProcedure.failed();
+    if (!autoResistanceEnable)
+        ftmsProcedure.clearTargets();
+    const auto frame = ftmsProcedure.poll(ftmsClock.elapsed(),
+        autoResistanceEnable && std::abs(speed - rawSpeed.value()) > 0.001 ? speed : -1,
+        autoResistanceEnable && std::abs(grade - currentInclination().value()) > 0.001 ? grade : -100,
+        start, stop, pause);
+    if (!failed && ftmsProcedure.failed()) {
+        // The TX80 log shows a lost grant before the first speed adjustment.
+        // A fresh BLE session removes ambiguous late responses. Never replay
+        // the Start or targets which caused this procedure after reconnecting.
+        emit debug(QStringLiteral("FTMS control timeout: discarding requests and reconnecting"));
+        clearMovementRequests();
+        ftmsIndicationsReady = false;
+        m_control->disconnectFromDevice();
+        return;
+    }
+    if (!frame.size)
+        return;
+
+    // ATT completion is not command acceptance. Only 2AD9 indications advance the procedure.
+    const QByteArray packet(reinterpret_cast<const char *>(frame.bytes), frame.size);
+    emit debug(QStringLiteral("FTMS serialized >> ") + packet.toHex(' '));
+    gattFTMSService->writeCharacteristic(gattWriteCharControlPointId, packet, QLowEnergyService::WriteWithResponse);
+    if (stop)
+        lastStop = QDateTime::currentMSecsSinceEpoch();
+}
+
 void horizontreadmill::update() {
     if (m_control->state() == QLowEnergyController::UnconnectedState) {
 
@@ -1055,6 +1106,11 @@ void horizontreadmill::update() {
                                 "start simulation", false, false);
             }
             // updateDisplay(elapsed);
+        }
+
+        if (serializedFtmsTargets) {
+            updateSerializedTargets();
+            return;
         }
 
         // this treadmill can't go below 1
@@ -1744,6 +1800,27 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
     emit debug(QStringLiteral(" << ") + uuid.toString() + " " + QString::number(newValue.length()) +
                " " + newValue.toHex(' '));
 
+    if (serializedFtmsTargets) {
+        if (uuid == QBluetoothUuid(quint16(0x2AD9))) {
+            const bool matched = ftmsProcedure.response(
+                reinterpret_cast<const uint8_t *>(newValue.constData()), newValue.size(), ftmsClock.elapsed());
+            if (matched && quint8(newValue.at(2)) != 1)
+                clearMovementRequests();
+            if (matched && newValue == QByteArray::fromHex("800701")) {
+                horizonPaused = false;
+                lastStart = QDateTime::currentMSecsSinceEpoch();
+                emit tapeStarted();
+            }
+            emit debug(QStringLiteral("FTMS matching control response: ") + QString::number(int(matched)));
+        } else if (uuid == QBluetoothUuid(quint16(0x2ADA)) && !newValue.isEmpty()) {
+            const quint8 status = quint8(newValue.at(0));
+            if (status == 0x01 || status == 0x02 || status == 0x03 || status == 0xff) {
+                ftmsProcedure.stopped();
+                clearMovementRequests();
+            }
+        }
+    }
+
     // Run BT-* treadmills report physical console actions through the FTMS
     // Fitness Machine Status characteristic. These existing treadmill signals
     // are connected to HomeForm's Start/Pause/StopFromDevice slots.
@@ -2230,6 +2307,8 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
                 // this treadmill sends the speed in miles when miles_unit is enabled!
                 speed /= miles_conversion;
             }
+            if (serializedFtmsTargets)
+                ftmsProcedure.telemetry(speed, ftmsClock.elapsed());
             if(!mobvoi_tmp_treadmill || (mobvoi_tmp_treadmill && !horizonPaused))
                 parseSpeed(speed);
             index += 2;
@@ -2932,6 +3011,11 @@ void horizontreadmill::ftmsCharacteristicChanged(const QLowEnergyCharacteristic 
 
 void horizontreadmill::descriptorWritten(const QLowEnergyDescriptor &descriptor, const QByteArray &newValue) {
     emit debug(QStringLiteral("descriptorWritten ") + descriptor.name() + QStringLiteral(" ") + newValue.toHex(' '));
+    if (serializedFtmsTargets && gattWriteCharControlPointId.isValid() &&
+        descriptor == gattWriteCharControlPointId.descriptor(QBluetoothUuid::ClientCharacteristicConfiguration)) {
+        ftmsIndicationsReady = newValue == QByteArray::fromHex("0200");
+        emit debug(QStringLiteral("FTMS control indications ready: ") + QString::number(ftmsIndicationsReady));
+    }
 
     if (notificationSubscribed)
         notificationSubscribed--;
@@ -3041,6 +3125,14 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
     {
         QSettings settings;
         bluetoothDevice = device;
+        serializedFtmsTargets = device.name().startsWith(QStringLiteral("TX80-"), Qt::CaseInsensitive);
+        if (serializedFtmsTargets) {
+            ftmsClock.start();
+            ftmsProcedure.reset();
+            clearMovementRequests();
+            minInclination = 0;
+            maxInclination = 12;
+        }
         vision_treadmill = device.name().toUpper().startsWith(QStringLiteral("VISION ID "));
         if (vision_treadmill) {
             qDebug() << QStringLiteral("VISION TREADMILL workaround ON!");
@@ -3282,6 +3374,22 @@ bool horizontreadmill::connected() {
 }
 
 void horizontreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
+    if (serializedFtmsTargets && state == QLowEnergyController::UnconnectedState) {
+        ftmsProcedure.reset();
+        ftmsIndicationsReady = false;
+        clearMovementRequests();
+        requestStop = requestPause = -1;
+        // Recreate services on rediscovery; stale objects must not subscribe
+        // again or deliver an old session's indication to the new procedure.
+        for (auto service : qAsConst(gattCommunicationChannelService)) {
+            service->disconnect(this);
+            service->deleteLater();
+        }
+        gattCommunicationChannelService.clear();
+        gattCustomService = nullptr;
+        gattFTMSService = nullptr;
+        gattWriteCharControlPointId = QLowEnergyCharacteristic();
+    }
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState)
         domyos_tc_ftms_control_requested = false;
@@ -4069,6 +4177,8 @@ void horizontreadmill::testProfileCRC() {
 }
 
 double horizontreadmill::minStepInclination() {
+    if (serializedFtmsTargets)
+        return 1.0;
     if (bluetoothDevice.name().compare(QStringLiteral("FIT3000"), Qt::CaseInsensitive) == 0)
         return 1.0;
     QSettings settings;
