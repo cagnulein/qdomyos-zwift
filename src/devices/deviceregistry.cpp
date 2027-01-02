@@ -336,7 +336,8 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
         {QStringLiteral("nautiluselliptical"), ELLIPTICAL, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("NAUTILUS E")) ||
                      c.upperName.startsWith(QStringLiteral("NAUTILUS M")) ||
-                     c.upperName.startsWith(QStringLiteral("NAUTILUS 616")));
+                     c.upperName.startsWith(QStringLiteral("NAUTILUS 616")) ||
+                     c.upperName == QStringLiteral("SCHWINN 470"));
          }},
         {QStringLiteral("nautilusbike"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("NAUTILUS B")));
