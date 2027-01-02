@@ -595,8 +595,9 @@ class bluetooth : public QObject, public SignalHandler {
     bool fakeDeviceWaitsForDircon() const;
     // Makes the fake device on in the settings, if any, as soon as the main page is ready
     void makeFakeDeviceAtStart();
-    // The fake device was made by makeFakeDeviceAtStart(): the search goes on for the MOXY6 and CORE sensors
-    bool searchBesideFakeDevice = false;
+    // The fake device was made by makeFakeDeviceAtStart(), or the chosen DirCon machine was connected before the end of the
+    // search: the search goes on for the MOXY6 and CORE sensors
+    bool searchBesideDevice = false;
     // These two are connected by name, with no setting. Needs a device(). False: b is neither, or one is there already
     bool connectMoxyOrCoreSensor(const QBluetoothDeviceInfo &b);
 

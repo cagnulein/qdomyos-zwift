@@ -73,6 +73,12 @@ class trainrow {
     bool rampIsFtpFraction = false;
     double rampPowerFromOriginal = -1.0;
     double rampPowerToOriginal = -1.0;
+    // The value at the end of a ramp that starts from speed, inclination, resistance or cadence. Only in a row that is
+    // not split: loadXML() splits it with expandRamp(), compactRamps() puts it together again
+    double rampSpeedTo = -1;
+    double rampInclinationTo = -200;
+    resistance_t rampResistanceTo = -1;
+    int16_t rampCadenceTo = -1;
     int32_t mets = -1;
     bool waitForLap = false;
     QTime rampDuration = QTime(0, 0, 0, 0); // QZ split the ramp in 1 second segments. This field will tell you how long
@@ -104,6 +110,10 @@ class trainprogram : public QObject {
     static trainprogram *load(const QString &filename, bluetooth *b, QString Extension);
     static QList<trainrow> loadXML(const QString &filename, BLUETOOTH_TYPE device_type);
     static bool saveXML(const QString &filename, const QList<trainrow> &rows, BLUETOOTH_TYPE device_type = UNKNOWN);
+    // The rows a ramp is run with, a new one whenever a target changes; a row without a ramp comes back as it is
+    static QList<trainrow> expandRamp(const trainrow &row, double ftp);
+    // The reverse, for the Workout Editor. A power ramp of a ZWO or ERG file stays split
+    static QList<trainrow> compactRamps(const QList<trainrow> &rows);
     static bool hasTargetPower(const QString &filename);
     static QString deviceTypeToXmlKey(BLUETOOTH_TYPE type);
     static BLUETOOTH_TYPE deviceTypeFromXmlKey(const QString &key);
@@ -121,7 +131,10 @@ class trainprogram : public QObject {
     void increaseElapsedTime(int32_t i);
     void decreaseElapsedTime(int32_t i);
     void goToPreviousRow();
-    void applyCurrentStepSettings();
+    // rampRow: the row before the current one in the same ramp. The speed, the incline and the resistance that are the
+    // same in both are not sent again, so a change the user made to them during the ramp stays, as it does in a plain
+    // interval. The speed with zoneHR 0 is sent again with every step of the incline
+    void applyCurrentStepSettings(const trainrow *rampRow = nullptr);
     // Gives the device the position of the current row for the map, while the program has not sent one of its own yet:
     // the scheduler sends the first one only when the equipment moves, unless continuous_moving is on.
     void sendMapStart(bluetoothdevice *device);
@@ -247,6 +260,8 @@ private slots:
     void toastRequest(QString message);
     void zwiftLoginState(bool ok);
     void intervalTransitionApplied();
+    // as intervalTransitionApplied, without the steps inside a ramp
+    void intervalStarted();
     // the program reached its end (not a circuit restart), whether or not "Stop at the end" stops the workout
     void programFinished();
 

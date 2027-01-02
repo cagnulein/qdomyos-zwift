@@ -254,6 +254,70 @@ button.small {
     border-color: var(--danger-color);
 }
 
+/* The caption of a target and the button that makes it change gradually. The negative margin lets a caption
+   that wraps with ", from" take the gap above it, so the field does not move */
+.field-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 24px;
+}
+
+/* as tall as the captions with the button, for the fields of a row to stand level; the pace has no button,
+   and its ramp goes with the one of the speed */
+.field-grid > .field > .field-label,
+.ramp-pair > .field:first-child > .field-label {
+    min-height: 24px;
+}
+
+.field-head .field-label {
+    align-self: flex-end;
+    min-height: 24px;
+    margin-top: -8px;
+    margin-right: 6px;
+    line-height: 1.2;
+}
+
+button.ramp-toggle {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted-color);
+}
+
+button.ramp-toggle[aria-pressed="true"] {
+    background: var(--accent-color);
+    color: var(--accent-ink, var(--bg-color));
+}
+
+/* the interval has no duration: a tap only tells so */
+button.ramp-toggle.off {
+    opacity: 0.4;
+}
+
+/* a touch area larger than the icon, short of the field under it */
+button.ramp-toggle::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    bottom: -4px;
+    left: -8px;
+}
+
+/* The end of a ramp under its start, in one cell: the field stays where it was when the ramp is switched on */
+.ramp-pair > * + * {
+    margin-top: 4px;
+}
+
 .field-error {
     font-size: 0.75rem;
     color: var(--danger-color);
@@ -794,6 +858,24 @@ html.modern .card-actions button {
 
 html.modern .card-actions button:disabled {
     color: var(--muted-color);
+}
+
+html.modern button.ramp-toggle:not(.qzmc-chip) {
+    min-height: 24px;
+    padding: 0;
+    border-radius: 12px;
+    background: transparent;
+}
+
+html.modern button.ramp-toggle[aria-pressed="true"]:not(.qzmc-chip) {
+    background: var(--accent-color);
+}
+
+html.modern button.ramp-toggle:not(.qzmc-chip)::after {
+    top: -10px;
+    right: -8px;
+    bottom: -4px;
+    left: -8px;
 }
 
 /* One field with "-" and "+" at its ends, as the spin boxes of the settings: a phone gives the

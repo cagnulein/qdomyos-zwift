@@ -21,15 +21,18 @@
 | `duration` | `HH:MM:SS` | **Required.** How long the row lasts. |
 | `distance` | km | Row ends after this distance instead of `duration`. |
 | `speed` | km/h | Fixed speed target. |
-| `speedfrom` / `speedto` | km/h | Speed ramp — QZ auto-splits into 0.1 km/h, 1-second increments. |
+| `speedfrom` / `speedto` | km/h | Speed ramp — QZ auto-splits into 0.1 km/h increments of one second or more. |
 | `inclination` | % | Treadmill incline. |
+| `inclinationfrom` / `inclinationto` | % | Incline ramp, in steps of 0.5 %. |
 | `forcespeed` | `1` | Request the programmed treadmill speed when the row starts (without this, speed is advisory only). This does not lock out other automatic controllers. See §2 for HR PID settings. |
 | `zonehr` | 0–5 | `0` explicitly disables HR zone control; `1`–`5` select an HR target zone. Omit the attribute to leave the current HR zone setting unchanged. Make sure you correctly set your max heart rate (Settings > Heart Rate Options > Heart Rate Zone Options > Heart Rate Max Override > Max Heart Rate). See §1 and §2. |
 | `hrmin` / `hrmax` | bpm | Custom HR target range (alternative to `zonehr`, more precise). PID targets the midpoint. Avoid combining a fixed-speed target with HR-driven speed adjustments unless that is intentional. |
 | `looptimehr` | seconds | How often the HR PID adjusts speed (default 10). Lower = more responsive. |
 | `minspeed` / `maxspeed` | km/h | Speed bounds for HR PID adjustments. **Always set these on HR-zone-controlled speed rows (`zonehr` 1–5).** |
 | `resistance` | 1–100 | Bike resistance. |
+| `resistancefrom` / `resistanceto` | 1–100 | Resistance ramp, one level at a time. |
 | `cadence` | RPM | Target cadence (bike/rower). |
+| `cadencefrom` / `cadenceto` | RPM | Target cadence ramp. |
 | `power` | watts | Power target. |
 | `maxresistance` | int | Max resistance the HR PID may set. |
 | `fanspeed` | 0–100 | Fan speed percentage. |
@@ -115,7 +118,7 @@ Choose bounds that reflect your fitness level. Tight bounds (e.g., ±1 km/h) giv
 
 ### 5. Speed Ramps
 
-Speed ramps (`speedfrom`/`speedto`) are expanded internally by QZ into 1-second micro-rows with 0.1 km/h increments, each with `forcespeed` set automatically. This means:
+Speed ramps (`speedfrom`/`speedto`) are expanded internally by QZ into micro-rows of one second or more with 0.1 km/h increments, each with `forcespeed` set automatically. This means:
 
 - You **must** include `forcespeed="1"` on the original ramp row in your XML — QZ copies this flag to the expanded micro-rows.
 - **Ramp duration affects smoothness.** QZ splits ramps into 0.1 km/h steps. If the duration is long enough, each step gets multiple seconds (smooth). If the duration is short relative to the speed delta, multiple steps are packed per second (still works, just feels more abrupt).
