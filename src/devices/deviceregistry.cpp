@@ -669,6 +669,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
         {QStringLiteral("ftmsbike"), BIKE, [](const Context &c) {
              return ((c.name.startsWith("FS-") && c.hammerRacerS && !c.fitshow_rower) ||
                      requiresRestrictedFtmsBikeStartup(c.name) ||
+                     c.upperName == QStringLiteral("NOHRD") ||
                      c.upperName.startsWith("HS-5000L") ||
                      (c.upperName.startsWith(QStringLiteral("ICONSOLE+")) && c.toorx_ftms) ||
                      (c.upperName.startsWith("DI") && c.name.length() == 2) || (c.upperName.startsWith("AS6-")) ||
