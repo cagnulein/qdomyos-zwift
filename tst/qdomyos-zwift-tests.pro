@@ -5,7 +5,7 @@ include(gtest_dependency.pri)
 
 TEMPLATE = app
 
-RESOURCES += Devices/ypoom5distance.qrc Devices/logreplay.qrc
+RESOURCES += Devices/ypoom5distance.qrc Devices/logreplay.qrc Devices/trxreplay.qrc
 
 CONFIG += console c++17
 CONFIG -= app_bundle
@@ -102,6 +102,7 @@ SOURCES += \
         Devices/TestTreadmillHeartRate.cpp \
         Devices/TestTreadmillCadence.cpp \
         Devices/TestTrxAppGateUsBellipticalParser.cpp \
+        Devices/TestTrxAppGateUsBikeParser.cpp \
         Devices/TestTrxAppGateUsTreadmillParser.cpp \
         Devices/TestTrxAppGateUsRowerParser.cpp \
         Devices/TestKeepBikeParser.cpp \

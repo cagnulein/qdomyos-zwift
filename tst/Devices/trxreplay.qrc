@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/trx">
+    <file alias="getfit0.csv">trxreplay/getfit0.csv</file>
+    <file alias="getfit1.csv">trxreplay/getfit1.csv</file>
+    <file alias="4253.csv">trxreplay/4253.csv</file>
+    <file alias="4410.csv">trxreplay/4410.csv</file>
+    <file alias="4119.csv">trxreplay/4119.csv</file>
+  </qresource>
+</RCC>
