@@ -54,6 +54,11 @@ double apexbike::wlt8266bmCadenceFromSpeed(double speed) {
     return speed / 0.37497622;
 }
 
+double apexbike::calibratedCadence(double rpm, double gain, double offset) {
+    // A stationary bike must remain at zero even with a positive offset.
+    return rpm > 0 ? qMax(0.0, rpm * gain + offset) : 0.0;
+}
+
 apexbike::apexbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset,
                    double bikeResistanceGain) {
     m_watt.setType(metric::METRIC_WATT, deviceType());
@@ -183,6 +188,9 @@ void apexbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
     QString heartRateBeltName =
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
+    const double cadenceGain = settings.value(QZSettings::cadence_gain, QZSettings::default_cadence_gain).toDouble();
+    const double cadenceOffset = settings.value(QZSettings::cadence_offset, QZSettings::default_cadence_offset).toDouble();
+
     qDebug() << " << " + newValue.toHex(' ');
 
     lastPacket = newValue;
@@ -207,7 +215,7 @@ void apexbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
                     qDebug() << QStringLiteral("Ignoring suspicious WLT8266BM cadence packet; keeping previous cadence")
                              << Cadence.value();
                 } else {
-                    Cadence = rawCadence * 2;
+                    Cadence = calibratedCadence(rawCadence * 2.0, cadenceGain, cadenceOffset);
                 }
             }
 
@@ -241,7 +249,7 @@ void apexbike::characteristicChanged(const QLowEnergyCharacteristic &characteris
                 if (settings.value(QZSettings::cadence_sensor_name, QZSettings::default_cadence_sensor_name)
                         .toString()
                         .startsWith(QStringLiteral("Disabled"))) {
-                    Cadence = wlt8266bmCadenceFromSpeed(Speed.value());
+                    Cadence = calibratedCadence(wlt8266bmCadenceFromSpeed(Speed.value()), cadenceGain, cadenceOffset);
                 }
             }
             lastDistance = distance;
