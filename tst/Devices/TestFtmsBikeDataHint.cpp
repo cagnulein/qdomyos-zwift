@@ -192,3 +192,34 @@ TEST(FtmsBikeRestrictedStartup, SunnyRoutesThroughTheExistingFtmsDriver) {
     }
     testSettings.deactivate();
 }
+
+
+TEST(NohrdBikeDetection, ExactNameRoutesToFtmsBikeAndSprintbokStaysTreadmill) {
+    TestSettings testSettings(QStringLiteral("Roberto Viola"), QStringLiteral("QDomyos-Zwift NOHRD Bike"));
+    testSettings.activate();
+    testSettings.qsettings.clear();
+    testSettings.qsettings.setValue(QZSettings::virtual_device_enabled, false);
+    testSettings.qsettings.setValue(QZSettings::virtual_device_bluetooth, false);
+    testSettings.qsettings.setValue(QZSettings::dircon_yes, false);
+
+    discoveryoptions options;
+    options.startDiscovery = false;
+    options.logs = false;
+    const auto address = QBluetoothUuid(QStringLiteral("b8f79bac-32e5-11ed-a261-0242ac120002"));
+    for (const QString &name : {QStringLiteral("NOHRD"), QStringLiteral("NoHrD")}) {
+        QBluetoothDeviceInfo info(address, name, 0);
+        const auto *entry = DeviceRegistry::match(info);
+        ASSERT_NE(entry, nullptr);
+        EXPECT_EQ(entry->id, QStringLiteral("ftmsbike"));
+        bluetooth bluetoothDevice(options);
+        EXPECT_NE(dynamic_cast<ftmsbike *>(routeWithFtmsBike(testSettings, bluetoothDevice,
+                                                             QZSettings::default_ftms_bike, name)), nullptr);
+        bluetoothDevice.restart();
+    }
+
+    QBluetoothDeviceInfo sprintbok(address, QStringLiteral("NOHRD SPRINTBOK"), 0);
+    const auto *entry = DeviceRegistry::match(sprintbok);
+    ASSERT_NE(entry, nullptr);
+    EXPECT_EQ(entry->id, QStringLiteral("strydrunpowersensor"));
+    testSettings.deactivate();
+}
