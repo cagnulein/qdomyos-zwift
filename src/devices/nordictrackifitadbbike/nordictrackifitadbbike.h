@@ -76,6 +76,8 @@ class nordictrackifitadbbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     bool ifitCompatible() override;
     void changePower(int32_t power) override;
+    void clearAppTargetPower() override;
+    void forgetAppCommand() override;
     bool changeFanSpeed(uint8_t speed) override;
 
   private:
@@ -98,8 +100,7 @@ class nordictrackifitadbbike : public bike {
     double getGrpcHeartRate();
     void setGrpcResistance(double resistance);
     void setGrpcIncline(double inclination);
-    void setGrpcWatts(double watts);
-    void disableGrpcWatts();
+    void updateGrpcErg();
     void setGrpcFanSpeed(int fanSpeed);
     int getGrpcFanSpeed();
     
@@ -122,8 +123,12 @@ class nordictrackifitadbbike : public bike {
     bool noWriteResistance = false;
     bool noHeartService = false;
     bool grpcInitialized = false;
-    bool lastErgMode = true;
-    bool hasActiveWattsTarget = false;
+    enum class GrpcErg { Idle, Pending, Native, Fallback, ReleaseUnconfirmed };
+    GrpcErg grpcErg = GrpcErg::Idle;
+    bool lastErgMode = false;
+    int32_t grpcErgTarget = 0;
+    int32_t grpcErgSentTarget = 0;
+    uint32_t grpcErgRequest = 0;
 
     bool gearsAvailable = false;
     double lastGearValue = 0;

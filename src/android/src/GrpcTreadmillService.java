@@ -104,6 +104,10 @@ public class GrpcTreadmillService {
     private InclineServiceGrpc.InclineServiceBlockingStub inclineStub;
     private WattsServiceGrpc.WattsServiceBlockingStub wattsStub;
     private ConstantWattsServiceGrpc.ConstantWattsServiceBlockingStub constantWattsStub;
+    private volatile long bikeErgResult;
+    // Access only from the same executor used for resistance and incline writes.
+    private boolean bikeErgMayBeActive;
+    private boolean bikeErgReleaseFailed;
     private ResistanceServiceGrpc.ResistanceServiceBlockingStub resistanceStub;
     private CadenceServiceGrpc.CadenceServiceBlockingStub cadenceStub;
     private RpmServiceGrpc.RpmServiceBlockingStub rpmStub;
@@ -287,6 +291,8 @@ public class GrpcTreadmillService {
     private void adjustInclineInstance(double delta) {
         executorService.execute(() -> {
             try {
+                if (bikeErgReleaseFailed && !releaseBikeErgInstance())
+                    return;
                 double newIncline = Math.max(-50.0, currentIncline + delta);
                 
                 Metadata headers = createHeaders();
@@ -311,6 +317,8 @@ public class GrpcTreadmillService {
     private void adjustResistanceInstance(double delta) {
         executorService.execute(() -> {
             try {
+                if (bikeErgReleaseFailed && !releaseBikeErgInstance())
+                    return;
                 double newResistance = Math.max(0.0, currentResistance + delta);
                 
                 Metadata headers = createHeaders();
@@ -330,6 +338,76 @@ public class GrpcTreadmillService {
                 }
             }
         });
+    }
+
+    private ConstantWattsServiceGrpc.ConstantWattsServiceBlockingStub bikeErgStub() {
+        return constantWattsStub.withInterceptors(MetadataUtils.newAttachHeadersInterceptor(createHeaders()));
+    }
+
+    private boolean releaseBikeErgInstance() {
+        if (!bikeErgMayBeActive)
+            return true;
+        try {
+            bikeErgStub().withDeadlineAfter(1, TimeUnit.SECONDS).disable(Empty.getDefaultInstance());
+            bikeErgMayBeActive = false;
+            bikeErgReleaseFailed = false;
+            QLog.d(TAG, "Bike ERG: released iFIT target");
+            return true;
+        } catch (Exception e) {
+            bikeErgReleaseFailed = true;
+            QLog.e(TAG, "Bike ERG: failed to release iFIT target", e);
+            return false;
+        }
+    }
+
+    private int applyBikeErgTarget(int watts, boolean probe) {
+        try {
+            ConstantWattsServiceGrpc.ConstantWattsServiceBlockingStub stub = bikeErgStub();
+            Empty empty = Empty.getDefaultInstance();
+            if (probe && (!stub.withDeadlineAfter(1, TimeUnit.SECONDS).isEquipmentSupported(empty).getIsAvailable()
+                    || !stub.withDeadlineAfter(1, TimeUnit.SECONDS).isWorkoutSupported(empty).getIsAvailable()
+                    || !stub.withDeadlineAfter(1, TimeUnit.SECONDS).canWrite(empty).getIsAvailable())) {
+                QLog.d(TAG, "Bike ERG: iFIT constant watts unavailable for this equipment or workout");
+                return releaseBikeErgInstance() ? -1 : -2;
+            }
+
+            // A timed-out write may still have reached iFIT. Release before handing control to QZ.
+            boolean previouslyActive = bikeErgMayBeActive;
+            bikeErgMayBeActive = true;
+            ConstantWattsMessage target = ConstantWattsMessage.newBuilder().setWatts(watts).build();
+            if (stub.withDeadlineAfter(1, TimeUnit.SECONDS).setConstantWatts(target).getIsAvailable()) {
+                QLog.d(TAG, "Bike ERG: iFIT accepted " + watts + " W");
+                return 1;
+            }
+            bikeErgMayBeActive = previouslyActive;
+        } catch (Exception e) {
+            QLog.w(TAG, "Bike ERG: iFIT target unavailable: " + e.getMessage());
+        }
+        return releaseBikeErgInstance() ? -1 : -2;
+    }
+
+    public static void requestBikeErg(int request, int watts, boolean probe) {
+        GrpcTreadmillService service = instance;
+        if (service != null) {
+            service.executorService.execute(() -> {
+                int result = service.applyBikeErgTarget(watts, probe);
+                service.bikeErgResult = ((long) request << 32) | (result & 0xffffffffL);
+            });
+        }
+    }
+
+    public static int getBikeErgResult(int request) {
+        GrpcTreadmillService service = instance;
+        if (service == null)
+            return -1;
+        long result = service.bikeErgResult;
+        return (int) (result >>> 32) == request ? (int) result : 0;
+    }
+
+    public static void releaseBikeErg() {
+        GrpcTreadmillService service = instance;
+        if (service != null)
+            service.executorService.execute(() -> service.releaseBikeErgInstance());
     }
 
     private void setWattsInstance(double watts) {
