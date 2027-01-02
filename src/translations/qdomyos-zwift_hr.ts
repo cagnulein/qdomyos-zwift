@@ -490,6 +490,10 @@
         <translation>Otvori</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Ovdje nema GPX datoteka</translation>
     </message>
@@ -1877,6 +1881,10 @@ Do you want to update QZ settings?</source>
         <translation>Učitaj</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nema spremljenih postavki</translation>
     </message>
@@ -3237,6 +3245,11 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Select Metrics</source>
         <translation>Odabir pokazatelja</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Kontrole</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6307,6 +6320,10 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
     <message>
         <source>Load</source>
         <translation>Učitaj</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Odabrano</translation>
     </message>
     <message>
         <source>Profiles</source>

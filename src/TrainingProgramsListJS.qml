@@ -187,6 +187,10 @@ ColumnLayout {
 
                     UiTextField {
                         id: filterField
+                        // Qt puts placeholderText into the description, not the name: without a name the
+                        // screen reader read only what was typed (VoiceOver: an empty label)
+                        Accessible.name: qsTr("Filter") + ": " + text
+                        Accessible.ignored: window.modalOpen
                         Layout.fillWidth: true
                         // Row has no fill: the modern field takes what the up button leaves. In a Row
                         // fillWidth does nothing: the classic field kept its 120 of Material and
@@ -253,8 +257,9 @@ ColumnLayout {
                         rightPadding: window.ui.modern ? 0 : horizontalPadding
                         visible: !isSearching
                         onClicked: folderModel.folder = folderModel.parentFolder
-                        // Modern look: an icon without text, the screen reader needs a name
-                        Accessible.name: window.ui.modern ? qsTr("Parent folder") : text
+                        // an icon or an arrow, the screen reader needs a name
+                        Accessible.name: qsTr("Parent folder")
+                        Accessible.ignored: window.modalOpen
                         UiIcon {
                             visible: window.ui.modern
                             anchors.centerIn: parent
@@ -294,7 +299,8 @@ ColumnLayout {
                         anchors.leftMargin: window.ui.modern ? programsPage.modernMargin : 0
                         anchors.rightMargin: window.ui.modern ? programsPage.modernMargin : 0
                         spacing: window.ui.modern ? 8 : 0
-                        clip: window.ui.modern
+                        // both looks: a row half out of the list was drawn over the filter and took its touches
+                        clip: true
                         // Modern look: a thin bar while the list moves, as in the other lists of the modern look (the
                         // Material bar that can be dragged is 13 dp with a 16 dp track), at the screen edge. A bar
                         // with another parent is not placed by Qt (QQuickScrollBarAttachedPrivate::layoutVertical),
@@ -334,14 +340,14 @@ ColumnLayout {
                             property string itemFileUrl: isSearching ? model.filePath : (folderModel.get(index, 'fileUrl') || folderModel.get(index, 'fileURL') || "")
                             property string itemRelativePath: isSearching ? model.relativePath : ""
 
-                            // Modern look: the card is read under its name, with the folder of a search
-                            // result (contentItem replaces the label, so the delegate text is empty).
-                            // Both looks: a connected press action makes the row clickable for the screen
-                            // reader, and Qt 5.15 then only emits it, so it opens the row as a tap does
-                            Accessible.name: window.ui.modern
-                                             ? (itemRelativePath !== "" ? fileName.text + ", " + itemRelativePath : fileName.text)
-                                             : text
+                            // The row is read under its name, with the folder of a search result: the text
+                            // of the delegate is not set (contentItem shows the name), and in Qt 5.15 a plain
+                            // Text has no accessible name of its own. A connected press action makes the row
+                            // clickable for the screen reader, and Qt 5.15 then only emits it, so it opens
+                            // the row as a tap does
+                            Accessible.name: itemRelativePath !== "" ? fileName.text + ", " + itemRelativePath : fileName.text
                             Accessible.onPressAction: workoutDelegate.clicked()
+                            Accessible.ignored: window.modalOpen
 
                             background: Rectangle {
                                 radius: window.ui.modern ? 16 : 0
@@ -393,11 +399,10 @@ ColumnLayout {
 
                                     Text {
                                         id: fileName
-                                        // modern look: the card is read through the delegate; a touch of
-                                        // the screen reader goes to the deepest accessible item under the
-                                        // finger, and the texts would take it from the card. The classic
-                                        // row as before
-                                        Accessible.ignored: window.ui.modern
+                                        // the row is read through the delegate; a touch of the screen
+                                        // reader goes to the deepest accessible item under the finger,
+                                        // and the texts would take it from the row
+                                        Accessible.ignored: true
                                         Layout.fillWidth: true
                                         text: !isItemFolder ?
                                               itemFileName.substring(0, itemFileName.lastIndexOf(".")) :
@@ -411,7 +416,7 @@ ColumnLayout {
                                     }
 
                                     Text {
-                                        Accessible.ignored: window.ui.modern
+                                        Accessible.ignored: true
                                         Layout.fillWidth: true
                                         text: itemRelativePath
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Grey)
@@ -462,6 +467,7 @@ ColumnLayout {
                             visible: window.ui.modern && list.count === 0
                                      && (isSearching || folderModel.status === FolderListModel.Ready)
                                      && rootItem.folderRestoreTotal === 0
+                            Accessible.ignored: window.modalOpen
                             text: isSearching ? qsTr("No workouts found") : qsTr("No workouts here")
                             color: window.ui.textMuted
                         }
@@ -487,6 +493,7 @@ ColumnLayout {
                         // modern look: one height for both pills, a long label wraps instead of eliding
                         Layout.fillHeight: window.ui.modern
                         wrapsText: true
+                        Accessible.ignored: window.modalOpen
                         text: qsTr("Other folders")
                         onClicked: {
                             if (Qt.platform.os === "android") {
@@ -512,7 +519,7 @@ ColumnLayout {
                         enabled: rootItem.folderRestoreTotal === 0
                         // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
                         // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-                        Accessible.ignored: !enabled
+                        Accessible.ignored: !enabled || window.modalOpen
                         text: qsTr("Restore files")
                         onClicked: rootItem.offerFolderRestore()
                     }
@@ -545,6 +552,7 @@ ColumnLayout {
                         spacing: window.ui.modern ? 8 : 10
 
                         UiButton {
+                            Accessible.ignored: window.modalOpen
                             text: qsTr("← Back")
                             // Modern look: the toolbar arrow goes back to the list (main.qml)
                             visible: !window.ui.modern
@@ -553,25 +561,36 @@ ColumnLayout {
 
                         Item { Layout.fillWidth: true }
 
-                        UiButton {
-                            text: qsTr("Delete")
-                            visible: pendingWorkoutUrl.toString() !== ""
-                            danger: true
-                            Material.background: Material.Red
-                            onClicked: {
-                                deleteDialog.fileUrl = pendingWorkoutUrl
-                                deleteDialog.visible = true
-                            }
-                        }
+                        // Start Workout stays on the right, but is declared first: TalkBack and VoiceOver
+                        // follow the order of the children (QAccessibleQuickItem::childItems), so the main
+                        // action comes before Delete, as on TrainingProgramsList.qml. Laid out from the
+                        // right, as the buttons of UiMessageDialog
+                        RowLayout {
+                            spacing: parent.spacing
+                            layoutDirection: Qt.RightToLeft
 
-                        UiButton {
-                            text: qsTr("Start Workout")
-                            highlighted: true
-                            Material.background: Material.Green
-                            onClicked: {
-                                trainprogram_open_clicked(pendingWorkoutUrl)
-                                trainprogram_autostart_requested()
-                                stackView.pop()
+                            UiButton {
+                                Accessible.ignored: window.modalOpen
+                                text: qsTr("Start Workout")
+                                highlighted: true
+                                Material.background: Material.Green
+                                onClicked: {
+                                    trainprogram_open_clicked(pendingWorkoutUrl)
+                                    trainprogram_autostart_requested()
+                                    stackView.pop()
+                                }
+                            }
+
+                            UiButton {
+                                Accessible.ignored: window.modalOpen
+                                text: qsTr("Delete")
+                                visible: pendingWorkoutUrl.toString() !== ""
+                                danger: true
+                                Material.background: Material.Red
+                                onClicked: {
+                                    deleteDialog.fileUrl = pendingWorkoutUrl
+                                    deleteDialog.visible = true
+                                }
                             }
                         }
                     }
@@ -715,6 +734,10 @@ ColumnLayout {
                                     rightPadding: detailColumn.sideBySide || descriptionBlock.expanded
                                         ? descriptionBar.width + 6 : 0
                                     text: rootItem.previewWorkoutDescription
+                                    // a plain Text has no accessible name of its own; read whole, also when folded
+                                    Accessible.role: Accessible.StaticText
+                                    Accessible.name: text
+                                    Accessible.ignored: window.modalOpen
                                     font.pixelSize: window.ui.modern ? window.ui.fontBody : window.fontPx(14)
                                     font.weight: window.ui.modern ? Font.DemiBold : Font.Bold
                                     color: window.ui.ink("white")
@@ -746,6 +769,8 @@ ColumnLayout {
                                 rightPadding: 8
                                 implicitWidth: moreRow.implicitWidth + leftPadding + rightPadding
                                 text: descriptionBlock.expanded ? qsTr("Show less") : qsTr("Show more")
+                                Accessible.ignored: window.modalOpen
+                                Accessible.onPressAction: clicked()
                                 onClicked: {
                                     descriptionBlock.expanded = !descriptionBlock.expanded
                                     if (!descriptionBlock.expanded)
@@ -798,6 +823,9 @@ ColumnLayout {
                             Layout.leftMargin: 10
                             Layout.rightMargin: 10
                             text: rootItem.previewWorkoutTags
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: text
+                            Accessible.ignored: window.modalOpen
                             visible: !window.ui.modern || text !== ""
                             font.pixelSize: window.ui.modern ? window.ui.fontCaption : window.fontPx(12)
                             wrapMode: Text.WordWrap

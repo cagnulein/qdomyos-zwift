@@ -125,7 +125,15 @@ ColumnLayout {
                          parent.height - roomTop - roomBottom)
         x: Math.round(roomLeft + (parent.width - roomLeft - roomRight - width) / 2)
         y: Math.round(roomTop + (parent.height - roomTop - roomBottom - height) / 2)
-        onOpened: body.contentY = 0
+        // iOS: VoiceOver sees only the open card, not the page under it, as the list of UiComboBox
+        onAboutToShow: if (Qt.platform.os === "ios") rootItem.setAccessibilityModalPopup(picker, true)
+        onClosed: if (Qt.platform.os === "ios") rootItem.setAccessibilityModalPopup(picker, false)
+        onOpened: {
+            body.contentY = 0
+            // VoiceOver took the element at the place of the pressed field, in the middle of the grid
+            if (Qt.platform.os === "ios")
+                rootItem.accessibilityFocus(title)
+        }
 
         contentItem: Item {
             Label {
@@ -165,6 +173,7 @@ ColumnLayout {
                     UiChips {
                         width: parent.width
                         base: window.ui.surfaceHigh
+                        inWindow: true
                         caption: field.caption
                         values: picker.sets.map(function (set) { return GearTableRules.setName(set, field.cassette) })
                         // a cassette of one's own can have the ends of a usual one: the whole set is compared

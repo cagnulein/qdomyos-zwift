@@ -1,0 +1,44 @@
+From 743f4c7ca3ec800bc29c44c6963d34e14e5fb324 Mon Sep 17 00:00:00 2001
+From: Andy Shaw <andy.shaw@qt.io>
+Date: Fri, 7 May 2021 15:31:55 +0200
+Subject: [PATCH] iOS: Accessibility: Set the correct traits for EditableText
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Since the correct accessibility traits for EditableText are not
+available as a direct enum value, then we depend on the defaults for a
+UITextField to give us this information.
+
+Done-with: Tor Arne Vestbø <tor.arne.vestbo@qt.io>
+Fixes: QTBUG-93494
+Change-Id: If428414aec5ce571f0f8c0ecccffdbaf1c908120
+Reviewed-by: Morten Johan Sørvig <morten.sorvig@qt.io>
+(cherry picked from commit 08cd5580df382af5ddfe1c0c44bc9dd68e4cd1e7)
+Reviewed-by: Qt Cherry-pick Bot <cherrypick_bot@qt-project.org>
+---
+ src/plugins/platforms/ios/quiaccessibilityelement.mm | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/plugins/platforms/ios/quiaccessibilityelement.mm b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+index 43b6e913fe37..be3f713b98a6 100644
+--- a/src/plugins/platforms/ios/quiaccessibilityelement.mm
++++ b/src/plugins/platforms/ios/quiaccessibilityelement.mm
+@@ -158,8 +158,16 @@ - (UIAccessibilityTraits)accessibilityTraits
+     if (state.searchEdit)
+         traits |= UIAccessibilityTraitSearchField;
+ 
+-    if (iface->role() == QAccessible::Button)
++    const auto accessibleRole = iface->role();
++    if (accessibleRole == QAccessible::Button) {
+         traits |= UIAccessibilityTraitButton;
++    } else if (accessibleRole == QAccessible::EditableText) {
++        static auto defaultTextFieldTraits = []{
++            auto *textField = [[[UITextField alloc] initWithFrame:CGRectZero] autorelease];
++            return textField.accessibilityTraits;
++        }();
++        traits |= defaultTextFieldTraits;
++    }
+ 
+     if (iface->valueInterface())
+         traits |= UIAccessibilityTraitAdjustable;

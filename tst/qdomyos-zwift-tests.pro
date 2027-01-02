@@ -54,6 +54,7 @@ SOURCES += \
         ToolTests/datelocaletests.cpp \
         ToolTests/nextsteptiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
+        ToolTests/voiceoverpagetests.cpp \
         ToolTests/sessionhistorytests.cpp \
         ToolTests/windowonscreentests.cpp \
         ToolTests/workoutreplaytests.cpp \

@@ -66,6 +66,8 @@ UiFrame {
 
         // Modern look: the text of UiNotice (fontLabel, regular); classic: the bold app font, as before
         Label {
+            // the bar stays under the side menu and a question: like the page, it leaves the accessibility tree then
+            Accessible.ignored: window.modalOpen
             width: parent.width
             text: bar.machine ? bar.machineOffer.text || ""
                 : bar.sensors.length === 1 ? qsTr("Heart rate sensor found: %1").arg(bar.sensors[0].name)
@@ -86,6 +88,7 @@ UiFrame {
 
             // Modern look: the one action filled with the accent, the others tonal pills
             UiButton {
+                Accessible.ignored: window.modalOpen
                 highlighted: window.ui.modern
                 inverse: true
                 visible: bar.machine
@@ -98,6 +101,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 highlighted: window.ui.modern
                 inverse: true
                 visible: !bar.machine
@@ -112,6 +116,7 @@ UiFrame {
             }
 
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 text: qsTr("Not now")
                 onClicked: bar.machine ? rootItem.machineHeartRateDismiss()
@@ -120,6 +125,7 @@ UiFrame {
 
             // turns the background search off: not on a bar the user asked for with a tap
             UiButton {
+                Accessible.ignored: window.modalOpen
                 inverse: true
                 visible: window.rootReady && !bar.machine && !rootItem.heartRateSensorOfferOnTap
                 text: qsTr("Don't ask again")

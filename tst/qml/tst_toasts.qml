@@ -7,6 +7,7 @@ import "../../src"
 Item {
     // the names main.qml gives to the toasts
     id: window
+    property bool modalOpen: false
     width: 400
     height: 800
     property var ui: ({ modern: false })

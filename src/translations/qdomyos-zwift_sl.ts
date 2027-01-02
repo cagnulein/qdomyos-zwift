@@ -490,6 +490,10 @@
         <translation>Odpri</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Tukaj ni datotek GPX</translation>
     </message>
@@ -1877,6 +1881,10 @@ Ali želite posodobiti nastavitve QZ?</translation>
         <translation>Naloži</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Ni shranjenih nastavitev</translation>
     </message>
@@ -3237,6 +3245,11 @@ Ali želite posodobiti nastavitve QZ?</translation>
     <message>
         <source>Select Metrics</source>
         <translation>Izbor meritev</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Kontrolniki</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6307,6 +6320,10 @@ Ne: QZ vklopi »Brez protokola premera kolesa« (Nastavitve &gt; Možnosti sobne
     <message>
         <source>Load</source>
         <translation>Naloži</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Izbrano</translation>
     </message>
     <message>
         <source>Profiles</source>

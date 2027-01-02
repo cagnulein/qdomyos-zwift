@@ -15,6 +15,9 @@ Item {
     property int idleSeconds: 0
     property bool showHint: false
     property string reason: ""
+    // Out of the screen reader's reach (the side menu is open over it): Accessible.ignored on this item
+    // would not hide the buttons inside
+    property bool screenReaderHidden: false
     // The button is on the screen: the modern home grid keeps room for it under the last row
     readonly property bool shown: activeOnHome && showHint && !covered
     // The console type bar with its own Help is over the button
@@ -70,6 +73,10 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Contact QZ support")
         Accessible.description: qsTr("Prepare a support email with diagnostics")
+        Accessible.focusable: !support.screenReaderHidden
+        Accessible.ignored: support.screenReaderHidden
+        // VoiceOver: Qt 5.15 does nothing for a double tap on a Button without it, here and below
+        Accessible.onPressAction: clicked()
     }
 
     // Modern look: the small floating action button of Material 3 - 40 dp, corners 12, an accent
@@ -109,7 +116,8 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Contact QZ support")
         Accessible.description: qsTr("Prepare a support email with diagnostics")
-        Accessible.focusable: true
+        Accessible.focusable: !support.screenReaderHidden
+        Accessible.ignored: support.screenReaderHidden
         Accessible.onPressAction: supportDialog.open()
     }
 
@@ -145,6 +153,9 @@ Item {
         // adjustResize may already have reduced the overlay: clamp to its height.
         readonly property real visibleBottom: {
             var available = parent ? parent.height : 0
+            // the native field of VoiceOver on iOS
+            if (window.nativeKeyboardTop >= 0)
+                return Math.min(available, window.nativeKeyboardTop)
             if (!mobile || !Qt.inputMethod.visible)
                 return available
             var keyboard = Qt.inputMethod.keyboardRectangle
@@ -214,6 +225,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: dialogHeader.centerOffset
                 Accessible.name: qsTr("Hide keyboard")
+                Accessible.onPressAction: clicked()
                 onClicked: {
                     forceActiveFocus()
                     Qt.inputMethod.hide()
@@ -238,6 +250,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: dialogHeader.centerOffset
                 Accessible.name: qsTr("Close support request")
+                Accessible.onPressAction: clicked()
                 onClicked: {
                     Qt.inputMethod.hide()
                     supportDialog.close()
@@ -255,6 +268,12 @@ Item {
             implicitHeight: contentHeight
             flickableDirection: Flickable.VerticalFlick
             interactive: contentHeight > height
+            // The dialog got shorter for the native keyboard: the edited field stays in sight, also in landscape
+            onHeightChanged: {
+                var top = reportForm.y + issueDescription.y
+                if (window.nativeKeyboardTop >= 0 && height > 0 && top + issueDescription.height > contentY + height)
+                    contentY = Math.max(0, Math.min(top, contentHeight - height))
+            }
             // Modern look: a thin bar while the form moves, at the right edge of the dialog in its
             // margin, left of a navigation bar in landscape (the form keeps clear of it). Qt places
             // the bar only when its parent is the flickable, so x, y and height are set here.
@@ -350,8 +369,6 @@ Item {
                     text: qsTr("Attach debug log if available")
                     checked: window.rootReady && rootItem.firstSetupLogActive()
                     Accessible.name: text
-                    // Qt 5.15: the double tap of the screen reader sends no clicked() to a SwitchDelegate
-                    Accessible.onPressAction: toggle()
                     // The whole row toggles, as the check box of the classic look did with its text;
                     // IndicatorOnlySwitch alone takes only a tap on the switch (settings pages)
                     MouseArea {

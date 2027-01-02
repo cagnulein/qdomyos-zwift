@@ -490,6 +490,10 @@
         <translation>Отвори</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Избрано</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Тук няма GPX файлове</translation>
     </message>
@@ -1877,6 +1881,10 @@ Do you want to update QZ settings?</source>
         <translation>Зареди</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Избрано</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Няма запазени настройки</translation>
     </message>
@@ -3237,6 +3245,11 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Select Metrics</source>
         <translation>Избор на показатели</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Контроли</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6310,6 +6323,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Load</source>
         <translation>Зареди</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Избрано</translation>
     </message>
     <message>
         <source>Profiles</source>

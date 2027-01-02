@@ -150,7 +150,9 @@ ColumnLayout {
                     anchors.fill: parent
                     onClicked: settingsCard.activate()
                     Accessible.role: Accessible.Button
-                    Accessible.name: settingsName.text
+                    // "Selected" is the color of the card: in the name the screen reader says it
+                    // after the first press
+                    Accessible.name: settingsName.text + (settingsCard.selected ? ", " + qsTr("Selected") : "")
                     Accessible.onPressAction: settingsCard.activate()
                 }
 
@@ -250,6 +252,8 @@ ColumnLayout {
                 model: window.ui.modern ? null : folderModel
                 delegate: Component {
                     Rectangle {
+                        id: fileRow
+                        readonly property bool selected: ListView.isCurrentItem
                         property alias textColor: fileTextBox.color
                         // not parent.width: while the folder is set again (onFolderFilesRestored)
                         // the rows go and have no parent for a moment
@@ -261,13 +265,20 @@ ColumnLayout {
                             id: fileTextBox
                             color: Material.color(Material.Grey)
                             font.pixelSize: window.textScale === 1 ? Qt.application.font.pixelSize * 1.6 : (Qt.application.font.pixelSize > 0 ? window.fontPx(window.appFontPx * 1.6) : window.plainFontPx)
-                            text: fileName.substring(0, fileName.length-4)
+                            // a folder keeps its whole name: only a file loses its ".qzs"
+                            text: folderModel.isFolder(index) ? fileName : fileName.substring(0, fileName.length-4)
                             leftPadding: window.contentSideMargin
                         }
                         MouseArea {
                             anchors.fill: parent
                             z: 100
-                            onClicked: {
+                            // a screen reader presses the row as a finger does: the first press
+                            // chooses it, the second loads it
+                            Accessible.role: Accessible.Button
+                            Accessible.name: fileTextBox.text + (fileRow.selected ? ", " + qsTr("Selected") : "")
+                            Accessible.onPressAction: activate()
+                            onClicked: activate()
+                            function activate() {
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');

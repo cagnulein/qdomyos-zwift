@@ -100,7 +100,8 @@ Item {
             elide: Text.ElideRight
             Accessible.role: Accessible.Heading
             Accessible.name: text
-            Accessible.focusable: true
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
         }
         // 48 of touch around an icon of 24, which ends 16 from the edge
         Item {
@@ -132,7 +133,8 @@ Item {
             }
             Accessible.role: Accessible.Button
             Accessible.name: qsTranslate("WorkoutsHistory", "Close")
-            Accessible.focusable: true
+            Accessible.focusable: !window.modalOpen
+            Accessible.ignored: window.modalOpen
             Accessible.onPressAction: panel.closeRequested()
         }
     }
@@ -169,7 +171,8 @@ Item {
                 wrapMode: Text.WordWrap
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
-                Accessible.focusable: true
+                Accessible.focusable: !window.modalOpen
+                Accessible.ignored: window.modalOpen
             }
             Column {
                 id: sizes
@@ -209,7 +212,8 @@ Item {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.StaticText
                     Accessible.name: text
-                    Accessible.focusable: true
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                 }
                 UiSwitchDelegate {
                     visible: panel.hasAverages
@@ -232,6 +236,8 @@ Item {
                     Accessible.name: text
                     Accessible.checkable: true
                     Accessible.checked: checked
+                    Accessible.focusable: !window.modalOpen
+                    Accessible.ignored: window.modalOpen
                     Accessible.onPressAction: { toggle(); clicked() }
                 }
                 Text {

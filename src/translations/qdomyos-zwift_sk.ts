@@ -490,6 +490,10 @@
         <translation>Otvoriť</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Nie sú tu žiadne súbory GPX</translation>
     </message>
@@ -1877,6 +1881,10 @@ Chcete aktualizovať nastavenia QZ?</translation>
         <translation>Načítať</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Žiadne uložené nastavenia</translation>
     </message>
@@ -3237,6 +3245,11 @@ Chcete aktualizovať nastavenia QZ?</translation>
     <message>
         <source>Select Metrics</source>
         <translation>Výber údajov</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Ovládacie prvky</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6310,6 +6323,10 @@ Nie: QZ zapne „Bez protokolu priemeru kolesa“ (Nastavenia &gt; Možnosti bic
     <message>
         <source>Load</source>
         <translation>Načítať</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Vybraté</translation>
     </message>
     <message>
         <source>Profiles</source>

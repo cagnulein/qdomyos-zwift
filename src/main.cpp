@@ -47,6 +47,7 @@
 #include "filesearcher.h"
 
 #ifdef Q_OS_ANDROID
+#include "accessibletextedit.h"
 #include "keepawakehelper.h"
 #include <QAccessible>
 #include <QAndroidJniEnvironment>
@@ -66,6 +67,7 @@
 #include <QtMath>
 #include <QVector>
 #include <QWindow>
+#include <algorithm>
 #include <chrono>
 #include <jni.h>
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
@@ -662,21 +664,73 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 }
 
 #ifdef Q_OS_ANDROID
+// A Flickable a screen reader scrolls (scrollItemIntoView(), pageFlickable()): an interactive one, or
+// one the page scrolls with a MouseArea of its own and says so with scrolledByPage: true (the grid of
+// the home page while its tiles are moved)
+static bool scrollsForScreenReader(QQuickItem *flickable) {
+    return flickable->inherits("QQuickFlickable") &&
+           (flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool());
+}
+
+// The contentY a Flickable can be scrolled to, from top to bottom, with its margins and origin
+static void contentYRange(QQuickItem *flickable, qreal *top, qreal *bottom) {
+    const qreal originY = flickable->property("originY").toReal();
+    *top = originY - flickable->property("topMargin").toReal();
+    *bottom = qMax(*top, originY + flickable->property("contentHeight").toReal() +
+                             flickable->property("bottomMargin").toReal() - flickable->height());
+}
+
+// How much of the top of a Flickable an item drawn over its content hides: a child of the Flickable itself,
+// not of its contentItem, starting at the top and shorter than half the view (the copy of the header of the
+// open section in the modern look, UiStickyHeader.qml; a scroll bar runs the whole height and is not
+// counted), with the parts of it shown below its edge (the rows fade out under the copy while the section
+// goes on below it), as qzCoveredTop() of ios_app_delegate.mm for VoiceOver
+static qreal coveredTop(QQuickItem *flickable) {
+    QQuickItem *content = qvariant_cast<QQuickItem *>(flickable->property("contentItem"));
+    const qreal half = flickable->height() / 2;
+    qreal covered = 0;
+    const auto children = flickable->childItems();
+    for (QQuickItem *child : children) {
+        if (child == content || !child->isVisible() || child->opacity() <= 0)
+            continue;
+        if (child->y() > 1 || child->height() >= half)
+            continue;
+        qreal bottom = child->y() + child->height();
+        const auto parts = child->childItems();
+        for (QQuickItem *part : parts)
+            if (part->isVisible() && part->opacity() > 0 && part->height() < half)
+                bottom = qMax(bottom, child->y() + part->y() + part->height());
+        covered = qMax(covered, bottom);
+    }
+    // and what the page says is laid over the top of the view from outside it (coveredTop: the app
+    // toolbar over the tile grid of the home page, Home.qml)
+    covered = qMax(covered, flickable->property("coveredTop").toReal());
+    // under half of the view, so a page scrolled past it still moves forward
+    return qMax(qreal(0), qMin(covered, half - 1));
+}
+
 // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack would
 // stop on an item below the screen, draw its frame there and miss it with a double tap. Each
-// Flickable around the item (a ScrollView, a ListView in it) is scrolled just enough to show it.
-// One that is not interactive is left alone, unless the page scrolls it with a MouseArea of its own
-// and says so with scrolledByPage: true (the grid of the home page while its tiles are moved).
-// A row that scrolls sideways (MachineChips.qml) is scrolled so too: it has a sidewaysMargin, the room its arrows take.
+// Flickable whose content holds the item (a ScrollView, a ListView in it) is scrolled just enough to
+// show it below what covers its top (coveredTop()), not under it; an item drawn over the view (the
+// header copy) does not scroll with the content and moves nothing. One that is not interactive is left
+// alone, unless the page scrolls it with a MouseArea of its own and says so with scrolledByPage: true
+// (the grid of the home page while its tiles are moved).
 static bool scrollItemIntoView(QQuickItem *item) {
     bool scrolled = false;
     for (QQuickItem *flickable = item->parentItem(); flickable; flickable = flickable->parentItem()) {
-        if (!flickable->inherits("QQuickFlickable") ||
-            !(flickable->property("interactive").toBool() || flickable->property("scrolledByPage").toBool()))
+        if (!scrollsForScreenReader(flickable))
             continue;
-        const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+        QQuickItem *content = qvariant_cast<QQuickItem *>(flickable->property("contentItem"));
+        QQuickItem *up = item->parentItem();
+        while (up && up != content)
+            up = up->parentItem();
+        if (!up)
+            continue;
+        // A row that scrolls sideways (MachineChips.qml) is scrolled so too: it has a sidewaysMargin, the room its arrows take
         const QVariant sidewaysMargin = flickable->property("sidewaysMargin");
         if (sidewaysMargin.isValid()) {
+            const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
             const qreal left = rect.left() - sidewaysMargin.toReal();
             const qreal right = rect.right() + sidewaysMargin.toReal() - flickable->width();
             const qreal contentX = flickable->property("contentX").toReal();
@@ -689,22 +743,23 @@ static bool scrollItemIntoView(QQuickItem *item) {
             continue;
         }
         const qreal height = flickable->height();
-        // as Android's ScrollView: an item that already covers the whole view stays where it is,
-        // one taller than the view is shown from its top
-        qreal delta = 0;
-        if (rect.top() < 0 && rect.bottom() <= height)
-            delta = rect.top();
-        else if (rect.top() > 0 && rect.bottom() > height)
-            delta = qMin(rect.bottom() - height, rect.top());
-        if (delta == 0)
-            continue;
-        const qreal contentY = flickable->property("contentY").toReal();
-        const qreal originY = flickable->property("originY").toReal();
-        const qreal top = originY - flickable->property("topMargin").toReal();
-        const qreal bottom = originY + flickable->property("contentHeight").toReal() +
-                             flickable->property("bottomMargin").toReal() - height;
-        const qreal target = qMax(top, qMin(contentY + delta, bottom));
-        if (target != contentY) {
+        qreal top, bottom;
+        contentYRange(flickable, &top, &bottom);
+        // measured again once after a move: the header copy over the new place can be taller
+        for (int i = 0; i < 2; ++i) {
+            const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+            const qreal cover = coveredTop(flickable);
+            // as Android's ScrollView: an item that already covers the whole view stays where it is,
+            // one taller than the view is shown from its top
+            qreal delta = 0;
+            if (rect.top() < cover - 1 && rect.bottom() <= height)
+                delta = rect.top() - cover;
+            else if (rect.top() > cover + 1 && rect.bottom() > height + 1)
+                delta = qMin(rect.bottom() - height, rect.top() - cover);
+            const qreal contentY = flickable->property("contentY").toReal();
+            const qreal target = qMax(top, qMin(contentY + delta, bottom));
+            if (qAbs(target - contentY) < 1)
+                break;
             flickable->setProperty("contentY", target);
             scrolled = true;
         }
@@ -712,7 +767,11 @@ static bool scrollItemIntoView(QQuickItem *item) {
     return scrolled;
 }
 
-// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread)
+static bool isReachable(QAccessibleInterface *iface);
+
+// CustomQtActivity: TalkBack put its focus on this accessible object (Android UI thread). Below Android 9
+// that focus can land under an open modal popup (CustomQtActivity refuses it from 9 on): the page there is
+// not moved (isReachable())
 extern "C" JNIEXPORT void JNICALL
 Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(JNIEnv *env, jclass clazz, jint id) {
     Q_UNUSED(env)
@@ -723,7 +782,9 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeScrollToAccessibleObject(J
         QCoreApplication::instance(),
         [id] {
             QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
-            QQuickItem *item = iface && iface->isValid() ? qobject_cast<QQuickItem *>(iface->object()) : nullptr;
+            QQuickItem *item = iface && iface->isValid() && isReachable(iface)
+                                   ? qobject_cast<QQuickItem *>(iface->object())
+                                   : nullptr;
             if (item && item->isVisible() && scrollItemIntoView(item))
                 QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                           "accessibilityTreeChanged", "()V");
@@ -739,6 +800,204 @@ static void pressWithSpace(QQuickItem *button) {
     QCoreApplication::sendEvent(button, &release);
 }
 
+// A ListView or a GridView (QQuickItemView) creates its delegates in the order it needs them, not in
+// the order of its model, and puts each in its contentItem (qquickitemview.cpp v5.15.0:2371, 2412),
+// while Qt gives the children of an item in the order they were created (QAccessibleQuickItem::
+// childItems(), qaccessiblequickitem.cpp v5.15.0:156-176; still so in Qt 6.8, v6.8.0:390-413). A list that
+// opens in its middle (UiComboBox at its value) creates the items above the first one it shows after
+// it, and TalkBack's swipe went from that item up instead of down. So the children that are, or are
+// inside, the items of the contentItem of one view - its delegates, and its header, footer and section
+// headings too, which it puts there as well (:2503, qquicklistview.cpp v5.15.0:1033) - go by the place
+// of that item, top to bottom and then left to right; the children inside one such item, and all the
+// others, keep their order.
+static QQuickItem *viewDelegate(QQuickItem *item, const QQuickItem *stop) {
+    for (QQuickItem *it = item; it && it != stop; it = it->parentItem()) {
+        QQuickItem *content = it->parentItem();
+        QQuickItem *view = content && content != stop ? content->parentItem() : nullptr;
+        if (view && view->inherits("QQuickItemView") &&
+            qvariant_cast<QQuickItem *>(view->property("contentItem")) == content)
+            return it;
+    }
+    return nullptr;
+}
+
+static void sortViewDelegates(QVector<QAccessibleInterface *> &children, const QQuickItem *stop) {
+    struct Entry {
+        int slot;
+        const QQuickItem *view;
+        const QQuickItem *delegate;
+    };
+    QVector<Entry> entries;
+    for (int i = 0; i < children.size(); ++i) {
+        QAccessibleInterface *child = children.at(i);
+        QQuickItem *item = child && child->isValid() ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+        if (const QQuickItem *delegate = viewDelegate(item, stop))
+            entries.append({i, delegate->parentItem()->parentItem(), delegate});
+    }
+    if (entries.size() < 2)
+        return;
+    const QVector<QAccessibleInterface *> before = children;
+    QVector<bool> done(entries.size(), false);
+    for (int e = 0; e < entries.size(); ++e) {
+        if (done.at(e))
+            continue;
+        QVector<int> group; // the entries of one view, in Qt's order
+        for (int f = e; f < entries.size(); ++f) {
+            if (!done.at(f) && entries.at(f).view == entries.at(e).view) {
+                group.append(f);
+                done[f] = true;
+            }
+        }
+        QVector<int> order = group;
+        std::stable_sort(order.begin(), order.end(), [&entries](int a, int b) {
+            const QQuickItem *first = entries.at(a).delegate;
+            const QQuickItem *second = entries.at(b).delegate;
+            if (first->y() != second->y())
+                return first->y() < second->y();
+            return first->x() < second->x();
+        });
+        // the slots of this view's children stay theirs, in the new order
+        for (int k = 0; k < group.size(); ++k)
+            children[entries.at(group.at(k)).slot] = before.at(entries.at(order.at(k)).slot);
+    }
+}
+
+// The ListView or GridView that is the content of a popup (the list of a ComboBox, a Menu): such a view
+// has no node of its own (it has no accessible role), its items are children of the popup's node
+static QQuickItem *popupListView(QQuickItem *popupItem) {
+    if (!popupItem || !popupItem->inherits("QQuickPopupItem"))
+        return nullptr;
+    QQuickItem *view = qvariant_cast<QQuickItem *>(popupItem->property("contentItem"));
+    return view && view->inherits("QQuickItemView") ? view : nullptr;
+}
+
+// Whether an item lies in an item of the list of a popup (popupListView(), viewDelegate()) that is wholly
+// out of the list, above or below what it shows. Qt 5.15 does not clip by the list: such an item still on
+// the window is neither invisible nor offscreen (qaccessiblequickitem.cpp v5.15.0:190-193), so one partly
+// on the screen, above the list, was visible to TalkBack: with the items in the order of their place
+// (sortViewDelegates()) the one above the item a list opened at was the first visible stop of the popup,
+// and in the emulator log, about half a second after the focus went to that item (popupsOpened()), the
+// focus moved there, not by our code, and the list scrolled to it. A list of Android gives TalkBack the
+// items it shows; past the edge TalkBack scrolls the list, which is a scroll view for it (pageFlickable()).
+static bool outOfPopupList(QQuickItem *item) {
+    QQuickItem *delegate = viewDelegate(item, nullptr);
+    if (!delegate)
+        return false;
+    QQuickItem *view = delegate->parentItem()->parentItem();
+    if (popupListView(view->parentItem()) != view)
+        return false;
+    const QRectF rect = delegate->mapRectToItem(view, QRectF(0, 0, delegate->width(), delegate->height()));
+    return rect.bottom() <= 0.5 || rect.top() >= view->height() - 0.5;
+}
+
+// The children of an accessible object in the order TalkBack walks them. Qt 5.15.0 gives those of a
+// Page, and so of a Dialog (its popup item is a QQuickPage), in the order the header, the footer and
+// the content were set as children of the page, not as they are shown: the footer came before the
+// content and the header last (QTBUG-75042). TalkBack read the buttons at the bottom of the support
+// dialog first, and after the close button of its header it found nothing more: the swipe was lost.
+// As Qt does since 5.15.3 and 6.0.2 (qtquickcontrols2 4b1acb290d, QAccessibleQuickPage), the header
+// comes first and the footer last, the rest keeps its order. Unlike Qt, a child goes by the part of
+// the page it is in, not only when it is that part: a header or a footer that is a plain Item is no
+// accessible object, and its buttons and texts are children of the page one by one (Qt 6 leaves those
+// where they are). Every walk of the children for TalkBack goes through this function
+// (reachableChildren() too), but not the hit test of touchedChildAt(), which keeps Qt's order.
+static QVector<QAccessibleInterface *> accessibleChildren(QAccessibleInterface *iface) {
+    QVector<QAccessibleInterface *> children;
+    const int count = iface->childCount();
+    for (int i = 0; i < count; ++i)
+        children.append(iface->child(i));
+    sortViewDelegates(children, qobject_cast<QQuickItem *>(iface->object()));
+    QQuickItem *page = qobject_cast<QQuickItem *>(iface->object());
+    if (!page || !page->inherits("QQuickPage"))
+        return children;
+    const QQuickItem *header = qobject_cast<QQuickItem *>(page->property("header").value<QObject *>());
+    const QQuickItem *footer = qobject_cast<QQuickItem *>(page->property("footer").value<QObject *>());
+    if (!header && !footer)
+        return children;
+    QVector<QAccessibleInterface *> top, middle, bottom;
+    for (QAccessibleInterface *child : qAsConst(children)) {
+        // the child item of the page that this child is, or is inside
+        const QQuickItem *part = child && child->isValid() ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+        while (part && part->parentItem() != page)
+            part = part->parentItem();
+        if (part && part == header)
+            top.append(child);
+        else if (part && part == footer)
+            bottom.append(child);
+        else
+            middle.append(child);
+    }
+    return top + middle + bottom;
+}
+
+// A modal popup (a side menu, a dialog) takes the presses below it, but Qt still gives a screen reader
+// all the window: TalkBack's swipes walk the page under the open menu, and a touch on a menu entry finds
+// the page (Qt 5.15.0 QAccessibleQuickWindow::childAt, qaccessiblequickview.cpp:128-140; still so in
+// Qt 6.9, QTBUG-138496). As a dialog of Android is a window of its own, while a modal popup is open the
+// window's children a screen reader gets are that popup and the popups opened after it (a notice over
+// a dialog); without one - all of them, as before. QQuickPopup puts the item of a popup it opens in
+// the window's overlay (qquickpopup.cpp:434) and shows it (:441, ObjectShow), and hides it when it
+// closed (:484, ObjectHide), so a shown popup item is an open popup, in the order they opened. Shown
+// is QQuickItem::isVisible(), not the invisible state: that one is set at opacity 0 too
+// (qaccessiblequickitem.cpp:190), and a dialog that fades in is at 0 when ObjectShow has TalkBack
+// read the tree again - nothing tells it when the fade ends.
+static bool isPopupItem(QAccessibleInterface *iface) {
+    QObject *object = iface ? iface->object() : nullptr;
+    return object && object->inherits("QQuickPopupItem");
+}
+
+static QVector<QAccessibleInterface *> reachableChildren(QAccessibleInterface *iface) {
+    QVector<QAccessibleInterface *> children;
+    int modal = -1;
+    const bool window = iface->role() == QAccessible::Window;
+    for (QAccessibleInterface *child : accessibleChildren(iface)) {
+        if (!child || !child->isValid())
+            continue;
+        children.append(child);
+        if (!window || !isPopupItem(child))
+            continue;
+        const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
+        // the item's QObject parent is its popup (qquickpopupitem.cpp:164)
+        const QObject *popup = child->object()->parent();
+        if (item && item->isVisible() && popup && popup->property("modal").toBool())
+            modal = children.size() - 1;
+    }
+    if (modal < 0)
+        return children;
+    QVector<QAccessibleInterface *> above;
+    for (int i = modal; i < children.size(); ++i) {
+        if (isPopupItem(children.at(i)))
+            above.append(children.at(i));
+    }
+    return above;
+}
+
+// Whether a screen reader may act on this object: it lies in a child of the window that
+// reachableChildren() gives. TalkBack's focus stays where it was when a menu opens over it (the menu
+// button), and a double tap or a scroll there would press or move what is under the modal popup.
+static bool isReachable(QAccessibleInterface *iface) {
+    QAccessibleInterface *top = iface;
+    QAccessibleInterface *parent = top ? top->parent() : nullptr;
+    while (parent && parent->isValid() && parent->role() != QAccessible::Window &&
+           parent->role() != QAccessible::Application) {
+        top = parent;
+        parent = top->parent();
+    }
+    if (!top || !parent || !parent->isValid() || parent->role() != QAccessible::Window)
+        return true;
+    return reachableChildren(parent).contains(top);
+}
+
+// A text for TalkBack: a StaticText (Text, Label) or a Heading (a title over a part of the page: "Available
+// tiles" of the edit mode of the home page). Qt counts a Heading as no text (isTextRole() of
+// qaccessiblequickitem.cpp v6.8.2:415-418, StaticText and EditableText), so it is no stop on Android and a
+// touch on it gives the whole window (QTBUG-93290, closed as Invalid with Accessible.focusable: true on
+// each heading); Android's own heading is a TextView marked with setHeading() (nodeData(), populateNode()).
+// Outside the namespace androidAccessibility: findPopupFocus() reads it too
+static bool textRole(QAccessible::Role role) {
+    return role == QAccessible::StaticText || role == QAccessible::Heading;
+}
+
 // How TalkBack's double tap presses an accessible object (Qt thread). A Qt Quick Controls button
 // gets the space key a keyboard presses it with (nextCheckState() with exclusive groups, clicked(),
 // its Action): QQuickAbstractButton has no accessible press in Qt 5.15, and Qt's press action
@@ -752,10 +1011,12 @@ static void pressWithSpace(QQuickItem *button) {
 // press to TalkBack's tap. As in Qt 6, a role that has a press of its own (Button, CheckBox,
 // RadioButton) lists it without a handler too, and such an object is "pressed" with no handler
 // run: any other item given such a role needs Accessible.onPressAction (or onToggleAction).
+// Nothing under an open modal popup is pressed (isReachable()): TalkBack then taps the node, and the
+// popup takes that tap as a finger's.
 enum class ClickKind { None, Key, Press, Toggle };
 
 static ClickKind clickKind(QAccessibleInterface *iface) {
-    if (!iface || !iface->isValid() || !iface->actionInterface())
+    if (!iface || !iface->isValid() || !iface->actionInterface() || !isReachable(iface))
         return ClickKind::None;
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
     if (item && item->inherits("QQuickAbstractButton"))
@@ -844,6 +1105,88 @@ Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleClick(JNIEnv *en
         pending->found.acquire();
     }
     return pending->kind != ClickKind::None;
+}
+
+// The item with the input focus for the accessibility services (Qt thread): the active focus item of the
+// window or, when that is no accessible object (the TextInput of a SpinBox), its nearest ancestor that is one.
+// One item only: Qt calls focused each focus scope around it too (hasActiveFocus(), qaccessiblequickitem.cpp:206,
+// 5.15.0), a Pane, a Page and a popup, while Android has one view with the input focus, and in later Android
+// (14 and 16) a service takes the focused node it read last for it (AccessibilityCache.add())
+static const QQuickItem *inputFocusItem() {
+    const QQuickWindow *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow());
+    for (QQuickItem *item = window ? window->activeFocusItem() : nullptr; item; item = item->parentItem()) {
+        const QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
+        if (iface && iface->isValid())
+            return item;
+    }
+    return nullptr;
+}
+
+// What an edit a service asks for (accessibletextedit.h) does to this accessible object, or None when it
+// cannot (Qt thread): only a text field that can be edited, as populateNode() makes an EditText of it, and
+// nothing under an open modal popup (isReachable()). Qt has none of these actions on Android, in 5.15 nor
+// in 6 (QtAccessibilityDelegate.performActionForVirtualViewId() of the dev branch answers click, focus,
+// scroll, expand and collapse only), so they did nothing.
+static accessibleTextEdit::Kind editKind(QAccessibleInterface *iface, jint action, const QString &text, jint start,
+                                         jint end) {
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::EditableText || !isReachable(iface))
+        return accessibleTextEdit::Kind::None;
+    const QAccessible::State state = iface->state();
+    const QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    // as nodeData() lists the actions (editableText), and readOnly of the item too
+    if (!item || !state.editable || state.readOnly || item->property("readOnly").toBool() || !item->isEnabled())
+        return accessibleTextEdit::Kind::None;
+    return accessibleTextEdit::kindOf(item, item == inputFocusItem(), action, text, start, end);
+}
+
+// CustomQtActivity: an edit action on this accessible object (Android UI thread). As for
+// nativeAccessibleClick() above, the object is looked up and edited on the Qt thread right after each
+// other in the same call, this thread waits for the lookup only (the text set may start a search of
+// the settings), at most 3 s, and with the Qt thread busy that long nothing is edited and false is
+// answered.
+extern "C" JNIEXPORT jboolean JNICALL Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleEdit(
+    JNIEnv *env, jclass clazz, jint id, jint action, jstring jtext, jint start, jint end) {
+    Q_UNUSED(clazz)
+    if (!QCoreApplication::instance())
+        return false;
+    QString text;
+    if (jtext) {
+        const jchar *chars = env->GetStringChars(jtext, nullptr);
+        if (chars) {
+            text = QString(reinterpret_cast<const QChar *>(chars), env->GetStringLength(jtext));
+            env->ReleaseStringChars(jtext, chars);
+        }
+    }
+    struct Edit {
+        QSemaphore found;
+        QAtomicInt state; // 0 waiting, 1 started on the Qt thread, 2 given up by this thread
+        accessibleTextEdit::Kind kind = accessibleTextEdit::Kind::None;
+    };
+    const QSharedPointer<Edit> pending = QSharedPointer<Edit>::create();
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [pending, id, action, text, start, end] {
+            if (!pending->state.testAndSetOrdered(0, 1))
+                return;
+            QAccessibleInterface *iface = QAccessible::accessibleInterface(QAccessible::Id(id));
+            const accessibleTextEdit::Kind kind = editKind(iface, action, text, start, end);
+            pending->kind = kind;
+            pending->found.release();
+            if (kind == accessibleTextEdit::Kind::None)
+                return;
+            accessibleTextEdit::run(qobject_cast<QQuickItem *>(iface->object()), kind, text, start, end);
+            // the services read the field anew: Qt 5.15.0 tells them of no change
+            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
+                                                      "accessibilityTreeChanged", "()V");
+        },
+        Qt::QueuedConnection);
+    if (!pending->found.tryAcquire(1, 3000)) {
+        if (pending->state.testAndSetOrdered(0, 2))
+            return false;
+        // started just now: the lookup does not wait for this thread
+        pending->found.acquire();
+    }
+    return pending->kind != accessibleTextEdit::Kind::None;
 }
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 9)
@@ -1036,7 +1379,80 @@ struct NodeData {
     bool increase = false;
     bool decrease = false;
     bool editableText = false;
+    bool heading = false;
+    // a page (pageFlickable()) that can be scrolled forward (down) or backward (up)
+    bool pageForward = false;
+    bool pageBackward = false;
+    // a text field that can be edited (editKind()): pasted into; the one with the keyboard focus (editing)
+    // gives its text, but for a password, and is also set and selected (replaceable)
+    bool editActions = false;
+    bool editing = false;
+    bool replaceable = false;
+    bool password = false;
+    QString text;
 };
+
+// The Flickable an accessible object scrolls as a page for TalkBack, as Android's ScrollView does: a
+// ScrollView (its Flickable, contentItem), or a Flickable (but not the one of a ScrollView, which has a
+// node of its own) that scrollItemIntoView() scrolls too (scrollsForScreenReader()), vertically; for a
+// popup, the list that is its content (popupListView(): the list has no node of its own). Qt 5.15
+// makes a node scrollable only with increase or decrease actions, which of the scrolling items only a
+// ScrollBar has (androidjniaccessibility.cpp:268,275-281, qaccessiblequickitem.cpp:239-243, 5.15.0), so a
+// swipe past the last item on the screen went to the scroll bar and back to the top, and the items below
+// the screen were reached only by touch (QTBUG-103499, open). Qt 6.13 names a scrollable Pane or Client
+// a ScrollView, as here (qtbase 6c9dc8245a, QTBUG-152892), but still makes a node scrollable only so or
+// for a List role (isScrollableNode() of androidjniaccessibility.cpp, dev), which a ScrollView is not.
+static QQuickItem *pageFlickable(QAccessibleInterface *iface) {
+    QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    if (!item)
+        return nullptr;
+    // a popup whose content is a list (popupListView()): the list scrolls for the popup's node
+    if (QQuickItem *list = popupListView(item))
+        return scrollsForScreenReader(list) && list->property("flickableDirection").toInt() != 1 ? list : nullptr;
+    if (item->inherits("QQuickScrollView")) {
+        item = qvariant_cast<QQuickItem *>(item->property("contentItem"));
+    } else if (QAccessibleInterface *parent = iface->parent()) {
+        // the Flickable of a ScrollView that has a node of its own: that node is the page
+        QQuickItem *parentItem = qobject_cast<QQuickItem *>(parent->object());
+        if (parentItem && parentItem == item->parentItem() && parentItem->inherits("QQuickScrollView"))
+            return nullptr;
+    }
+    // QQuickFlickable::HorizontalFlick
+    if (!item || !scrollsForScreenReader(item) || item->property("flickableDirection").toInt() == 1)
+        return nullptr;
+    return item;
+}
+
+// Whether an accessible object is a page (pageFlickable()) with something to scroll, wherever it is now
+static bool scrollingPage(QAccessibleInterface *iface) {
+    QQuickItem *flickable = iface && iface->isValid() ? pageFlickable(iface) : nullptr;
+    if (!flickable)
+        return false;
+    qreal top, bottom;
+    contentYRange(flickable, &top, &bottom);
+    return bottom > top + 0.5;
+}
+
+// The vertical scroll bar of a page that scrolls (scrollingPage()), and its horizontal one when that has
+// nothing to scroll (size 1: ScrollView makes both, the horizontal one is in the tree even when not shown,
+// and it took the swipe past the last item in the same way). It is no node for TalkBack, as Android's
+// ScrollView exposes none: TalkBack scrolls a page only when the next item it would focus is not in it
+// (isAutoScrollEdgeListItem() of TalkBack's TraversalStrategyUtils), and the scroll bar, on the screen and
+// after the items, took the swipe past the last item on the screen; a swipe from it scrolled the page to
+// its end, past the items that came into view, as they come before the bar in TalkBack's order. So the
+// page does not list it (childIdListForAccessibleObject()) and a touch finds what is under it (hitTest()):
+// focused, it would be no item of TalkBack's traversal, and the next swipe would find nothing.
+static bool pageScrollBar(QAccessibleInterface *iface) {
+    if (!iface || !iface->isValid() || iface->role() != QAccessible::ScrollBar)
+        return false;
+    QObject *bar = iface->object();
+    if (!bar)
+        return false;
+    // Qt::Vertical; a horizontal bar with something to scroll stays: it is the only way to scroll sideways
+    if (bar->property("orientation").toInt() != 2 && bar->property("size").toReal() < 1.0)
+        return false;
+    return scrollingPage(iface->parent());
+}
 
 // Whether an ancestor of this accessible object is a stop of TalkBack's own: focusable, or pressed by a
 // double tap (clickKind()); the text in it is then read with that ancestor, as Android does with the
@@ -1052,18 +1468,135 @@ static bool insideActionable(QAccessibleInterface *iface) {
     return false;
 }
 
-// The deepest accessible object under a point of the screen (logical pixels), as a touch finds it
-static QAccessibleInterface *accessibleAt(const QPoint &pos) {
+// Whether an item is not shown at a point of the screen: an item above it clips its content and does not hold
+// the point, or it lies in an item of a list that is wholly out of the list. A ListView keeps such items for a
+// while (cacheBuffer) and does not paint them, also without clip (setCulled(), qquicklistview.cpp
+// v5.15.0:826-832), but they stay visible for QQuickItem and for its accessible object
+static bool hiddenAt(QQuickItem *item, const QPoint &pos) {
+    if (QQuickItem *delegate = viewDelegate(item, nullptr)) {
+        const QQuickItem *view = delegate->parentItem()->parentItem();
+        const QRectF rect = delegate->mapRectToItem(view, QRectF(0, 0, delegate->width(), delegate->height()));
+        if (rect.bottom() <= 0.5 || rect.top() >= view->height() - 0.5 || rect.right() <= 0.5 ||
+            rect.left() >= view->width() - 0.5)
+            return true;
+    }
+    for (const QQuickItem *parent = item->parentItem(); parent; parent = parent->parentItem())
+        if (parent->clip() && !QRectF(0, 0, parent->width(), parent->height()).contains(parent->mapFromGlobal(pos)))
+            return true;
+    return false;
+}
+
+static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos, bool shownOnly);
+
+// The object shown under a point among those below item, the last painted first, as
+// QAccessibleQuickItem::childAt() of 5.15.0 (its paint order: by z, then as declared), without what is
+// hidden there (hiddenAt()). nodes: the items that are accessible children of the object
+static QAccessibleInterface *shownChildAt(const QQuickItem *item, const QSet<QObject *> &nodes, const QPoint &pos) {
+    QList<QQuickItem *> kids = item->childItems();
+    std::stable_sort(kids.begin(), kids.end(), [](QQuickItem *a, QQuickItem *b) { return a->z() < b->z(); });
+    for (int i = kids.size() - 1; i >= 0; --i) {
+        QQuickItem *kid = kids.at(i);
+        if (!nodes.contains(kid)) {
+            if (QAccessibleInterface *found = shownChildAt(kid, nodes, pos))
+                return found;
+            continue;
+        }
+        QAccessibleInterface *child = QAccessible::queryAccessibleInterface(kid);
+        if (!child || !child->isValid() || hiddenAt(kid, pos) || pageScrollBar(child))
+            continue;
+        if (QAccessibleInterface *found = touchedChildAt(child, pos, true))
+            return found;
+        if (!child->state().invisible && child->rect().contains(pos))
+            return child;
+    }
+    return nullptr;
+}
+
+// What childAt() finds under a point (the deepest visible object, QAccessibleQuickItem::childAt() of
+// 5.15.0), but not the scroll bar of a page (pageScrollBar()): then the visible child of the page under it,
+// from the last child, or else the page itself. Nor an item out of the list of a popup (outOfPopupList()):
+// childAt() does not clip by the list, which has no node, so a touch just above the popup found the item
+// scrolled out there. The same goes for a list or a Flickable of a page without a node: the row of a list of
+// files scrolled out above it took the touches of the filter and of the parent folder button. So with
+// shownOnly an object that is hidden at the point (hiddenAt()) gives way to the one shown there
+static QAccessibleInterface *touchedChildAt(QAccessibleInterface *iface, const QPoint &pos, bool shownOnly) {
+    QAccessibleInterface *child = iface->childAt(pos.x(), pos.y());
+    QQuickItem *childItem = child ? qobject_cast<QQuickItem *>(child->object()) : nullptr;
+    if (childItem && outOfPopupList(childItem))
+        return nullptr;
+    if (shownOnly && childItem && hiddenAt(childItem, pos)) {
+        const QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+        if (!item)
+            return nullptr;
+        QSet<QObject *> nodes;
+        for (int i = 0; i < iface->childCount(); ++i)
+            if (QAccessibleInterface *node = iface->child(i))
+                nodes.insert(node->object());
+        return shownChildAt(item, nodes, pos);
+    }
+    if (!pageScrollBar(child))
+        return child;
+    QAccessibleInterface *page = child->parent();
+    for (int i = page->childCount() - 1; i >= 0; --i) {
+        QAccessibleInterface *other = page->child(i);
+        if (!other || !other->isValid() || other->state().invisible || pageScrollBar(other) ||
+            !other->rect().contains(pos))
+            continue;
+        QQuickItem *otherItem = qobject_cast<QQuickItem *>(other->object());
+        if (!shownOnly || !otherItem || !hiddenAt(otherItem, pos))
+            return other;
+    }
+    return page;
+}
+
+// Whether a point is in the top band of a page that something declared before the page covers: the
+// band its "coveredTop" property names (the home tile grid under the toolbar, Home.qml), for the page
+// itself and anything in it. Only the property, not coveredTop(): a sticky header copy is a child of
+// its Flickable and is touched there
+static bool underCoveredTop(QAccessibleInterface *iface, const QPoint &pos) {
+    for (QAccessibleInterface *a = iface; a && a->isValid(); a = a->parent()) {
+        const QAccessible::Role role = a->role();
+        if (role == QAccessible::Window || role == QAccessible::Application)
+            return false;
+        QQuickItem *item = qobject_cast<QQuickItem *>(a->object());
+        if (!item)
+            continue;
+        const QVariant cover = item->property("coveredTop");
+        if (cover.isValid())
+            return pos.y() < a->rect().top() + cover.toReal();
+    }
+    return false;
+}
+
+// The deepest accessible object under a point of the screen (logical pixels), as a touch finds it.
+// QAccessibleQuickWindow::childAt (qaccessiblequickview.cpp:128-140 of v5.15.0) over the children a
+// screen reader may reach (reachableChildren): with a modal popup open, a touch beside it finds
+// nothing rather than the page under it; past the scroll bar of a page (touchedChildAt()). A find in
+// the band of a page under the toolbar (underCoveredTop()) does not count, and the touch goes on to
+// the children declared before, the toolbar: the home grid reaches up under it, and its own rect
+// (QAccessibleQuickItem::childAt returns the child whose rect holds the point) or a tile scrolled up
+// there took the touches of the toolbar buttons. shownOnly: touchedChildAt()
+static QAccessibleInterface *accessibleAt(const QPoint &pos, bool shownOnly = true) {
     QAccessibleInterface *root = interfaceFromId(-1);
     if (!root || !root->isValid())
         return nullptr;
-    QAccessibleInterface *child = root->childAt(pos.x(), pos.y());
-    QAccessibleInterface *lastChild = nullptr;
-    while (child && child != lastChild) {
-        lastChild = child;
-        child = child->childAt(pos.x(), pos.y());
+    const QVector<QAccessibleInterface *> children = reachableChildren(root);
+    for (int i = children.size() - 1; i >= 0; --i) {
+        QAccessibleInterface *candidate = children.at(i);
+        if (candidate->state().invisible)
+            continue;
+        QAccessibleInterface *child = touchedChildAt(candidate, pos, shownOnly);
+        if (!child && candidate->rect().contains(pos))
+            child = candidate;
+        QAccessibleInterface *lastChild = nullptr;
+        while (child && child != lastChild) {
+            lastChild = child;
+            child = touchedChildAt(child, pos, shownOnly);
+        }
+        if (lastChild && !underCoveredTop(lastChild, pos))
+            return lastChild;
     }
-    return lastChild;
+    return nullptr;
 }
 
 // Whether a touch on the middle of this text finds another object, focusable or pressable (or inside
@@ -1074,7 +1607,9 @@ static bool coveredByActionable(QAccessibleInterface *iface, const QString &text
     const QRect rect = iface->rect();
     if (rect.isEmpty())
         return false;
-    QAccessibleInterface *hit = accessibleAt(rect.center());
+    // a text scrolled out of the view is hidden there together with the object over it
+    QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    QAccessibleInterface *hit = accessibleAt(rect.center(), !item || !hiddenAt(item, rect.center()));
     if (!hit || hit == iface || !hit->isValid())
         return false;
     for (QAccessibleInterface *node = hit; node && node->isValid(); node = node->parent()) {
@@ -1095,10 +1630,12 @@ static NodeData nodeData(jint objectId) {
     data.valid = true;
     const QAccessible::State state = iface->state();
     const QStringList actions = effectiveActionNames(iface);
-    data.clickable = actions.contains(QAccessibleActionInterface::pressAction()) ||
-                     actions.contains(QAccessibleActionInterface::toggleAction());
-    data.increase = actions.contains(QAccessibleActionInterface::increaseAction());
-    data.decrease = actions.contains(QAccessibleActionInterface::decreaseAction());
+    // Under an open modal popup nothing is pressed or moved (clickKind(), scroll()): no action is shown either
+    const bool reachable = isReachable(iface);
+    data.clickable = reachable && (actions.contains(QAccessibleActionInterface::pressAction()) ||
+                                   actions.contains(QAccessibleActionInterface::toggleAction()));
+    data.increase = reachable && actions.contains(QAccessibleActionInterface::increaseAction());
+    data.decrease = reachable && actions.contains(QAccessibleActionInterface::decreaseAction());
     data.description = accessibleDescription(iface);
     if (QAccessibleTextInterface *textIface = iface->textInterface()) {
         if (textIface->selectionCount() > 0) {
@@ -1117,26 +1654,94 @@ static NodeData nodeData(jint objectId) {
     // (QAccessibleQuickItem::state() of Qt 6 sets focusable for a text role over it); a text that is to
     // be passed over takes Accessible.ignored: true. An empty text (a value before the first data) is no stop,
     // nor a text a touch would not find, under a pressable object of its own (coveredByActionable()).
-    data.focusable = state.focusable || (iface->role() == QAccessible::StaticText && !data.description.isEmpty() &&
+    // A heading is such a text too (textRole()).
+    data.focusable = state.focusable || (textRole(iface->role()) && !data.description.isEmpty() &&
                                          !insideActionable(iface) && !coveredByActionable(iface, data.description));
-    data.focused = state.focused;
-    data.visible = !state.invisible;
+    data.heading = iface->role() == QAccessible::Heading;
+    data.focused = iface->object() && iface->object() == inputFocusItem();
+    // Nothing under an open modal popup is visible to TalkBack either, as in Qt 6.12.1 (qtbase
+    // c33aab9c6b, QTBUG-140200): TalkBack keeps nodes of the page it read before the popup opened, and
+    // CustomQtActivity gives no focus to such a node. Android 9+ only: CustomQtActivity drops the
+    // nodes cached as not visible with a pane change when the popup hides, and there is none before
+    static const bool paneChanges = QtAndroid::androidSdkVersion() >= 28;
     QQuickItem *item = qobject_cast<QQuickItem *>(iface->object());
+    data.visible = !state.invisible && (reachable || !paneChanges) && !(item && outOfPopupList(item));
     data.editableText = iface->role() == QAccessible::EditableText && state.editable && !state.readOnly &&
                         (!item || item->isEnabled());
+    data.editActions = data.editableText && reachable && item;
+    // What the field being edited holds: a service that types into it (Voice Access) puts the word into the
+    // text it reads and sets the whole (accessibletextedit.h). Only the field with the keyboard focus:
+    // TalkBack says the text of an EditText that has one and then neither its content description nor its
+    // hint (EditTextDescription.nameDescription() and getHintDescription() of TalkBack), so a swipe over
+    // the settings would say "72" and no more "Player Weight: 72". Not of a password field: Qt 5.15's value
+    // of a field is its text property (qaccessiblequickitem.cpp:372-379, 5.15.0), the password itself,
+    // which echoMode only hides on the screen
+    data.password = data.editableText && item && accessibleTextEdit::isPassword(item);
+    if (data.editActions) {
+        data.editing = data.focused;
+        data.replaceable = accessibleTextEdit::isReplaceable(item, data.editing);
+    }
+    // nor how long a password is, or what part of it is selected
+    if (data.password)
+        data.hasSelection = false;
+    if (data.editing && !data.password) {
+        const accessibleTextEdit::Content content =
+            accessibleTextEdit::content(item, iface->text(QAccessible::Value));
+        data.text = content.text;
+        // the cursor, as an EditText gives it, where nothing is selected: an empty selection there
+        if (!data.hasSelection) {
+            data.hasSelection = true;
+            data.selectionStart = data.selectionEnd = content.cursor;
+        }
+    }
+    // only a page TalkBack sees (data.visible) and may move (reachable): scroll() refuses one it does not
+    if (QQuickItem *flickable = data.visible && reachable ? pageFlickable(iface) : nullptr) {
+        qreal top, bottom;
+        contentYRange(flickable, &top, &bottom);
+        const qreal contentY = flickable->property("contentY").toReal();
+        data.pageForward = contentY < bottom - 0.5;
+        data.pageBackward = contentY > top + 0.5;
+    }
     return data;
 }
 
-// Runs a press or a scroll later on the Qt thread, as the press of a finger would
-static void performLater(jint objectId, const QString &actionName) {
-    QMetaObject::invokeMethod(
-        QCoreApplication::instance(),
-        [objectId, actionName] {
-            QAccessibleInterface *iface = interfaceFromId(objectId);
-            if (iface && iface->isValid())
-                performEffectiveAction(iface, actionName);
-        },
-        Qt::QueuedConnection);
+// Scrolls a page (pageFlickable()) one screen forward or backward, to its end at most, as Android's
+// ScrollView does for TalkBack (performAccessibilityActionInternal: the height of the view). TalkBack goes
+// on to the next item after the TYPE_VIEW_SCROLLED event of the node it scrolled (AutoScrollInterpreter of
+// TalkBack), which Qt's Java part sends when scroll() answers true (QtAccessibilityDelegate.java:409-418,
+// 5.15.0), and Android drops the nodes it cached under that node on that event (AccessibilityCache); the
+// event reads the node's description on the Qt thread, after this scroll. What covers the top of the
+// page (coveredTop()) is left out of the screen: forward, the row that was just below the screen comes
+// up just below it, not under it; backward, the row just under it goes down to the bottom of the screen.
+static void scrollPage(jint objectId, bool forward) {
+    QAccessibleInterface *iface = interfaceFromId(objectId);
+    QQuickItem *flickable = iface && iface->isValid() ? pageFlickable(iface) : nullptr;
+    if (!flickable)
+        return;
+    qreal top, bottom;
+    contentYRange(flickable, &top, &bottom);
+    const qreal contentY = flickable->property("contentY").toReal();
+    const qreal height = flickable->height();
+    if (!forward) {
+        const qreal target = qMax(top, contentY - (height - coveredTop(flickable)));
+        if (target != contentY)
+            flickable->setProperty("contentY", target);
+        return;
+    }
+    const qreal target = qMin(contentY + height, bottom);
+    if (target != contentY)
+        flickable->setProperty("contentY", target);
+    // the copy of the section header is known only where the page comes to (UiStickyHeader.qml follows
+    // contentY at once, and its height with it): the row right below the old screen must not stay under
+    // it. Measured again once after the step back, as the copy there can be taller (as qzTurnPage() of
+    // ios_app_delegate.mm). The cover is under half of the view, so the page still moves forward.
+    for (int i = 0; i < 2; ++i) {
+        const qreal at = flickable->property("contentY").toReal();
+        const qreal back = qMin(at, contentY + height - coveredTop(flickable));
+        if (back >= at || back <= contentY + 1)
+            break;
+        flickable->setProperty("contentY", back);
+    }
 }
 
 // The functions Java calls, on the Android UI thread
@@ -1156,6 +1761,10 @@ static jmethodID setTextSelectionMethod = nullptr;
 static jmethodID setVisibleToUserMethod = nullptr;
 static jmethodID setClassNameMethod = nullptr;
 static jmethodID setEditableMethod = nullptr;
+static jmethodID setHeadingMethod = nullptr;
+static jmethodID setTextMethod = nullptr;
+static jmethodID setInputTypeMethod = nullptr;
+static jmethodID setPasswordMethod = nullptr;
 
 // Not waited for (Qt 6.8.10); on the Qt thread (restoreLostAccessibility()) it applies at once
 static void setActive(JNIEnv *, jclass, jboolean active) {
@@ -1180,10 +1789,9 @@ static jintArray childIdListForAccessibleObject(JNIEnv *env, jclass, jint object
         QVector<jint> ids;
         QAccessibleInterface *iface = interfaceFromId(objectId);
         if (iface && iface->isValid()) {
-            const int count = iface->childCount();
-            for (int i = 0; i < count; ++i) {
-                QAccessibleInterface *child = iface->child(i);
-                if (child && child->isValid())
+            const QVector<QAccessibleInterface *> children = reachableChildren(iface);
+            for (QAccessibleInterface *child : children) {
+                if (!pageScrollBar(child))
                     ids.append(jint(QAccessible::uniqueId(child)));
             }
         }
@@ -1230,6 +1838,8 @@ static jint hitTest(JNIEnv *, jclass, jfloat x, jfloat y) {
         QAccessibleInterface *root = interfaceFromId(-1);
         if (root && root->isValid()) {
             const QPoint pos = QHighDpi::fromNativePixels(QPoint(int(x), int(y)), root->window());
+            // accessibleAt(): with a modal popup open, only it and the popups opened after it, and past
+            // the scroll bar of a page
             if (QAccessibleInterface *hit = accessibleAt(pos))
                 return jint(QAccessible::uniqueId(hit));
         }
@@ -1254,14 +1864,35 @@ static jboolean clickAction(JNIEnv *, jclass, jint objectId) {
     return kind != ClickKind::None;
 }
 
+// A value control is stepped, and a page (pageFlickable()) that can move that way is scrolled, on the Qt
+// thread right after the lookup, in the same call: the object found is the one moved, and no modal popup
+// can open between the check (isReachable()) and the step
+enum class ScrollKind { None, Action, Page };
+
 static jboolean scroll(jint objectId, const QString &actionName) {
-    const bool scrollable = runOnQtThread(false, [objectId, actionName] {
-        QAccessibleInterface *iface = interfaceFromId(objectId);
-        return iface && iface->isValid() && effectiveActionNames(iface).contains(actionName);
-    });
-    if (scrollable)
-        performLater(objectId, actionName);
-    return scrollable;
+    const bool forward = actionName == QAccessibleActionInterface::increaseAction();
+    const ScrollKind kind = runOnQtThread(
+        ScrollKind::None,
+        [objectId, actionName, forward] {
+            QAccessibleInterface *iface = interfaceFromId(objectId);
+            // nothing under an open modal popup is moved (isReachable())
+            if (!iface || !iface->isValid() || !isReachable(iface))
+                return ScrollKind::None;
+            if (effectiveActionNames(iface).contains(actionName))
+                return ScrollKind::Action;
+            const NodeData data = nodeData(objectId);
+            return (forward ? data.pageForward : data.pageBackward) ? ScrollKind::Page : ScrollKind::None;
+        },
+        [objectId, actionName, forward](ScrollKind found) {
+            if (found == ScrollKind::Action) {
+                QAccessibleInterface *iface = interfaceFromId(objectId);
+                if (iface && iface->isValid())
+                    performEffectiveAction(iface, actionName);
+            } else if (found == ScrollKind::Page) {
+                scrollPage(objectId, forward);
+            }
+        });
+    return kind != ScrollKind::None;
 }
 
 static jboolean scrollForward(JNIEnv *, jclass, jint objectId) {
@@ -1284,19 +1915,29 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
     env->CallVoidMethod(node, setFocusableMethod, jboolean(data.focusable));
     env->CallVoidMethod(node, setFocusedMethod, jboolean(data.focused));
     env->CallVoidMethod(node, setVisibleToUserMethod, jboolean(data.visible));
-    env->CallVoidMethod(node, setScrollableMethod, jboolean(data.increase || data.decrease));
+    const bool forward = data.increase || data.pageForward;
+    const bool backward = data.decrease || data.pageBackward;
+    env->CallVoidMethod(node, setScrollableMethod, jboolean(forward || backward));
     env->CallVoidMethod(node, setClickableMethod, jboolean(data.clickable));
     if (data.clickable)
         env->CallVoidMethod(node, addActionMethod, jint(16)); // ACTION_CLICK
-    if (data.increase)
+    if (forward)
         env->CallVoidMethod(node, addActionMethod, jint(4096)); // ACTION_SCROLL_FORWARD
-    if (data.decrease)
+    if (backward)
         env->CallVoidMethod(node, addActionMethod, jint(8192)); // ACTION_SCROLL_BACKWARD
+    // TalkBack scrolls by itself, when a swipe goes past the last item on the screen, only a node of a list
+    // or a scroll view (FILTER_AUTO_SCROLL of TalkBack's AccessibilityNodeInfoUtils), as Qt 6.13 names one
+    if ((data.pageForward || data.pageBackward) && setClassNameMethod) {
+        jstring className = env->NewStringUTF("android.widget.ScrollView");
+        env->CallVoidMethod(node, setClassNameMethod, className);
+        env->DeleteLocalRef(className);
+    }
     // A text field (TextField, TextArea: EditableText) is an android.widget.EditText that can be edited,
     // as in Qt since 6.8.4 LTS/6.9.2 (qtbase fd1915aba4, QTBUG-137806: the class by role) and 5.15.3 LTS
     // (fd20bc2277, QTBUG-79611: setEditable): else TalkBack neither says "edit box" nor that a double
     // tap edits it. Qt's Java part has set its own class name before this call
-    // (QtAccessibilityDelegate.getNodeForVirtualViewId()), which every other role keeps here.
+    // (QtAccessibilityDelegate.getNodeForVirtualViewId()), which every other role keeps here, but a page
+    // (above).
     // Accessible sets editable for EditableText itself (qquickaccessibleattached.cpp:399-401, 5.15.0),
     // but keeps it on a read-only field (only readOnly is set, qquicktextarea.cpp:483-488) and 5.15.0
     // never reports a disabled item (QAccessibleQuickItem::state()): such a field stays a plain node, not
@@ -1310,7 +1951,37 @@ static jboolean populateNode(JNIEnv *env, jclass, jint objectId, jobject node) {
         }
         if (setEditableMethod)
             env->CallVoidMethod(node, setEditableMethod, jboolean(true));
+        // A text input type and, for the field being edited (nodeData()), its text, as in Qt since 6.11.2
+        // (qtbase 66acbeda7c, QTBUG-118858). Unlike Qt 6 the name is not set as the hint too: it stays the
+        // content description, and TalkBack says both of an empty field. The edits a service makes with the
+        // actions below are run by CustomQtActivity (nativeAccessibleEdit in this file): neither Qt 5.15 nor
+        // Qt 6 has them. Cut and copy only with a selection, as an EditText.
+        // InputType.TYPE_CLASS_TEXT, for a password with TYPE_TEXT_VARIATION_PASSWORD
+        if (setInputTypeMethod)
+            env->CallVoidMethod(node, setInputTypeMethod, jint(data.password ? 0x00000081 : 0x00000001));
+        if (setPasswordMethod)
+            env->CallVoidMethod(node, setPasswordMethod, jboolean(data.password));
+        if (data.editing && !data.password && setTextMethod) {
+            jstring text =
+                env->NewString(reinterpret_cast<const jchar *>(data.text.constData()), jsize(data.text.size()));
+            env->CallVoidMethod(node, setTextMethod, text);
+            env->DeleteLocalRef(text);
+        }
+        if (data.editActions)
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionPaste));
+        if (data.replaceable) {
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetText));
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionSetSelection));
+        }
+        if (data.editActions && data.hasSelection && data.selectionStart != data.selectionEnd) {
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCut));
+            env->CallVoidMethod(node, addActionMethod, jint(accessibleTextEdit::ActionCopy));
+        }
     }
+    // A heading (textRole()) is marked so, as Qt 6 does (populateNode() of androidjniaccessibility.cpp,
+    // v6.8.2:531-532): TalkBack says "heading" and stops there when it moves by headings
+    if (setHeadingMethod)
+        env->CallVoidMethod(node, setHeadingMethod, jboolean(data.heading));
     jstring description =
         env->NewString(reinterpret_cast<const jchar *>(data.description.constData()), jsize(data.description.size()));
     env->CallVoidMethod(node, setContentDescriptionMethod, description);
@@ -1364,6 +2035,11 @@ static void registerOverQt() {
     // not required: without them a text field only stays the plain node of Qt 5.15.0
     setClassNameMethod = findMethod(nodeClass, "setClassName", "(Ljava/lang/CharSequence;)V");
     setEditableMethod = findMethod(nodeClass, "setEditable", "(Z)V");
+    // Android 9 (API 28) and later: before it a heading is only the text it is
+    setHeadingMethod = findMethod(nodeClass, "setHeading", "(Z)V");
+    setTextMethod = findMethod(nodeClass, "setText", "(Ljava/lang/CharSequence;)V");
+    setInputTypeMethod = findMethod(nodeClass, "setInputType", "(I)V");
+    setPasswordMethod = findMethod(nodeClass, "setPassword", "(Z)V");
     env->DeleteLocalRef(nodeClass);
     env->DeleteLocalRef(rect);
     if (!rectConstructor || !addActionMethod || !setCheckableMethod || !setCheckedMethod || !setClickableMethod ||
@@ -1393,18 +2069,39 @@ static void registerOverQt() {
     qDebug() << "accessibility: Qt's accessibility functions run on the Qt thread";
 }
 
+// The accessible id of the text field being edited (nodeData()), or -1 (Qt thread)
+static jint editedField() {
+    const QQuickItem *item = inputFocusItem();
+    QAccessibleInterface *iface =
+        item ? QAccessible::queryAccessibleInterface(const_cast<QQuickItem *>(item)) : nullptr;
+    if (!iface || iface->role() != QAccessible::EditableText)
+        return -1;
+    const jint id = jint(QAccessible::uniqueId(iface));
+    return nodeData(id).editing ? id : -1;
+}
+
 } // namespace androidAccessibility
+
+// CustomQtActivity: the text field the keyboard types into, for the input focus of the services
+// (QtEditTextDelegate); -1 when there is none or the Qt thread is busy
+extern "C" JNIEXPORT jint JNICALL
+Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeAccessibleEditedField(JNIEnv *env, jclass clazz) {
+    Q_UNUSED(env)
+    Q_UNUSED(clazz)
+    return androidAccessibility::runOnQtThread(jint(-1), [] { return androidAccessibility::editedField(); });
+}
 #endif
 
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
 // Before 5.15.3 Qt sends a screen reader on Android no event at all (its notifyAccessibilityUpdate()
 // is a FIXME), so TalkBack keeps the nodes it cached: after a page is pushed it still walks the page
-// under it, after a scroll it still has the rows where they were. Two things change what TalkBack
+// under it, after a scroll it still has the rows where they were. Three things change what TalkBack
 // should see. A page or a popup that shows or hides: Qt reports ObjectShow/ObjectHide for its items
 // to the update handler below, which replaces Qt's own (empty) one. A list that stops scrolling: a
 // Flickable reports nothing, but emits movementEnded(), so when a finger is lifted each Flickable
-// that is moving is connected to it. Both start one zero timer, so the many items a page shows at
-// once give CustomQtActivity a single call. None of this runs while accessibility is off.
+// that is moving is connected to it. The text field being edited (androidAccessibilityUpdate()).
+// All of them start one zero timer, so the many items a page shows at once give CustomQtActivity a
+// single call. None of this runs while accessibility is off.
 // The timer is made in main() on the Qt thread; Qt 5.15 runs some accessibility actions on the
 // Android UI thread (unless androidAccessibility::registerOverQt() moved them to the Qt thread),
 // so a show or hide that comes from there starts it through a queued call.
@@ -1442,27 +2139,38 @@ static bool accessibleIgnored(QObject *object) {
 // question: a text inside a stop is read with it, and the walk does not go into a stop), so a dialog
 // is read from its title, as a dialog of Android is. A popup with nothing to press or focus (a notice)
 // keeps no focus: hasStop false.
+// A stop that is selected (Accessible.selected: the item of the shown value in the open list of
+// UiComboBox) takes the focus instead: else a long list, which Qt opens
+// with that item at its top (qquickcombobox.cpp v5.15.0:343-350), jumped back to its first item
+// when the focus went there (scrollItemIntoView). VoiceOver starts on the same item (UiComboBox).
 struct PopupFocus {
     jint first = -1;
+    jint selected = -1;
     bool hasStop = false;
 };
 
 static void findPopupFocus(QAccessibleInterface *iface, PopupFocus &found, int depth = 0) {
     if (!iface || !iface->isValid() || depth > 32)
         return;
-    const int count = iface->childCount();
-    for (int i = 0; i < count && !found.hasStop; ++i) {
-        QAccessibleInterface *child = iface->child(i);
+    // in TalkBack's order: a dialog from its header, not from the buttons of its footer
+    const QVector<QAccessibleInterface *> children = accessibleChildren(iface);
+    // after the first stop the walk goes on only for a selected one (the item of a list)
+    for (int i = 0; i < children.size() && found.selected == -1; ++i) {
+        QAccessibleInterface *child = children.at(i);
         if (!child || !child->isValid())
             continue;
-        const QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
-        if (item && !item->isVisible())
+        QQuickItem *item = qobject_cast<QQuickItem *>(child->object());
+        // nor an item out of the popup's list: TalkBack does not see it (nodeData(), outOfPopupList())
+        if (item && (!item->isVisible() || outOfPopupList(item)))
             continue;
-        if (child->state().focusable || clickKind(child) != ClickKind::None) {
+        const QAccessible::State state = child->state();
+        if (state.focusable || clickKind(child) != ClickKind::None) {
             found.hasStop = true;
             if (found.first == -1)
                 found.first = jint(QAccessible::uniqueId(child));
-        } else if (child->role() == QAccessible::StaticText) {
+            if (state.selected)
+                found.selected = jint(QAccessible::uniqueId(child));
+        } else if (textRole(child->role())) {
             if (found.first == -1 && !child->text(QAccessible::Name).isEmpty())
                 found.first = jint(QAccessible::uniqueId(child));
         } else {
@@ -1495,18 +2203,81 @@ static void popupsOpened() {
         QObject *popup = popupItem ? popupItem->parent() : nullptr;
         if (popup && !popup->property("opened").toBool())
             continue;
-        items.removeAt(i);
         QAccessibleInterface *iface = popupItem ? QAccessible::queryAccessibleInterface(popupItem) : nullptr;
+        // a popup under a modal one opened at about the same time (two questions at the start) is out of
+        // TalkBack's reach (reachableChildren): the focus goes into the one on top, and this one stays
+        // in the list, so it gets the focus when the top one closes (ObjectHide runs this again)
+        if (iface && iface->isValid() && !isReachable(iface))
+            continue;
+        items.removeAt(i);
         if (!iface || !iface->isValid())
             continue;
         PopupFocus found;
         findPopupFocus(iface, found);
-        if (found.hasStop && found.first != -1)
+        const jint target = found.selected != -1 ? found.selected : found.first;
+        if (found.hasStop && target != -1)
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityPopupOpened", "(II)V",
-                                                      jint(QAccessible::uniqueId(iface)), found.first);
+                                                      jint(QAccessible::uniqueId(iface)), target);
     }
 }
+
+// The refresh of accessibilityRefreshTimer() from any thread
+static void startAccessibilityRefresh() {
+    QTimer *timer = accessibilityRefreshTimer();
+    if (QThread::currentThread() == timer->thread())
+        timer->start();
+    else
+        QMetaObject::invokeMethod(timer, "start", Qt::QueuedConnection);
+}
+
+// The text field being edited gives its text, cursor and selection (androidAccessibility::nodeData()):
+// when it takes the keyboard focus, and from then on at each change of them and of the focus, the
+// services read it anew. Else a service would put its next word into the text it read before the user
+// typed on the keyboard, and the typed one would be lost. By the signals of the field: a TextArea sends
+// no accessibility event for its cursor (qquicktextedit.cpp, 5.15.0), and no field for a word being
+// composed or for the focus it loses. Several signals of one change start the timer once, and what it
+// does changes no field, so it does not come back here
+static void watchEditedField(QObject *object, QAccessibleInterface *iface) {
+    QQuickItem *field = qobject_cast<QQuickItem *>(object);
+    if (!field || !field->hasActiveFocus() || !iface || !iface->isValid() || iface->role() != QAccessible::EditableText ||
+        !(field->inherits("QQuickTextInput") || field->inherits("QQuickTextEdit")))
+        return;
+    QTimer *timer = accessibilityRefreshTimer();
+    QObject::connect(field, SIGNAL(textChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(preeditTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(cursorPositionChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(selectedTextChanged()), timer, SLOT(start()), Qt::UniqueConnection);
+    QObject::connect(field, SIGNAL(activeFocusChanged(bool)), timer, SLOT(start()), Qt::UniqueConnection);
+    // one filter for all fields, on their thread; installed again it is still there once
+    // (qobject.cpp:2231-2232, 5.15.0)
+    if (QThread::currentThread() == timer->thread()) {
+        static QObject *composedCursor = new accessibleTextEdit::ComposedCursorFilter(timer);
+        field->installEventFilter(composedCursor);
+    }
+    startAccessibilityRefresh();
+}
+
+// A service turned on while a text field is being edited: no focus event comes for that field, so it is
+// watched from here. Of a word being composed at that moment the cursor is taken to be at its end until
+// the next input method event
+class EditedFieldActivation : public QAccessible::ActivationObserver {
+  public:
+    void accessibilityActiveChanged(bool active) override {
+        if (!active)
+            return;
+        // on the Qt thread, and after the other observers: Qt Quick Controls give the field its role in
+        // theirs (qquicktextfield.cpp:354-362, 5.15.0)
+        QMetaObject::invokeMethod(
+            accessibilityRefreshTimer(),
+            [] {
+                QObject *field = QAccessible::isActive() ? QGuiApplication::focusObject() : nullptr;
+                if (field)
+                    watchEditedField(field, QAccessible::queryAccessibleInterface(field));
+            },
+            Qt::QueuedConnection);
+    }
+};
 
 static void androidAccessibilityUpdate(QAccessibleEvent *event) {
     // A new name of the object TalkBack just pressed (nativeAccessibleClick): a button that shows a
@@ -1518,6 +2289,11 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
             && int(QAccessible::uniqueId(event->accessibleInterface())) == pressed)
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                       "accessibilityNameChanged", "(I)V", jint(pressed));
+        return;
+    }
+    if (event->type() == QAccessible::Focus || event->type() == QAccessible::TextCaretMoved ||
+        event->type() == QAccessible::TextUpdated) {
+        watchEditedField(event->object(), event->accessibleInterface());
         return;
     }
     if (event->type() != QAccessible::ObjectShow && event->type() != QAccessible::ObjectHide)
@@ -1538,19 +2314,26 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
         // the popup and the list of popups opening are read and changed on the Qt thread only
         const bool onQtThread = QThread::currentThread() == timer->thread();
         if (event->type() == QAccessible::ObjectShow) {
+            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
+            // modal from its show: the page under it is out of reach from then (reachableChildren), not
+            // only once it opened (a popup closed before its enter transition ends, or with no stop)
+            const bool modal = popup && popup->property("modal").toBool();
             QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
-                                                      "accessibilityPopupShown", "(I)V", key);
+                                                      "accessibilityPopupShown", "(IZ)V", key,
+                                                      jboolean(modal));
             if (onQtThread && !watchedPopupItems().contains(popupItem)) {
                 watchedPopupItems().insert(popupItem);
                 QObject::connect(popupItem, &QObject::destroyed, [key](QObject *item) {
                     watchedPopupItems().remove(item);
-                    if (QAccessible::isActive())
+                    if (QAccessible::isActive()) {
                         QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
                                                                   "accessibilityPopupHidden", "(I)V", key);
+                        // no ObjectHide comes, so a popup that waited under this one gets the focus here
+                        accessibilityRefreshTimer()->start();
+                    }
                 });
             }
-            QObject *popup = onQtThread ? popupItem->parent() : nullptr;
-            if (popup && popup->property("modal").toBool()) {
+            if (modal) {
                 const QMetaObject *meta = popup->metaObject();
                 const int opened = meta->indexOfSignal("opened()");
                 const int start = timer->metaObject()->indexOfSlot("start()");
@@ -1568,10 +2351,7 @@ static void androidAccessibilityUpdate(QAccessibleEvent *event) {
                                                       "accessibilityPopupHidden", "(I)V", key);
         }
     }
-    if (QThread::currentThread() == timer->thread())
-        timer->start();
-    else
-        QMetaObject::invokeMethod(timer, "start", Qt::QueuedConnection);
+    startAccessibilityRefresh();
 }
 
 static void watchMovingFlickables(QQuickItem *item) {
@@ -2258,6 +3038,8 @@ int main(int argc, char *argv[]) {
 #if QT_VERSION < QT_VERSION_CHECK(5, 15, 3)
         accessibilityRefreshTimer();
         QAccessible::installUpdateHandler(androidAccessibilityUpdate);
+        static EditedFieldActivation editedFieldActivation;
+        QAccessible::installActivationObserver(&editedFieldActivation);
         if (!engine.rootObjects().isEmpty()) {
             if (QQuickWindow *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()))
                 window->installEventFilter(new ScrollEndWatcher(window));

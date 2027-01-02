@@ -28,6 +28,9 @@ Flickable {
     contentHeight: content.height + 24
     flickableDirection: Flickable.AutoFlickIfNeeded
     ScrollIndicator.vertical: ScrollIndicator {}
+    // Android: a node of its own, so TalkBack scrolls the page to the rows below the screen, as the tiles of Home.qml
+    Accessible.role: Accessible.Pane
+    Accessible.ignored: Qt.platform.os !== "android"
 
     StackView.onActivating: {
         // left visible by the settings page a row opened
@@ -65,6 +68,8 @@ Flickable {
             wrapMode: Text.WordWrap
             Accessible.role: Accessible.Heading
             Accessible.name: text
+            // Under the question of removeDialog (modalOpen of main.qml) each element leaves the tree, as in Home.qml
+            Accessible.ignored: window.modalOpen
         }
 
         Repeater {
@@ -91,6 +96,7 @@ Flickable {
                     wrapMode: Text.WordWrap
                     Accessible.role: Accessible.Heading
                     Accessible.name: text
+                    Accessible.ignored: window.modalOpen
                 }
 
                 Rectangle {
@@ -221,6 +227,8 @@ Flickable {
                                     onClicked: rowItem.open()
                                     Accessible.role: rowItem.clickable ? Accessible.Button : Accessible.StaticText
                                     Accessible.name: currentSetupPage.joined([rowItem.row.role, rowItem.row.name, rowItem.row.mark, rowItem.row.state], ", ")
+                                    Accessible.focusable: !window.modalOpen
+                                    Accessible.ignored: window.modalOpen
                                     Accessible.onPressAction: rowItem.open()
                                 }
 
@@ -242,6 +250,8 @@ Flickable {
                                     Accessible.role: Accessible.Button
                                     //: %1: the name of a device
                                     Accessible.name: qsTr("Remove %1 from the list").arg(currentSetupPage.joined([rowItem.row.name, rowItem.row.mark], ", "))
+                                    Accessible.focusable: !window.modalOpen
+                                    Accessible.ignored: window.modalOpen
                                     Accessible.onPressAction: ask()
 
                                     Rectangle {

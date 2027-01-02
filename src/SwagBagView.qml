@@ -60,6 +60,16 @@ Item {
     // poster-size one, the product as a card and a pill button
     readonly property int modernMargin: Math.max(16, window.contentSideMargin)
 
+    // The words of a text with markup, for its accessible name: a line break as a space, the other
+    // tags left out (iOS gets the name as it is, tags and all)
+    function spoken(html) {
+        var parts = html.split("<")
+        var words = parts[0]
+        for (var i = 1; i < parts.length; i++)
+            words += (parts[i].indexOf("br") === 0 ? " " : "") + parts[i].slice(parts[i].indexOf(">") + 1)
+        return words
+    }
+
     // the intro and the terms grow with the text size: scroll them above the button
     // when they no longer fit (at 100 % they fit and nothing moves)
     Flickable {
@@ -73,6 +83,8 @@ Item {
         contentHeight: appleDescription.y + appleDescription.height
         interactive: contentHeight > height
         clip: interactive
+        // a node of its own: TalkBack does not find the terms scrolled out of it (a bigger text, landscape)
+        Accessible.role: Accessible.Pane
         // Modern look: a thin bar while the text moves, at the screen edge in the page margin, not
         // over the text. Qt places the bar only when its parent is the flickable
         // (QQuickScrollIndicatorAttachedPrivate::layoutVertical), so x, y and height are set here.
@@ -105,6 +117,11 @@ Item {
             lineHeight: window.ui.modern ? 1.15 : 1
             wrapMode: TextArea.Wrap
             text: qsTr("Hi! Do you know that QZ is just an Open Source Indie App?<br><br>No Big Companies are running this!<br>The \"Swag Bag\" is a way to support the ongoing development, maintenance and support of QZ Fitness!")
+            // a plain Text has no Accessible object of its own (a Label creates one): without a name
+            // a screen reader goes past it, here and below
+            Accessible.role: Accessible.StaticText
+            Accessible.name: swagBagPage.spoken(text)
+            Accessible.ignored: window.modalOpen
         }
         Column {
             //anchors.top: description.bottom + 10
@@ -120,27 +137,57 @@ Item {
                 width: parent.width
             }
         }
-        Text {
+        // The terms: the lines with a link are texts of their own, so a screen reader stops on each and a
+        // double tap opens it (a link inside a Text is no object of its own for it)
+        Column {
+            id: appleDescription
             anchors {
                 top: itemSwagBag.bottom
                 horizontalCenter: parent.horizontalCenter
             }
-            padding: 5
-            id: appleDescription
             width: parent.width
             topPadding: window.ui.modern ? 16 : 5
-            leftPadding: window.ui.modern ? 0 : 5
-            rightPadding: window.ui.modern ? 0 : 5
-            // the default link blue is hard to read on the dark modern page ("blue" is the default)
-            linkColor: window.ui.modern ? window.ui.accent : "blue"
-            color: window.ui.modern ? window.ui.textMuted : "white"
-            // Modern look: the caption size of the hints on the other pages; the classic look in
-            // points as before (see the description above)
-            Binding on font.pointSize { when: !window.ui.modern; value: 8 * window.textScale; restoreMode: Binding.RestoreNone }
-            Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontCaption; restoreMode: Binding.RestoreNone }
-            wrapMode: TextArea.Wrap
-            text: qsTr("<html><style type='text/css'></style>Swag bag feature:<br>• an auto-renewable subscription<br>• 1 month ($1.99)<br>• Your subscription will be charged to your iTunes account at confirmation of purchase and will automatically renew (at the duration selected) unless auto-renew is turned off at least 24 hours before the end of the current period.<br>• Current subscription may not be cancelled during the active subscription period; however, you can manage your subscription and/or turn off auto-renewal by visiting your iTunes Account Settings after purchase.<br>• Privacy policy: <a href='https://robertoviola.cloud/privacy-policy-qdomyos-zwift/'>https://robertoviola.cloud/privacy-policy-qdomyos-zwift/</a><br>• Licensed Application end user license agreement: <a href='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'>https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</a><br></html>")
-            onLinkActivated: Qt.openUrlExternally(link)
+            bottomPadding: 5
+            readonly property var lines: qsTr("<html><style type='text/css'></style>Swag bag feature:<br>• an auto-renewable subscription<br>• 1 month ($1.99)<br>• Your subscription will be charged to your iTunes account at confirmation of purchase and will automatically renew (at the duration selected) unless auto-renew is turned off at least 24 hours before the end of the current period.<br>• Current subscription may not be cancelled during the active subscription period; however, you can manage your subscription and/or turn off auto-renewal by visiting your iTunes Account Settings after purchase.<br>• Privacy policy: <a href='https://robertoviola.cloud/privacy-policy-qdomyos-zwift/'>https://robertoviola.cloud/privacy-policy-qdomyos-zwift/</a><br>• Licensed Application end user license agreement: <a href='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'>https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</a><br></html>").split("<br>")
+            function hasLink(line) { return line.indexOf("<a ") >= 0 }
+
+            component TermsText: Text {
+                width: parent.width
+                leftPadding: window.ui.modern ? 0 : 5
+                rightPadding: window.ui.modern ? 0 : 5
+                // the default link blue is hard to read on the dark modern page ("blue" is the default)
+                linkColor: window.ui.modern ? window.ui.accent : "blue"
+                color: window.ui.modern ? window.ui.textMuted : "white"
+                // Modern look: the caption size of the hints on the other pages; the classic look in
+                // points as before (see the description above)
+                Binding on font.pointSize { when: !window.ui.modern; value: 8 * window.textScale; restoreMode: Binding.RestoreNone }
+                Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontCaption; restoreMode: Binding.RestoreNone }
+                wrapMode: TextArea.Wrap
+                onLinkActivated: Qt.openUrlExternally(link)
+                Accessible.role: Accessible.StaticText
+                Accessible.name: swagBagPage.spoken(text)
+                Accessible.ignored: window.modalOpen
+            }
+
+            TermsText {
+                // the last line is only "</html>"
+                text: appleDescription.lines.filter(function (line) { return !appleDescription.hasLink(line) }).slice(0, -1).join("<br>")
+            }
+            Repeater {
+                model: appleDescription.lines.filter(appleDescription.hasLink)
+                TermsText {
+                    text: modelData
+                    Accessible.role: Accessible.Link
+                    Accessible.focusable: !window.modalOpen
+                    // the address between the quotes of href
+                    Accessible.onPressAction: Qt.openUrlExternally(modelData.split("href='")[1].split("'")[0])
+                }
+            }
+            TermsText {
+                // the empty line the terms end with
+                text: " "
+                Accessible.ignored: true
+            }
         }
     }
 

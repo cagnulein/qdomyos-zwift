@@ -135,6 +135,8 @@ ColumnLayout {
                         folderModel.nameFilters = [filter + ".zwo", filter + ".xml", filter + ".mrc", filter + ".erg", filter + ".json", filter + ".xsr", filter + ".fit", filter + ".FIT"]
                     }
                     id: filterField
+                    // the "Filter" label next to it is not tied to the field: without a name the screen reader read only what was typed
+                    Accessible.name: qsTr("Filter") + ": " + text
                     // the field kept its 120 of Material and showed less of the hint as the text grew.
                     // The list column has no width of its own here: at most half of the window, so
                     // the back button stays on a narrow screen
@@ -147,6 +149,7 @@ ColumnLayout {
                          anchors.left: mainRect.right
                           anchors.leftMargin: 5
                           text: "←"
+                          Accessible.name: qsTr("Parent folder")
                           onClicked: folderModel.folder = folderModel.parentFolder
                         }
             }
@@ -222,7 +225,13 @@ ColumnLayout {
                         MouseArea {
                             anchors.fill: parent
                             z: 100
-                            onClicked: {
+                            // a screen reader presses the row as a finger does: the first press
+                            // chooses it, the second opens it
+                            Accessible.role: Accessible.Button
+                            Accessible.name: fileTextBox.text
+                            Accessible.onPressAction: activate()
+                            onClicked: activate()
+                            function activate() {
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {
                                     let fileUrl = folderModel.get(list.currentIndex, 'fileUrl') || folderModel.get(list.currentIndex, 'fileURL');

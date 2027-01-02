@@ -490,6 +490,10 @@
         <translation>Ava</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Siin pole GPX-faile</translation>
     </message>
@@ -1877,6 +1881,10 @@ Kas soovite QZ sätteid värskendada?</translation>
         <translation>Laadi</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Salvestatud sätteid pole</translation>
     </message>
@@ -3237,6 +3245,11 @@ Kas soovite QZ sätteid värskendada?</translation>
     <message>
         <source>Select Metrics</source>
         <translation>Vali näitajad</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Juhtnupud</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6307,6 +6320,10 @@ Ei: QZ lülitab sisse sätte „Ilma ratta läbimõõdu protokollita“ (Sätted
     <message>
         <source>Load</source>
         <translation>Laadi</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Valitud</translation>
     </message>
     <message>
         <source>Profiles</source>

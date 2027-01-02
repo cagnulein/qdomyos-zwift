@@ -76,6 +76,8 @@ Item {
 
     Accessible.role: Accessible.ProgressBar
     Accessible.name: accessibleText.arg(shownDone).arg(shownTotal)
+    // on the pages only, never in a popup: under a modal one it leaves the tree with the page
+    Accessible.ignored: window.modalOpen
 
     ColumnLayout {
         id: content

@@ -120,6 +120,15 @@ if ! command -v qmake &> /dev/null || [[ "$(qmake -v | grep -o "5\.[0-9]*\.[0-9]
             if [[ -d "ios" ]]; then
                 cp -R ios /tmp/Qt-5.15.2/
                 echo "Copied ios directory"
+
+                # The iOS QPA plugin is versioned in the repository (UIScene backport and the Qt
+                # accessibility fixes, qt-patches/ios/5.15.2/README.md): it replaces the one of
+                # the package, so a Qt patch needs no new package. ci_pre_xcodebuild.sh force-loads
+                # plugins/platforms/libqios.a; the package has no debug libraries, and the build
+                # links the release ones.
+                QIOS_LIB="$CI_PRIMARY_REPOSITORY_PATH/qt-patches/ios/5.15.2/binary/libqios.a"
+                cp "$QIOS_LIB" /tmp/Qt-5.15.2/ios/plugins/platforms/libqios.a
+                echo "Replaced plugins/platforms/libqios.a with $QIOS_LIB"
             fi
             
             if [[ -d "clang_64" ]]; then

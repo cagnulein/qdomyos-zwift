@@ -1,5 +1,6 @@
 package org.cagnulen.qdomyoszwift;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -34,12 +35,15 @@ import android.view.Window;
 import android.view.WindowInsetsController;
 import android.view.DisplayCutout;
 import android.graphics.Insets;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import org.qtproject.qt5.android.QtActivityDelegate;
+import org.qtproject.qt5.android.QtEditText;
 import org.qtproject.qt5.android.QtNative;
 import org.qtproject.qt5.android.bindings.QtActivity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -76,6 +80,10 @@ public class CustomQtActivity extends QtActivity {
     // TalkBack's double tap on this accessible object: true when QZ pressed it (a Qt button with
     // the space key, anything else with its press or toggle action)
     private static native boolean nativeAccessibleClick(int id);
+    // An edit of a text field asked by an accessibility service (main.cpp)
+    private static native boolean nativeAccessibleEdit(int id, int action, String text, int start, int end);
+    // The accessible id of the text field the keyboard types into, or -1 (main.cpp)
+    private static native int nativeAccessibleEditedField();
     // the configuration changed (night mode among others, uiMode is in configChanges): the modern
     // look reads the system theme again
     private static native void onSystemThemeChanged();
@@ -282,6 +290,84 @@ public class CustomQtActivity extends QtActivity {
         return view;
     }
 
+    // The View the keyboard types into: Qt puts it, empty and with no name, over the text field being edited
+    // and gives it Android's input focus (QtActivityDelegate.showSoftwareKeyboard(), 5.15.0:378-379). A service
+    // that types into the focused field (Voice Access) asks Android for it, and Android asks only the View with
+    // that focus and its node provider (AccessibilityInteractionController.findFocusUiThread(),
+    // android-11.0.0_r48:561-572, the same in 14 and 16): it got this View, not editable and without a text,
+    // instead of the node of the field. So this View gets a provider that answers with that node, from Qt's
+    // accessibility view: what the service does with it goes there as well, and there is no second copy of the
+    // field.
+    // The View itself is not important for accessibility: TalkBack does not see it, and does not go to it, an
+    // unnamed stop over the field, when it takes the focus. In later Android (14 and 16, not 11) a service also
+    // finds the node with the input focus in its cache (AccessibilityCache.getFocus()), set by the focused event
+    // and by a focused node: for a service that asks for views that are not important too, the View sends no
+    // such event and its node is not focused.
+    private final class QtEditTextDelegate extends View.AccessibilityDelegate {
+        private final View editText;
+        private final AccessibilityNodeProvider provider = new AccessibilityNodeProvider() {
+            @Override
+            public AccessibilityNodeInfo findFocus(int focus) {
+                return focus == AccessibilityNodeInfo.FOCUS_INPUT ? editedField() : null;
+            }
+
+            @Override
+            public AccessibilityNodeInfo createAccessibilityNodeInfo(int virtualViewId) {
+                if (virtualViewId != View.NO_ID) {
+                    return null;
+                }
+                // as View.createAccessibilityNodeInfo() without a provider
+                AccessibilityNodeInfo node = AccessibilityNodeInfo.obtain(editText);
+                editText.onInitializeAccessibilityNodeInfo(node);
+                node.setFocused(false);
+                return node;
+            }
+
+            @Override
+            public boolean performAction(int virtualViewId, int action, Bundle arguments) {
+                return virtualViewId == View.NO_ID && editText.performAccessibilityAction(action, arguments);
+            }
+        };
+
+        QtEditTextDelegate(View editText) {
+            this.editText = editText;
+        }
+
+        @Override
+        public AccessibilityNodeProvider getAccessibilityNodeProvider(View host) {
+            return provider;
+        }
+
+        @Override
+        public void sendAccessibilityEvent(View host, int eventType) {
+            if (eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) {
+                super.sendAccessibilityEvent(host, eventType);
+            }
+        }
+
+        // The node of the field, as Qt's accessibility view gives it, or null: Android then takes the View
+        private AccessibilityNodeInfo editedField() {
+            View view = qtAccessibilityView();
+            AccessibilityNodeProvider fields = view != null ? view.getAccessibilityNodeProvider() : null;
+            if (fields == null) {
+                return null;
+            }
+            int id;
+            try {
+                id = nativeAccessibleEditedField();
+            } catch (UnsatisfiedLinkError e) {
+                return null;
+            }
+            AccessibilityNodeInfo node = id != View.NO_ID ? fields.createAccessibilityNodeInfo(id) : null;
+            // the field went away, or stopped being edited, between the two calls: Qt gives an empty node
+            if (node != null && !node.isEditable()) {
+                node.recycle();
+                return null;
+            }
+            return node;
+        }
+    }
+
     // Android scrolls its own lists to the item TalkBack moves to, Qt 5.15 does not: TalkBack
     // stops on an item below the screen, its frame is drawn off screen and a double tap misses it.
     // On such a focus Qt is asked to scroll the item into view (nativeScrollToAccessibleObject),
@@ -298,7 +384,9 @@ public class CustomQtActivity extends QtActivity {
     // A value control of Qt (a spin box, a slider: an item with scroll actions and no children)
     // is a View to TalkBack, which lets only a seek bar change its value with a swipe up or down;
     // it is called one, the swipe sends the scroll actions Qt handles, and the new name, which
-    // ends with the value, is announced, as Qt 5.15 sends nothing. The rest goes to Qt unchanged.
+    // ends with the value, is announced, as Qt 5.15 sends nothing. The edits of a text field that a
+    // service such as Voice Access asks for (set text, select, paste, cut, copy) go to
+    // nativeAccessibleEdit: Qt has none of them. The rest goes to Qt unchanged.
     // A popup that closes takes TalkBack's focus with it (a double tap on its Cancel): Qt 5.15.0 neither
     // tells TalkBack the focused node is gone nor gives the focus back, so the focus falls to the whole
     // window and the place on the screen is lost. Later Qt clears the focus of a hidden node (qtbase
@@ -322,6 +410,21 @@ public class CustomQtActivity extends QtActivity {
         // the focused node when each open popup showed, by the key of the popup (main.cpp,
         // androidAccessibilityUpdate)
         private final HashMap<Integer, Integer> popupOpeners = new HashMap<>();
+        // The modal popups shown (popupShown), till hidden
+        private final HashSet<Integer> modalPopups = new HashSet<>();
+        // A windows change made for a refused focus since a focus was last given or a modal popup showed
+        // or hid: one for the nodes TalkBack tries in one swipe, and again when it asks for the node
+        // refused last (refusedId), as an order built before the change still sends the next swipe there
+        private boolean windowsChangeSent = false;
+        private int refusedId = View.NO_ID;
+        // The node the focus goes to in the modal popup opened last (popupOpened), till a modal popup hides:
+        // TalkBack's own focus after a change of the windows or panes (a Qt popup is in the same window) or
+        // a lost focus goes, after the focus it restores and the input focus, to
+        // the node with hasRequestInitialAccessibilityFocus() (Android 14+), else to the first focusable
+        // one in its order (findInitialFocusFromTargetWindowRoot of TalkBack's FocusManagerInternal,
+        // OrderedTraversalController.java:133-136). On the emulator (API 35) it came ~0.2 s after ours
+        // and took a list opened at its end from its value to the first item on the screen.
+        private int initialFocusId = View.NO_ID;
 
         ScrollToFocusProvider(AccessibilityNodeProvider qt, View host) {
             this.qt = qt;
@@ -354,15 +457,61 @@ public class CustomQtActivity extends QtActivity {
 
         private AccessibilityNodeInfo nodeOfQt(int virtualViewId) {
             AccessibilityNodeInfo node = qt.createAccessibilityNodeInfo(virtualViewId);
-            if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0) {
+            // a page main.cpp named a scroll view (populateNode()) stays one, even with no child listed:
+            // it does not list its scroll bar
+            if (node != null && virtualViewId != View.NO_ID && node.isScrollable() && node.getChildCount() == 0
+                    && !isPage(node)) {
                 node.setClassName("android.widget.SeekBar");
+            }
+            if (node != null && virtualViewId != View.NO_ID && virtualViewId == initialFocusId
+                    && Build.VERSION.SDK_INT >= 34) {
+                node.setRequestInitialAccessibilityFocus(true);
             }
             if (node != null && virtualViewId != View.NO_ID && virtualViewId == focusedId) {
                 CharSequence text = node.getContentDescription();
                 focusedNameId = virtualViewId;
                 focusedName = text == null || text.length() == 0 ? null : text.toString();
             }
+            if (node != null && virtualViewId != View.NO_ID) {
+                keepFieldName(node);
+            }
             return node;
+        }
+
+        // Between the name of a text field and its value: also the colon of the Japanese and Chinese
+        // translations, and the comma of the preset speeds (settings-tiles.qml)
+        private static final String[] VALUE_SEPARATORS = {": ", "\uff1a ", ", "};
+
+        // The name of the text field being edited, the one field that gives its text (nodeData() in main.cpp).
+        // TalkBack says the text of an EditText that has one and not its content description
+        // (EditTextDescription.nameDescription(), TalkBack 16.2): "Editing, 72" and no more "Player Weight".
+        // The state description it says as well, before "Editing", so the name goes there, without the value
+        // most names of QZ end with ("Player Weight: 72"). Not an empty field nor a password: TalkBack
+        // still says the content description of those.
+        private static void keepFieldName(AccessibilityNodeInfo node) {
+            CharSequence text = node.getText();
+            CharSequence description = node.getContentDescription();
+            if (!node.isEditable() || node.isPassword() || text == null || text.length() == 0 || description == null) {
+                return;
+            }
+            String name = description.toString();
+            for (String separator : VALUE_SEPARATORS) {
+                String value = separator + text;
+                if (name.endsWith(value)) {
+                    name = name.substring(0, name.length() - value.length());
+                    break;
+                }
+            }
+            // a field with no name of its own is described by its value alone
+            if (!name.isEmpty() && !name.contentEquals(text)) {
+                AccessibilityNodeInfoCompat.wrap(node).setStateDescription(name);
+            }
+        }
+
+        // A page that scrolls: main.cpp names it a scroll view (populateNode())
+        private static boolean isPage(AccessibilityNodeInfo node) {
+            CharSequence className = node.getClassName();
+            return className != null && "android.widget.ScrollView".contentEquals(className);
         }
 
         @Override
@@ -395,7 +544,52 @@ public class CustomQtActivity extends QtActivity {
                 }
                 return pressed;
             }
+            if (virtualViewId != View.NO_ID && isEditAction(action)) {
+                CharSequence text = arguments != null
+                        ? arguments.getCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE) : null;
+                int start = arguments != null
+                        ? arguments.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, -1) : -1;
+                int end = arguments != null
+                        ? arguments.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, -1) : -1;
+                try {
+                    return nativeAccessibleEdit(virtualViewId, action, text != null ? text.toString() : "", start, end);
+                } catch (UnsatisfiedLinkError e) {
+                    // QZ's library not loaded yet: Qt answers as before
+                    return qt.performAction(virtualViewId, action, arguments);
+                }
+            }
+            // TalkBack's swipe to a node under an open modal popup: not visible (main.cpp, nodeData), so
+            // no focus. TalkBack 17 asks for one when its traversal order is still the page's: it builds
+            // that order ahead, in seconds for a long page, and one still being built when the popup
+            // opened is kept although the windows-changed event of the focus moving into the popup
+            // dropped the cached orders (its log on Android 11). A popup of Qt is in the same Android
+            // window, and TalkBack drops that order on a windows-changed event only (a pane change it
+            // takes as windows stable, its log on Android 11): windowsChangedForTalkBack.
+            // Only while a modal popup is shown: a node not visible otherwise (hidden, empty) is focused by
+            // Qt as before. Not for the focus QZ moves itself (focusFromQz): its callers choose the node.
+            // Android 9+ only, as paneDisappeared: nodes are not visible under a popup from there (main.cpp)
+            if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && virtualViewId != View.NO_ID
+                    && !ownFocus && !modalPopups.isEmpty() && Build.VERSION.SDK_INT >= 28) {
+                AccessibilityNodeInfo target = qt.createAccessibilityNodeInfo(virtualViewId);
+                boolean visible = target == null || target.isVisibleToUser();
+                if (target != null) {
+                    target.recycle();
+                }
+                if (!visible) {
+                    // again for the node refused last: the next swipe on an order still the page's
+                    if (!windowsChangeSent || virtualViewId == refusedId) {
+                        windowsChangeSent = true;
+                        windowsChangedForTalkBack();
+                    }
+                    refusedId = virtualViewId;
+                    return false;
+                }
+            }
             boolean handled = qt.performAction(virtualViewId, action, arguments);
+            if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && handled) {
+                windowsChangeSent = false;
+                refusedId = View.NO_ID;
+            }
             if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
                 focusedId = virtualViewId;
                 // TalkBack reads the node anew on the focus
@@ -417,6 +611,13 @@ public class CustomQtActivity extends QtActivity {
             return handled;
         }
 
+        // The edits of a text field (main.cpp, populateNode() lists them), which Qt does not run
+        private static boolean isEditAction(int action) {
+            return action == AccessibilityNodeInfo.ACTION_SET_TEXT || action == AccessibilityNodeInfo.ACTION_SET_SELECTION
+                    || action == AccessibilityNodeInfo.ACTION_PASTE || action == AccessibilityNodeInfo.ACTION_CUT
+                    || action == AccessibilityNodeInfo.ACTION_COPY;
+        }
+
         // Qt's node for the id, asked after a delay, or null when accessibility was turned off in the
         // meantime (TalkBack switched off right after a double tap or a swipe on a value): Qt 5.15.0
         // then removes this view from its layout and drops its reference to it, and any node asked for
@@ -429,6 +630,71 @@ public class CustomQtActivity extends QtActivity {
                 return null;
             }
             return qt.createAccessibilityNodeInfo(virtualViewId);
+        }
+
+        // The focus QZ moves itself (into a popup, back to its opener, to a node the page asked for)
+        private boolean ownFocus = false;
+
+        private void focusFromQz(int virtualViewId) {
+            ownFocus = true;
+            try {
+                performAction(virtualViewId, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+            } finally {
+                ownFocus = false;
+            }
+        }
+
+        private boolean servicesOn() {
+            AccessibilityManager manager = (AccessibilityManager) host.getContext()
+                    .getSystemService(Context.ACCESSIBILITY_SERVICE);
+            return manager != null && manager.isEnabled();
+        }
+
+        // A modal popup of Qt went away (the window stays the same): a pane change, and the services
+        // clear their cached nodes (AccessibilityCache.java android-11.0.0_r48, TYPE_WINDOW_STATE_CHANGED:
+        // clear(), all windows); TalkBack says nothing for a pane without a title (its log on Android 11).
+        // Without it the page's nodes TalkBack read as not visible while the popup was open stay so after
+        // it closed: the next swipes from the popup's opener skipped the page. Android 9+ only: a pane
+        // change has no type before (API 28), and a bare window state change may make a screen reader
+        // read the window's title
+        private void paneDisappeared() {
+            ViewParent parent = host.getParent();
+            if (Build.VERSION.SDK_INT < 28 || parent == null || !servicesOn()) {
+                return;
+            }
+            AccessibilityEvent event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED);
+            event.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED);
+            host.onInitializeAccessibilityEvent(event);
+            parent.requestSendAccessibilityEvent(host, event);
+        }
+
+        // A windows-changed event for TalkBack, the one that drops its cached traversal orders: the
+        // window's title changes and comes back. PhoneWindow.setTitle sets the window's
+        // accessibilityTitle, and the system sends the services a windows-changed event for a change of
+        // it; it compares the windows 100 ms after a change (AccessibilityController
+        // .scheduleComputeChangedWindowsLocked, android-11.0.0_r48:1280-1285), so the title comes back
+        // after that, else no change is seen. TalkBack says nothing for it (its log on Android 11)
+        private static final long TITLE_BACK_MS = 250;
+        private boolean titleChanged = false;
+
+        private void windowsChangedForTalkBack() {
+            if (!(host.getContext() instanceof Activity) || titleChanged || !servicesOn()) {
+                return;
+            }
+            final Activity activity = (Activity) host.getContext();
+            final CharSequence title = activity.getTitle();
+            titleChanged = true;
+            activity.setTitle((title == null ? "" : String.valueOf(title)) + "\u200B");
+            // On the main looper, not on the host view: a view detached when this is posted keeps the
+            // runnable until it is attached again (View.postDelayed), maybe never, leaving the
+            // zero-width space in the title
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    activity.setTitle(title);
+                    titleChanged = false;
+                }
+            }, TITLE_BACK_MS);
         }
 
         // A focus move of a popup (into it, back to its opener) waits for the clicked events of the presses
@@ -499,17 +765,23 @@ public class CustomQtActivity extends QtActivity {
             }, VALUE_ANNOUNCE_DELAY_MS);
         }
 
-        void popupShown(int popup) {
+        void popupShown(int popup, boolean modal) {
             popupOpeners.put(popup, focusedId);
+            if (modal) {
+                modalPopups.add(popup);
+                windowsChangeSent = false;
+            }
         }
 
-        // A modal popup opened (main.cpp, popupsOpened): the focus to first, its title or its first stop
+        // A modal popup opened (main.cpp, popupsOpened): the focus to first - its selected stop (the item
+        // of the shown value in an open list), else its title or its first stop
         void popupOpened(int popup, final int first) {
+            initialFocusId = first;
             afterTheClicks(new Runnable() {
                 @Override
                 public void run() {
                     if (onScreen(first)) {
-                        performAction(first, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                        focusFromQz(first);
                     }
                 }
             });
@@ -517,19 +789,33 @@ public class CustomQtActivity extends QtActivity {
 
         void popupHidden(int popup) {
             final Integer opener = popupOpeners.remove(popup);
-            if (opener == null || opener == NO_FOCUS) {
+            final boolean modal = modalPopups.remove(popup);
+            if (modal) {
+                initialFocusId = View.NO_ID;
+            }
+            if (modal) {
+                windowsChangeSent = false;
+            }
+            if (!modal && (opener == null || opener == NO_FOCUS)) {
                 return;
             }
             afterTheClicks(new Runnable() {
                 @Override
                 public void run() {
+                    // the page is reachable again: the nodes cached as not visible are dropped
+                    if (modal) {
+                        paneDisappeared();
+                    }
+                    if (opener == null || opener == NO_FOCUS) {
+                        return;
+                    }
                     // the focus is on a node still on the screen (outside the popup, or moved there by
                     // the user meanwhile): left where it is
                     if (focusedId != NO_FOCUS && onScreen(focusedId)) {
                         return;
                     }
                     if (onScreen(opener)) {
-                        performAction(opener, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+                        focusFromQz(opener);
                     }
                 }
             });
@@ -542,12 +828,10 @@ public class CustomQtActivity extends QtActivity {
             afterTheClicks(new Runnable() {
                 @Override
                 public void run() {
-                    AccessibilityNodeInfo node = delayedNode(virtualViewId);
-                    if (node == null) {
-                        return;
+                    // not a node under an open modal popup either (not visible, main.cpp)
+                    if (onScreen(virtualViewId)) {
+                        focusFromQz(virtualViewId);
                     }
-                    node.recycle();
-                    performAction(virtualViewId, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
                 }
             });
         }
@@ -612,6 +896,12 @@ public class CustomQtActivity extends QtActivity {
                     if (node == null) {
                         return;
                     }
+                    // a page TalkBack scrolled (main.cpp, scrollPage()) has no value: TalkBack reads the
+                    // item it goes on to
+                    if (isPage(node)) {
+                        node.recycle();
+                        return;
+                    }
                     CharSequence name = node.getContentDescription();
                     if (name == null || name.length() == 0) {
                         name = node.getText();
@@ -628,7 +918,7 @@ public class CustomQtActivity extends QtActivity {
     private static volatile CustomQtActivity accessibilityActivity = null;
 
     // Called by Qt from its own thread after it scrolled to the focused item, after a press, when a
-    // page or a popup shows or hides and when a list stops scrolling
+    // page or a popup shows or hides, when a list stops scrolling and after an edit of a text field
     public static void accessibilityTreeChanged() {
         final CustomQtActivity activity = accessibilityActivity;
         if (activity == null) {
@@ -646,11 +936,11 @@ public class CustomQtActivity extends QtActivity {
     // finished) and a popup hides (ScrollToFocusProvider: TalkBack's focus moved into a modal popup and
     // given back to its opener); popup - a key of the popup, the same for its show, its opening and its
     // hide; first - the node the focus goes to
-    public static void accessibilityPopupShown(final int popup) {
+    public static void accessibilityPopupShown(final int popup, final boolean modal) {
         onAccessibilityProvider(new ProviderCall() {
             @Override
             public void run(ScrollToFocusProvider provider) {
-                provider.popupShown(popup);
+                provider.popupShown(popup, modal);
             }
         });
     }
@@ -909,6 +1199,12 @@ public class CustomQtActivity extends QtActivity {
         return manager != null && manager.isEnabled();
     }
 
+    // Called by Qt (homeform::touchExplorationActive): a screen reader is on, as in screenReaderOn()
+    public static boolean touchExplorationOn(Context context) {
+        AccessibilityManager manager = (AccessibilityManager) context.getSystemService(ACCESSIBILITY_SERVICE);
+        return manager != null && manager.isEnabled() && manager.isTouchExplorationEnabled();
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // Qt 5.15.0 serves one activity per process: QtActivityDelegate keeps the first one
@@ -1008,6 +1304,10 @@ public class CustomQtActivity extends QtActivity {
             public void onChildViewAdded(View parent, View child) {
                 if (child instanceof SurfaceView) {
                     applyWindowBackground();
+                } else if (child instanceof QtEditText) {
+                    // added when the keyboard opens first, before it takes the focus
+                    child.setAccessibilityDelegate(new QtEditTextDelegate(child));
+                    child.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 } else if (parent == content && child instanceof ViewGroup) {
                     ((ViewGroup) child).setOnHierarchyChangeListener(this);
                 }

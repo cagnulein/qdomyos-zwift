@@ -11,7 +11,8 @@ import QtQml 2.15
 // the row, the list and the rest one line lower, the list across the free width
 // (UiComboBox Layout.fillWidth). A field for a long text (UiTextField.wideText: an e-mail, a
 // password, an address) is always stacked, across the free width as well. The label spans
-// the row with "Layout.columnSpan: parent.stackedRow ? parent.columns : 1".
+// the row with "Layout.columnSpan: parent.stackedRow ? parent.columns : 1". In the classic look
+// only the row of a list of colors is stacked (colorList).
 // Items with visible: false take no cell (Qt 5.15.0 QQuickLayout::shouldIgnoreItem,
 // qquicklayout.cpp:771-793; QQuickGridLayout::insertLayoutItems, qquicklinearlayout.cpp:675).
 GridLayout {
@@ -65,7 +66,7 @@ GridLayout {
     // what the closer lines take off under the last baseline: (1 - lineHeight) x the line height,
     // which Qt rounds up (qquicktext.cpp:1273); stacked, given back to keep the item ~6 dp under the
     // glyphs. Only the stacked leading, not labelLeading: that one reads the line count (above)
-    readonly property real labelCut: (1 - stackedLeading) * Math.ceil(metrics.height)
+    readonly property real labelCut: window.ui.modern ? (1 - stackedLeading) * Math.ceil(metrics.height) : 0
 
     // the first shown label (a text that wraps) and the other shown items of the row
     readonly property Item label: {
@@ -127,14 +128,14 @@ GridLayout {
     readonly property real othersWidth: {
         var w = 0
         for (var i = 0; i < others.length; i++)
-            w += (isList(others[i]) ? Math.min(others[i].implicitWidth, window.width / 2)
-                                    : others[i].implicitWidth) + columnSpacing
+            w += (window.ui.modern && isList(others[i]) ? Math.min(others[i].implicitWidth, window.width / 2)
+                                                        : others[i].implicitWidth) + columnSpacing
         return w
     }
     // a list whose value is wider than half the window: in a row it was cut; stacked it gets the row
     readonly property bool listCut: {
         for (var i = 0; i < others.length; i++)
-            if (isList(others[i]) && others[i].implicitWidth > window.width / 2)
+            if (window.ui.modern && isList(others[i]) && others[i].implicitWidth > window.width / 2)
                 return true
         return false
     }
@@ -151,7 +152,16 @@ GridLayout {
     // is already the inside of the card)
     readonly property real roomWidth: (parent ? parent.width : width) - Layout.leftMargin - Layout.rightMargin
 
-    readonly property bool stackedRow: window.ui.modern && label !== null && others.length > 0
+    // a list of colors (ColorComboBox) goes under its label in the classic look too, when they have no room side by
+    // side: with its swatch it is wide, and on a narrow screen the label would break inside a word
+    readonly property bool colorList: {
+        for (var i = 0; i < others.length; i++)
+            if (others[i].swatchOf)
+                return true
+        return false
+    }
+
+    readonly property bool stackedRow: (window.ui.modern || colorList) && label !== null && others.length > 0
                                        && (wordWidth + othersWidth > roomWidth || listCut || wideField)
     columns: Math.max(1, stackedRow ? others.length : others.length + (label ? 1 : 0))
 }

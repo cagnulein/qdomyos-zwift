@@ -209,8 +209,14 @@ def check_live(browser, url, kind, fragment, suffix, imperial=False, ascent=42):
     page.route_web_socket("**/chartjs-ws", ws_handler)
     try:
         page.goto(url + fragment)
-        page.wait_for_function("""() => !!Chart.getChart('canvas') &&
-            document.querySelector('.summary_watts_avg').textContent === '187 W'""", timeout=12000)
+        # The text on the screen: without the words only a screen reader hears (i18n.js puts the label
+        # before each summary value in a hidden span, kept out of the shared picture the same way)
+        page.wait_for_function("""() => {
+            if (!Chart.getChart('canvas')) return false;
+            const cell = document.querySelector('.summary_watts_avg').cloneNode(true);
+            cell.querySelectorAll('[data-html2canvas-ignore]').forEach(n => n.remove());
+            return cell.textContent === '187 W';
+        }""", timeout=12000)
         metric = page.locator(".summary_elevation" if treadmill else ".summary_resistance_avg")
         label = page.locator(".summary_elevation_label" if treadmill else ".summary_resistance_label")
         other = page.locator(".summary_resistance_avg" if treadmill else ".summary_elevation")

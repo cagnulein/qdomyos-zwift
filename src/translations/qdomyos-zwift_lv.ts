@@ -490,6 +490,10 @@
         <translation>Atvērt</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Šeit nav GPX failu</translation>
     </message>
@@ -1877,6 +1881,10 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <translation>Ielādēt</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Nav saglabātu iestatījumu</translation>
     </message>
@@ -3237,6 +3245,11 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>Select Metrics</source>
         <translation>Izvēlēties rādītājus</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Vadīklas</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6307,6 +6320,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Load</source>
         <translation>Ielādēt</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Atlasīts</translation>
     </message>
     <message>
         <source>Profiles</source>

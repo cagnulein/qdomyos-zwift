@@ -7,7 +7,6 @@ import QtQuick.Window 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
 import Qt.labs.settings 1.0
-import QtQuick.Dialogs 1.0
 import Qt.labs.platform 1.1
 import AndroidStatusBar 1.0
 import "VirtualDeviceRules.js" as VirtualDeviceRules
@@ -4199,6 +4198,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         UiComboBox {
                             id: appLanguageCombo
+                            Accessible.name: qsTr("App Language:") + " " + displayText
                             model: appLanguageOptions
                             textRole: "label"
                             Layout.fillHeight: false
@@ -4265,6 +4265,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: if (valid) settings.weight = ((settings.miles_unit && !settings.weight_kg_unit)?value / 2.20462:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Player Weight") + ": " + text
                         }
                         UiButton {
                             id: okWeightButton
@@ -4272,6 +4274,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: weightTextField.valid && weightTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.weight = ((settings.miles_unit && !settings.weight_kg_unit)?weightTextField.value / 2.20462:weightTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Player Weight")
                         }
                     }
                     Label {
@@ -4316,6 +4320,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                             }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Player Height") + ": " + text
                         }
                         UiButton {
                             id: okHeightButton
@@ -4336,6 +4342,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                                 toast.show(qsTr("Setting saved!"));
                             }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Player Height")
                         }
                     }
                     Label {
@@ -4372,6 +4380,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: if (valid) settings.age = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Player Age") + ": " + text
                         }
                         UiButton {
                             id: okAgeButton
@@ -4379,6 +4389,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: ageTextField.valid && ageTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.age = ageTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Player Age")
                         }
                     }
 
@@ -4415,6 +4427,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + sexTextField.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Gender") + ": " + displayText
                         }
                         UiButton {
                             id: okSex
@@ -4422,6 +4436,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: sexTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.sex = sexTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Gender")
                         }
                     }
 
@@ -4459,6 +4475,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.ftp = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("FTP value") + ": " + text
                         }
                         UiButton {
                             id: okFTPButton
@@ -4466,6 +4484,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: ftpTextField.valid && ftpTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ftp = ftpTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save FTP value")
                         }
                     }
 
@@ -4501,12 +4521,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.ftp_run = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Critical Power Run value") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: ftpRunTextField.valid && ftpRunTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ftp_run = ftpRunTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Critical Power Run value")
                         }
                     }
 
@@ -4541,6 +4565,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: settings.user_nickname = text
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Nickname") + ": " + text
                         }
                         UiButton {
                             id: okNicknameButton
@@ -4548,6 +4574,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: nicknameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.user_nickname = nicknameTextField.text; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Nickname")
                         }
                     }
 
@@ -4584,6 +4612,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
                             onAccepted: settings.user_email = text
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Email") + ": " + text
                         }
                         UiButton {
                             id: okEmailButton
@@ -4591,6 +4621,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: emailTextField.acceptableInput && emailTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.user_email = emailTextField.text; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Email")
                         }
                     }
 
@@ -4908,7 +4940,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: settings.treadmill_calories_model = checked
-                        Accessible.onPressAction: { toggle(); settings.treadmill_calories_model = checked }
                     }
 
                     Label {
@@ -4938,7 +4969,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: settings.wear_hr_auto_sleep = checked
-                        Accessible.onPressAction: { toggle(); settings.wear_hr_auto_sleep = checked }
                     }
 
                     Label {
@@ -4968,7 +4998,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: settings.bike_calories_model = checked
-                        Accessible.onPressAction: { toggle(); settings.bike_calories_model = checked }
                     }
 
                     Label {
@@ -4997,6 +5026,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: heartBeltNameTextField
+                            Accessible.name: qsTr("Heart Belt Name:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.heart_rate_belt_name
                             Layout.fillHeight: false
@@ -5114,6 +5144,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) settings.heart_rate_zone1 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Zone 1 %") + ": " + text
                                 }
                                 UiButton {
                                     id: okHeartRateZone1Button
@@ -5121,6 +5153,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: heartRateZone1TextField.valid && heartRateZone1TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.heart_rate_zone1 = heartRateZone1TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Zone 1 %")
                                 }
                             }
 
@@ -5142,6 +5176,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) settings.heart_rate_zone2 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Zone 2 %") + ": " + text
                                 }
                                 UiButton {
                                     id: okHeartRateZone2Button
@@ -5149,6 +5185,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: heartRateZone2TextField.valid && heartRateZone2TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.heart_rate_zone2 = heartRateZone2TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Zone 2 %")
                                 }
                             }
 
@@ -5170,6 +5208,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) settings.heart_rate_zone3 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Zone 3 %") + ": " + text
                                 }
                                 UiButton {
                                     id: okHeartRateZone3Button
@@ -5177,6 +5217,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: heartRateZone3TextField.valid && heartRateZone3TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.heart_rate_zone3 = heartRateZone3TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Zone 3 %")
                                 }
                             }
 
@@ -5198,6 +5240,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) settings.heart_rate_zone4 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Zone 4 %") + ": " + text
                                 }
                                 UiButton {
                                     id: okHeartRateZone4Button
@@ -5205,6 +5249,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: heartRateZone4TextField.valid && heartRateZone4TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.heart_rate_zone4 = heartRateZone4TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Zone 4 %")
                                 }
                             }
 
@@ -5278,6 +5324,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: if (valid) settings.heart_max_override_value = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Max Heart Rate") + ": " + text
                                         }
                                         UiButton {
                                             id: okHeartRateMaxOverrideValue
@@ -5285,6 +5333,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: heartRateMaxOverrideValueTextField.valid && heartRateMaxOverrideValueTextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.heart_max_override_value = heartRateMaxOverrideValueTextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Max Heart Rate")
                                         }
                                     }
 
@@ -5322,6 +5372,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: if (valid) settings.heart_rate_resting = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Resting Heart Rate") + ": " + text
                                         }
                                         UiButton {
                                             id: okHeartRateRestingValue
@@ -5329,6 +5381,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: heartRateRestingValueTextField.valid && heartRateRestingValueTextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.heart_rate_resting = heartRateRestingValueTextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Resting Heart Rate")
                                         }
                                     }
 
@@ -5375,6 +5429,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: if (valid) settings.power_hr_pwr1 = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Session 1 Watt") + ": " + text
                                         }
                                         UiButton {
                                             id: okPowerFromHeartPWR1
@@ -5382,6 +5438,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: powerFromHeartPWR1TextField.valid && powerFromHeartPWR1TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.power_hr_pwr1 = powerFromHeartPWR1TextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Session 1 Watt")
                                         }
                                     }
 
@@ -5404,6 +5462,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: if (valid) settings.power_hr_hr1 = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Session 1 HR") + ": " + text
                                         }
                                         UiButton {
                                             id: okPowerFromHeartHR1
@@ -5411,6 +5471,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: powerFromHeartHR1TextField.valid && powerFromHeartHR1TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.power_hr_hr1 = powerFromHeartHR1TextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Session 1 HR")
                                         }
                                     }
 
@@ -5433,6 +5495,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: if (valid) settings.power_hr_pwr2 = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Session 2 Watt") + ": " + text
                                         }
                                         UiButton {
                                             id: okPowerFromHeartPWR2
@@ -5440,6 +5504,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: powerFromHeartPWR2TextField.valid && powerFromHeartPWR2TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.power_hr_pwr2 = powerFromHeartPWR2TextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Session 2 Watt")
                                         }
                                     }
 
@@ -5462,6 +5528,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: if (valid) settings.power_hr_hr2 = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Session 2 HR") + ": " + text
                                         }
                                         UiButton {
                                             id: okPowerFromHeartHR2
@@ -5469,6 +5537,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: powerFromHeartHR2TextField.valid && powerFromHeartHR2TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.power_hr_hr2 = powerFromHeartHR2TextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Session 2 HR")
                                         }
                                     }
                                 }
@@ -5611,6 +5681,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: gearsRestoreValueDelegate.checked
                             onAccepted: if (valid) settings.gears_current_value_f = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Gear Value") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
@@ -5620,6 +5692,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 settings.gears_current_value_f = specificGearValueField.value
                                 toast.show(qsTr("Setting saved!"))
                             }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Gear Value")
                         }
                     }
 
@@ -5655,6 +5729,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.rolling_resistance = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Rolling Resistance Factor") + ": " + text
                         }
                         UiButton {
                             id: okRollingResistanceButton
@@ -5662,6 +5738,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: rollingreistanceTextField.valid && rollingreistanceTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.rolling_resistance = rollingreistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Rolling Resistance Factor")
                         }
                     }
                     Label {
@@ -5691,6 +5769,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?value / 2.20462:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Bike Weight") + ": " + text
                         }
                         UiButton {
                             id: okBikeWeightButton
@@ -5698,6 +5778,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: bikeweightTextField.valid && bikeweightTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?bikeweightTextField.value / 2.20462:bikeweightTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Bike Weight")
                         }
                     }
 
@@ -5733,6 +5815,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.crrGain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Rolling Res. Gain") + ": " + text
                         }
                         UiButton {
                             id: okCRRGainButton
@@ -5740,6 +5824,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: crrGainTextField.valid && crrGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.crrGain = crrGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Rolling Res. Gain")
                         }
                     }
                     RowLayout {
@@ -5760,6 +5846,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.cwGain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Wind Res. Gain") + ": " + text
                         }
                         UiButton {
                             id: okCWGainButton
@@ -5767,6 +5855,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: cwGainTextField.valid && cwGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.cwGain = cwGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Wind Res. Gain")
                         }
                     }
                     IndicatorOnlySwitch {
@@ -5873,6 +5963,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Up:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_up
                                     onActivated: { settings.mywhoosh_link_left_up = currentIndex; window.settings_restart_to_apply = true; }
@@ -5887,6 +5978,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Down:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_down
                                     onActivated: { settings.mywhoosh_link_left_down = currentIndex; window.settings_restart_to_apply = true; }
@@ -5901,6 +5993,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Left:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_left
                                     onActivated: { settings.mywhoosh_link_left_left = currentIndex; window.settings_restart_to_apply = true; }
@@ -5915,6 +6008,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Right:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_right
                                     onActivated: { settings.mywhoosh_link_left_right = currentIndex; window.settings_restart_to_apply = true; }
@@ -5929,6 +6023,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Shoulder:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_shoulder
                                     onActivated: { settings.mywhoosh_link_left_shoulder = currentIndex; window.settings_restart_to_apply = true; }
@@ -5943,6 +6038,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Power:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_left_power
                                     onActivated: { settings.mywhoosh_link_left_power = currentIndex; window.settings_restart_to_apply = true; }
@@ -5968,6 +6064,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Y:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_y
                                     onActivated: { settings.mywhoosh_link_right_y = currentIndex; window.settings_restart_to_apply = true; }
@@ -5982,6 +6079,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right A:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_a
                                     onActivated: { settings.mywhoosh_link_right_a = currentIndex; window.settings_restart_to_apply = true; }
@@ -5996,6 +6094,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right B:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_b
                                     onActivated: { settings.mywhoosh_link_right_b = currentIndex; window.settings_restart_to_apply = true; }
@@ -6010,6 +6109,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Z:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_z
                                     onActivated: { settings.mywhoosh_link_right_z = currentIndex; window.settings_restart_to_apply = true; }
@@ -6024,6 +6124,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Shoulder:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_shoulder
                                     onActivated: { settings.mywhoosh_link_right_shoulder = currentIndex; window.settings_restart_to_apply = true; }
@@ -6038,6 +6139,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Power:") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
                                     currentIndex: settings.mywhoosh_link_right_power
                                     onActivated: { settings.mywhoosh_link_right_power = currentIndex; window.settings_restart_to_apply = true; }
@@ -6080,6 +6182,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.bike_resistance_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift Resistance Offset") + ": " + text
                         }
                         UiButton {
                             id: okBikeResistanceOffsetButton
@@ -6087,6 +6191,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: bikeResistanceOffsetTextField.valid && bikeResistanceOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.bike_resistance_offset = bikeResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift Resistance Offset")
                         }
                     }
 
@@ -6123,6 +6229,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.bike_power_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift Power Offset (W)") + ": " + text
                         }
                         UiButton {
                             id: okBikePowerOffsetButton
@@ -6130,6 +6238,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: bikePowerOffsetTextField.valid && bikePowerOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.bike_power_offset = bikePowerOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift Power Offset (W)")
                         }
                     }
 
@@ -6165,6 +6275,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.bike_resistance_gain_f = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift Resistance Gain") + ": " + text
                         }
                         UiButton {
                             id: okBikeResistanceGainButton
@@ -6172,6 +6284,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: bikeResistanceGainTextField.valid && bikeResistanceGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.bike_resistance_gain_f = bikeResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift Resistance Gain")
                         }
                     }
 
@@ -6236,6 +6350,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.zwift_erg_filter = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift ERG Watt Up Filter") + ": " + text
                         }
                         UiButton {
                             id: okzwiftErgFilterButton
@@ -6243,6 +6359,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftErgFilterTextField.valid && zwiftErgFilterTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_erg_filter = zwiftErgFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift ERG Watt Up Filter")
                         }
                     }
 
@@ -6278,6 +6396,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.zwift_erg_filter_down = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift ERG Watt Down Filter") + ": " + text
                         }
                         UiButton {
                             id: okzwiftErgDownFilterButton
@@ -6285,6 +6405,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftErgDownFilterTextField.valid && zwiftErgDownFilterTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_erg_filter_down = zwiftErgDownFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift ERG Watt Down Filter")
                         }
                     }
 
@@ -6319,6 +6441,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.zwift_erg_resistance_down = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Min. Resistance") + ": " + text
                         }
                         UiButton {
                             id: okzwiftErgResistanceDownButton
@@ -6326,6 +6450,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftErgResistanceDownTextField.valid && zwiftErgResistanceDownTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_erg_resistance_down = zwiftErgResistanceDownTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Min. Resistance")
                         }
                     }
 
@@ -6360,6 +6486,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.zwift_erg_resistance_up = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Max. Resistance") + ": " + text
                         }
                         UiButton {
                             id: okzwiftErgResistanceUpButton
@@ -6367,6 +6495,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftErgResistanceUpTextField.valid && zwiftErgResistanceUpTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_erg_resistance_up = zwiftErgResistanceUpTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Max. Resistance")
                         }
                     }
 
@@ -6403,6 +6533,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.bike_resistance_start = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Resistance at Startup") + ": " + text
                         }
                         UiButton {
                             id: okBikeResistanceStartButton
@@ -6410,6 +6542,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: bikeResistanceStartTextField.valid && bikeResistanceStartTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.bike_resistance_start = bikeResistanceStartTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Resistance at Startup")
                         }
                     }
 
@@ -6444,12 +6578,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.gears_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Gears Gain") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: gearsGainTextField.valid && gearsGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.gears_gain = gearsGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Gears Gain")
                         }
                     }
 
@@ -6503,12 +6641,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.gears_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Gears Offset") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: gearsOffsetTextField.valid && gearsOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.gears_offset = gearsOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Gears Offset")
                         }
                     }
 
@@ -6662,6 +6804,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     onActivated: {
                                         settings.automatic_virtual_shifting_profile = currentIndex
                                     }
+                                    Accessible.role: Accessible.ComboBox
+                                    Accessible.name: qsTr("Profile") + ": " + displayText
                                 }
                             }
 
@@ -6697,12 +6841,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_gear_up_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Cruise - Gear Up Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingGearUpCadenceTextField.valid && automaticVirtualShiftingGearUpCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_gear_up_cadence = automaticVirtualShiftingGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Cruise - Gear Up Cadence (RPM)")
                                 }
                             }
 
@@ -6723,12 +6871,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_gear_up_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Cruise - Gear Up Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingGearUpTimeTextField.valid && automaticVirtualShiftingGearUpTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_gear_up_time = automaticVirtualShiftingGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Cruise - Gear Up Time (seconds)")
                                 }
                             }
 
@@ -6752,12 +6904,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_gear_down_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Cruise - Gear Down Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingGearDownCadenceTextField.valid && automaticVirtualShiftingGearDownCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_gear_down_cadence = automaticVirtualShiftingGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Cruise - Gear Down Cadence (RPM)")
                                 }
                             }
 
@@ -6778,12 +6934,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_gear_down_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Cruise - Gear Down Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingGearDownTimeTextField.valid && automaticVirtualShiftingGearDownTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_gear_down_time = automaticVirtualShiftingGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Cruise - Gear Down Time (seconds)")
                                 }
                             }
 
@@ -6819,12 +6979,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_up_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Climb - Gear Up Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingClimbGearUpCadenceTextField.valid && automaticVirtualShiftingClimbGearUpCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_up_cadence = automaticVirtualShiftingClimbGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Climb - Gear Up Cadence (RPM)")
                                 }
                             }
 
@@ -6845,12 +7009,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_climb_gear_up_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Climb - Gear Up Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingClimbGearUpTimeTextField.valid && automaticVirtualShiftingClimbGearUpTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_up_time = automaticVirtualShiftingClimbGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Climb - Gear Up Time (seconds)")
                                 }
                             }
 
@@ -6874,12 +7042,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_down_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Climb - Gear Down Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingClimbGearDownCadenceTextField.valid && automaticVirtualShiftingClimbGearDownCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_down_cadence = automaticVirtualShiftingClimbGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Climb - Gear Down Cadence (RPM)")
                                 }
                             }
 
@@ -6900,12 +7072,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_climb_gear_down_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Climb - Gear Down Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingClimbGearDownTimeTextField.valid && automaticVirtualShiftingClimbGearDownTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_down_time = automaticVirtualShiftingClimbGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Climb - Gear Down Time (seconds)")
                                 }
                             }
 
@@ -6941,12 +7117,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_up_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Sprint - Gear Up Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingSprintGearUpCadenceTextField.valid && automaticVirtualShiftingSprintGearUpCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_cadence = automaticVirtualShiftingSprintGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Sprint - Gear Up Cadence (RPM)")
                                 }
                             }
 
@@ -6967,12 +7147,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_sprint_gear_up_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Sprint - Gear Up Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingSprintGearUpTimeTextField.valid && automaticVirtualShiftingSprintGearUpTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_time = automaticVirtualShiftingSprintGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Sprint - Gear Up Time (seconds)")
                                 }
                             }
 
@@ -6996,12 +7180,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_down_cadence = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Sprint - Gear Down Cadence (RPM)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingSprintGearDownCadenceTextField.valid && automaticVirtualShiftingSprintGearDownCadenceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_cadence = automaticVirtualShiftingSprintGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Sprint - Gear Down Cadence (RPM)")
                                 }
                             }
 
@@ -7022,12 +7210,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.automatic_virtual_shifting_sprint_gear_down_time = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Sprint - Gear Down Time (seconds)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: automaticVirtualShiftingSprintGearDownTimeTextField.valid && automaticVirtualShiftingSprintGearDownTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_time = automaticVirtualShiftingSprintGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Sprint - Gear Down Time (seconds)")
                                 }
                             }
                         }
@@ -7044,6 +7236,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: ftmsBikeTextField
+                            Accessible.name: qsTr("FTMS Bike:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.ftms_bike
                             Layout.fillHeight: false
@@ -7167,6 +7360,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.schwinn_resistance_smooth = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Resistance Smoothing") + ": " + text
                                 }
                                 UiButton {
                                     id: okschwinnResistanceSmoothButton
@@ -7174,6 +7369,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: scwhinnResistanceSmoothTextField.valid && scwhinnResistanceSmoothTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.schwinn_resistance_smooth = scwhinnResistanceSmoothTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Resistance Smoothing")
                                 }
                             }
                             Label {
@@ -7214,6 +7411,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                 onAccepted: settings.horizon_gr7_cadence_multiplier = value
                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: qsTr("GR7 Cadence Multiplier") + ": " + text
                             }
                             UiButton {
                                 id: okhorizonGr7CadenceMultiplierButton
@@ -7221,6 +7420,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 enabled: horizonGr7CadenceMultiplierTextField.valid && horizonGr7CadenceMultiplierTextField.dirty
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onClicked: { settings.horizon_gr7_cadence_multiplier = horizonGr7CadenceMultiplierTextField.value; toast.show(qsTr("Setting saved!")); }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("Save GR7 Cadence Multiplier")
                             }
                         }
                     }
@@ -7258,6 +7459,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         displayText = echelonWattTableTextField.currentValue
                                     }
 
+                                    Accessible.role: Accessible.ComboBox
+                                    Accessible.name: qsTr("Watt Profile") + ": " + displayText
                                 }
                                 UiButton {
                                     id: okEchelonWattTable
@@ -7265,6 +7468,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: echelonWattTableTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.echelon_watttable = echelonWattTableTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Watt Profile")
                                 }
                             }
                             RowLayout {
@@ -7285,6 +7490,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.echelon_resistance_gain = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Resistance Gain") + ": " + text
                                 }
                                 UiButton {
                                     id: okechelonResistanceGainButton
@@ -7292,6 +7499,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: echelonResistanceGainTextField.valid && echelonResistanceGainTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.echelon_resistance_gain = echelonResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Resistance Gain")
                                 }
                             }
                             RowLayout {
@@ -7315,6 +7524,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) settings.echelon_resistance_offset = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Resistance Offset") + ": " + text
                                 }
                                 UiButton {
                                     id: okechelonResistanceOffsetButton
@@ -7322,6 +7533,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: echelonResistanceOffsetTextField.valid && echelonResistanceOffsetTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.echelon_resistance_offset = echelonResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Resistance Offset")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -7671,6 +7884,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Button {
                                     id: resetTrixterXDreambikeSteeringAnglesReset
                                     text: "RESET"
+                                    Accessible.onPressAction: clicked()
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: {
                                         settings.trixter_xdream_bike_steering_l = -settings.trixter_xdream_bike_steering_max
@@ -7880,6 +8094,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.flywheel_filter = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Samples Filter") + ": " + text
                                 }
                                 UiButton {
                                     id: okflywheelBikeFilterButton
@@ -7887,6 +8103,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: flywheelBikeFilterTextField.valid && flywheelBikeFilterTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.flywheel_filter = flywheelBikeFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Samples Filter")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -7946,6 +8164,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.domyos_bike_cadence_filter = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Cadence Filter") + ": " + text
                                 }
                                 UiButton {
                                     id: okDomyosBikeCadenceFilter
@@ -7953,6 +8173,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: domyosBikeCadenceFilterTextField.valid && domyosBikeCadenceFilterTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.domyos_bike_cadence_filter = domyosBikeCadenceFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Cadence Filter")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -8086,6 +8308,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.proform_wheel_ratio = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Wheel Ratio") + ": " + text
                                 }
                                 UiButton {
                                     id: okproformBikeWheelRatioButton
@@ -8093,6 +8317,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: proformBikeWheelRatioTextField.valid && proformBikeWheelRatioTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proform_wheel_ratio = proformBikeWheelRatioTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Wheel Ratio")
                                 }
                             }
 
@@ -8105,6 +8331,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                             UiComboBox {
                                 property string machines: "bike elliptical"
+                                Accessible.name: qsTr("Specific Model:") + " " + displayText
                                 Layout.fillWidth: true
                                 id: bikeModelComboBox
                                 property bool initialized: false
@@ -8298,12 +8525,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.proformtdf1ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("TDF1 IP") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: proformTDF1IPTextField.valid && proformTDF1IPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proformtdf1ip = proformTDF1IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save TDF1 IP")
                                 }
                             }
 
@@ -8326,6 +8557,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.proformtdf4ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("TDF4 IP") + ": " + text
                                 }
                                 UiButton {
                                     id: okproformTDF4IPButton
@@ -8333,6 +8566,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: proformTDF4IPTextField.valid && proformTDF4IPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proformtdf4ip = proformTDF4IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save TDF4 IP")
                                 }
                             }
                             UiSettingsRow {
@@ -8354,6 +8589,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.tdf_10_ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("TDF Companion IP") + ": " + text
                                 }
                                 UiButton {
                                     id: okproformTDFCompanionIPButton
@@ -8361,6 +8598,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: proformTDFCompanionIPTextField.valid && proformTDFCompanionIPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.tdf_10_ip = proformTDFCompanionIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save TDF Companion IP")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -8420,6 +8659,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                 onAccepted: { settings.computrainer_serialport = text; window.settings_restart_to_apply = true; }
                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: qsTr("Serial Port") + ": " + text
                             }
                             UiButton {
                                 id: okcomputrainerSerialPortButton
@@ -8427,6 +8668,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 enabled: computrainerSerialPortTextField.dirty
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onClicked: { settings.computrainer_serialport = computrainerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("Save Serial Port")
                             }
                         }
                     }
@@ -8549,6 +8792,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onAccepted: { settings.kettler_usb_serialport = text; window.settings_restart_to_apply = true; }
                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: qsTr("Serial Port") + ": " + text
                             }
                             UiButton {
                                 id: okKettlerUsbSerialPortButton
@@ -8556,6 +8801,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 enabled: kettlerUsbSerialPortTextField.dirty
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                 onClicked: { settings.kettler_usb_serialport = kettlerUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("Save Serial Port")
                             }
                         }
                         UiSettingsRow {
@@ -8577,6 +8824,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     console.log("kettler baudrate combobox activated" + kettlerUsbBaudrateComboBox.currentIndex)
                                     displayText = kettlerUsbBaudrateComboBox.currentValue
                                 }
+                                Accessible.role: Accessible.ComboBox
+                                Accessible.name: qsTr("Baudrate") + ": " + displayText
                             }
                             UiButton {
                                 applyOnSelect: false
@@ -8589,6 +8838,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     window.settings_restart_to_apply = true;
                                     toast.show(qsTr("Setting saved!"));
                                 }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("Save Baudrate")
                             }
                         }
                     }
@@ -8705,6 +8956,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                                 SettingsTextField {
                                     id: freebeatSerialPortTextField
+                                    Accessible.name: qsTr("Serial Port:") + " " + text
                                     savedText: settings.freebeat_serialport
                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
                                     Layout.fillHeight: false
@@ -8768,6 +9020,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: { settings.m3i_bike_id = value; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Bike ID") + ": " + text
                                 }
                                 UiButton {
                                     id: okm3iBikeIdButton
@@ -8775,6 +9029,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: m3iBikeIdTextField.valid && m3iBikeIdTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.m3i_bike_id = m3iBikeIdTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Bike ID")
                                 }
                             }
 
@@ -8796,6 +9052,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.m3i_bike_speed_buffsize = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Speed Buffer Size") + ": " + text
                                 }
                                 UiButton {
                                     id: okm3iBikeSpeedBuffsizeButton
@@ -8803,6 +9061,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: m3iBikeSpeedBuffsizeTextField.valid && m3iBikeSpeedBuffsizeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.m3i_bike_speed_buffsize = m3iBikeSpeedBuffsizeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Speed Buffer Size")
                                 }
                             }
 
@@ -8912,6 +9172,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) { settings.ant_bike_device_number = value; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("ANT+ Bike Device Number (0=Auto)") + ": " + text
                                 }
                                 UiButton {
                                     id: okAntBikeDeviceNumberButton
@@ -8919,6 +9181,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: antBikeDeviceNumberTextField.valid && antBikeDeviceNumberTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.ant_bike_device_number = antBikeDeviceNumberTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save ANT+ Bike Device Number (0=Auto)")
                                 }
                             }
                         }
@@ -9068,12 +9332,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.ant_speed_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("ANT+ Speed Offset") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: antspeedOffsetTextField.valid && antspeedOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ant_speed_offset = antspeedOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save ANT+ Speed Offset")
                         }
                     }
 
@@ -9108,12 +9376,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.ant_speed_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("ANT+ Speed Gain") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: antspeedGainTextField.valid && antspeedGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ant_speed_gain = antspeedGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save ANT+ Speed Gain")
                         }
                     }
 
@@ -9165,6 +9437,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) { settings.ant_heart_device_number = value; window.settings_restart_to_apply = true; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("ANT+ Heart Device Number (0=Auto)") + ": " + text
                         }
                         UiButton {
                             id: okAntHeartDeviceNumberButton
@@ -9172,6 +9446,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: antHeartDeviceNumberTextField.valid && antHeartDeviceNumberTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ant_heart_device_number = antHeartDeviceNumberTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save ANT+ Heart Device Number (0=Auto)")
                         }
                     }
 
@@ -9270,9 +9546,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: window.ui.modern
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
-                        // screen reader did nothing
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: settingsPane.setUiOption("ui_modern", checked)
                     }
                     Label {
@@ -9426,6 +9699,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsNumberField {
                             id: uiZoomTextField
+                            Accessible.name: labelUiZoom.text + " " + text
                             minimum: 10
                             savedText: settings.ui_zoom
                             horizontalAlignment: Text.AlignRight
@@ -9437,6 +9711,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         UiButton {
                             id: okUiZoomButton
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Tile Size")
                             text: qsTr("OK")
                             enabled: uiZoomTextField.valid && uiZoomTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -9473,9 +9749,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.ui_text_scale_system
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
-                        // screen reader did nothing
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: {
                             settings.ui_text_scale_system = checked;
                             window.setTextScaleOption("ui_text_scale_system", checked);
@@ -9627,6 +9900,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             onActivated: {
                                 console.log("floatingwindow_type activated" + floatingWindowTypeComboBox.currentIndex)
                             }
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Floating Window Type") + ": " + displayText
                         }
                         UiButton {
                             id: okFloatingWindowTypeButton
@@ -9634,6 +9909,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: floatingWindowTypeComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.floatingwindow_type = floatingWindowTypeComboBox.currentIndex; settingsPane.floatingSettingChanged("floatingwindow_type", floatingWindowTypeComboBox.currentIndex); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Floating Window Type")
                         }
                     }
 
@@ -9669,6 +9946,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: if (valid) { settings.floating_width_v2 = value; settingsPane.floatingSettingChanged("floating_width_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Floating Window Width") + ": " + text
                         }
                         UiButton {
                             id: okFloatingWidthButton
@@ -9676,6 +9955,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: floatingWidthField.valid && floatingWidthField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.floating_width_v2 = floatingWidthField.value; settingsPane.floatingSettingChanged("floating_width_v2", floatingWidthField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Floating Window Width")
                         }
                     }
 
@@ -9713,6 +9994,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: if (valid) { settings.floating_height_v2 = value; settingsPane.floatingSettingChanged("floating_height_v2", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Floating Window Height") + ": " + text
                         }
                         UiButton {
                             id: okFloatingHeightButton
@@ -9720,6 +10003,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: floatingHeightField.valid && floatingHeightField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.floating_height_v2 = floatingHeightField.value; settingsPane.floatingSettingChanged("floating_height_v2", floatingHeightField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Floating Window Height")
                         }
                     }
 
@@ -9756,6 +10041,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: if (valid) { settings.floating_transparency = value; settingsPane.floatingSettingChanged("floating_transparency", value) }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Floating Window % Transparency") + ": " + text
                         }
                         UiButton {
                             id: okFloatingTransparencyButton
@@ -9763,6 +10050,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: floatingTransparencyField.valid && floatingTransparencyField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.floating_transparency = floatingTransparencyField.value; settingsPane.floatingSettingChanged("floating_transparency", floatingTransparencyField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Floating Window % Transparency")
                         }
                     }
 
@@ -9838,6 +10127,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             onActivated: {
                                 console.log("chart_display_mode activated" + chartDisplayModeComboBox.currentIndex)
                             }
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Chart Display Mode") + ": " + displayText
                         }
                         UiButton {
                             id: okChartDisplayModeButton
@@ -9845,6 +10136,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: chartDisplayModeComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.chart_display_mode = chartDisplayModeComboBox.currentIndex; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Chart Display Mode")
                         }
                     }
 
@@ -10108,12 +10401,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             savedText: settings.ios_live_activity_compact_leading_metric
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("iOS Live Activity Left Metric") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: iosLiveActivityCompactLeadingMetricComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ios_live_activity_compact_leading_metric = iosLiveActivityCompactLeadingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save iOS Live Activity Left Metric")
                         }
                     }
 
@@ -10132,12 +10429,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             savedText: settings.ios_live_activity_compact_trailing_metric
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("iOS Live Activity Right Metric") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: iosLiveActivityCompactTrailingMetricComboBox.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.ios_live_activity_compact_trailing_metric = iosLiveActivityCompactTrailingMetricComboBox.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save iOS Live Activity Right Metric")
                         }
                     }
 
@@ -10258,76 +10559,58 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: settings.theme_tile_icon_enabled = checked
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 visible: !window.ui.modern
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Background Color:")
-                                    wrapMode: window.labelWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
-                                SettingsTextField {
+                                ColorComboBox {
                                       id: backgroundColorTextField
                                       savedText: settings.theme_background_color
                                       Layout.fillHeight: false
                                       Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") backgroundColorDialog.visible = true
-                                      }
+                                    name: qsTr("Background Color") + ":"
                                 }
                                 UiButton {
                                     id: okBackgroundColor
                                     text: qsTr("OK")
                                     enabled: backgroundColorTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_background_color = backgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: backgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        backgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
+                                    onClicked: { settings.theme_background_color = backgroundColorTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Background Color")
                                 }
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 visible: !window.ui.modern
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     id: labelBackgroundColor
                                     text: qsTr("Tiles Background Color:")
-                                    wrapMode: window.labelWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
-                                SettingsTextField {
+                                ColorComboBox {
                                       id: tilebackgroundColorTextField
                                       savedText: settings.theme_tile_background_color
                                       Layout.fillHeight: false
                                       Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") tilebackgroundColorDialog.visible = true
-                                      }
+                                    name: qsTr("Tiles Background Color") + ":"
                                 }
                                 UiButton {
                                     id: oktileBackgroundColor
                                     text: qsTr("OK")
                                     enabled: tilebackgroundColorTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_tile_background_color = tilebackgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: tilebackgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        tilebackgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
+                                    onClicked: { settings.theme_tile_background_color = tilebackgroundColorTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Tiles Background Color")
                                 }
                             }
 
@@ -10346,75 +10629,57 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 onClicked: settings.theme_tile_shadow_enabled = checked
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 visible: !window.ui.modern
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Tiles Shadow Color:")
-                                    wrapMode: window.labelWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
-                                SettingsTextField {
+                                ColorComboBox {
                                       id: tileShadowColorTextField
                                       savedText: settings.theme_tile_shadow_color
                                       Layout.fillHeight: false
                                       Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") tileShadowColorDialog.visible = true
-                                      }
+                                    name: qsTr("Tiles Shadow Color") + ":"
                                 }
                                 UiButton {
                                     id: oktileShadowColor
                                     text: qsTr("OK")
                                     enabled: tileShadowColorTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_tile_shadow_color = tileShadowColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: tileShadowColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        tileShadowColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
+                                    onClicked: { settings.theme_tile_shadow_color = tileShadowColorTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Tiles Shadow Color")
                                 }
                             }
 
-                            RowLayout {
+                            UiSettingsRow {
                                 spacing: 10
                                 visible: !window.ui.modern
                                 Label {
+                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
                                     text: qsTr("Statusbar Background Color:")
-                                    wrapMode: window.labelWrap
+                                    wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
-                                SettingsTextField {
+                                ColorComboBox {
                                       id: statusbarbackgroundColorTextField
                                       savedText: settings.theme_status_bar_background_color
                                       Layout.fillHeight: false
                                       Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                      onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                      onPressed: {
-                                          if(OS_VERSION !== "Android") statusbarbackgroundColorDialog.visible = true
-                                      }
+                                    name: qsTr("Statusbar Background Color") + ":"
                                 }
                                 UiButton {
                                     id: okStatusbarBackgroundColor
                                     text: qsTr("OK")
                                     enabled: statusbarbackgroundColorTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.theme_status_bar_background_color = statusbarbackgroundColorTextField.text; toast.show(qsTr("Setting saved!")); }
-                                }
-                                ColorDialog {
-                                    id: statusbarbackgroundColorDialog
-                                    title: qsTr("Please choose a color")
-                                    onAccepted: {
-                                        statusbarbackgroundColorTextField.text = this.color
-                                        visible = false;
-                                    }
-                                    onRejected: visible = false;
+                                    onClicked: { settings.theme_status_bar_background_color = statusbarbackgroundColorTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Statusbar Background Color")
                                 }
                             }
 
@@ -10436,12 +10701,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: if (valid) { settings.theme_tile_secondline_textsize = value; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("2nd line tile text size") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: secondLineTextSizeField.valid && secondLineTextSizeField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.theme_tile_secondline_textsize = secondLineTextSizeField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save 2nd line tile text size")
                                 }
                             }
                         }
@@ -10476,6 +10745,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: { settings.peloton_username = text; window.settings_restart_to_apply = true; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Username")
                         }
                         UiButton {
                             id: okPelotonUsernameButton
@@ -10483,6 +10754,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonUsernameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_username = pelotonUsernameTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Username")
                         }
                     }
 
@@ -10529,6 +10802,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             echoMode: TextInput.PasswordEchoOnEdit
                             onAccepted: { settings.peloton_password = text; window.settings_restart_to_apply = true; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Password")
+                            passwordName: qsTr("Password")
                         }
                         UiButton {
                             id: okPelotonPasswordButton
@@ -10536,6 +10812,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonPasswordTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_password = pelotonPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Password")
                         }
                     }
 
@@ -10562,8 +10840,19 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             fillMode: Image.PreserveAspectFit
                             visible: true
                             width: parent.width
+                            Accessible.ignored: true
                         }
                         Layout.fillWidth: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Connect to Peloton")
+                        Accessible.description: qsTr("Opens the Peloton login page")
+                        // Qt 5.15 lists a press action for a button but runs nothing for an ItemDelegate:
+                        // it calls accessiblePressAction(), which QQuickAbstractButton does not have
+                        // (qaccessiblequickitem.cpp v5.15.0:227-233, 257-275; Qt 6.5 adds it, qtdeclarative
+                        // 705659eaaf). VoiceOver's double tap runs only this press action, with no tap after it
+                        // (quiaccessibilityelement.mm v5.15.2:170-182); TalkBack on Android presses the item
+                        // with a key through the accessibility bridge of main.cpp
+                        Accessible.onPressAction: peloton_connect_clicked()
                         onClicked: {
                             peloton_connect_clicked()
                         }
@@ -10588,6 +10877,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + pelotonDifficultyTextField.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Difficulty") + ": " + displayText
                         }
                         UiButton {
                             id: okPelotonDifficultyButton
@@ -10595,6 +10886,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonDifficultyTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_difficulty = pelotonDifficultyTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Difficulty")
                         }
                     }
 
@@ -10631,12 +10924,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = pelotonTreadmillLevelTextField.currentValue
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Treadmill Level") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonTreadmillLevelTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_treadmill_level = parseInt(pelotonTreadmillLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Treadmill Level")
                         }
                     }
 
@@ -10673,12 +10970,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = pelotonTreadmillWalkLevelTextField.currentValue
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Treadmill Walk Level") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonTreadmillWalkLevelTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_treadmill_walk_level = parseInt(pelotonTreadmillWalkLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Treadmill Walk Level")
                         }
                     }
 
@@ -10710,12 +11011,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Walking Min Speed") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonTreadmillWalkingMinSpeedTextField.valid && pelotonTreadmillWalkingMinSpeedTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_treadmill_walking_min_speed = (settings.miles_unit ? pelotonTreadmillWalkingMinSpeedTextField.value / 0.621371 : pelotonTreadmillWalkingMinSpeedTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Walking Min Speed")
                         }
                     }
 
@@ -10747,12 +11052,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.fillHeight: false
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Running Min Speed") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonTreadmillRunningMinSpeedTextField.valid && pelotonTreadmillRunningMinSpeedTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_treadmill_running_min_speed = (settings.miles_unit ? pelotonTreadmillRunningMinSpeedTextField.value / 0.621371 : pelotonTreadmillRunningMinSpeedTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Running Min Speed")
                         }
                     }
 
@@ -10789,12 +11098,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = pelotonRowerLevelTextField.currentValue
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Rower Level") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonRowerLevelTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_rower_level = parseInt(pelotonRowerLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Rower Level")
                         }
                     }
 
@@ -10829,6 +11142,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: settings.pzp_username = text
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("PZP Username") + ": " + text
                         }
                         UiButton {
                             id: okPZPUsernameButton
@@ -10836,6 +11151,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pzpUsernameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pzp_username = pzpUsernameTextField.text; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PZP Username")
                         }
                     }
 
@@ -10881,6 +11198,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             echoMode: TextInput.PasswordEchoOnEdit
                             onAccepted: settings.pzp_password = text
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("PZP Password")
+                            passwordName: qsTr("PZP Password")
                         }
                         UiButton {
                             id: okPZPPasswordButton
@@ -10888,6 +11208,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pzpPasswordTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pzp_password = pzpPasswordTextField.text; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PZP Password")
                         }
                     }
 
@@ -10922,6 +11244,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.peloton_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Conversion Gain") + ": " + text
                         }
                         UiButton {
                             id: okPelotonGainButton
@@ -10929,6 +11253,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonGainTextField.valid && pelotonGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_gain = pelotonGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Conversion Gain")
                         }
                     }
 
@@ -10964,6 +11290,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.peloton_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Conversion Offset") + ": " + text
                         }
                         UiButton {
                             id: okPelotonOffsetButton
@@ -10971,6 +11299,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonOffsetTextField.valid && pelotonOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_offset = pelotonOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Conversion Offset")
                         }
                     }
 
@@ -11094,6 +11424,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = pelotonCadenceMetricTextField.currentValue
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Override Cadence Metric")
                         }
                         UiButton {
                             id: okPelotonCadenceMetric
@@ -11101,6 +11433,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonCadenceMetricTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: settings.peloton_cadence_metric = pelotonCadenceMetricTextField.displayText;
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Override Cadence Metric")
                         }
                     }*/
 
@@ -11124,6 +11458,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + pelotonHeartRateMetricTextField.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Override HR Metric") + ": " + displayText
                         }
                         UiButton {
                             id: okPelotonHeartRateMetric
@@ -11131,6 +11467,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonHeartRateMetricTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_heartrate_metric = pelotonHeartRateMetricTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Override HR Metric")
                         }
                     }
 
@@ -11167,6 +11505,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + pelotonDateOnStravaTextField.currentIndex)
                             }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Date on Strava") + ": " + displayText
                         }
                         UiButton {
                             id: okPelotonDateOnStrava
@@ -11174,6 +11514,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pelotonDateOnStravaTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_date = pelotonDateOnStravaTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Date on Strava")
                         }
                     }
 
@@ -11210,12 +11552,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = pelotonDateFormatTextField.currentValue
                             }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Date Format") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: pelotonDateFormatTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.peloton_date_format = pelotonDateFormatTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Date Format")
                         }
                     }
 
@@ -11389,6 +11735,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: { settings.zwift_username = text; window.settings_restart_to_apply = true; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Username") + ": " + text
                         }
                         UiButton {
                             id: okZwiftUsernameButton
@@ -11396,6 +11744,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftUsernameTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_username = zwiftUsernameTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Username")
                         }
                     }
 
@@ -11442,6 +11792,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             echoMode: TextInput.PasswordEchoOnEdit
                             onAccepted: { settings.zwift_password = text; window.settings_restart_to_apply = true; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Password")
+                            passwordName: qsTr("Password")
                         }
                         UiButton {
                             id: okZwiftPasswordButton
@@ -11449,6 +11802,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: zwiftPasswordTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_password = zwiftPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Password")
                         }
                     }
 
@@ -11592,12 +11947,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: if (valid) { settings.zwift_api_poll = value; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Poll Time") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: zwiftPollTimeTextField.valid && zwiftPollTimeTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_api_poll = zwiftPollTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Poll Time")
                         }
                     }
 
@@ -11996,6 +12355,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
                             onAccepted: { rootItem.garmin_connect_logout(); settings.garmin_email = text; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Garmin Email") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
@@ -12006,6 +12367,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 settings.garmin_email = garminEmailTextField.text;
                                 toast.show(qsTr("Setting saved!"));
                             }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Garmin Email")
                         }
                     }
 
@@ -12026,6 +12389,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: { rootItem.garmin_connect_logout(); settings.garmin_password = text; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Garmin Password")
+                            passwordName: qsTr("Garmin Password")
                         }
                         UiButton {
                             text: qsTr("OK")
@@ -12036,6 +12402,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 settings.garmin_password = garminPasswordTextField.text;
                                 toast.show(qsTr("Setting saved!"));
                             }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Garmin Password")
                         }
                     }
 
@@ -12063,6 +12431,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     window.settings_restart_to_apply = true;
                                 }
                             }
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Garmin Server") + ": " + displayText
                         }
                     }
 
@@ -12229,6 +12599,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                                 UiTextField {
                                     id: mfaCodeTextField
+                                    Accessible.name: qsTr("Enter MFA code") + ": " + text
                                     width: parent.width
                                     // Modern: the height and the font of UiTextField
                                     height: garminMfaDialog.modern ? implicitHeight : window.fontPx(40)
@@ -12369,6 +12740,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
 
                     UiComboBox {
                         id: garminDeviceComboBoxDelegate
+                        Accessible.name: qsTr("Garmin device for FIT file") + ": " + displayText
                         model: [
                             "Approach G10",
                             "Approach G80",
@@ -13088,6 +13460,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         UiTextField {
                             id: garminDeviceSerialTextField
+                            Accessible.name: qsTr("Garmin device UNIT ID") + ": " + text
                             text: settings.garmin_device_serial
                             Layout.fillWidth: true
                             Layout.preferredWidth: 250
@@ -13290,6 +13663,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + treadmillPidHRTextField.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("PID on Heart Zone") + ": " + displayText
                         }
                         UiButton {
                             id: okTreadmillPidHR
@@ -13297,6 +13672,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: treadmillPidHRTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_zone = treadmillPidHRTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PID on Heart Zone")
                         }
                     }
 
@@ -13310,6 +13687,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         ValueComboBox {
                             id: treadmillPidHRControlTextField
+                            Accessible.name: labelTreadmillPidHRControl.text + " " + displayText
                             model: [ "Speed", "Inclination" ]
                             labels: ({ "Speed": qsTr("Speed"), "Inclination": qsTr("Inclination") })
                             savedText: settings.treadmill_pid_heart_control
@@ -13320,6 +13698,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillPidHRControlTextField.dirty
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PID HR actuator")
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: {
                                 settings.treadmill_pid_heart_control = treadmillPidHRControlTextField.value;
@@ -13360,12 +13740,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("PID on HR min") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillPidHRminTextField.valid && treadmillPidHRminTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_min = treadmillPidHRminTextField.value ; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PID on HR min")
                         }
                     }
 
@@ -13387,12 +13771,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("PID on HR max") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillPidHRmaxTextField.valid && treadmillPidHRmaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_pid_heart_max = treadmillPidHRmaxTextField.value ; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save PID on HR max")
                         }
                     }
 
@@ -13447,6 +13835,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsNumberField {
                             id: pidHrRecoveryZoneLimitTextField
+                            Accessible.name: qsTr("PID Recovery Zone Lower Limit (%):") + " " + text
                             maximum: 100
                             savedText: settings.trainprogram_pid_hr_recovery_zone_limit
                             horizontalAlignment: Text.AlignRight
@@ -13485,6 +13874,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsNumberField {
                             id: pidHrPushyZoneLimitTextField
+                            Accessible.name: qsTr("PID Pushy Zone Limit:") + " " + text
                             savedText: settings.trainprogram_pid_hr_pushy_zone_limit
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
@@ -13558,6 +13948,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("1 mile pace (total time)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramPace1Mile
@@ -13565,6 +13957,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramPace1mileTextField.valid && trainProgramPace1mileTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pacef_1mile = (((parseInt(trainProgramPace1mileTextField.text.split(":")[0]) * 3600) + (parseInt(trainProgramPace1mileTextField.text.split(":")[1]) * 60) + parseInt(trainProgramPace1mileTextField.text.split(":")[2]))) / 1.60934; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save 1 mile pace (total time)")
                         }
                     }
 
@@ -13599,6 +13993,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("5 km pace (total time)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramPace5km
@@ -13606,6 +14002,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramPace5kmTextField.valid && trainProgramPace5kmTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pacef_5km = (((parseInt(trainProgramPace5kmTextField.text.split(":")[0]) * 3600) + (parseInt(trainProgramPace5kmTextField.text.split(":")[1]) * 60) + parseInt(trainProgramPace5kmTextField.text.split(":")[2]))) / 5; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save 5 km pace (total time)")
                         }
                     }
 
@@ -13640,6 +14038,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("10 km pace (total time)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramPace10KM
@@ -13647,6 +14047,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramPace10kmTextField.valid && trainProgramPace10kmTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pacef_10km = (((parseInt(trainProgramPace10kmTextField.text.split(":")[0]) * 3600) + (parseInt(trainProgramPace10kmTextField.text.split(":")[1]) * 60) + parseInt(trainProgramPace10kmTextField.text.split(":")[2]))) / 10; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save 10 km pace (total time)")
                         }
                     }
 
@@ -13681,6 +14083,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Half Marathon pace (total time)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramPaceHalfMarathon
@@ -13688,6 +14092,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramPaceHalfMarathonTextField.valid && trainProgramPaceHalfMarathonTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pacef_halfmarathon = (((parseInt(trainProgramPaceHalfMarathonTextField.text.split(":")[0]) * 3600) + (parseInt(trainProgramPaceHalfMarathonTextField.text.split(":")[1]) * 60) + parseInt(trainProgramPaceHalfMarathonTextField.text.split(":")[2]))) / 21; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Half Marathon pace (total time)")
                         }
                     }
 
@@ -13722,6 +14128,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Marathon pace (total time)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramPaceMarathon
@@ -13729,6 +14137,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramPaceMarathonTextField.valid && trainProgramPaceMarathonTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pacef_marathon = (((parseInt(trainProgramPaceMarathonTextField.text.split(":")[0]) * 3600) + (parseInt(trainProgramPaceMarathonTextField.text.split(":")[1]) * 60) + parseInt(trainProgramPaceMarathonTextField.text.split(":")[2]))) / 42; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Marathon pace (total time)")
                         }
                     }
 
@@ -13756,6 +14166,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsFormatField {
                             id: trainProgramWarmupSpeedTextField
+                            Accessible.name: qsTr("Warmup Speed (pace):") + " " + text
                             format: "time"
                             savedText: paceSecondsToTime(settings.trainprogram_warmup_speed)
                             horizontalAlignment: Text.AlignRight
@@ -13782,6 +14193,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsFormatField {
                             id: trainProgramCooldownSpeedTextField
+                            Accessible.name: qsTr("Cooldown Speed (pace):") + " " + text
                             format: "time"
                             savedText: paceSecondsToTime(settings.trainprogram_cooldown_speed)
                             horizontalAlignment: Text.AlignRight
@@ -13808,6 +14220,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsFormatField {
                             id: trainProgramRestSpeedTextField
+                            Accessible.name: qsTr("Rest Speed (pace):") + " " + text
                             format: "time"
                             savedText: paceSecondsToTime(settings.trainprogram_rest_speed)
                             horizontalAlignment: Text.AlignRight
@@ -13843,6 +14256,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + treadmillPaceDefaultTextField.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Default Pace") + ": " + displayText
                         }
                         UiButton {
                             id: okTreadmillPaceDefault
@@ -13850,6 +14265,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: treadmillPaceDefaultTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pace_default = treadmillPaceDefaultTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Default Pace")
                         }
                     }
 
@@ -13884,6 +14301,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             inputMethodHints: Qt.ImhDigitsOnly
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("ERG Mode Watt Step") + ": " + text
                         }
                         UiButton {
                             id: okPidHeartZoneErgModeWattStep
@@ -13891,6 +14310,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: pidHeartZoneErgModeWattStepTextField.valid && pidHeartZoneErgModeWattStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.pid_heart_zone_erg_mode_watt_step = parseInt(pidHeartZoneErgModeWattStepTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save ERG Mode Watt Step")
                         }
                     }
 
@@ -13940,6 +14361,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.trainprogram_total = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Duration (minutes)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomDuration
@@ -13947,6 +14370,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomDurationTextField.valid && trainProgramRandomDurationTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_total = trainProgramRandomDurationTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Duration (minutes)")
                         }
                     }
 
@@ -13968,6 +14393,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.trainprogram_period_seconds = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Period (seconds)") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomPeriod
@@ -13975,6 +14402,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomPeriodTextField.valid && trainProgramRandomPeriodTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_period_seconds = trainProgramRandomPeriodTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Period (seconds)")
                         }
                     }
 
@@ -13995,6 +14424,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.trainprogram_speed_min = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Speed min.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomSpeedMin
@@ -14002,6 +14433,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomSpeedMinTextField.valid && trainProgramRandomSpeedMinTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_speed_min = trainProgramRandomSpeedMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Speed min.")
                         }
                     }
 
@@ -14022,6 +14455,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.trainprogram_speed_max = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Speed max.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomSpeedMax
@@ -14029,6 +14464,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomSpeedMaxTextField.valid && trainProgramRandomSpeedMaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_speed_max = trainProgramRandomSpeedMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Speed max.")
                         }
                     }
 
@@ -14050,6 +14487,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.trainprogram_incline_min = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Incline min.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomInclineMin
@@ -14057,6 +14496,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomInclineMinTextField.valid && trainProgramRandomInclineMinTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_incline_min = trainProgramRandomInclineMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Incline min.")
                         }
                     }
 
@@ -14077,6 +14518,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.trainprogram_incline_max = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Incline max.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomInclineMax
@@ -14084,6 +14527,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomInclineMaxTextField.valid && trainProgramRandomInclineMaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_incline_max = trainProgramRandomInclineMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Incline max.")
                         }
                     }
 
@@ -14144,6 +14589,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.trainprogram_resistance_min = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Resistance min.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomResistanceMin
@@ -14151,6 +14598,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomResistanceMinTextField.valid && trainProgramRandomResistanceMinTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_resistance_min = trainProgramRandomResistanceMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Resistance min.")
                         }
                     }
 
@@ -14171,6 +14620,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.trainprogram_resistance_max = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Resistance max.") + ": " + text
                         }
                         UiButton {
                             id: okTrainProgramRandomResistanceMax
@@ -14178,6 +14629,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: trainProgramRandomResistanceMaxTextField.valid && trainProgramRandomResistanceMaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.trainprogram_resistance_max = trainProgramRandomResistanceMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Resistance max.")
                         }
                     }
 
@@ -14332,7 +14785,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.treadmill_ftms_stop_saves_workout
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: settings.treadmill_ftms_stop_saves_workout = checked
                     }
 
@@ -14392,9 +14844,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.treadmill_direct_distance_increment
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
-                        // screen reader did nothing
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: settings.treadmill_direct_distance_increment = checked
                     }
 
@@ -14458,6 +14907,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.treadmill_step_speed = (settings.miles_unit?value * 1.60934:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Speed Step") + ": " + text
                         }
                         UiButton {
                             id: okTreadmillSpeedStepButton
@@ -14465,6 +14916,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: treadmillSpeedStepTextField.valid && treadmillSpeedStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_step_speed = (settings.miles_unit?treadmillSpeedStepTextField.value * 1.60934:treadmillSpeedStepTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Speed Step")
                         }
                     }
 
@@ -14502,12 +14955,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.treadmill_incline_min = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Min. Inclination") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillInclinationMinTextField.valid && treadmillInclinationMinTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_incline_min = treadmillInclinationMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Min. Inclination")
                         }
                     }
 
@@ -14543,12 +15000,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: if (valid) settings.treadmill_incline_max = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Max. Inclination") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillInclinationMaxTextField.valid && treadmillInclinationMaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_incline_max = treadmillInclinationMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Max. Inclination")
                         }
                     }
 
@@ -14582,12 +15043,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.treadmill_speed_max = (settings.miles_unit?value * 1.60934:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Max. Speed") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillSpeedMaxTextField.valid && treadmillSpeedMaxTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_speed_max = (settings.miles_unit?treadmillSpeedMaxTextField.value * 1.60934:treadmillSpeedMaxTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Max. Speed")
                         }
                     }
 
@@ -14621,12 +15086,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.treadmill_speed_min = (settings.miles_unit?value * 1.60934:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Min. Speed") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillSpeedMinTextField.valid && treadmillSpeedMinTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_speed_min = (settings.miles_unit?treadmillSpeedMinTextField.value * 1.60934:treadmillSpeedMinTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Min. Speed")
                         }
                     }
 
@@ -14661,6 +15130,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.step_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Step Count Gain") + ": " + text
                         }
                         UiButton {
                             id: okStepGainButton
@@ -14668,6 +15139,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: stepGainTextField.valid && stepGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.step_gain = stepGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Step Count Gain")
                         }
                     }
 
@@ -14776,6 +15249,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: ftmsTreadmillTextField
+                            Accessible.name: qsTr("FTMS Treadmill:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.ftms_treadmill
                             Layout.fillHeight: false
@@ -14839,6 +15313,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             }
 
                             UiComboBox {
+                                Accessible.name: qsTr("Specific Model:") + " " + displayText
                                 Layout.fillWidth: true
                                 id: treadmillModelComboBox
                                 property bool initialized: false
@@ -15198,6 +15673,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.proformtreadmillip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Proform IP") + ": " + text
                                 }
                                 UiButton {
                                     id: okproformtreadmillIPButton
@@ -15205,6 +15682,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: proformtreadmillIPTextField.valid && proformtreadmillIPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proformtreadmillip = proformtreadmillIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Proform IP")
                                 }
                             }
                             UiSettingsRow {
@@ -15226,6 +15705,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.nordictrack_2950_ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Nordictrack 2950 IP") + ": " + text
                                 }
                                 UiButton {
                                     id: oknordictrack2950IPButton
@@ -15233,6 +15714,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: nordictrack2950IPTextField.valid && nordictrack2950IPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.nordictrack_2950_ip = nordictrack2950IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Nordictrack 2950 IP")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -15462,6 +15945,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Label { Layout.columnSpan: parent.stackedRow ? parent.columns : 1; text: qsTr("Life Fitness username/email:"); wrapMode: window.labelWrap; Layout.fillWidth: true }
                                 SettingsTextField {
                                     id: lifeFitnessUsernameTextField
+                                    Accessible.name: qsTr("Life Fitness username/email") + ": " + text
                                     savedText: settings.life_fitness_username
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.life_fitness_username = text; window.settings_restart_to_apply = true; }
@@ -15469,6 +15953,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: lifeFitnessUsernameTextField.dirty
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Life Fitness username/email")
                                     onClicked: { settings.life_fitness_username = lifeFitnessUsernameTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
                                 }
                             }
@@ -15477,6 +15963,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Label { Layout.columnSpan: parent.stackedRow ? parent.columns : 1; text: qsTr("Life Fitness password:"); wrapMode: window.labelWrap; Layout.fillWidth: true }
                                 SettingsTextField {
                                     id: lifeFitnessPasswordTextField
+                                    Accessible.name: qsTr("Life Fitness password")
+                                    passwordName: qsTr("Life Fitness password")
                                     savedText: settings.life_fitness_password
                                     echoMode: TextInput.Password
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -15485,6 +15973,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: lifeFitnessPasswordTextField.dirty
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Life Fitness password")
                                     onClicked: { settings.life_fitness_password = lifeFitnessPasswordTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
                                 }
                             }
@@ -15700,12 +16190,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: { settings.domyos_treadmill_button_5kmh = value; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Remap 5 km/h button") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: domyosTreadmillButton5KmhTimeTextField.valid && domyosTreadmillButton5KmhTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.domyos_treadmill_button_5kmh = domyosTreadmillButton5KmhTimeTextField.value; toast.show(qsTr("Setting saved!"));}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Remap 5 km/h button")
                                 }
                             }
 
@@ -15725,12 +16219,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: { settings.domyos_treadmill_button_10kmh = value; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Remap 10 km/h button") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: domyosTreadmillButton10KmhTimeTextField.valid && domyosTreadmillButton10KmhTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.domyos_treadmill_button_10kmh = domyosTreadmillButton10KmhTimeTextField.value; toast.show(qsTr("Setting saved!"));}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Remap 10 km/h button")
                                 }
                             }
 
@@ -15750,12 +16248,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: { settings.domyos_treadmill_button_16kmh = value; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Remap 16 km/h button") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: domyosTreadmillButton16KmhTimeTextField.valid && domyosTreadmillButton16KmhTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.domyos_treadmill_button_16kmh = domyosTreadmillButton16KmhTimeTextField.value; toast.show(qsTr("Setting saved!"));}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Remap 16 km/h button")
                                 }
                             }
 
@@ -15775,12 +16277,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: { settings.domyos_treadmill_button_22kmh = value; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Remap 22 km/h button") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: domyosTreadmillButton22KmhTimeTextField.valid && domyosTreadmillButton22KmhTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.domyos_treadmill_button_22kmh = domyosTreadmillButton22KmhTimeTextField.value; toast.show(qsTr("Setting saved!"));}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Remap 22 km/h button")
                                 }
                             }
 
@@ -15802,12 +16308,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) { settings.poll_device_time = value; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Pool time (ms)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: pollDeviceTimeTextField.valid && pollDeviceTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.poll_device_time = pollDeviceTimeTextField.value; toast.show(qsTr("Setting saved!")); window.settings_restart_to_apply = true;}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Pool time (ms)")
                                 }
                             }
                             Label {
@@ -16025,6 +16535,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.fitshow_user_id = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User ID") + ": " + text
                                 }
                                 UiButton {
                                     id: okfitshowTreadmillUserIdButton
@@ -16032,6 +16544,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: fitshowTreadmillUserIdTextField.valid && fitshowTreadmillUserIdTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitshow_user_id = fitshowTreadmillUserIdTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User ID")
                                 }
                             }
                         }
@@ -16200,6 +16714,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.horizon_treadmill_profile_user1 = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User 1") + ": " + text
                                 }
                                 UiButton {
                                     id: okhorizonTreadmillProfile1Button
@@ -16207,6 +16723,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: horizonTreadmillProfile1TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.horizon_treadmill_profile_user1 = horizonTreadmillProfile1TextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User 1")
                                 }
                             }
                             UiSettingsRow {
@@ -16226,6 +16744,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.horizon_treadmill_profile_user2 = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User 2") + ": " + text
                                 }
                                 UiButton {
                                     id: okhorizonTreadmillProfile2Button
@@ -16233,6 +16753,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: horizonTreadmillProfile2TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.horizon_treadmill_profile_user2 = horizonTreadmillProfile2TextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User 2")
                                 }
                             }
                             UiSettingsRow {
@@ -16252,6 +16774,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.horizon_treadmill_profile_user3 = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User 3") + ": " + text
                                 }
                                 UiButton {
                                     id: okhorizonTreadmillProfile3Button
@@ -16259,6 +16783,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: horizonTreadmillProfile3TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.horizon_treadmill_profile_user3 = horizonTreadmillProfile3TextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User 3")
                                 }
                             }
                             UiSettingsRow {
@@ -16278,6 +16804,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.horizon_treadmill_profile_user4 = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User 4") + ": " + text
                                 }
                                 UiButton {
                                     id: okhorizonTreadmillProfile4Button
@@ -16285,6 +16813,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: horizonTreadmillProfile4TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.horizon_treadmill_profile_user4 = horizonTreadmillProfile4TextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User 4")
                                 }
                             }
                             UiSettingsRow {
@@ -16304,6 +16834,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.horizon_treadmill_profile_user5 = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("User 5") + ": " + text
                                 }
                                 UiButton {
                                     id: okhorizonTreadmillProfile5Button
@@ -16311,6 +16843,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: horizonTreadmillProfile5TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.horizon_treadmill_profile_user5 = horizonTreadmillProfile5TextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save User 5")
                                 }
                             }
                         }
@@ -16793,7 +17327,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
-                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
                     }
                     Label {
                         text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
@@ -16814,7 +17347,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             settings.sportplus_sp_mr_009_ie = checked;
                             window.settings_restart_to_apply = true;
                         }
-                        Accessible.onPressAction: { toggle(); settings.sportplus_sp_mr_009_ie = checked; window.settings_restart_to_apply = true; }
                     }
                     AccordionElement {
                         title: qsTr("PM3, PM4 Options")
@@ -16839,12 +17371,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.csafe_rower = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Serial Port") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: csaferowerSerialPortTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.csafe_rower = csaferowerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Serial Port")
                                 }
                             }
                         }
@@ -16861,6 +17397,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: ftmsRowerTextField
+                            Accessible.name: qsTr("FTMS Rower:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.ftms_rower
                             Layout.fillHeight: false
@@ -16914,7 +17451,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.ftms_rower_calibrated_distance
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: { settings.ftms_rower_calibrated_distance = checked; window.settings_restart_to_apply = true; }
                     }
 
@@ -16944,7 +17480,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.fitshow_rower
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: { settings.fitshow_rower = checked; window.settings_restart_to_apply = true; }
                     }
 
@@ -16973,9 +17508,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         checked: settings.waterrower_usb
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
-                        // screen reader did nothing
-                        Accessible.onPressAction: { toggle(); clicked(); }
                         onClicked: { settings.waterrower_usb = checked; window.settings_restart_to_apply = true; }
                     }
 
@@ -17078,12 +17610,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: { settings.proform_rower_ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("ProForm Rower IP") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: proformRowerIPTextField.valid && proformRowerIPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proform_rower_ip = proformRowerIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save ProForm Rower IP")
                                 }
                             }
                             SharedSettings { section: proformRowerAccordion }
@@ -17127,6 +17663,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                                 SettingsNumberField {
                                     id: domyosEllipticalSpeedRatioTextField
+                                    Accessible.name: labelDomyosEllipticalSpeedRatio.text + " " + text
                                     savedText: settings.domyos_elliptical_speed_ratio
                                     horizontalAlignment: Text.AlignRight
                                     Layout.fillHeight: false
@@ -17137,6 +17674,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 }
                                 UiButton {
                                     id: okDomyosEllipticalRatioButton
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Domyos Elliptical Speed Ratio")
                                     text: qsTr("OK")
                                     enabled: domyosEllipticalSpeedRatioTextField.valid && domyosEllipticalSpeedRatioTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -17190,12 +17729,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.csafe_elliptical_port = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Serial Port") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: csafeellipticalSerialPortTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.csafe_elliptical_port = csafeellipticalSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Serial Port")
                                 }
                             }
                         }
@@ -17212,6 +17755,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: ftmsEllipticalTextField
+                            Accessible.name: qsTr("FTMS Elliptical:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.ftms_elliptical
                             Layout.fillHeight: false
@@ -17362,12 +17906,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.proform_elliptical_ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Companion IP") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: proformEllipticalCompanionIPTextField.valid && proformEllipticalCompanionIPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.proform_elliptical_ip = proformEllipticalCompanionIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Companion IP")
                                 }
                             }
                             IndicatorOnlySwitch {
@@ -17475,6 +18023,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         spacing: 10
                         DeviceComboBox {
                             id: filterDeviceTextField
+                            Accessible.name: qsTr("Manual Device:") + " " + displayText
                             labels: ({ "Disabled": qsTr("Disabled") })
                             savedText: settings.filter_device
                             recognizedFirst: true
@@ -17565,6 +18114,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: { settings.watt_offset = value; settings.treadmillDataPoints = ""; settings.ergDataPoints = ""; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Watt Offset") + ": " + text
                         }
                         UiButton {
                             id: okwattOffsetButton
@@ -17572,6 +18123,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: wattOffsetTextField.valid && wattOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.watt_offset = wattOffsetTextField.value; settings.treadmillDataPoints = ""; settings.ergDataPoints = ""; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Watt Offset")
                         }
                     }
 
@@ -17606,6 +18159,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: { settings.watt_gain = value; settings.treadmillDataPoints = ""; settings.ergDataPoints = ""; }
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Watt Gain") + ": " + text
                         }
                         UiButton {
                             id: okWattGainButton
@@ -17613,6 +18168,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: wattGainTextField.valid && wattGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.watt_gain = wattGainTextField.value; settings.treadmillDataPoints = ""; settings.ergDataPoints = ""; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Watt Gain")
                         }
                     }
 
@@ -17640,6 +18197,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                         SettingsNumberField {
                             id: wattMaxTextField
+                            Accessible.name: qsTr("Max Watt:") + " " + text
                             savedText: settings.watt_max
                             horizontalAlignment: Text.AlignRight
                             Layout.fillHeight: false
@@ -17688,6 +18246,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.speed_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Speed Offset") + ": " + text
                         }
                         UiButton {
                             id: okspeedOffsetButton
@@ -17695,6 +18255,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: speedOffsetTextField.valid && speedOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.speed_offset = speedOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Speed Offset")
                         }
                     }
 
@@ -17730,6 +18292,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.speed_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Speed Gain") + ": " + text
                         }
                         UiButton {
                             id: okSpeedGainButton
@@ -17737,6 +18301,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: speedGainTextField.valid && speedGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.speed_gain = speedGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Speed Gain")
                         }
                     }
 
@@ -17772,6 +18338,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.cadence_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Cadence Offset") + ": " + text
                         }
                         UiButton {
                             id: okcadenceOffsetButton
@@ -17779,6 +18347,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: cadenceOffsetTextField.valid && cadenceOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.cadence_offset = cadenceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Cadence Offset")
                         }
                     }
 
@@ -17813,6 +18383,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.cadence_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Cadence Gain") + ": " + text
                         }
                         UiButton {
                             id: okCadenceGainButton
@@ -17820,6 +18392,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: cadenceGainTextField.valid && cadenceGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.cadence_gain = cadenceGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Cadence Gain")
                         }
                     }
 
@@ -17879,12 +18453,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 console.log("combomodel activated" + stravaUploadMode.currentIndex)
                              }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Strava Upload") + ": " + displayText
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: stravaUploadMode.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.strava_upload_mode = stravaUploadMode.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Strava Upload")
                         }
                     }
 
@@ -17905,6 +18483,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onAccepted: settings.strava_suffix = text
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Suffix activity") + ": " + text
                         }
                         UiButton {
                             id: okStravaSuffixButton
@@ -17912,6 +18492,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: stravaSuffixTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.strava_suffix = stravaSuffixTextField.text; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Suffix activity")
                         }
                     }
 
@@ -18160,6 +18742,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     settings.power_avg_5s = true;
                                 }
                             }
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Power Averaging Mode") + ": " + displayText
                         }
                     }
 
@@ -18253,6 +18837,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.zwift_inclination_offset = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift Inclination Offset") + ": " + text
                         }
                         UiButton {
                             id: okTreadmillInclinationOffsetButton
@@ -18260,6 +18846,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: treadmillInclinationOffsetTextField.valid && treadmillInclinationOffsetTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_inclination_offset = treadmillInclinationOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift Inclination Offset")
                         }
                     }
 
@@ -18294,6 +18882,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.zwift_inclination_gain = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Zwift Inclination Gain") + ": " + text
                         }
                         UiButton {
                             id: okTreadmillInclinationGainButton
@@ -18301,6 +18891,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: treadmillInclinationGainTextField.valid && treadmillInclinationGainTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.zwift_inclination_gain = treadmillInclinationGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Zwift Inclination Gain")
                         }
                     }
 
@@ -18335,12 +18927,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                             onAccepted: settings.min_inclination = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Minimum Inclination") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: minInclinationTextField.valid && minInclinationTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.min_inclination = minInclinationTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Minimum Inclination")
                         }
                     }
 
@@ -18375,6 +18971,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.treadmill_step_incline = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Inclination Step") + ": " + text
                         }
                         UiButton {
                             id: okInclinationStepButton
@@ -18382,6 +18980,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: inclinationStepTextField.valid && inclinationStepTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.treadmill_step_incline = inclinationStepTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Inclination Step")
                         }
                     }
 
@@ -18530,12 +19130,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.autolap_distance = (settings.miles_unit?value * 1.60934:value)
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("AutoLap on Distance") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: autoLapOnDistanceTextField.valid && autoLapOnDistanceTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.autolap_distance = (settings.miles_unit?autoLapOnDistanceTextField.value * 1.60934:autoLapOnDistanceTextField.value); toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save AutoLap on Distance")
                         }
                     }
 
@@ -18569,12 +19173,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             //inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.inclination_delay_seconds = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Inclination Delay") + ": " + text
                         }
                         UiButton {
                             text: qsTr("OK")
                             enabled: treadmillInclinationDelayTextField.valid && treadmillInclinationDelayTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.inclination_delay_seconds = treadmillInclinationDelayTextField.value; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Inclination Delay")
                         }
                     }
 
@@ -18697,6 +19305,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 DeviceComboBox {
                                     id: cadenceSensorNameTextField
+                                    Accessible.name: qsTr("Cadence Sensor:") + " " + displayText
                                     labels: ({ "Disabled": qsTr("Disabled") })
                                     savedText: settings.cadence_sensor_name
                                     Layout.fillHeight: false
@@ -18771,6 +19380,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.cadence_sensor_speed_ratio = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Wheel Ratio") + ": " + text
                                 }
                                 UiButton {
                                     id: okCadenceSpeedRatio
@@ -18778,6 +19389,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: cadenceSpeedRatioTextField.valid && cadenceSpeedRatioTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.cadence_sensor_speed_ratio = cadenceSpeedRatioTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Wheel Ratio")
                                 }
                             }
 
@@ -18867,12 +19480,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.cscbike_custom_resistance_level_1 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Resistance Level 1") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: cscBikeCustomResistanceLevel1TextField.valid && cscBikeCustomResistanceLevel1TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.cscbike_custom_resistance_level_1 = cscBikeCustomResistanceLevel1TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Resistance Level 1")
                                 }
                             }
 
@@ -18892,12 +19509,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.cscbike_custom_watt_1 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Watt 1") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: cscBikeCustomWatt1TextField.valid && cscBikeCustomWatt1TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.cscbike_custom_watt_1 = cscBikeCustomWatt1TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Watt 1")
                                 }
                             }
 
@@ -18917,12 +19538,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.cscbike_custom_resistance_level_2 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Resistance Level 2") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: cscBikeCustomResistanceLevel2TextField.valid && cscBikeCustomResistanceLevel2TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.cscbike_custom_resistance_level_2 = cscBikeCustomResistanceLevel2TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Resistance Level 2")
                                 }
                             }
 
@@ -18942,12 +19567,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: settings.cscbike_custom_watt_2 = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Watt 2") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: cscBikeCustomWatt2TextField.valid && cscBikeCustomWatt2TextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.cscbike_custom_watt_2 = cscBikeCustomWatt2TextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Watt 2")
                                 }
                             }
 
@@ -18979,7 +19608,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             IndicatorOnlySwitch {
                                 id: speedSensorAsBikeDelegate
                                 text: qsTr("Speed Sensor as a Bike")
-                                Accessible.onPressAction: { toggle(); clicked(); }
                                 spacing: 0
                                 bottomPadding: 0
                                 topPadding: 0
@@ -19254,6 +19882,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 SettingsNumberField {
                                     id: powerSensorSpeedCorrectionThresholdTextField
+                                    Accessible.name: qsTr("Power sensor speed correction threshold (%):") + " " + text
                                     minimum: 0
                                     maximum: 100
                                     savedText: settings.power_sensor_speed_correction_threshold
@@ -19377,6 +20006,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 SettingsNumberField {
                                     id: powerSensorSpeedInclinationCoeffATextField
+                                    Accessible.name: qsTr("Power Sensor Speed/Incline Coefficient A:") + " " + text
                                     signed: true
                                     savedText: settings.power_sensor_speed_inclination_coeff_a
                                     horizontalAlignment: Text.AlignRight
@@ -19401,6 +20031,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 SettingsNumberField {
                                     id: powerSensorSpeedInclinationCoeffBTextField
+                                    Accessible.name: qsTr("Power Sensor Speed/Incline Coefficient B:") + " " + text
                                     signed: true
                                     savedText: settings.power_sensor_speed_inclination_coeff_b
                                     horizontalAlignment: Text.AlignRight
@@ -19442,6 +20073,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 DeviceComboBox {
                                     id: powerSensorNameTextField
+                                    Accessible.name: qsTr("Power Sensor:") + " " + displayText
                                     labels: ({ "Disabled": qsTr("Disabled") })
                                     savedText: settings.power_sensor_name
                                     Layout.fillHeight: false
@@ -19527,6 +20159,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         spacing: 10
                                         DeviceComboBox {
                                             id: eliteRizerNameTextField
+                                            Accessible.name: labelEliteRizerName.text + " " + displayText
                                             labels: ({ "Disabled": qsTr("Disabled") })
                                             savedText: settings.elite_rizer_name
                                             Layout.fillHeight: false
@@ -19572,6 +20205,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: settings.elite_rizer_gain = value
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Difficulty/Gain") + ": " + text
                                         }
                                         UiButton {
                                             id: okEliteRizerGainButton
@@ -19579,6 +20214,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: eliteRizerGainTextField.valid && eliteRizerGainTextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.elite_rizer_gain = eliteRizerGainTextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Difficulty/Gain")
                                         }
                                     }                                    
                                 }                                
@@ -19601,6 +20238,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         spacing: 10
                                         DeviceComboBox {
                                             id: eliteSterzoSmartNameTextField
+                                            Accessible.name: labelEliteSterzoSmartName.text + " " + displayText
                                             labels: ({ "Disabled": qsTr("Disabled") })
                                             savedText: settings.elite_sterzo_smart_name
                                             Layout.fillHeight: false
@@ -19653,6 +20291,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 spacing: 10
                                 DeviceComboBox {
                                     id: ftmsAccessoryNameTextField
+                                    Accessible.name: qsTr("SmartSpin2k device:") + " " + displayText
                                     labels: ({ "Disabled": qsTr("Disabled") })
                                     savedText: settings.ftms_accessory_name
                                     Layout.fillHeight: false
@@ -19714,6 +20353,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.ss2k_shift_step = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Shift Step") + ": " + text
                                 }
                                 UiButton {
                                     id: okSS2kShiftStep
@@ -19721,6 +20362,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: ss2kShiftStepTextField.valid && ss2kShiftStepTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.ss2k_shift_step = ss2kShiftStepTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Shift Step")
                                 }
                             }
                             RowLayout {
@@ -19740,6 +20383,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.ss2k_max_resistance = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Max Resistance") + ": " + text
                                 }
                                 UiButton {
                                     id: okSS2kMaxResistance
@@ -19747,6 +20392,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: ss2kMaxResistanceTextField.valid && ss2kMaxResistanceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.ss2k_max_resistance = ss2kMaxResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Max Resistance")
                                 }
                             }
                             RowLayout {
@@ -19766,6 +20413,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: settings.ss2k_min_resistance = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Min Resistance") + ": " + text
                                 }
                                 UiButton {
                                     id: okSS2kMinResistance
@@ -19773,6 +20422,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: ss2kMinResistanceTextField.valid && ss2kMinResistanceTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.ss2k_min_resistance = ss2kMinResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Min Resistance")
                                 }
                             }
 
@@ -19801,6 +20452,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_resistance_sample_1 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Resistance Sample 1") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kResistanceSample1
@@ -19808,6 +20461,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kResistanceSample1TextField.valid && ss2kResistanceSample1TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_resistance_sample_1 = ss2kResistanceSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Resistance Sample 1")
                                         }
                                     }
                                     RowLayout {
@@ -19826,6 +20481,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_shift_step_sample_1 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Shift Step Sample 1") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kShiftStepSample1
@@ -19833,6 +20490,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kShiftStepSample1TextField.valid && ss2kShiftStepSample1TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_shift_step_sample_1 = ss2kShiftStepSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Shift Step Sample 1")
                                         }
                                     }
                                     RowLayout {
@@ -19852,6 +20511,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_resistance_sample_2 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Resistance Sample 2") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kResistanceSample2
@@ -19859,6 +20520,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kResistanceSample2TextField.valid && ss2kResistanceSample2TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_resistance_sample_2 = ss2kResistanceSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Resistance Sample 2")
                                         }
                                     }
                                     RowLayout {
@@ -19877,6 +20540,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_shift_step_sample_2 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Shift Step Sample 2") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kShiftStepSample2
@@ -19884,6 +20549,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kShiftStepSample2TextField.valid && ss2kShiftStepSample2TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_shift_step_sample_2 = ss2kShiftStepSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Shift Step Sample 2")
                                         }
                                     }
                                     RowLayout {
@@ -19903,6 +20570,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_resistance_sample_3 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Resistance Sample 3") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kResistanceSample3
@@ -19910,6 +20579,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kResistanceSample3TextField.valid && ss2kResistanceSample3TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_resistance_sample_3 = ss2kResistanceSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Resistance Sample 3")
                                         }
                                     }
                                     RowLayout {
@@ -19928,6 +20599,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_shift_step_sample_3 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Shift Step Sample 3") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kShiftStepSample3
@@ -19935,6 +20608,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kShiftStepSample3TextField.valid && ss2kShiftStepSample3TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_shift_step_sample_3 = ss2kShiftStepSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Shift Step Sample 3")
                                         }
                                     }
                                     RowLayout {
@@ -19954,6 +20629,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_resistance_sample_4 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Resistance Sample 4") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kResistanceSample4
@@ -19961,6 +20638,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kResistanceSample4TextField.valid && ss2kResistanceSample4TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_resistance_sample_4 = ss2kResistanceSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Resistance Sample 4")
                                         }
                                     }
                                     RowLayout {
@@ -19979,6 +20658,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: { settings.ss2k_shift_step_sample_4 = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Shift Step Sample 4") + ": " + text
                                         }
                                         UiButton {
                                             id: okSS2kShiftStepSample4
@@ -19986,6 +20667,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: ss2kShiftStepSample4TextField.valid && ss2kShiftStepSample4TextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.ss2k_shift_step_sample_4 = ss2kShiftStepSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Shift Step Sample 4")
                                         }
                                     }
                                 }
@@ -20036,6 +20719,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         console.log("combomodel activated" + fitmetriaFanFitModeTextField.currentIndex)
                                     }
 
+                                    Accessible.role: Accessible.ComboBox
+                                    Accessible.name: qsTr("Mode") + ": " + displayText
                                 }
                                 UiButton {
                                     id: okFitmetriaFanFitModeTextField
@@ -20043,6 +20728,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: fitmetriaFanFitModeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_mode = fitmetriaFanFitModeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Mode")
                                 }
                             }
                             RowLayout {
@@ -20064,6 +20751,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_min = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Min. value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     id: okFitmetriaFanFitMin
@@ -20071,6 +20760,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: fitmetriaFanFitMinTextField.valid && fitmetriaFanFitMinTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_min = fitmetriaFanFitMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Min. value (0-100)")
                                 }
                             }
                             RowLayout {
@@ -20092,6 +20783,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_max = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Max value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     id: okFitmetriaFanFitMax
@@ -20099,6 +20792,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     enabled: fitmetriaFanFitMaxTextField.valid && fitmetriaFanFitMaxTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_max = fitmetriaFanFitMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Max value (0-100)")
                                 }
                             }
                         }
@@ -20144,12 +20839,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         console.log("combomodel activated" + headWindModeTextField.currentIndex)
                                     }
 
+                                    Accessible.role: Accessible.ComboBox
+                                    Accessible.name: qsTr("Mode") + ": " + displayText
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: headWindModeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_mode = headWindModeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Mode")
                                 }
                             }
                             RowLayout {
@@ -20170,12 +20869,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_min = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Min. value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: headWindMinTextField.valid && headWindMinTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_min = headWindMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Min. value (0-100)")
                                 }
                             }
                             RowLayout {
@@ -20196,12 +20899,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_max = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Max value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: headWindMaxTextField.valid && headWindMaxTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_max = headWindMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Max value (0-100)")
                                 }
                             }
                         }
@@ -20247,12 +20954,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         console.log("combomodel activated" + eliteAriaModeTextField.currentIndex)
                                     }
 
+                                    Accessible.role: Accessible.ComboBox
+                                    Accessible.name: qsTr("Mode") + ": " + displayText
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: eliteAriaModeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_mode = eliteAriaModeTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Mode")
                                 }
                             }
                             RowLayout {
@@ -20273,12 +20984,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_min = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Min. value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: eliteAriaMinTextField.valid && eliteAriaMinTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_min = eliteAriaMinTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Min. value (0-100)")
                                 }
                             }
                             RowLayout {
@@ -20299,12 +21014,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.fitmetria_fanfit_max = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Max value (0-100)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: eliteAriaMaxTextField.valid && eliteAriaMaxTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.fitmetria_fanfit_max = eliteAriaMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Max value (0-100)")
                                 }
                             }
                         }
@@ -20368,8 +21087,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.shimano_di2_controller
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
                                 onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
                             }
 
@@ -20398,8 +21115,6 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 checked: settings.shimano_di2_swap
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
                                 onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
                             }
 
@@ -20733,6 +21448,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Shifter Up (LS1):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_ls1
                                     onActivated: settings.zwiftplay_gear_ls1 = currentIndex
@@ -20747,6 +21463,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Shifter Down (LS2):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_ls2
                                     onActivated: settings.zwiftplay_gear_ls2 = currentIndex
@@ -20761,6 +21478,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Shifter Up (RS1):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_rs1
                                     onActivated: settings.zwiftplay_gear_rs1 = currentIndex
@@ -20775,6 +21493,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Shifter Down (RS2):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_rs2
                                     onActivated: settings.zwiftplay_gear_rs2 = currentIndex
@@ -20789,6 +21508,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Left Paddle (ZL):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_paddle_left
                                     onActivated: settings.zwiftplay_gear_paddle_left = currentIndex
@@ -20803,6 +21523,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Right Paddle (ZR):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_paddle_right
                                     onActivated: settings.zwiftplay_gear_paddle_right = currentIndex
@@ -20817,6 +21538,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Power Up (LB):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_lb
                                     onActivated: settings.zwiftplay_gear_lb = currentIndex
@@ -20831,6 +21553,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.fillWidth: true
                                 }
                                 UiComboBox {
+                                    Accessible.name: qsTr("Ride On (RB):") + " " + displayText
                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
                                     currentIndex: settings.zwiftplay_gear_rb
                                     onActivated: settings.zwiftplay_gear_rb = currentIndex
@@ -20855,12 +21578,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) { settings.poll_device_time = value; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Pool time (ms)") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: zwiftDevPollTimeTextField.valid && zwiftDevPollTimeTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.poll_device_time = zwiftDevPollTimeTextField.value; toast.show(qsTr("Setting saved!")); window.settings_restart_to_apply = true;}
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Pool time (ms)")
                                 }
                             }
                             Label {
@@ -20924,6 +21651,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 displayText = mapsTypeTextField.currentValue
                             }
 
+                            Accessible.role: Accessible.ComboBox
+                            Accessible.name: qsTr("Maps Type") + ": " + displayText
                         }
                         UiButton {
                             id: okMapsType
@@ -20931,6 +21660,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: mapsTypeTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: { settings.maps_type = mapsTypeTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Maps Type")
                         }
                     }
                     IndicatorOnlySwitch {
@@ -20980,6 +21711,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             inputMethodHints: Qt.ImhDigitsOnly
                             onAccepted: settings.video_playback_window_s = value
                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: qsTr("Window Time (sec.)")
                         }
                         UiButton {
                             id: okVideoWindow
@@ -20987,6 +21720,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                             enabled: videoWindowTextField.valid && videoWindowTextField.dirty
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             onClicked: settings.video_playback_window_s = videoWindowTextField.value
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Save Window Time (sec.)")
                         }
                     }
                 }
@@ -21591,12 +22326,17 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             inputMethodHints: Qt.ImhFormattedNumbersOnly
                                             onAccepted: { settings.dircon_id = value; window.settings_restart_to_apply = true; }
                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Wahoo device ID") + ": " + text
+                                            Accessible.description: qsTr("Virtual Wahoo device ID. Change if you have multiple QZ instances. Default: 0")
                                         }
                                         UiButton {
                                             text: qsTr("OK")
                                             enabled: dirconIdTextField.valid && dirconIdTextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.dircon_id = dirconIdTextField.value; toast.show(qsTr("Setting saved!")); window.settings_restart_to_apply = true; }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save Wahoo device ID")
                                         }
                                     }
 
@@ -21633,6 +22373,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             inputMethodHints: Qt.ImhDigitsOnly
                                             onAccepted: if (valid) settings.dircon_server_base_port = value
+                                            Accessible.role: Accessible.EditableText
+                                            Accessible.name: qsTr("Wahoo direct connect server port") + ": " + text
+                                            Accessible.description: qsTr("TCP port for the Wahoo direct connect server. Default: 36866")
                                         }
                                         UiButton {
                                             id: okDirconServerPort
@@ -21640,6 +22383,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                             enabled: dirconServerPortTextField.valid && dirconServerPortTextField.dirty
                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                             onClicked: { settings.dircon_server_base_port = dirconServerPortTextField.value; toast.show(qsTr("Setting saved!")); }
+                                            Accessible.role: Accessible.Button
+                                            Accessible.name: qsTr("Save server port")
                                         }
                                     }
                                 }
@@ -21672,12 +22417,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: settings.mqtt_host = text
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("MQTT Host") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: mqttHostTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.mqtt_host = mqttHostTextField.text; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save MQTT Host")
                                 }
                             }
 
@@ -21714,12 +22463,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onAccepted: if (valid) settings.mqtt_port = value
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("MQTT Port") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: mqttPortTextField.valid && mqttPortTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.mqtt_port = mqttPortTextField.value; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save MQTT Port")
                                 }
                             }
 
@@ -21754,12 +22507,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: settings.mqtt_username = text
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Username") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: mqttUsernameTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.mqtt_username = mqttUsernameTextField.text; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Username")
                                 }
                             }
 
@@ -21795,12 +22552,17 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     echoMode: TextInput.Password
                                     onAccepted: settings.mqtt_password = text
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Password")
+                                    passwordName: qsTr("Password")
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: mqttPasswordTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.mqtt_password = mqttPasswordTextField.text; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Password")
                                 }
                             }
 
@@ -21835,12 +22597,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onAccepted: settings.mqtt_deviceid = text
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("Device ID") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: mqttDeviceIdTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.mqtt_deviceid = mqttDeviceIdTextField.text; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save Device ID")
                                 }
                             }
 
@@ -21887,12 +22653,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: { settings.osc_ip = text; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("OSC IP") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: oscIPTextField.valid && oscIPTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.osc_ip = oscIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save OSC IP")
                                 }
                             }
 
@@ -21916,12 +22686,16 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
                                     onAccepted: if (valid) { settings.osc_port = value; window.settings_restart_to_apply = true; }
                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+                                    Accessible.role: Accessible.EditableText
+                                    Accessible.name: qsTr("OSC Port") + ": " + text
                                 }
                                 UiButton {
                                     text: qsTr("OK")
                                     enabled: oscPortTextField.valid && oscPortTextField.dirty
                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                                     onClicked: { settings.osc_port = oscPortTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: qsTr("Save OSC Port")
                                 }
                             }
                         }

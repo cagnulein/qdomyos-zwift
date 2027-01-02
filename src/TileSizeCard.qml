@@ -71,6 +71,7 @@ UiFrame {
     Accessible.name: caption + ": " + qsTr("width %1, height %2").arg(columns).arg(rows)
     Accessible.checkable: true
     Accessible.checked: selected
-    Accessible.focusable: true
+    Accessible.focusable: !window.modalOpen
+    Accessible.ignored: window.modalOpen
     Accessible.onPressAction: chosen()
 }

@@ -288,6 +288,26 @@
       display: none;
     }
 
+    /* the button of the bar for screen readers: the frame of the reader goes around the bar, a touch goes to the
+       metrics under it */
+    #controls-toggle {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 70px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none !important;
+      pointer-events: none;
+    }
+    /* the question covers the bar */
+    .overlay:not([hidden]) ~ #controls-toggle {
+      display: none;
+    }
+
     /* Metric selector panel */
     .metric-selector-panel {
       display: none;
@@ -324,6 +344,12 @@
     .metric-selector-item.active {
       background-color: #4C70BF;
     }
+
+    /* the page writes the character of the magnet anew every second: a click whose press began on the old one would be
+       lost, so the button itself takes it */
+    .autoresistance > * {
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -336,9 +362,12 @@
       <button onclick="isConfirm(false)" data-i18n="common.no">No</button>
     </div>
   </div>
+  <!-- For screen readers: a tap on the bar opens the controls panel, and nothing in the bar says so. The bar itself
+       is not the button: its metrics and their buttons would be hidden from the reader -->
+  <button id="controls-toggle" onclick="toggleControlsPanel()" aria-expanded="false" aria-label="Controls" data-i18n-aria-label="floating.controls"></button>
   <!-- Complete control panel (full vertical table) -->
     <div id="complete-panel" class="complete-panel">
-      <table id="maintable" class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
+      <table id="maintable" data-qz-step-names class="metrics-table customfont" style="color: #FFFFFF; font-family: sans-serif; border: 0">
         <tr class="speed" sort-order="0">
           <td class="icon"><img class="tile-icon mono" src="icons/speed.png" alt=""></td>
           <td style="text-align: left" data-i18n="metric.speed">SPEED</td>
@@ -483,13 +512,13 @@
                 <td colspan=2 style="text-align:left"><button style="font-size: 16px; color: white; background-color:#4C70BF"
                     onclick="Lap()" data-i18n="floating.clear">CLEAR</button></td>
                 <td colspan="2"><button style="font-size: 16px; color: white; background-color:#4C70BF"
-                    onclick="Start()">▶/⏸</button></td>
-                <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()">⏹</button></td>
+                    onclick="Start()" aria-label="Start/Pause" data-i18n-aria-label="floating.startPause">▶/⏸</button></td>
+                <td><button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button></td>
                 <td colspan=3 style="text-align:right">
                   <button class="autoresistance" style="font-size: 16px; color: white; background-color:#4C70BF"
-                    onclick="AutoResistance()">🧲</button>
+                    onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
                   <button style="font-size: 16px; color: white; background-color:#4C70BF" onclick="toggleCompletePanel()" data-i18n="common.back">Back</button>
-                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()">✕</button>
+                  <button style="font-size: 16px; color: red; background-color:#4C70BF" onclick="Close()" aria-label="Close" data-i18n-aria-label="floating.close">✕</button>
                 </td>
               </tr>
             </table>
@@ -514,8 +543,8 @@
 
           <!-- Metric selector panel -->
           <div id="metric-selector" class="metric-selector-panel">
-            <h3 data-i18n="floating.selectMetricsToDisplay">Select metrics to display</h3>
-            <div class="metric-selector-grid" id="metric-selector-grid">
+            <h3 id="metric-selector-title" data-i18n="floating.selectMetricsToDisplay">Select metrics to display</h3>
+            <div class="metric-selector-grid" id="metric-selector-grid" role="group" aria-labelledby="metric-selector-title">
               <!-- Will be populated by JavaScript -->
             </div>
             <div class="control-row" style="margin-top: 10px;">
@@ -527,12 +556,12 @@
           <!-- Controls panel that appears when clicked -->
           <div id="controls-panel" class="controls-panel">
             <div class="control-row">
-              <button class="control-btn" onclick="Start()">▶/⏸</button>
-              <button class="control-btn" onclick="Stop()">⏹</button>
+              <button class="control-btn" onclick="Start()" aria-label="Start/Pause" data-i18n-aria-label="floating.startPause">▶/⏸</button>
+              <button class="control-btn" onclick="Stop()" aria-label="Stop" data-i18n-aria-label="floating.stop">⏹</button>
               <button class="control-btn" onclick="Lap()" data-i18n="floating.clear">CLEAR</button>
             </div>
             <div class="control-row">
-              <button class="control-btn autoresistance" onclick="AutoResistance()">🧲</button>
+              <button class="control-btn autoresistance" onclick="AutoResistance()" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="control-btn" onclick="toggleMetricSelector()" data-i18n="floating.selectMetrics">Select Metrics</button>
               <button class="control-btn" onclick="toggleCompletePanel()" data-i18n="floating.fullControls">Full Controls</button>
             </div>
@@ -549,7 +578,7 @@
             <div class="quick-actions">
               <button class="quick-action-btn" onclick="Start()" title="Start/Pause" data-i18n-title="floating.startPause">▶/⏸</button>
               <button class="quick-action-btn" onclick="Stop()" title="Stop" data-i18n-title="floating.stop">⏹</button>
-              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance">🧲</button>
+              <button class="quick-action-btn autoresistance" onclick="AutoResistance()" title="Auto Resistance" data-i18n-title="floating.autoResistance" aria-label="Auto Resistance" data-i18n-aria-label="floating.autoResistance"><span aria-hidden="true">🧲</span></button>
               <button class="quick-action-btn" onclick="toggleMetricSelector()" title="Select Metrics" data-i18n-title="floating.selectMetrics">⚙</button>
               <button class="quick-action-btn" onclick="toggleCompletePanel()" title="Full Controls" data-i18n-title="floating.fullControls">⋯</button>
               <button class="quick-action-btn" onclick="Close()" title="Close" data-i18n-title="floating.close" style="color: red;">✕</button>
@@ -661,19 +690,25 @@
                 }
                 window.addEventListener("resize", fitWindowToControlsPanel);
 
+                // The controls panel, and what the button of the bar tells a screen reader about it
+                function showControlsPanel(show) {
+                  document.getElementById("controls-panel").style.display = show ? "block" : "none";
+                  document.getElementById("controls-toggle").setAttribute("aria-expanded", show ? "true" : "false");
+                }
+
                 // Function to toggle controls panel
                 function toggleControlsPanel() {
                   var controlsPanel = document.getElementById("controls-panel");
                   var metricSelector = document.getElementById("metric-selector");
 
                   if (controlsPanel.style.display === "block") {
-                    controlsPanel.style.display = "none";
+                    showControlsPanel(false);
                     // Restore window height when panel is hidden
                     if (typeof Android !== 'undefined' && Android.restoreFloatingWindow) {
                       Android.restoreFloatingWindow();
                     }
                   } else {
-                    controlsPanel.style.display = "block";
+                    showControlsPanel(true);
                     // Expand window height when panel is shown: its real height, the labels wrap in a narrow window
                     // (about 150px when they do not)
                     if (typeof Android !== 'undefined' && Android.expandFloatingWindow) {
@@ -693,7 +728,6 @@
                 // Function to toggle the complete control panel
                 function toggleCompletePanel() {
                   var completePanel = document.getElementById("complete-panel");
-                  var controlsPanel = document.getElementById("controls-panel");
 
                   if (completePanel.style.display === "block") {
                     completePanel.style.display = "none";
@@ -708,14 +742,13 @@
                       Android.expandFloatingWindow(300);
                     }
                     // Hide regular controls panel
-                    controlsPanel.style.display = "none";
+                    showControlsPanel(false);
                   }
                 }
 
                 // Function to toggle metric selector
                 function toggleMetricSelector() {
                   var metricSelector = document.getElementById("metric-selector");
-                  var controlsPanel = document.getElementById("controls-panel");
 
                   if (metricSelector.style.display === "block") {
                     metricSelector.style.display = "none";
@@ -732,7 +765,7 @@
                       Android.expandFloatingWindow(200);
                     }
                     // Hide controls panel
-                    controlsPanel.style.display = "none";
+                    showControlsPanel(false);
                   }
                 }
 
@@ -757,9 +790,20 @@
                     item.dataset.i18n = metric.i18n;
                     item.innerHTML = qzTranslate(metric.i18n, metric.name);
 
+                    // a check box for a screen reader and a keyboard
+                    item.setAttribute("role", "checkbox");
+                    item.setAttribute("aria-checked", metricsPreference[metric.id] ? "true" : "false");
+                    item.tabIndex = 0;
+
                     // Toggle selection when clicked
                     item.addEventListener("click", function() {
-                      this.classList.toggle("active");
+                      this.setAttribute("aria-checked", this.classList.toggle("active") ? "true" : "false");
+                    });
+                    item.addEventListener("keydown", function(event) {
+                      if (event.key === " ") {
+                        event.preventDefault(); // the space scrolls the list
+                        this.click();
+                      }
                     });
 
                     grid.appendChild(item);
@@ -903,6 +947,7 @@
                         visibleMetrics.forEach(function(metric) {
                           metricsBar.innerHTML += createMetricHTML(metric);
                         });
+                        window.qzNameStepButtons(metricsBar);
                         fitMetricsBar();
                       }
 
@@ -1720,9 +1765,9 @@
                                                                             closeConfirmBox();
                                                                           } else if (key === 'autoresistance') {
                                                                             if((msg.content[key] === true || msg.content[key] === 'true'))
-                                                                              $(".autoresistance").html('🧲');
+                                                                              $(".autoresistance").html('<span aria-hidden="true">🧲</span>').attr('aria-pressed', 'true');
                                                                             else
-                                                                              $(".autoresistance").html('⊘')
+                                                                              $(".autoresistance").html('<span aria-hidden="true">⊘</span>').attr('aria-pressed', 'false');
                                                                           }
                                                                         }
 

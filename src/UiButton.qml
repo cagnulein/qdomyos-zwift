@@ -20,7 +20,9 @@ T.Button {
     // for a restart, or a button that is not a save (Skip, Restore Default)
     property bool applyOnSelect: true
     property Item comboField: null
-    visible: !(modern && applyOnSelect && comboField)
+    // A value typed into the list (a color code in ColorComboBox) waits for the button, as in a text field
+    readonly property bool typedInList: comboField !== null && comboField.ownCode === true
+    visible: !(modern && applyOnSelect && comboField) || typedInList
     // The OK button right after a settings field or list that knows its saved value (savedText or
     // savedIndex): enabled only while the field holds a change. Modern look: then filled
     // with the accent – the change waits for this tap; grey, its label is fainter than of other
@@ -35,7 +37,7 @@ T.Button {
     // again when the picked item is the current one, and clicked() from here would save it
     // and show "Setting saved!" though nothing changed
     function applySelection() {
-        if (control.modern && control.applyOnSelect && control.enabled)
+        if (control.modern && control.applyOnSelect && control.enabled && !control.typedInList)
             control.clicked()
     }
     // A screen reader's press (VoiceOver's double tap: accessibilityActivate() runs the press action

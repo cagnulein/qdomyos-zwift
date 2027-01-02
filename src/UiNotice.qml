@@ -21,6 +21,13 @@ UiPopup {
         onTriggered: control.close()
     }
 
+    // Nothing to press, so a screen reader neither moves into it nor reads it (Android: main.cpp, findPopupFocus):
+    // the text is announced, as TalkBack reads a snackbar of Android. Nothing changes without one
+    onOpened: {
+        if (typeof rootItem !== "undefined" && rootItem)
+            rootItem.announceNotice(control.text)
+    }
+
     inverse: snackbar
     // A notice asks nothing and goes by itself: the chart under the tiles would blink on each lap
     movesNativeViews: false

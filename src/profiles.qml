@@ -181,7 +181,9 @@ ColumnLayout {
             anchors.margins: 16
             spacing: 4
 
+            // Under a question of this page (modalOpen of main.qml) each element leaves the tree, as in Home.qml
             Label {
+                Accessible.ignored: window.modalOpen
                 text: qsTr("Profile name")
                 color: window.ui.textMuted
                 font.pixelSize: window.ui.fontCaption
@@ -190,6 +192,7 @@ ColumnLayout {
                 id: modernNameField
                 Layout.fillWidth: true
                 Accessible.name: qsTr("Profile name") + ": " + text
+                Accessible.ignored: window.modalOpen
                 text: settings.profile_name
                 font.pixelSize: window.ui.fontTitleSmall
                 onAccepted: setNameInUse(text)
@@ -201,6 +204,7 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
                 UiButton {
                     text: qsTr("New profile")
+                    Accessible.ignored: window.modalOpen
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
                         newProfileDialog.visible = true;
@@ -208,6 +212,7 @@ ColumnLayout {
                 }
                 UiButton {
                     text: qsTr("Save")
+                    Accessible.ignored: window.modalOpen
                     highlighted: true
                     onClicked: {
                         profileNameTextField.text = modernNameField.text
@@ -228,6 +233,7 @@ ColumnLayout {
         // a new section: 24 below the name card
         Layout.topMargin: 24
         text: qsTr("Saved profiles")
+        Accessible.ignored: window.modalOpen
         color: window.ui.textMain
         font.pixelSize: window.ui.fontBody
         font.weight: Font.DemiBold
@@ -241,6 +247,7 @@ ColumnLayout {
         // the hint of the header above: one group, 4 below it
         Layout.topMargin: 4
         text: qsTr("Tap a profile to select it, then Load. Long press to delete it.")
+        Accessible.ignored: window.modalOpen
         color: window.ui.textMuted
         font.pixelSize: window.ui.fontCaption
         wrapMode: Text.WordWrap
@@ -311,10 +318,13 @@ ColumnLayout {
                 onClicked: profileCard.activate()
                 onPressAndHold: askDeleteProfileAt(index)
                 Accessible.role: Accessible.Button
-                // the labels of the card are ignored (below), so "Active" is read with the name
-                Accessible.name: profileCard.active ? profileCard.profileName + ", " + qsTr("Active")
-                                                    : profileCard.profileName
+                // the labels of the card are ignored (below), so "Active" is read with the name. "Selected"
+                // is the color of the card: in the name the screen reader says it after the first press
+                Accessible.name: profileCard.profileName
+                                 + (profileCard.active ? ", " + qsTr("Active") : "")
+                                 + (profileCard.selected ? ", " + qsTr("Selected") : "")
                 Accessible.onPressAction: profileCard.activate()
+                Accessible.ignored: window.modalOpen
             }
 
             Rectangle {
@@ -371,6 +381,7 @@ ColumnLayout {
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Load")
+                Accessible.ignored: window.modalOpen
                 highlighted: true
                 onClicked: loadProfileAt(index)
             }
@@ -396,6 +407,7 @@ ColumnLayout {
             // one height for both pills when only one label wraps
             Layout.fillHeight: true
             wrapsText: true
+            Accessible.ignored: window.modalOpen
             text: qsTr("Other folders")
             onClicked: {
                 if (Qt.platform.os === "android") {
@@ -417,7 +429,7 @@ ColumnLayout {
             enabled: rootItem.folderRestoreTotal === 0
             // Qt 5.15 does not report a disabled item to TalkBack (fixed in Qt 6 by
             // qtdeclarative 20fd2902a6): left in, it would be read as a button that works
-            Accessible.ignored: !enabled
+            Accessible.ignored: !enabled || window.modalOpen
             text: qsTr("Restore files")
             onClicked: rootItem.offerFolderRestore()
         }
@@ -436,6 +448,7 @@ ColumnLayout {
         }
         TextField {
             id: profileNameTextField
+            Accessible.name: labelProfileName.text + ": " + text
             text: settings.profile_name
             horizontalAlignment: Text.AlignRight
             Layout.fillHeight: false
@@ -446,6 +459,8 @@ ColumnLayout {
         Button {
             id: addProfileButton
             text: "+"
+            Accessible.name: qsTr("New profile")
+            Accessible.onPressAction: clicked()
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'profiles')
@@ -455,6 +470,7 @@ ColumnLayout {
         Button {
             id: saveProfileNameButton
             text: qsTr("Save")
+            Accessible.onPressAction: clicked()
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'profiles')
@@ -514,6 +530,8 @@ ColumnLayout {
                 model: folderModel
                 delegate: Component {
                     Rectangle {
+                        id: fileRow
+                        readonly property bool selected: ListView.isCurrentItem
                         property alias textColor: fileTextBox.color
                         // not parent.width: while the folder is set again (onFolderFilesRestored)
                         // the rows go and have no parent for a moment
@@ -531,7 +549,13 @@ ColumnLayout {
                         MouseArea {
                             anchors.fill: parent
                             z: 100
-                            onClicked: {
+                            // a screen reader presses the row as a finger does: the first press
+                            // chooses it, the second loads it
+                            Accessible.role: Accessible.Button
+                            Accessible.name: fileTextBox.text + (fileRow.selected ? ", " + qsTr("Selected") : "")
+                            Accessible.onPressAction: activate()
+                            onClicked: activate()
+                            function activate() {
                                 list.clicked = true;
                                 console.log('onclicked ' + index+ " count "+list.count);
                                 if (index == list.currentIndex) {
@@ -611,6 +635,7 @@ ColumnLayout {
             id: searchButton
             height: 50
             text: qsTr("Other folders")
+            Accessible.onPressAction: clicked()
             onClicked: {
                 console.log("folder is " + rootItem.getWritableAppDir() + 'training')
                 if (Qt.platform.os === "android") {

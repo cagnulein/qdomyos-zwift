@@ -490,6 +490,10 @@
         <translation>Atverti</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
+    </message>
+    <message>
         <source>No GPX files here</source>
         <translation>Čia nėra GPX failų</translation>
     </message>
@@ -1877,6 +1881,10 @@ Ar norite atnaujinti QZ nustatymus?</translation>
         <translation>Įkelti</translation>
     </message>
     <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
+    </message>
+    <message>
         <source>No saved settings</source>
         <translation>Įrašytų nustatymų nėra</translation>
     </message>
@@ -3237,6 +3245,11 @@ Ar norite atnaujinti QZ nustatymus?</translation>
     <message>
         <source>Select Metrics</source>
         <translation>Pasirinkti rodiklius</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <extracomment>Read by a screen reader only: the button of the metrics bar of the floating window that opens and closes the panel with Start, Stop, Lap and the other buttons.</extracomment>
+        <translation>Valdikliai</translation>
     </message>
     <message>
         <source>Full Controls</source>
@@ -6307,6 +6320,10 @@ Ne: QZ įjungia „Protokolas be rato skersmens“ („Nustatymai &gt; Dviračio
     <message>
         <source>Load</source>
         <translation>Įkelti</translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation>Pasirinkta</translation>
     </message>
     <message>
         <source>Profiles</source>
