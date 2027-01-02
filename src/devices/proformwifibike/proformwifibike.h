@@ -50,8 +50,8 @@ class proformwifibike : public bike {
     bool inclinationAvailableByHardware() override;
     bool inclinationAvailableBySoftware() override { return true; }
     bool connected() override;
-    double maxGears() override { return consoleUsesGears && !gearLadder.isEmpty() ? gearLadder.size() : defaultMaxGears(); }
-    double minGears() override { return consoleUsesGears && !gearLadder.isEmpty() ? 1.0 : -9999.0; }
+    double maxGears() override { return usesConsoleGears() && !gearLadder.isEmpty() ? gearLadder.size() : defaultMaxGears(); }
+    double minGears() override { return usesConsoleGears() && !gearLadder.isEmpty() ? 1.0 : -9999.0; }
 
     // front/rear are 1-based, like the console reports them
     struct ConsoleGear {
@@ -65,6 +65,7 @@ class proformwifibike : public bike {
                                   const QList<int> &rearTeeth, int front, int rear);
 
   private:
+    friend class ProformWifiResistanceTestAccess;
     QWebSocket websocket;
     resistance_t max_resistance = 100;
     resistance_t min_resistance = -20;
@@ -110,6 +111,13 @@ class proformwifibike : public bike {
     bool tdf2 = false;
 
     bool consoleUsesGears = false;
+    bool consoleSupportsGears = false;
+    double resistanceGrade = -100;
+    QString consoleModel;
+    int directMaxLevel = 100;
+    bool directResistanceSelected() const;
+    bool resistanceInsteadOfInclination() const;
+    bool usesConsoleGears() const;
     QList<int> frontTeeth;
     QList<int> rearTeeth;
     QList<ConsoleGear> gearLadder;

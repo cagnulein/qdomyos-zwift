@@ -1,0 +1,511 @@
+{"ms":0,"values":{"Model":"EBPF01912V1","Features":"Speakers, iFit Users, Resistive Touchscreen, Use Gears","Maximum Incline":"20.0","KPH":"0.0","Resistance":"0","RPM":"0","Incline":"-20.0","Actual Incline":"0.0","Current Watts":"0","Front Gear":"1","Rear Gear":"5","Front Gearing":"30, 39, 53","Rear Gearing":"23, 21, 19, 17, 16, 15, 14, 13, 12, 11"}}
+{"ms":7839,"values":{"RPM":"8"}}
+{"ms":7910,"values":{"Current Watts":"2"}}
+{"ms":8752,"values":{"RPM":"16"}}
+{"ms":8851,"values":{"Current Watts":"5"}}
+{"ms":9031,"values":{"Current KPH":"3.7"}}
+{"ms":9570,"values":{"RPM":"26"}}
+{"ms":9570,"values":{"Current Watts":"6"}}
+{"ms":10051,"values":{"RPM":"35"}}
+{"ms":10110,"values":{"Current Watts":"9"}}
+{"ms":10505,"values":{"Current Watts":"11"}}
+{"ms":10915,"values":{"Current KPH":"8.2","Current Watts":"13"}}
+{"ms":10959,"values":{"RPM":"37"}}
+{"ms":11006,"values":{"Current Watts":"14"}}
+{"ms":11668,"values":{"RPM":"38"}}
+{"ms":11669,"values":{"Current Watts":"15"}}
+{"ms":13767,"values":{"RPM":"0"}}
+{"ms":13770,"values":{"Current Watts":"0"}}
+{"ms":20057,"values":{"Current KPH":"7.0"}}
+{"ms":20916,"values":{"Current KPH":"6.7"}}
+{"ms":23913,"values":{"Current KPH":"6.1"}}
+{"ms":25007,"values":{"Current KPH":"5.7"}}
+{"ms":27911,"values":{"Current KPH":"5.1"}}
+{"ms":29009,"values":{"Current KPH":"4.8"}}
+{"ms":29907,"values":{"Current KPH":"4.6"}}
+{"ms":30904,"values":{"Current KPH":"4.3"}}
+{"ms":32013,"values":{"Current KPH":"4.1"}}
+{"ms":32931,"values":{"Current KPH":"4.0"}}
+{"ms":34013,"values":{"Current KPH":"3.7"}}
+{"ms":34908,"values":{"Current KPH":"3.5"}}
+{"ms":35904,"values":{"Current KPH":"3.2"}}
+{"ms":36915,"values":{"Current KPH":"3.0"}}
+{"ms":38014,"values":{"Current KPH":"2.8"}}
+{"ms":41026,"values":{"Current KPH":"2.2"}}
+{"ms":43024,"values":{"Current KPH":"1.7"}}
+{"ms":43913,"values":{"Current KPH":"1.6"}}
+{"ms":46010,"values":{"Current KPH":"1.1"}}
+{"ms":50016,"values":{"Current KPH":"0.3"}}
+{"ms":56949,"values":{"Current KPH":"0.0"}}
+{"ms":132220,"grade":0.0,"percentage":0.0}
+{"ms":132260,"values":{"Incline":"1.0"}}
+{"ms":133093,"values":{"Actual Incline":"0.5"}}
+{"ms":133225,"grade":0.0,"percentage":0.0}
+{"ms":133474,"values":{"Actual Incline":"1.0"}}
+{"ms":134222,"grade":0.0,"percentage":0.0}
+{"ms":135216,"grade":0.0,"percentage":0.0}
+{"ms":136218,"grade":0.0,"percentage":0.0}
+{"ms":137217,"grade":0.0,"percentage":0.0}
+{"ms":138217,"grade":0.0,"percentage":0.0}
+{"ms":139216,"grade":0.0,"percentage":0.0}
+{"ms":140217,"grade":0.0,"percentage":0.0}
+{"ms":140519,"values":{"KPH":"1.6","Incline":"0.0"}}
+{"ms":141208,"values":{"Actual Incline":"0.5"}}
+{"ms":141217,"grade":0.0,"percentage":0.0}
+{"ms":141230,"values":{"Incline":"1.0"}}
+{"ms":141694,"values":{"Actual Incline":"0.0"}}
+{"ms":142219,"grade":0.0,"percentage":0.0}
+{"ms":142513,"values":{"Actual Incline":"0.5"}}
+{"ms":143025,"values":{"Actual Incline":"1.0"}}
+{"ms":143217,"grade":0.0,"percentage":0.0}
+{"ms":144217,"grade":0.0,"percentage":0.0}
+{"ms":145215,"grade":0.0,"percentage":0.0}
+{"ms":146216,"grade":0.0,"percentage":0.0}
+{"ms":147216,"grade":0.0,"percentage":0.0}
+{"ms":148215,"grade":0.0,"percentage":0.0}
+{"ms":149216,"grade":0.0,"percentage":0.0}
+{"ms":149410,"values":{"RPM":"30"}}
+{"ms":149505,"values":{"Current Watts":"7"}}
+{"ms":150197,"values":{"Current KPH":"7.0"}}
+{"ms":150215,"grade":0.0,"percentage":0.0}
+{"ms":150233,"values":{"Current Watts":"8"}}
+{"ms":151013,"values":{"Current Watts":"10"}}
+{"ms":151127,"values":{"Current Watts":"12"}}
+{"ms":151217,"grade":6.9,"percentage":12.1013}
+{"ms":151223,"values":{"RPM":"0"}}
+{"ms":151243,"values":{"Incline":"8.0"}}
+{"ms":151630,"values":{"Current Watts":"0"}}
+{"ms":152217,"grade":6.9,"percentage":12.1013}
+{"ms":152475,"values":{"Actual Incline":"2.0"}}
+{"ms":152537,"values":{"RPM":"23"}}
+{"ms":152600,"values":{"Current Watts":"16"}}
+{"ms":152958,"values":{"Current Watts":"15"}}
+{"ms":152960,"values":{"Actual Incline":"2.5"}}
+{"ms":153121,"values":{"RPM":"22"}}
+{"ms":153218,"grade":6.9,"percentage":12.1013}
+{"ms":153225,"values":{"Current Watts":"14"}}
+{"ms":153326,"values":{"Actual Incline":"3.5"}}
+{"ms":153488,"values":{"Current Watts":"18"}}
+{"ms":153804,"values":{"Current Watts":"26"}}
+{"ms":153833,"values":{"Actual Incline":"4.0"}}
+{"ms":153907,"values":{"Current KPH":"5.1"}}
+{"ms":153921,"values":{"RPM":"23"}}
+{"ms":154007,"values":{"Current Watts":"28"}}
+{"ms":154218,"grade":6.9,"percentage":12.1013}
+{"ms":154276,"values":{"Actual Incline":"5.0"}}
+{"ms":154300,"values":{"Current Watts":"40"}}
+{"ms":154524,"values":{"RPM":"33"}}
+{"ms":154610,"values":{"Current Watts":"72"}}
+{"ms":154700,"values":{"Current Watts":"101"}}
+{"ms":154731,"values":{"Actual Incline":"5.5"}}
+{"ms":155135,"values":{"Actual Incline":"6.0"}}
+{"ms":155201,"values":{"Current Watts":"116"}}
+{"ms":155218,"grade":6.9,"percentage":12.1013}
+{"ms":155432,"values":{"RPM":"41"}}
+{"ms":155501,"values":{"Current Watts":"168"}}
+{"ms":155722,"values":{"Actual Incline":"6.5"}}
+{"ms":156002,"values":{"Current KPH":"9.6"}}
+{"ms":156045,"values":{"Actual Incline":"7.5"}}
+{"ms":156106,"values":{"Current Watts":"189"}}
+{"ms":156132,"values":{"RPM":"40"}}
+{"ms":156198,"values":{"Current Watts":"182"}}
+{"ms":156217,"grade":6.9,"percentage":12.1013}
+{"ms":156549,"values":{"Current Watts":"165"}}
+{"ms":156551,"values":{"Actual Incline":"8.0"}}
+{"ms":156901,"values":{"Current KPH":"9.3"}}
+{"ms":157002,"values":{"Current Watts":"194"}}
+{"ms":157035,"values":{"RPM":"37"}}
+{"ms":157158,"values":{"Current Watts":"161"}}
+{"ms":157216,"grade":6.9,"percentage":12.1013}
+{"ms":157453,"values":{"Current Watts":"175"}}
+{"ms":157905,"values":{"Current Watts":"183"}}
+{"ms":158138,"values":{"RPM":"34"}}
+{"ms":158215,"grade":6.9,"percentage":12.1013}
+{"ms":158218,"values":{"Current Watts":"159"}}
+{"ms":158307,"values":{"Current Watts":"164"}}
+{"ms":158820,"values":{"Current Watts":"167"}}
+{"ms":159009,"values":{"Current KPH":"8.0"}}
+{"ms":159037,"values":{"RPM":"32"}}
+{"ms":159103,"values":{"Current Watts":"151"}}
+{"ms":159208,"values":{"Current Watts":"156"}}
+{"ms":159216,"grade":7.51,"percentage":13.183}
+{"ms":159256,"values":{"Incline":"8.5"}}
+{"ms":159698,"values":{"Current Watts":"159"}}
+{"ms":159900,"values":{"Current KPH":"7.5"}}
+{"ms":160145,"values":{"Current Watts":"165"}}
+{"ms":160153,"values":{"Actual Incline":"8.5"}}
+{"ms":160217,"grade":7.51,"percentage":13.183}
+{"ms":160242,"values":{"RPM":"30"}}
+{"ms":160271,"values":{"Incline":"9.5"}}
+{"ms":160298,"values":{"Current Watts":"146"}}
+{"ms":160911,"values":{"Current KPH":"7.0"}}
+{"ms":161065,"values":{"Current Watts":"153"}}
+{"ms":161151,"values":{"RPM":"29"}}
+{"ms":161210,"values":{"Current Watts":"142"}}
+{"ms":161219,"grade":7.51,"percentage":13.183}
+{"ms":161444,"values":{"Actual Incline":"9.0"}}
+{"ms":161507,"values":{"Current Watts":"149"}}
+{"ms":161969,"values":{"Actual Incline":"9.5"}}
+{"ms":162217,"grade":7.57,"percentage":13.2896}
+{"ms":162265,"values":{"Incline":"10.5"}}
+{"ms":162663,"values":{"RPM":"28"}}
+{"ms":162724,"values":{"Current Watts":"141"}}
+{"ms":163218,"grade":7.57,"percentage":13.2896}
+{"ms":163247,"values":{"Actual Incline":"10.0"}}
+{"ms":163320,"values":{"Current Watts":"160"}}
+{"ms":163345,"values":{"RPM":"27"}}
+{"ms":163407,"values":{"Current Watts":"151"}}
+{"ms":163757,"values":{"Actual Incline":"10.5"}}
+{"ms":164217,"grade":7.57,"percentage":13.2896}
+{"ms":164252,"values":{"Current Watts":"165"}}
+{"ms":164613,"values":{"Current Watts":"170"}}
+{"ms":164783,"values":{"RPM":"26"}}
+{"ms":164801,"values":{"Current Watts":"160"}}
+{"ms":165008,"values":{"Current KPH":"6.1"}}
+{"ms":165216,"grade":7.57,"percentage":13.2896}
+{"ms":166216,"grade":8.11,"percentage":14.2499}
+{"ms":166241,"values":{"Incline":"11.0"}}
+{"ms":166577,"values":{"RPM":"23"}}
+{"ms":166603,"values":{"Current Watts":"129"}}
+{"ms":167216,"grade":8.11,"percentage":14.2499}
+{"ms":167398,"values":{"Actual Incline":"11.0"}}
+{"ms":168011,"values":{"Current Watts":"142"}}
+{"ms":168013,"values":{"Current KPH":"5.3"}}
+{"ms":168199,"values":{"Current Watts":"147"}}
+{"ms":168215,"grade":8.11,"percentage":14.2499}
+{"ms":168363,"values":{"RPM":"21"}}
+{"ms":168402,"values":{"Current Watts":"123"}}
+{"ms":168728,"values":{"Current Watts":"124"}}
+{"ms":169145,"values":{"Current KPH":"4.8"}}
+{"ms":169154,"values":{"Current Watts":"122"}}
+{"ms":169216,"grade":8.11,"percentage":14.2499}
+{"ms":169227,"values":{"Incline":"9.0"}}
+{"ms":170167,"values":{"RPM":"0"}}
+{"ms":170216,"grade":8.71,"percentage":15.32}
+{"ms":170314,"values":{"Current Watts":"0"}}
+{"ms":171053,"values":{"Actual Incline":"10.0"}}
+{"ms":171057,"values":{"RPM":"17"}}
+{"ms":171058,"values":{"Current Watts":"223"}}
+{"ms":171060,"values":{"Current Watts":"197"}}
+{"ms":171061,"values":{"Actual Incline":"9.5"}}
+{"ms":171062,"values":{"Incline":"9.5"}}
+{"ms":171216,"grade":8.71,"percentage":15.32}
+{"ms":171373,"values":{"Actual Incline":"9.0"}}
+{"ms":171447,"values":{"Current Watts":"157"}}
+{"ms":171805,"values":{"Current Watts":"132"}}
+{"ms":172217,"grade":8.71,"percentage":15.32}
+{"ms":172224,"values":{"Current KPH":"4.0"}}
+{"ms":172303,"values":{"Current Watts":"100"}}
+{"ms":172566,"values":{"RPM":"22"}}
+{"ms":172628,"values":{"Current Watts":"72"}}
+{"ms":172705,"values":{"Current Watts":"60"}}
+{"ms":172925,"values":{"Actual Incline":"9.5"}}
+{"ms":172929,"values":{"Current KPH":"5.1","RPM":"45"}}
+{"ms":172930,"values":{"Current Watts":"209"}}
+{"ms":173217,"grade":8.71,"percentage":15.32}
+{"ms":173223,"values":{"Current Watts":"213"}}
+{"ms":174104,"values":{"Current Watts":"254"}}
+{"ms":174200,"values":{"Current Watts":"267"}}
+{"ms":174217,"grade":8.71,"percentage":15.32}
+{"ms":174781,"values":{"RPM":"0"}}
+{"ms":174802,"values":{"Current Watts":"0"}}
+{"ms":175218,"grade":8.71,"percentage":15.32}
+{"ms":175999,"values":{"Current KPH":"6.1"}}
+{"ms":176217,"grade":8.71,"percentage":15.32}
+{"ms":177216,"grade":8.71,"percentage":15.32}
+{"ms":178216,"grade":8.71,"percentage":15.32}
+{"ms":179216,"grade":8.71,"percentage":15.32}
+{"ms":180214,"grade":8.71,"percentage":15.32}
+{"ms":181217,"grade":8.71,"percentage":15.32}
+{"ms":182215,"grade":8.71,"percentage":15.32}
+{"ms":183217,"grade":8.71,"percentage":15.32}
+{"ms":184217,"grade":8.71,"percentage":15.32}
+{"ms":185218,"grade":8.71,"percentage":15.32}
+{"ms":186217,"grade":8.71,"percentage":15.32}
+{"ms":187217,"grade":8.71,"percentage":15.32}
+{"ms":187308,"values":{"RPM":"42"}}
+{"ms":187398,"values":{"Current Watts":"12"}}
+{"ms":187914,"values":{"RPM":"50"}}
+{"ms":188081,"values":{"Current Watts":"15"}}
+{"ms":188098,"values":{"Current Watts":"16"}}
+{"ms":188217,"grade":8.71,"percentage":15.32}
+{"ms":188357,"values":{"RPM":"56"}}
+{"ms":188396,"values":{"Current Watts":"19"}}
+{"ms":188695,"values":{"Current Watts":"25"}}
+{"ms":189004,"values":{"RPM":"45"}}
+{"ms":189005,"values":{"Current KPH":"10.6","Current Watts":"18"}}
+{"ms":189008,"values":{"Current Watts":"24"}}
+{"ms":189220,"grade":8.71,"percentage":15.32}
+{"ms":189223,"values":{"RPM":"61"}}
+{"ms":189311,"values":{"Current Watts":"40"}}
+{"ms":189516,"values":{"Current Watts":"56"}}
+{"ms":189755,"values":{"RPM":"65"}}
+{"ms":189801,"values":{"Current Watts":"61"}}
+{"ms":189924,"values":{"Current KPH":"15.2","Current Watts":"93"}}
+{"ms":190216,"grade":8.71,"percentage":15.32}
+{"ms":190651,"values":{"Current Watts":"145"}}
+{"ms":190654,"values":{"RPM":"64"}}
+{"ms":190744,"values":{"Current Watts":"141"}}
+{"ms":190800,"values":{"Current Watts":"203"}}
+{"ms":191003,"values":{"Current KPH":"15.1"}}
+{"ms":191218,"grade":8.71,"percentage":15.32}
+{"ms":191306,"values":{"Current Watts":"289"}}
+{"ms":191320,"values":{"RPM":"62"}}
+{"ms":191429,"values":{"Current Watts":"277"}}
+{"ms":191706,"values":{"Current Watts":"366"}}
+{"ms":191852,"values":{"RPM":"59"}}
+{"ms":191902,"values":{"Current KPH":"13.8","Current Watts":"331"}}
+{"ms":192220,"grade":8.71,"percentage":15.32}
+{"ms":192229,"values":{"Current Watts":"337"}}
+{"ms":192456,"values":{"RPM":"55"}}
+{"ms":192512,"values":{"Current Watts":"306"}}
+{"ms":192613,"values":{"Current Watts":"318"}}
+{"ms":193141,"values":{"RPM":"51"}}
+{"ms":193215,"grade":8.47,"percentage":14.8916}
+{"ms":193226,"values":{"Current Watts":"287"}}
+{"ms":193508,"values":{"Current Watts":"295"}}
+{"ms":193819,"values":{"RPM":"47"}}
+{"ms":193821,"values":{"Current Watts":"259"}}
+{"ms":193909,"values":{"Current KPH":"11.1"}}
+{"ms":194005,"values":{"Current Watts":"268"}}
+{"ms":194219,"grade":8.47,"percentage":14.8916}
+{"ms":194400,"values":{"Current Watts":"280"}}
+{"ms":194563,"values":{"RPM":"43"}}
+{"ms":194603,"values":{"Current Watts":"246"}}
+{"ms":195216,"grade":8.47,"percentage":14.8916}
+{"ms":195262,"values":{"Incline":"8.5"}}
+{"ms":195300,"values":{"Current Watts":"254"}}
+{"ms":195453,"values":{"RPM":"40"}}
+{"ms":195500,"values":{"Current Watts":"228"}}
+{"ms":195907,"values":{"Current KPH":"9.3"}}
+{"ms":196220,"grade":8.47,"percentage":14.8916}
+{"ms":196224,"values":{"Current Watts":"241"}}
+{"ms":196334,"values":{"RPM":"38"}}
+{"ms":196426,"values":{"Current Watts":"222"}}
+{"ms":196635,"values":{"Actual Incline":"8.5"}}
+{"ms":196968,"values":{"Current KPH":"8.8"}}
+{"ms":196969,"values":{"RPM":"35"}}
+{"ms":197015,"values":{"Current Watts":"193"}}
+{"ms":197217,"grade":8.47,"percentage":14.8916}
+{"ms":197753,"values":{"Current Watts":"177"}}
+{"ms":197844,"values":{"RPM":"34"}}
+{"ms":197941,"values":{"Current KPH":"8.0","Current Watts":"169"}}
+{"ms":197999,"values":{"Current Watts":"175"}}
+{"ms":198216,"grade":8.47,"percentage":14.8916}
+{"ms":199215,"grade":8.3,"percentage":14.5884}
+{"ms":200215,"grade":8.3,"percentage":14.5884}
+{"ms":201215,"grade":8.3,"percentage":14.5884}
+{"ms":201459,"values":{"RPM":"33"}}
+{"ms":201523,"values":{"Current Watts":"167"}}
+{"ms":202132,"values":{"Current Watts":"174"}}
+{"ms":202153,"values":{"RPM":"34"}}
+{"ms":202203,"values":{"Current Watts":"184"}}
+{"ms":202215,"grade":8.3,"percentage":14.5884}
+{"ms":202508,"values":{"Current Watts":"186"}}
+{"ms":203215,"grade":8.3,"percentage":14.5884}
+{"ms":204216,"grade":8.3,"percentage":14.5884}
+{"ms":204862,"values":{"RPM":"33"}}
+{"ms":204904,"values":{"Current KPH":"7.7","Current Watts":"177"}}
+{"ms":205216,"grade":8.38,"percentage":14.731}
+{"ms":206216,"grade":8.38,"percentage":14.731}
+{"ms":207216,"grade":8.38,"percentage":14.731}
+{"ms":208217,"grade":8.38,"percentage":14.731}
+{"ms":208470,"values":{"key":{"code":"151","held":"7","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":208607,"values":{"Rear Gear":"4","key":{"code":"151","held":"142","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":208666,"values":{"key":{"code":"151","held":"-1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":208798,"values":{"key":{"code":"151","held":"3","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":208903,"values":{"Current KPH":"6.4","Rear Gear":"3","key":{"code":"151","held":"137","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209029,"values":{"key":{"code":"151","held":"-1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209073,"values":{"key":{"code":"151","held":"8","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209175,"values":{"key":{"code":"151","held":"-1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209218,"grade":8.38,"percentage":14.731}
+{"ms":209500,"values":{"Current Watts":"159","Rear Gear":"2"}}
+{"ms":209503,"values":{"key":{"code":"151","held":"6","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209504,"values":{"Rear Gear":"1","key":{"code":"151","held":"-1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209567,"values":{"key":{"code":"151","held":"1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209628,"values":{"key":{"code":"151","held":"31","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209703,"values":{"Current Watts":"154","key":{"code":"151","held":"135","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":209847,"values":{"key":{"code":"151","held":"-1","name":"RIGHT EXTERNAL GEAR DOWN"}}}
+{"ms":210216,"grade":8.38,"percentage":14.731}
+{"ms":210258,"values":{"Current KPH":"5.3"}}
+{"ms":210260,"values":{"Current Watts":"121"}}
+{"ms":210713,"values":{"Current Watts":"118"}}
+{"ms":211215,"grade":8.42,"percentage":14.8024}
+{"ms":211250,"values":{"Current Watts":"116"}}
+{"ms":211251,"values":{"RPM":"35"}}
+{"ms":211252,"values":{"Current Watts":"128"}}
+{"ms":211735,"values":{"RPM":"38"}}
+{"ms":211735,"values":{"Current Watts":"147"}}
+{"ms":212218,"grade":8.42,"percentage":14.8024}
+{"ms":212284,"values":{"RPM":"42"}}
+{"ms":212329,"values":{"Current Watts":"175"}}
+{"ms":212994,"values":{"RPM":"45"}}
+{"ms":213003,"values":{"Current Watts":"196"}}
+{"ms":213215,"grade":8.42,"percentage":14.8024}
+{"ms":213304,"values":{"Current Watts":"158"}}
+{"ms":213785,"values":{"RPM":"46"}}
+{"ms":213786,"values":{"Current Watts":"163"}}
+{"ms":213815,"values":{"Current Watts":"172"}}
+{"ms":214217,"grade":8.42,"percentage":14.8024}
+{"ms":214603,"values":{"RPM":"47"}}
+{"ms":214605,"values":{"Current Watts":"177"}}
+{"ms":215216,"grade":8.42,"percentage":14.8024}
+{"ms":215396,"values":{"RPM":"48"}}
+{"ms":215398,"values":{"Current Watts":"182"}}
+{"ms":216025,"values":{"Current KPH":"7.8"}}
+{"ms":216218,"grade":8.45,"percentage":14.8559}
+{"ms":216753,"values":{"RPM":"49"}}
+{"ms":216754,"values":{"Current Watts":"187"}}
+{"ms":217050,"values":{"Current KPH":"8.0"}}
+{"ms":217216,"grade":8.45,"percentage":14.8559}
+{"ms":217409,"values":{"Current Watts":"183"}}
+{"ms":217803,"values":{"Current Watts":"175"}}
+{"ms":218216,"grade":8.45,"percentage":14.8559}
+{"ms":219216,"grade":8.45,"percentage":14.8559}
+{"ms":220216,"grade":8.45,"percentage":14.8559}
+{"ms":220645,"values":{"RPM":"48"}}
+{"ms":220647,"values":{"Current Watts":"170"}}
+{"ms":221156,"values":{"Current Watts":"174"}}
+{"ms":221215,"grade":8.45,"percentage":14.8559}
+{"ms":221669,"values":{"Current Watts":"178"}}
+{"ms":222078,"values":{"Current KPH":"7.8"}}
+{"ms":222216,"grade":8.64,"percentage":15.195}
+{"ms":222912,"values":{"Current Watts":"174"}}
+{"ms":223216,"grade":8.64,"percentage":15.195}
+{"ms":223335,"values":{"Current Watts":"178"}}
+{"ms":224025,"values":{"RPM":"49"}}
+{"ms":224098,"values":{"Current Watts":"183"}}
+{"ms":224216,"grade":8.64,"percentage":15.195}
+{"ms":224236,"values":{"Current Watts":"179"}}
+{"ms":224697,"values":{"Current Watts":"183"}}
+{"ms":224921,"values":{"Current KPH":"8.0"}}
+{"ms":225216,"grade":8.64,"percentage":15.195}
+{"ms":226215,"grade":8.64,"percentage":15.195}
+{"ms":226526,"values":{"RPM":"48"}}
+{"ms":226629,"values":{"Current Watts":"178"}}
+{"ms":227216,"grade":8.64,"percentage":15.195}
+{"ms":227673,"values":{"RPM":"49"}}
+{"ms":227701,"values":{"Current Watts":"183"}}
+{"ms":228216,"grade":8.64,"percentage":15.195}
+{"ms":229216,"grade":8.89,"percentage":15.6417}
+{"ms":229285,"values":{"Incline":"9.0"}}
+{"ms":230217,"grade":8.89,"percentage":15.6417}
+{"ms":230223,"values":{"Actual Incline":"9.0"}}
+{"ms":230226,"values":{"RPM":"48"}}
+{"ms":230227,"values":{"Current Watts":"178"}}
+{"ms":231194,"values":{"Current KPH":"7.8"}}
+{"ms":231195,"values":{"Current Watts":"186"}}
+{"ms":231215,"grade":8.89,"percentage":15.6417}
+{"ms":232015,"values":{"RPM":"47"}}
+{"ms":232016,"values":{"Current Watts":"181"}}
+{"ms":232215,"grade":8.89,"percentage":15.6417}
+{"ms":232539,"values":{"RPM":"46"}}
+{"ms":232602,"values":{"Current Watts":"176"}}
+{"ms":233002,"values":{"Current KPH":"7.5"}}
+{"ms":233215,"grade":8.89,"percentage":15.6417}
+{"ms":234216,"grade":8.89,"percentage":15.6417}
+{"ms":235215,"grade":8.89,"percentage":15.6417}
+{"ms":236216,"grade":9.13,"percentage":16.0711}
+{"ms":237216,"grade":9.13,"percentage":16.0711}
+{"ms":238218,"grade":9.13,"percentage":16.0711}
+{"ms":238473,"values":{"RPM":"47"}}
+{"ms":238501,"values":{"Current Watts":"181"}}
+{"ms":239076,"values":{"Current KPH":"7.7"}}
+{"ms":239218,"grade":9.13,"percentage":16.0711}
+{"ms":239231,"values":{"RPM":"46"}}
+{"ms":239231,"values":{"Current Watts":"176"}}
+{"ms":239238,"values":{"Incline":"10.0"}}
+{"ms":240216,"grade":9.13,"percentage":16.0711}
+{"ms":240715,"values":{"Actual Incline":"10.0"}}
+{"ms":241216,"grade":9.13,"percentage":16.0711}
+{"ms":241305,"values":{"Current Watts":"199"}}
+{"ms":241740,"values":{"RPM":"47"}}
+{"ms":241741,"values":{"Current Watts":"206"}}
+{"ms":242215,"grade":9.13,"percentage":16.0711}
+{"ms":243215,"grade":9.35,"percentage":16.4652}
+{"ms":243235,"values":{"Incline":"10.5"}}
+{"ms":244222,"grade":9.35,"percentage":16.4652}
+{"ms":244477,"values":{"Actual Incline":"10.5"}}
+{"ms":245216,"grade":9.35,"percentage":16.4652}
+{"ms":245313,"values":{"Incline":"11.5"}}
+{"ms":246215,"grade":9.35,"percentage":16.4652}
+{"ms":246783,"values":{"Actual Incline":"11.5"}}
+{"ms":247216,"grade":9.35,"percentage":16.4652}
+{"ms":247289,"values":{"RPM":"48"}}
+{"ms":247300,"values":{"Current Watts":"213"}}
+{"ms":247601,"values":{"Current Watts":"238"}}
+{"ms":248216,"grade":9.35,"percentage":16.4652}
+{"ms":248398,"values":{"Incline":"12.5"}}
+{"ms":249123,"values":{"RPM":"47"}}
+{"ms":249125,"values":{"Current Watts":"231"}}
+{"ms":249216,"grade":9.44,"percentage":16.6266}
+{"ms":249494,"values":{"Actual Incline":"12.0"}}
+{"ms":249699,"values":{"RPM":"46"}}
+{"ms":249701,"values":{"Current Watts":"224"}}
+{"ms":249903,"values":{"Current KPH":"7.5"}}
+{"ms":250217,"grade":9.44,"percentage":16.6266}
+{"ms":250300,"values":{"Current Watts":"232"}}
+{"ms":250381,"values":{"Actual Incline":"12.5"}}
+{"ms":250484,"values":{"RPM":"45"}}
+{"ms":250498,"values":{"Current Watts":"225"}}
+{"ms":250913,"values":{"Current KPH":"7.4"}}
+{"ms":251164,"values":{"RPM":"44"}}
+{"ms":251195,"values":{"Current Watts":"218"}}
+{"ms":251200,"values":{"Current Watts":"233"}}
+{"ms":251215,"grade":9.44,"percentage":16.6266}
+{"ms":251877,"values":{"RPM":"43"}}
+{"ms":251878,"values":{"Current Watts":"224"}}
+{"ms":252015,"values":{"Current KPH":"7.0"}}
+{"ms":252215,"grade":9.44,"percentage":16.6266}
+{"ms":253216,"grade":9.44,"percentage":16.6266}
+{"ms":254030,"values":{"RPM":"0","Current Watts":"0"}}
+{"ms":254032,"values":{"Current KPH":"6.1"}}
+{"ms":254215,"grade":9.44,"percentage":16.6266}
+{"ms":255216,"grade":9.44,"percentage":16.6266}
+{"ms":256215,"grade":9.44,"percentage":16.6266}
+{"ms":257215,"grade":9.44,"percentage":16.6266}
+{"ms":258215,"grade":9.44,"percentage":16.6266}
+{"ms":258641,"values":{"RPM":"33"}}
+{"ms":258943,"values":{"Current Watts":"13"}}
+{"ms":259003,"values":{"Current Watts":"10"}}
+{"ms":259216,"grade":9.44,"percentage":16.6266}
+{"ms":259557,"values":{"Current Watts":"9"}}
+{"ms":259897,"values":{"Current Watts":"11"}}
+{"ms":260216,"grade":9.44,"percentage":16.6266}
+{"ms":260377,"values":{"Current Watts":"14"}}
+{"ms":260449,"values":{"RPM":"0"}}
+{"ms":260507,"values":{"Current Watts":"0"}}
+{"ms":261216,"grade":9.44,"percentage":16.6266}
+{"ms":262118,"values":{"Current KPH":"0.0"}}
+{"ms":262218,"grade":9.44,"percentage":16.6266}
+{"ms":263214,"grade":9.44,"percentage":16.6266}
+{"ms":264215,"grade":9.44,"percentage":16.6266}
+{"ms":264676,"values":{"KPH":"0.0"}}
+{"ms":265217,"grade":9.44,"percentage":16.6266}
+{"ms":266215,"grade":9.44,"percentage":16.6266}
+{"ms":267217,"grade":9.44,"percentage":16.6266}
+{"ms":268214,"grade":9.44,"percentage":16.6266}
+{"ms":269217,"grade":9.44,"percentage":16.6266}
+{"ms":270217,"grade":9.44,"percentage":16.6266}
+{"ms":271217,"grade":9.44,"percentage":16.6266}
+{"ms":272215,"grade":9.44,"percentage":16.6266}
+{"ms":273217,"grade":9.44,"percentage":16.6266}
+{"ms":274214,"grade":9.44,"percentage":16.6266}
+{"ms":275216,"grade":9.44,"percentage":16.6266}
+{"ms":276216,"grade":9.44,"percentage":16.6266}
+{"ms":277216,"grade":9.44,"percentage":16.6266}
+{"ms":278216,"grade":9.44,"percentage":16.6266}
+{"ms":279216,"grade":9.44,"percentage":16.6266}
+{"ms":280215,"grade":9.44,"percentage":16.6266}
+{"ms":281217,"grade":9.44,"percentage":16.6266}
+{"ms":282214,"grade":9.44,"percentage":16.6266}
+{"ms":283216,"grade":9.44,"percentage":16.6266}
+{"ms":284214,"grade":9.44,"percentage":16.6266}
+{"ms":285217,"grade":9.44,"percentage":16.6266}
+{"ms":286215,"grade":9.44,"percentage":16.6266}
+{"ms":287216,"grade":9.44,"percentage":16.6266}
+{"ms":288215,"grade":9.44,"percentage":16.6266}
+{"ms":289217,"grade":9.44,"percentage":16.6266}
+{"ms":290262,"grade":9.44,"percentage":16.6266}
+{"ms":291228,"grade":9.44,"percentage":16.6266}
+{"ms":292216,"grade":9.44,"percentage":16.6266}

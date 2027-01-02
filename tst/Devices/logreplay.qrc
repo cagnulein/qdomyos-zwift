@@ -15,5 +15,7 @@
         <file alias="horizon-74at-ftms.csv">data/replay-horizon-74at-ftms.csv</file>
         <file alias="kettler-alpha-run-600-ftms.csv">data/replay-kettler-alpha-run-600-ftms.csv</file>
         <file alias="bh-iboxster-plus-ftms.csv">data/replay-bh-iboxster-plus-ftms.csv</file>
+        <file alias="proform-tdf5-2738.jsonl">data/replay-proform-tdf5-2738.jsonl</file>
+        <file alias="proform-tdf4-5105.jsonl">data/replay-proform-tdf4-5105.jsonl</file>
     </qresource>
 </RCC>
