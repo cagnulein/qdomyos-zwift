@@ -93,3 +93,25 @@ TEST(ApexBikeWlt8266BmRegressionTest, CadenceSpikeFilterDoesNotChangeOtherApexTy
     EXPECT_FALSE(apexbike::isWlt8266bmCadenceSpikePacket(
         QStringLiteral("WLT8266BM_07E2"), QByteArray::fromHex("ea503101c5")));
 }
+
+TEST(ApexBikeCadenceCalibrationTest, DefaultSettingsPreserveDecodedCadence) {
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(70.0, 1.0, 0.0), 70.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(0.0, 1.0, 0.0), 0.0);
+}
+
+TEST(ApexBikeCadenceCalibrationTest, FixedOffsetAppliesAcrossCadenceRange) {
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(40.0, 1.0, -10.0), 30.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(70.0, 1.0, -10.0), 60.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(100.0, 1.0, -10.0), 90.0);
+}
+
+TEST(ApexBikeCadenceCalibrationTest, AppliesGainBeforeOffsetAndKeepsFractionalRpm) {
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(70.0, 1.05, -5.0), 68.5);
+}
+
+TEST(ApexBikeCadenceCalibrationTest, ZeroAndNegativeCadenceStayAtZero) {
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(0.0, 1.0, 10.0), 0.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(0.0, 1.0, -10.0), 0.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(4.0, 1.0, -10.0), 0.0);
+    EXPECT_DOUBLE_EQ(apexbike::calibratedCadence(-1.0, 1.0, 10.0), 0.0);
+}
