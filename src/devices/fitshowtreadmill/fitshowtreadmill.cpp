@@ -4,6 +4,7 @@
 #endif
 #include "virtualdevices/virtualtreadmill.h"
 #include "homeform.h"
+#include "trainprogram.h"
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
 #include <QFile>
@@ -56,9 +57,7 @@ fitshowtreadmill::~fitshowtreadmill() {
 }
 
 void fitshowtreadmill::scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info) {
-    bufferWrite.append((char)data_len);
-    bufferWrite.append(QByteArray((const char *)data, data_len));
-    debugMsgs.append(info);
+    m_writeQueue.enqueue(data, data_len, std::string(info.toUtf8().constData()));
 }
 
 void fitshowtreadmill::writeCharacteristic(const uint8_t *data, uint8_t data_len, const QString &info) {
@@ -89,6 +88,32 @@ void fitshowtreadmill::writeCharacteristic(const uint8_t *data, uint8_t data_len
     if (timeout.isActive() == false) {
         emit debug(QStringLiteral(" exit for timeout"));
     }
+}
+
+void fitshowtreadmill::noteQueuedWrite(const uint8_t *payload, size_t len) {
+    m_writeQueue.noteDispatched(payload, len);
+    if (m_workoutStartOwner && len >= 2 && payload[0] == FITSHOW_SYS_CONTROL &&
+        payload[1] == FITSHOW_CONTROL_STOP) {
+        cancelWorkoutStart();
+    }
+    if (m_workoutStartOwner && m_workoutStartAt < 0 && len == 10 &&
+        payload[0] == FITSHOW_SYS_CONTROL && payload[1] == FITSHOW_CONTROL_READY_OR_START) {
+        m_workoutStartAt = m_fsResumeClock.elapsed();
+        m_workoutCountdown = -1;
+    }
+    // Bind motion evidence to the positive speed actually sent after this Start.
+    if (m_workoutStartOwner && m_workoutStartAt >= 0 && len >= 2 &&
+        payload[0] == FITSHOW_SYS_CONTROL && payload[1] == FITSHOW_CONTROL_TARGET_OR_RUN) {
+        if (len != 4 || payload[2] == 0 ||
+            (m_workoutBootstrapSpeed >= 0 && m_workoutBootstrapSpeed != payload[2])) {
+            cancelWorkoutStart();
+        } else if (m_workoutBootstrapSpeed < 0) {
+            m_workoutBootstrapSpeed = payload[2];
+        }
+    }
+    if (m_fsAwaitingResumeStart && m_fsResumeStartAt < 0 &&
+        m_writeQueue.headDispatched(FITSHOW_CONTROL_RESUME_V11))
+        m_fsResumeStartAt = m_fsResumeClock.elapsed();
 }
 
 bool fitshowtreadmill::checkIncomingPacket(const uint8_t *data, uint8_t data_len) const {
@@ -122,11 +147,12 @@ bool fitshowtreadmill::writePayload(const uint8_t *array, uint8_t size, const QS
     }
     array2[size + 1] = n;
     array2[size + 2] = FITSHOW_PKT_FOOTER;
+    noteQueuedWrite(array, size);
     writeCharacteristic(array2, size + 3, info);
     return true;
 }
 
-void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce) {
+double fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce, bool workoutTarget) {
     if (MAX_SPEED > 0) {
         QSettings settings;
         // the treadmill send the speed in miles always
@@ -152,12 +178,20 @@ void fitshowtreadmill::forceSpeedOrIncline(double requestSpeed, double requestIn
                              QStringLiteral(" incline=") + QString::number(requestIncline);
         if (sendOnce)
             writePayload(writeIncline, sizeof(writeIncline), info);
+        else if (workoutTarget)
+            m_writeQueue.enqueue(writeIncline, sizeof(writeIncline), std::string(info.toUtf8().constData()), true);
         else
             scheduleWrite(writeIncline, sizeof(writeIncline), info);
+        // Return the encoded field in physical km/h, after all wire clamping and rounding.
+        return (writeIncline[2] / 10.0) * miles;
     }
+    return -1;
 }
 
 void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
+    m_startupCommandedSpeed = -1;
+    m_startupCommandedAt = -1;
+    cancelWorkoutStart();
     if (m_fsAwaitingResumeStart)
         discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
     m_fsAwaitingResumeStart = false;
@@ -171,6 +205,134 @@ void fitshowtreadmill::cancelPendingStartTarget(const QString &reason) {
     requestInclination = -100;
     m_runnController.reset();
     m_startSpeedGate.cancel();
+}
+
+void fitshowtreadmill::clearStartupSession(bool cancelControls) {
+    if (!m_startupSessionPending)
+        return;
+    ++m_startupSessionGeneration;
+    m_startupSessionPending = false;
+    QObject::disconnect(m_startupOwnerDestroyed);
+    m_startupSessionOwner.clear();
+    if (cancelControls) {
+        m_writeQueue.cancelWorkoutTarget();
+        m_workoutQueuedInclination = -100;
+        requestInclination = -100;
+        m_startupCommandedSpeed = -1;
+        m_startupCommandedAt = -1;
+        m_runnController.reset();
+    }
+}
+
+void fitshowtreadmill::invalidateWorkoutSession(QObject *owner) {
+    if (m_startupSessionPending && m_startupSessionOwner == owner)
+        cancelWorkoutStart();
+}
+
+bool fitshowtreadmill::startupSessionInvalid() const {
+    if (!m_startupSessionPending)
+        return false;
+    auto *program = qobject_cast<trainprogram *>(m_startupSessionOwner.data());
+    return !m_startupSessionOwner || (program && (!program->enabled ||
+           (m_startupCommandedSpeed >= 0 && !program->isStarted())));
+}
+
+void fitshowtreadmill::cancelWorkoutStart(WorkoutStartEnd reason) {
+    QPointer<QObject> observer = m_workoutStartObserver;
+    if (reason != WorkoutStartEnd::Released)
+        clearStartupSession(true);
+    if (m_workoutStartOwner && reason == WorkoutStartEnd::Expired)
+        emit debug(QStringLiteral("WARNING: FitShow first workout target suppressed; timeout leaves control ownership uncertain. Set speed manually."));
+    else if (m_workoutStartOwner && reason == WorkoutStartEnd::SensorMoved)
+        emit debug(QStringLiteral("FitShow staged workout target cancelled: external sensor moved."));
+    if (m_workoutStartOwner && (reason == WorkoutStartEnd::Expired || reason == WorkoutStartEnd::SensorMoved))
+        requestInclination = -100; // An abandoned initial target must not escape through normal control.
+    m_workoutStartOwner.clear();
+    m_workoutStartSpeed = -1;
+    m_workoutStartAt = -1;
+    m_workoutArmedAt = -1;
+    m_workoutMotionAt = -1;
+    m_workoutCountdown = 0;
+    m_workoutBootstrapSpeed = -1;
+    m_workoutPreviousSpeed = -1;
+    if (reason == WorkoutStartEnd::Superseded)
+        m_workoutStartObserver.clear();
+    if (observer)
+        emit workoutStartEnded(observer, reason);
+}
+
+bool fitshowtreadmill::stageWorkoutStart(QObject *owner, double speed) {
+    cancelWorkoutStart();
+    if (!fs_connected || !owner || IS_RUNNING || !transportConnected() || !transportReady() ||
+        requestStart == -1 || requestStop != -1 || requestPause != -1 || requestSpeed != -1 ||
+        m_writeQueue.hasPendingMotionControl() || !autoResistanceEnable ||
+        !std::isfinite(speed) || speed <= 0)
+        return false;
+    m_workoutStartOwner = owner;
+    m_workoutStartObserver = owner;
+    m_startupSessionOwner = owner;
+    m_startupSessionPending = true;
+    const quint64 generation = ++m_startupSessionGeneration;
+    m_startupOwnerDestroyed = connect(owner, &QObject::destroyed, this, [this, generation] {
+        if (m_startupSessionPending && m_startupSessionGeneration == generation) {
+            m_workoutStartObserver.clear(); // Never signal a partially destroyed program.
+            cancelWorkoutStart();
+        }
+    });
+    m_workoutStartSpeed = speed;
+    m_workoutArmedAt = m_fsResumeClock.elapsed();
+    return true;
+}
+
+bool fitshowtreadmill::workoutStartRecoveryAllowed() {
+    return autoResistanceEnable && transportConnected() && transportReady() &&
+           requestStop == -1 && requestPause == -1 && !isPaused();
+}
+
+bool fitshowtreadmill::releaseWorkoutStart(QObject *owner, double speed) {
+    const qint64 now = m_fsResumeClock.elapsed();
+    if (!m_workoutStartOwner || m_workoutStartOwner != owner || speed != m_workoutStartSpeed ||
+        !autoResistanceEnable || !transportConnected() || !transportReady() ||
+        requestStop != -1 || requestPause != -1 || isPaused()) {
+        cancelWorkoutStart();
+        return false;
+    }
+    if (m_workoutArmedAt < 0 || now < m_workoutArmedAt || now - m_workoutArmedAt > 15000) {
+        cancelWorkoutStart(WorkoutStartEnd::Expired);
+        return false;
+    }
+    if (m_workoutStartAt < 0)
+        return false;
+    if (now < m_workoutStartAt || now - m_workoutStartAt > 15000) {
+        cancelWorkoutStart(WorkoutStartEnd::Expired);
+        return false;
+    }
+    if (m_workoutCountdown != 1 || m_workoutMotionAt < 0 || now < m_workoutMotionAt ||
+        now - m_workoutMotionAt > 1500 || CURRENT_STATUS != FITSHOW_STATUS_RUNNING ||
+        !m_writeQueue.isEmpty())
+        return false;
+    treadmill::changeSpeed(speed);
+    const double target = requestSpeed;
+    requestSpeed = -1;
+    // Closed-loop feedback cannot identify a newer physical console target.
+    // Defer feedback until the one-shot target is acknowledged and converges.
+    m_runnController.reset();
+    if (target >= 0 && MAX_SPEED > 0) {
+        m_workoutStartOwner.clear(); // the target write must not supersede itself
+        m_workoutQueuedInclination = -100;
+        const double encodedSpeed = forceSpeedOrIncline(target, rawInclination.value(), false, true);
+        emit debug(QStringLiteral("FitShow startup: target queued for one write; delivery and application are unconfirmed; automatic correction deferred"));
+        m_startupCommandedSpeed = encodedSpeed;
+        m_startupTargetAcknowledged = false;
+        m_startupPreviousMotorSpeed = rawSpeed.value();
+        m_startupCommandedAt = now;
+        m_startupStableSamples = 0;
+        m_startupTelemetryAt = -1;
+        cancelWorkoutStart(WorkoutStartEnd::Released);
+        return true;
+    }
+    cancelWorkoutStart();
+    return false;
 }
 
 bool fitshowtreadmill::supportsFsPauseV11() const {
@@ -200,27 +362,23 @@ void fitshowtreadmill::queueStartCommand(bool resumeV11) {
 }
 
 void fitshowtreadmill::discardQueuedFsControl(uint8_t command) {
-    int offset = 0;
-    int index = 0;
-    while (offset < bufferWrite.size() && index < debugMsgs.size()) {
-        const int length = static_cast<uint8_t>(bufferWrite.at(offset));
-        if (offset + 1 + length > bufferWrite.size())
-            break;
-        if (length == 2 && static_cast<uint8_t>(bufferWrite.at(offset + 1)) == FITSHOW_SYS_CONTROL &&
-            static_cast<uint8_t>(bufferWrite.at(offset + 2)) == command) {
-            bufferWrite.remove(offset, length + 1);
-            debugMsgs.removeAt(index);
-            if (offset == 0)
-                retrySend = 0;
-        } else {
-            offset += length + 1;
-            ++index;
-        }
-    }
+    m_writeQueue.removeControl(command);
+}
+
+void fitshowtreadmill::cancelQueuedMotion() {
+    m_startupCommandedSpeed = -1;
+    m_startupCommandedAt = -1;
+    m_writeQueue.cancelMotion();
+    m_runnController.reset();
+    m_workoutQueuedInclination = -100;
+    requestStart = -1;
+    requestSpeed = -1;
+    requestInclination = -100;
 }
 
 void fitshowtreadmill::startTape() {
     pauseFallbackAllowed = false;
+    cancelPendingPause(QStringLiteral("start requested"));
     emit debug(QStringLiteral("starting..."));
     if (lastSpeed == 0.0)
         lastSpeed = 0.5;
@@ -230,11 +388,15 @@ void fitshowtreadmill::startTape() {
         discardQueuedFsControl(FITSHOW_CONTROL_PAUSE_V11);
 
     const bool resumeV11 = useFsResumeV11();
+    if (m_workoutStartOwner) {
+        if (resumeV11)
+            cancelWorkoutStart();
+    }
     const bool fsResume = prepareFsResume();
     m_startSpeedGate.startSent();
     m_fsAwaitingResumeStart = resumeV11;
     m_fsResumeStartObserved = false;
-    m_fsResumeStartAt = resumeV11 ? m_fsResumeClock.elapsed() : -1;
+    m_fsResumeStartAt = -1;
     queueStartCommand(resumeV11);
     // Do not reinitialise a genuine pause or send a zero incline on resume.
     if (!resumeV11)
@@ -246,7 +408,8 @@ void fitshowtreadmill::startTape() {
 }
 
 void fitshowtreadmill::expireFsResumeStart(qint64 now) {
-    if (m_fsAwaitingResumeStart && (now < m_fsResumeStartAt || now - m_fsResumeStartAt > 15000)) {
+    if (m_fsAwaitingResumeStart && m_fsResumeStartAt >= 0 &&
+        (now < m_fsResumeStartAt || now - m_fsResumeStartAt > 15000)) {
         cancelPendingStartTarget(QStringLiteral("v1.1 resume status timeout"));
         clearFsResume();
     }
@@ -257,9 +420,13 @@ void fitshowtreadmill::queueStopOrPause(bool pauseRequested) {
     const uint8_t command = fitshowStopCommand(pauseRequested, merach_t12_connected, supportsFsPauseV11());
     const bool sendStop = command == FITSHOW_CONTROL_STOP;
     lastStop = QZClock::currentMSecsSinceEpoch();
-    const uint8_t tape[] = {FITSHOW_SYS_CONTROL, command};
     emit debug(sendStop ? QStringLiteral("stopping...") : QStringLiteral("pausing..."));
-    scheduleWrite(tape, sizeof(tape), sendStop ? QStringLiteral("stop tape") : QStringLiteral("pause tape"));
+    if (pauseRequested)
+        m_writeQueue.enqueuePause(merach_t12_connected, supportsFsPauseV11());
+    else {
+        cancelQueuedMotion();
+        m_writeQueue.enqueueStop();
+    }
 }
 
 void fitshowtreadmill::clearFsResume() {
@@ -298,7 +465,59 @@ bool fitshowtreadmill::prepareFsResume() {
     return fsResume;
 }
 
+void fitshowtreadmill::start() {
+    m_writeQueue.cancelWorkoutTarget();
+    if (m_startupCommandedSpeed >= 0)
+        requestInclination = -100;
+    m_startupCommandedSpeed = -1;
+    m_workoutQueuedInclination = -100;
+    m_runnController.reset();
+    cancelWorkoutStart();
+    treadmill::start();
+}
+
+void fitshowtreadmill::stopWhenIdle() {
+    if (fs_connected && (m_workoutStartOwner || m_startupSessionPending))
+        stop(false);
+}
+
+void fitshowtreadmill::setPaused(bool paused) {
+    if (paused) {
+        if (m_startupCommandedSpeed >= 0)
+            requestInclination = -100;
+        m_startupCommandedSpeed = -1;
+        m_writeQueue.cancelWorkoutTarget();
+        m_runnController.reset();
+        m_workoutQueuedInclination = -100;
+        cancelWorkoutStart();
+    }
+    treadmill::setPaused(paused);
+}
+
+void fitshowtreadmill::setAutoResistance(bool value) {
+    if (!value && autoResistanceEnable) {
+        if (m_startupCommandedSpeed >= 0)
+            requestInclination = -100;
+        m_startupCommandedSpeed = -1;
+        if (m_writeQueue.cancelWorkoutTarget()) {
+            m_workoutQueuedInclination = -100;
+            m_runnController.reset();
+        }
+        cancelWorkoutStart();
+    }
+    treadmill::setAutoResistance(value);
+}
+
 void fitshowtreadmill::changeSpeed(double speed) {
+    if (m_startupCommandedSpeed >= 0) {
+        requestInclination = -100;
+        m_workoutQueuedInclination = -100;
+        emit debug(QStringLiteral("FitShow startup: dropping deferred incline after speed override"));
+    }
+    if (m_writeQueue.cancelWorkoutTarget() && requestInclination == -100)
+        requestInclination = m_workoutQueuedInclination;
+    m_workoutQueuedInclination = -100;
+    cancelWorkoutStart();
     // A later explicit or workout target always takes precedence.
     // Keep an already confirmed startup gate while a newer target replaces
     // the saved speed; transient END frames must not discard that target.
@@ -306,6 +525,9 @@ void fitshowtreadmill::changeSpeed(double speed) {
     clearFsResume();
     m_fsV11EndResumeAt = transitionAt;
     treadmill::changeSpeed(speed);
+    // A genuinely newer speed request may be combined with a pending incline.
+    if (requestSpeed >= 0)
+        m_startupCommandedSpeed = -1;
 }
 
 void fitshowtreadmill::stop(bool pause) {
@@ -322,13 +544,32 @@ void fitshowtreadmill::stop(bool pause) {
                 m_fsPauseAt = m_fsResumeClock.elapsed();
         }
     }
+    // Cancel unsent commands and retries immediately, before the next poll can
+    // dispatch them. A write already handed to BLE cannot be recalled.
+    cancelQueuedMotion();
+    cancelPendingStartTarget(pause ? QStringLiteral("pause requested") : QStringLiteral("stop requested"));
     requestPause = pause ? 1 : -1;
     treadmill::stop(pause);
 }
 
+bool fitshowtreadmill::transportConnected() const {
+    return m_control && m_control->state() != QLowEnergyController::UnconnectedState;
+}
+
+bool fitshowtreadmill::transportReady() const {
+    return bluetoothDevice.isValid() && m_control->state() == QLowEnergyController::DiscoveredState &&
+           gattCommunicationChannelService && gattWriteCharacteristic.isValid() &&
+           gattNotifyCharacteristic.isValid() && initDone;
+}
+
 void fitshowtreadmill::update() {
-    if (!m_control || m_control->state() == QLowEnergyController::UnconnectedState) {
+    if (startupSessionInvalid())
+        cancelWorkoutStart();
+    if (!transportConnected()) {
+        cancelQueuedMotion();
         cancelPendingStartTarget(QStringLiteral("disconnected"));
+        cancelPendingPause(QStringLiteral("disconnected"));
+        m_writeQueue.forgetStatus();
         clearFsResume();
         m_fsHadPause = false;
         emit disconnected();
@@ -339,9 +580,7 @@ void fitshowtreadmill::update() {
         QSettings settings;
         initRequest = false;        
         btinit(settings.value(QZSettings::atletica_lightspeed_treadmill, QZSettings::default_atletica_lightspeed_treadmill).toBool());
-    } else if (bluetoothDevice.isValid() && m_control->state() == QLowEnergyController::DiscoveredState &&
-               gattCommunicationChannelService && gattWriteCharacteristic.isValid() &&
-               gattNotifyCharacteristic.isValid() && initDone) {
+    } else if (transportReady()) {
         QSettings settings;
         // ******************************************* virtual treadmill init *************************************
         if (!firstInit && searchStopped && !this->hasVirtualDevice()) {
@@ -368,6 +607,19 @@ void fitshowtreadmill::update() {
         // workout speed/incline until physical RUNNING status is confirmed.
         // Stop always wins over a pending target.
         expireFsResumeStart(m_fsResumeClock.elapsed());
+        if (m_startupCommandedSpeed >= 0 &&
+            (!autoResistanceEnable || m_startupCommandedAt < 0 ||
+             m_fsResumeClock.elapsed() < m_startupCommandedAt ||
+             m_fsResumeClock.elapsed() - m_startupCommandedAt > 15000)) {
+            if (requestInclination != -100)
+                emit debug(QStringLiteral("FitShow startup: dropping deferred incline; motor speed did not converge"));
+            requestInclination = -100;
+            m_writeQueue.cancelWorkoutTarget();
+            m_workoutQueuedInclination = -100;
+            m_runnController.reset();
+            m_startupCommandedSpeed = -1;
+            clearStartupSession(true);
+        }
         if (requestStop != -1) {
             cancelPendingStartTarget(QStringLiteral("stop or pause requested"));
             requestSpeed = -1;
@@ -387,14 +639,14 @@ void fitshowtreadmill::update() {
                 now < m_fsRestoreSpeedAt || now - m_fsRestoreSpeedAt > 1500)
                 clearFsResume();
         }
-        if (requestSpeed != -1 && canSendTarget && (m_fsRestoreSpeedAt < 0 || bufferWrite.isEmpty())) {
+        if (requestSpeed != -1 && canSendTarget && (m_fsRestoreSpeedAt < 0 || m_writeQueue.isEmpty())) {
             const bool restoreOnce = m_fsRestoreSpeedAt >= 0;
             m_fsRestoreSpeedAt = -1;
             m_fsRestoreSpeed = -1;
             if (requestSpeed != rawSpeed.value()) {
                 emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
                 double inc = rawInclination.value();
-                if (requestInclination != -100) {
+                if (requestInclination != -100 && !m_workoutStartOwner && m_startupCommandedSpeed < 0) {
                     // only 0.5 or 1 changes otherwise it beeps forever
                     double a = 1.0 / minStepInclination();
                     inc = qRound(treadmillInclinationOverrideReverse(requestInclination) * a) / a;
@@ -409,7 +661,9 @@ void fitshowtreadmill::update() {
             requestSpeed = -1;
         }
 
-        if (requestInclination != -100 && canSendTarget && m_fsRestoreSpeedAt < 0) {
+        const bool waitingForStartupSpeed = m_startupCommandedSpeed >= 0 || m_workoutStartOwner;
+        if (requestInclination != -100 && canSendTarget && m_fsRestoreSpeedAt < 0 &&
+            !waitingForStartupSpeed) {
             double inc = rawInclination.value();
             // only 0.5 or 1 changes otherwise it beeps forever
             double a = 1.0 / minStepInclination();
@@ -435,55 +689,37 @@ void fitshowtreadmill::update() {
             requestPause = -1;
             requestStop = -1;
 
+            // A new Pause or an explicit Stop replaces a pending Pause at once:
+            // Stop must not wait for the Pause ladder to time out.
+            cancelPendingPause(pauseRequested ? QStringLiteral("pause requested again")
+                                              : QStringLiteral("stop requested"));
             queueStopOrPause(pauseRequested);
         }
 
-        if (retrySend >= 6 && bufferWrite.size() >= 3 && !debugMsgs.isEmpty()) { // 3 attempts
-            emit debug(QStringLiteral("WARNING: answer not received for command "
-                                      "%1 / %2 (%3)")
-                           .arg(((uint8_t)bufferWrite.at(1)), 2, 16, QChar('0'))
-                           .arg(((uint8_t)bufferWrite.at(2)), 2, 16, QChar('0'))
-                           .arg(debugMsgs.at(0)));
-            // A controller may advertise Pause support but ignore the command.
-            // Replace only the timed-out Pause at the queue head, keeping FIFO
-            // ordering and the existing retry policy. A later Start/Stop
-            // supersedes this fallback; never turn a Merach Pause into Stop.
-            if (static_cast<uint8_t>(bufferWrite.at(0)) == 2 &&
-                static_cast<uint8_t>(bufferWrite.at(1)) == FITSHOW_SYS_CONTROL &&
-                fitshowShouldFallbackToStop(static_cast<uint8_t>(bufferWrite.at(2)),
-                                            pauseFallbackAllowed && requestStart == -1 && requestStop == -1,
-                                            supportsFsPauseV11())) {
-                bufferWrite[2] = static_cast<char>(FITSHOW_CONTROL_STOP);
-                debugMsgs[0] = QStringLiteral("stop tape (pause fallback)");
-                pauseFallbackAllowed = false;
-                retrySend = 0;
-                lastStop = QZClock::currentMSecsSinceEpoch();
-                emit debug(QStringLiteral("FitShow Pause not acknowledged; falling back to Stop"));
-            } else {
-                removeFromBuffer();
-            }
+        // The sensor can move after the first row is released but before its
+        // tagged command reaches the transport. Never cancel manual controls.
+        if (m_startupSessionPending && m_writeQueue.hasUndispatchedWorkoutTarget() && Speed.value() > 0) {
+            emit debug(QStringLiteral("WARNING: FitShow first workout target suppressed: sensor moved before dispatch; set speed manually."));
+            cancelWorkoutStart(WorkoutStartEnd::SensorMoved);
         }
-        if (!bufferWrite.isEmpty()) {
-            retrySend++;
-            if (retrySend % 2) { // retry only on odd values: on even values wait some more time for response
-                const uint8_t *write_pld = (const uint8_t *)bufferWrite.constData();
-                writePayload(write_pld + 1, write_pld[0], debugMsgs.at(0));
-            }
-        } else {
-            uint8_t status = FITSHOW_SYS_STATUS;
-            writePayload(&status, 1);
+        const FitShowCommandQueue::Tick tick = m_writeQueue.tick();
+        for (const std::string &line : tick.log)
+            emit debug(QString::fromUtf8(line.c_str()));
+        if (tick.fellBackToStop) {
+            pauseFallbackAllowed = false;
+            lastStop = QZClock::currentMSecsSinceEpoch();
+        }
+        if (tick.action == FitShowCommandQueue::Action::Write) {
+            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()), QString::fromUtf8(tick.info.c_str()));
+        } else if (tick.action == FitShowCommandQueue::Action::PollStatus) {
+            writePayload(tick.payload.data(), static_cast<uint8_t>(tick.payload.size()));
         }
     }
 }
 
-void fitshowtreadmill::removeFromBuffer() {
-    if (!bufferWrite.isEmpty()) {
-        bufferWrite.remove(0, ((uint8_t)bufferWrite.at(0)) + 1);
-    }
-    if (!debugMsgs.isEmpty()) {
-        debugMsgs.removeFirst();
-    }
-    retrySend = 0;
+void fitshowtreadmill::cancelPendingPause(const QString &reason) {
+    if (m_writeQueue.cancelPause())
+        emit debug(QStringLiteral("FitShow Pause cancelled (%1)").arg(reason));
 }
 
 void fitshowtreadmill::serviceDiscovered(const QBluetoothUuid &gatt) {
@@ -567,13 +803,21 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
     const uint8_t cmd = array[0];
     const uint8_t par = array[1];
 
-    const uint8_t *array_expected = (const uint8_t *)bufferWrite.constData() + 1;
     uint8_t len = full_len - 3;
-    if (cmd != FITSHOW_SYS_STATUS && !bufferWrite.isEmpty() && *array_expected == cmd && *(array_expected + 1) == par) {
-        if (m_fsAwaitingResumeStart && cmd == FITSHOW_SYS_CONTROL && par == FITSHOW_CONTROL_RESUME_V11)
-            m_fsResumeStartObserved = true;
-        removeFromBuffer();
+    if (m_startupCommandedSpeed >= 0 && m_writeQueue.headDispatchedWorkoutTarget()) {
+        const auto &payload = m_writeQueue.headPayload();
+        if (len == payload.size() && std::equal(payload.begin(), payload.end(), array)) {
+            m_startupTargetAcknowledged = true;
+            m_startupStableSamples = 0;
+            m_startupTelemetryAt = -1;
+        }
     }
+    if (m_fsAwaitingResumeStart && cmd == FITSHOW_SYS_CONTROL && par == FITSHOW_CONTROL_RESUME_V11 &&
+        m_writeQueue.headDispatched(FITSHOW_CONTROL_RESUME_V11))
+        m_fsResumeStartObserved = true;
+    const std::string answered = m_writeQueue.onFrame(array, len);
+    if (!answered.empty())
+        emit debug(QString::fromUtf8(answered.c_str()));
     if (cmd == FITSHOW_SYS_INFO) {
         if (par == FITSHOW_INFO_SPEED) {
             if (full_len > 6) {
@@ -638,29 +882,62 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
         if (par == FITSHOW_CONTROL_TARGET_OR_RUN) {
             QString dbg;
             if (full_len > 5) {
-                dbg = QStringLiteral("Actual speed ") + QString::number(full_array[3] / 10.0);
+                dbg = QStringLiteral("Control echo speed ") + QString::number(full_array[3] / 10.0);
                 if (full_len > 6) {
-                    dbg += QStringLiteral("; actual incline: ") + QString::number(full_array[4]);
+                    dbg += QStringLiteral("; echoed incline: ") + QString::number(full_array[4]);
                 }
             }
             emit debug(dbg);
         }
     }
     if (cmd == FITSHOW_SYS_STATUS) {
+        const quint64 physicalStatusSequence = ++m_physicalStatusSequence;
+        // Status 8 denotes pause only in the observed two-byte status body.
+        // Do not infer a full device state from it; invalidate only the tagged
+        // workout target and its retained speed-bearing incline request.
+        if (par == FITSHOW_STATUS_PAUSED_SHORT && len == 2) {
+            const bool retainedSpeed = m_startupCommandedSpeed >= 0;
+            const bool removedTarget = m_writeQueue.cancelWorkoutTarget();
+            if (retainedSpeed || removedTarget) {
+                m_startupCommandedSpeed = -1;
+                m_startupCommandedAt = -1;
+                m_runnController.reset();
+                m_workoutQueuedInclination = -100;
+                if (retainedSpeed)
+                    requestInclination = -100;
+            }
+        }
         const int previousStatus = CURRENT_STATUS;
         CURRENT_STATUS = par;
+        if (m_workoutStartOwner && m_workoutStartAt >= 0 &&
+            par != FITSHOW_STATUS_START && par != FITSHOW_STATUS_RUNNING)
+            cancelWorkoutStart();
+        if (m_workoutStartOwner && m_workoutStartAt >= 0 &&
+            par == FITSHOW_STATUS_RUNNING && m_workoutCountdown != 1)
+            cancelWorkoutStart();
         if (m_fsRestoreSpeedAt >= 0 &&
             (par != FITSHOW_STATUS_RUNNING || full_len < 16 || array[2] != MIN_SPEED))
             clearFsResume();
         emit debug(QStringLiteral("STATUS ") + QString::number(par));
         // A genuine paused status is sufficient confirmation even if the
         // controller did not echo the v1.1 Pause command.
-        if (par == FITSHOW_STATUS_PAUSED && supportsFsPauseV11() && pauseFallbackAllowed) {
+        if (par == FITSHOW_STATUS_PAUSED && supportsFsPauseV11() && pauseFallbackAllowed &&
+            m_writeQueue.headDispatched(FITSHOW_CONTROL_PAUSE_V11)) {
             discardQueuedFsControl(FITSHOW_CONTROL_PAUSE_V11);
             pauseFallbackAllowed = false;
         }
         if (par == FITSHOW_STATUS_START) {
-            if (m_fsAwaitingResumeStart) {
+            if (m_workoutStartOwner && m_workoutStartAt >= 0) {
+                const int next = len > 2 ? array[2] : 0;
+                if ((m_workoutCountdown == -1 && next == 3) ||
+                    (m_workoutCountdown > 1 && next == m_workoutCountdown - 1) ||
+                    (m_workoutCountdown > 0 && next == m_workoutCountdown))
+                    m_workoutCountdown = next;
+                else
+                    cancelWorkoutStart();
+            }
+            m_workoutMotionAt = -1;
+            if (m_fsAwaitingResumeStart && m_fsResumeStartAt >= 0) {
                 discardQueuedFsControl(FITSHOW_CONTROL_RESUME_V11);
                 m_fsResumeStartObserved = true;
             }
@@ -718,6 +995,23 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         emit debug(QStringLiteral("FitShow startup: RUNNING confirmed; releasing deferred workout target"));
                     }
                 } else {
+                    // A physical stop/pause invalidates speed-bearing workout
+                    // frames immediately, including an unacknowledged retry and
+                    // an incline frame carrying the retained startup speed.
+                    // Do not cancel the v1.1 resume command or the transient END.
+                    if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED ||
+                        (par == FITSHOW_STATUS_END && !v11EndResume)) {
+                        const bool retainedSpeed = m_startupCommandedSpeed >= 0;
+                        const bool removedTarget = m_writeQueue.cancelWorkoutTarget();
+                        if (retainedSpeed || removedTarget) {
+                            m_startupCommandedSpeed = -1;
+                            m_startupCommandedAt = -1;
+                            m_runnController.reset();
+                            m_workoutQueuedInclination = -100;
+                            if (retainedSpeed)
+                                requestInclination = -100;
+                        }
+                    }
                     if (par == FITSHOW_STATUS_STOP || (par == FITSHOW_STATUS_END && !v11EndResume) ||
                         (par == FITSHOW_STATUS_PAUSED &&
                          (!m_fsAwaitingResumeStart || m_fsResumeStartObserved)))
@@ -729,6 +1023,23 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 }
 
                 double speed = array[2] / 10.0;
+                if (m_workoutStartOwner && m_workoutStartAt >= 0) {
+                    const qint64 now = m_fsResumeClock.elapsed();
+                    if (par == FITSHOW_STATUS_RUNNING && m_workoutCountdown == 1 &&
+                        m_workoutBootstrapSpeed > 0 && array[2] == m_workoutBootstrapSpeed && now >= m_workoutStartAt &&
+                        now - m_workoutStartAt <= 15000)
+                        m_workoutMotionAt = now;
+                    else if (par != FITSHOW_STATUS_RUNNING ||
+                             (m_workoutBootstrapSpeed > 0 &&
+                              (array[2] > m_workoutBootstrapSpeed ||
+                               (m_workoutPreviousSpeed >= 0 && array[2] < m_workoutPreviousSpeed))))
+                        cancelWorkoutStart();
+                    else {
+                        m_workoutMotionAt = -1;
+                        if (m_workoutBootstrapSpeed > 0)
+                            m_workoutPreviousSpeed = array[2];
+                    }
+                }
                 double incline = (int8_t)array[3];
                 if (fs_connected) {
                     if (par == FITSHOW_STATUS_STOP || par == FITSHOW_STATUS_PAUSED) {
@@ -747,6 +1058,99 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                         const double miles = settings.value(QZSettings::fitshow_treadmill_miles,
                                                             QZSettings::default_fitshow_treadmill_miles).toBool() ? 1.60934 : 1.0;
                         const double motorSpeed = speed * miles;
+                        if (startupSessionInvalid())
+                            cancelWorkoutStart();
+                        if (m_startupCommandedSpeed >= 0) {
+                            // Never infer that telemetry identifies the console's
+                            // current target, even when the motor appears stable.
+                            const bool physicalOverride = m_startupPreviousMotorSpeed >= 0 &&
+                                motorSpeed < m_startupPreviousMotorSpeed - 0.001;
+                            // Telemetry is not an acknowledgement and does not identify
+                            // the console's selected target.
+                            const bool converged = motorSpeed >= m_startupCommandedSpeed - 0.1 &&
+                                motorSpeed <= m_startupCommandedSpeed + 0.1;
+                            if (physicalOverride && m_writeQueue.cancelWorkoutTarget()) {
+                                emit debug(QStringLiteral("FitShow startup: target acknowledgement unknown; not retrying"));
+                                m_workoutQueuedInclination = -100;
+                            }
+                            if (physicalOverride) {
+                                requestInclination = -100;
+                                m_startupCommandedSpeed = -1;
+                                clearStartupSession(true);
+                                emit debug(QStringLiteral("FitShow startup: dropping deferred incline after motor speed decreased"));
+                            } else {
+                                if (!m_startupTargetAcknowledged || !converged) {
+                                    m_startupStableSamples = 0;
+                                    m_startupTelemetryAt = -1;
+                                } else if (m_startupTelemetryAt < 0 || now - m_startupTelemetryAt >= 100) {
+                                    m_startupStableSamples = (m_startupTelemetryAt >= 0 &&
+                                        now - m_startupTelemetryAt > 1500) ? 1 : m_startupStableSamples + 1;
+                                    m_startupTelemetryAt = now;
+                                    if (m_startupStableSamples >= 3 && m_startupSessionPending && m_startupSessionOwner && autoResistanceEnable &&
+                                        transportConnected() && transportReady() && requestSpeed == -1 &&
+                                        requestStop == -1 && requestPause == -1 && !isPaused() &&
+                                        m_startupCommandedAt >= 0 && now >= m_startupCommandedAt &&
+                                        now - m_startupCommandedAt <= 15000 && m_writeQueue.isEmpty()) {
+                                        const double startupMotorCommand = m_startupCommandedSpeed;
+                                        const quint64 startupGeneration = m_startupSessionGeneration;
+                                        const QPointer<QObject> startupOwner = m_startupSessionOwner;
+                                        const double priorPhysicalSpeed = rawSpeed.value();
+                                        const qint64 priorPhysicalAt = m_lastPhysicalTelemetryAt;
+                                        m_startupCommandedSpeed = -1;
+                                        m_startupCommandedAt = -1;
+                                        if (requestInclination != -100) {
+                                            const double step = 1.0 / minStepInclination();
+                                            const double targetIncline = qRound(treadmillInclinationOverrideReverse(requestInclination) * step) / step;
+                                            requestInclination = -100;
+                                            // This frame has not yet updated rawInclination/inclineIgnored.
+                                            const double currentIncline = MAX_INCLINE == 0 ? 0.0 :
+                                                (noblepro_connected ? incline / 2.0 : incline);
+                                            const bool currentInclineInvalid = inclineRangeKnown &&
+                                                (currentIncline < qMin(0, MIN_INCLINE) || currentIncline > MAX_INCLINE);
+                                            if (currentInclineInvalid || targetIncline != currentIncline)
+                                                forceSpeedOrIncline(motorSpeed, targetIncline, true);
+                                            emit debug(QStringLiteral("FitShow startup: released deferred incline once after acknowledged speed convergence"));
+                                        }
+                                        if (m_physicalStatusSequence != physicalStatusSequence) {
+                                            if (m_startupSessionPending && m_startupSessionGeneration == startupGeneration)
+                                                cancelWorkoutStart();
+                                            return; // A nested, newer status owns telemetry and lifecycle state.
+                                        }
+                                        auto *program = qobject_cast<trainprogram *>(startupOwner.data());
+                                        const bool stillOwned = startupOwner && m_startupSessionPending &&
+                                            m_startupSessionGeneration == startupGeneration &&
+                                            m_startupSessionOwner == startupOwner &&
+                                            (!program || (program->enabled && program->isStarted())) &&
+                                            autoResistanceEnable && transportConnected() && transportReady() &&
+                                            requestSpeed == -1 && requestStop == -1 && requestPause == -1 && !isPaused() &&
+                                            priorPhysicalAt >= 0 && m_lastPhysicalTelemetryAt == priorPhysicalAt &&
+                                            m_fsResumeClock.elapsed() >= priorPhysicalAt &&
+                                            m_fsResumeClock.elapsed() - priorPhysicalAt <= 1500 &&
+                                            rawSpeed.value() == priorPhysicalSpeed &&
+                                            std::abs(priorPhysicalSpeed - motorSpeed) <= 0.1;
+                                        if (!stillOwned) {
+                                            if (m_startupSessionPending && m_startupSessionGeneration == startupGeneration)
+                                                cancelWorkoutStart();
+                                        } else {
+                                            // Restore feedback only for the still-current startup target;
+                                            // start() seeds state without emitting another motor request.
+                                            const bool closedLoopEnabled =
+                                                settings.value(QZSettings::treadmill_runn_closed_loop, QZSettings::default_treadmill_runn_closed_loop).toBool() &&
+                                                settings.value(QZSettings::stryd_speed_instead_treadmill, QZSettings::default_stryd_speed_instead_treadmill).toBool() &&
+                                                !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString().startsWith(QStringLiteral("Disabled")) &&
+                                                !settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool();
+                                            if (closedLoopEnabled && startupMotorCommand >= 5.0 && m_lastRawSpeedRequested >= 5.0) {
+                                                // Exclude sensor samples stamped in the same millisecond as convergence.
+                                                m_runnController.start(startupMotorCommand, startupMotorCommand,
+                                                                       QZClock::currentMSecsSinceEpoch() + 1);
+                                            }
+                                            clearStartupSession(false);
+                                        }
+                                    }
+                                }
+                            }
+                            m_startupPreviousMotorSpeed = motorSpeed;
+                        }
                         // If a physical restart already reports a higher speed, the
                         // user may have changed it on the console; do not override it.
                         const double physicalStartLimit = qMax(1.0, (MIN_SPEED / 10.0) * miles) + 0.2;
@@ -839,6 +1243,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                 // When a Runn/Stryd sensor is selected, keep its speed in Speed instead.
                 const double machineSpeed = IS_RUNNING ? speed * miles : 0.0;
                 parseSpeed(machineSpeed);
+                m_lastPhysicalTelemetryAt = m_fsResumeClock.elapsed();
                 if (!IS_RUNNING) {
                     Speed = 0.0;
                 }
@@ -915,6 +1320,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
             } else if (par == FITSHOW_STATUS_STUDY) {
                 IS_STATUS_STUDY = true;
             } else if (par == FITSHOW_STATUS_ERROR) {
+                cancelQueuedMotion();
                 cancelPendingStartTarget(QStringLiteral("treadmill error"));
                 clearFsResume();
                 if (len > 2) {
@@ -923,6 +1329,7 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                     sendSportData();
                 }
             } else if (par == FITSHOW_STATUS_SAFETY) {
+                cancelQueuedMotion();
                 cancelPendingStartTarget(QStringLiteral("safety key removed"));
                 clearFsResume();
                 ERRNO = 100;
@@ -1376,6 +1783,7 @@ void fitshowtreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
             m_control->discoverServices();
         });
         connect(m_control, &QLowEnergyController::disconnected, this, [this]() {
+            cancelWorkoutStart();
             Q_UNUSED(this);
             emit debug(QStringLiteral("LowEnergy controller disconnected"));
             searchStopped = false;
@@ -1400,6 +1808,9 @@ void fitshowtreadmill::searchingStop() { searchStopped = true; }
 void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerState state) {
     qDebug() << QStringLiteral("controllerStateChanged") << state;
     if (state == QLowEnergyController::UnconnectedState && m_control) {
+        cancelQueuedMotion();
+        cancelPendingPause(QStringLiteral("connection lost"));
+        m_writeQueue.forgetStatus();
         pauseFallbackAllowed = false;
         IS_PAUSE = false;
         CURRENT_STATUS = FITSHOW_STATUS_NORMAL;
@@ -1413,14 +1824,14 @@ void fitshowtreadmill::controllerStateChanged(QLowEnergyController::ControllerSt
 }
 
 bool fitshowtreadmill::autoPauseWhenSpeedIsZero() {
-    if (lastStart == 0 || QZClock::currentMSecsSinceEpoch() > (lastStart + 10000))
+    if (rawSpeed.value() == 0 && (lastStart == 0 || QZClock::currentMSecsSinceEpoch() > (lastStart + 10000)))
         return true;
     else
         return false;
 }
 
 bool fitshowtreadmill::autoStartWhenSpeedIsGreaterThenZero() {
-    if ((lastStop == 0 || QZClock::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
+    if (rawSpeed.value() > 0 && (lastStop == 0 || QZClock::currentMSecsSinceEpoch() > (lastStop + 25000)) && requestStop == -1)
         return true;
     else
         return false;

@@ -478,6 +478,7 @@ void MainWindow::on_start_clicked() {
     trainProgram->restart();
     if (bluetoothManager->device()) {
         bluetoothManager->device()->start();
+        trainProgram->armFitShowWorkoutStart();
     }
 }
 

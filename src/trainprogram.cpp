@@ -1,4 +1,5 @@
 #include "trainprogram.h"
+#include "devices/fitshowtreadmill/fitshowtreadmill.h"
 #include "zwiftworkout.h"
 #include "workoutimport.h"
 #include "homeform.h"
@@ -704,6 +705,25 @@ void trainprogram::scheduler() {
     if (!fitWorkoutMatchesDevice())
         return;
 
+    if (firstFitShowSpeed == FitShowFirstSpeed::Staged && bluetoothManager && bluetoothManager->device()) {
+        auto *fitshow = qobject_cast<fitshowtreadmill *>(bluetoothManager->device());
+        if (fitshow) {
+            if (started && enabled && ticks == 0 && currentStep == 0 && !rows.isEmpty() &&
+                rows.at(0).forcespeed && !bluetoothManager->device()->isPaused() &&
+                bluetoothManager->device()->currentSpeed().value() <= 0) {
+                if (fitshow->releaseWorkoutStart(this, rows.at(0).speed))
+                    emit workoutStartSpeedQueued(rows.at(0).speed);
+            } else if (enabled && ticks == 0 && currentStep == 0 && !rows.isEmpty() &&
+                     rows.at(0).forcespeed && !bluetoothManager->device()->isPaused() &&
+                     fitshow->workoutStartRecoveryAllowed() &&
+                     bluetoothManager->device()->currentSpeed().value() > 0)
+                fitshow->cancelWorkoutStart(fitshowtreadmill::WorkoutStartEnd::SensorMoved);
+            else if (!enabled || ticks != 0 || currentStep != 0 || rows.isEmpty() ||
+                     !rows.at(0).forcespeed || !fitshow->workoutStartRecoveryAllowed())
+                fitshow->cancelWorkoutStart();
+        }
+    }
+
     if (rows.count() == 0 || started == false || enabled == false || bluetoothManager->device() == nullptr ||
         (bluetoothManager->device()->currentSpeed().value() <= 0 &&
          !settings.value(QZSettings::continuous_moving, QZSettings::default_continuous_moving).toBool()) ||
@@ -988,11 +1008,17 @@ void trainprogram::scheduler() {
         lastOdometer = odometerFromTheDevice;
         emit intervalTransitionApplied();
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
-            if (rows.at(0).forcespeed && rows.at(0).speed) {
+            // Capture the arbitration result before emitting the row speed:
+            // its synchronous delivery can itself end a FitShow startup session.
+            const bool suppressFirstInclination = firstFitShowSpeed == FitShowFirstSpeed::Recoverable ||
+                                                 firstFitShowSpeed == FitShowFirstSpeed::Superseded;
+            if (firstFitShowSpeed == FitShowFirstSpeed::Normal && rows.at(0).forcespeed && rows.at(0).speed) {
                 qDebug() << QStringLiteral("trainprogram change speed") + QString::number(rows.at(0).speed);
                 emit changeSpeed(rows.at(0).speed);
             }
-            if (rows.at(0).inclination != -200) {
+            // An inclination-only FitShow frame still carries the observed motor
+            // speed. After a manual override that speed can lag the user's target.
+            if (!suppressFirstInclination && rows.at(0).inclination != -200) {
                 double inc;
                 if (!isnan(rows.at(0).latitude) && !isnan(rows.at(0).longitude)) {
                     inc = avgInclinationNext100Meters(currentStep);
@@ -1386,6 +1412,8 @@ void trainprogram::scheduler() {
 }
 
 void trainprogram::end() {
+    if (auto *fitshow = qobject_cast<fitshowtreadmill *>(fitShowStartDevice.data()))
+        fitshow->invalidateWorkoutSession(this);
     QSettings settings;
     qDebug() << QStringLiteral("trainprogram ends!");
 
@@ -1827,7 +1855,52 @@ void trainprogram::resume(const State &state) {
 
 void trainprogram::onTapeStarted() { started = true; }
 
+void trainprogram::armFitShowWorkoutStart() {
+    if (!bluetoothManager || !bluetoothManager->device() || !enabled || ticks != 0 || currentStep != 0 ||
+        rows.isEmpty() || !fitWorkoutMatchesDevice() || !rows.at(0).forcespeed ||
+        !std::isfinite(rows.at(0).speed) || rows.at(0).speed <= 0)
+        return;
+    QSettings settings;
+    if (settings.value(QZSettings::continuous_moving, QZSettings::default_continuous_moving).toBool() ||
+        !settings.value(QZSettings::stryd_speed_instead_treadmill, QZSettings::default_stryd_speed_instead_treadmill).toBool() ||
+        !settings.value(QZSettings::treadmill_runn_closed_loop, QZSettings::default_treadmill_runn_closed_loop).toBool() ||
+        settings.value(QZSettings::power_sensor_as_treadmill, QZSettings::default_power_sensor_as_treadmill).toBool() ||
+        !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
+             .toString().startsWith(QStringLiteral("Runn"), Qt::CaseInsensitive) ||
+        bluetoothManager->device()->currentSpeed().value() > 0)
+        return;
+    auto *fitshow = qobject_cast<fitshowtreadmill *>(bluetoothManager->device());
+    if (fitshow) {
+        QObject::disconnect(fitShowStartConnection);
+        fitShowStartDevice = fitshow;
+        fitShowStartConnection = connect(fitshow, &fitshowtreadmill::workoutStartEnded, this,
+            [this](QObject *owner, fitshowtreadmill::WorkoutStartEnd reason) {
+                if (owner != this) return;
+                if (reason == fitshowtreadmill::WorkoutStartEnd::Released)
+                    firstFitShowSpeed = FitShowFirstSpeed::Released;
+                else if (reason == fitshowtreadmill::WorkoutStartEnd::SensorMoved &&
+                         firstFitShowSpeed == FitShowFirstSpeed::Staged && started && enabled &&
+                         ticks == 0 && currentStep == 0 && !rows.isEmpty() &&
+                         bluetoothManager && bluetoothManager->device() &&
+                         !bluetoothManager->device()->isPaused())
+                    firstFitShowSpeed = FitShowFirstSpeed::Normal;
+                else if (reason == fitshowtreadmill::WorkoutStartEnd::SensorMoved ||
+                         reason == fitshowtreadmill::WorkoutStartEnd::Expired)
+                    firstFitShowSpeed = FitShowFirstSpeed::Recoverable;
+                else
+                    firstFitShowSpeed = FitShowFirstSpeed::Superseded;
+            });
+        firstFitShowSpeed = fitshow->stageWorkoutStart(this, rows.at(0).speed)
+            ? FitShowFirstSpeed::Staged : FitShowFirstSpeed::Normal;
+    }
+}
+
 void trainprogram::restart() {
+    if (auto *fitshow = qobject_cast<fitshowtreadmill *>(fitShowStartDevice.data()))
+        fitshow->invalidateWorkoutSession(this);
+    QObject::disconnect(fitShowStartConnection);
+    fitShowStartDevice.clear();
+    firstFitShowSpeed = FitShowFirstSpeed::Normal;
     trainingProgramPowerOffset = 0;
     trainingProgramResistanceOffset = 0;
     for (int i = 0; i < rows.length() && i < loadedRows.length(); i++) {
