@@ -50,6 +50,8 @@ jobs:
   window-build:
     runs-on: windows-2022
     strategy:
+      # a failure of one build must not cancel the other
+      fail-fast: false
       matrix:
         config:
           - {python: true}
@@ -186,8 +188,10 @@ jobs:
       - name: Build
         run: |
             lrelease src/qdomyos-zwift.pri
-            qmake
+            # the tests are built and run in the build without python
+            qmake -after SUBDIRS-=tst/qdomyos-zwift-tests.pro
             make -j8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
@@ -216,6 +220,7 @@ jobs:
             lrelease src/qdomyos-zwift.pri
             qmake
             make -j8
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cd src/debug
             mkdir output
             mkdir appx
@@ -304,6 +309,20 @@ jobs:
           name: windows-binary-no-python
           path: windows-binary-no-python.zip
         if:  ${{ ! matrix.config.python }}
+
+      # After the archive: a failed test does not take the binary away
+      - name: Test
+        shell: pwsh
+        timeout-minutes: 15
+        # upload_to_release needs this job: a failed test must not stop the nightly, as those of Linux do not
+        continue-on-error: ${{ github.event_name == 'schedule' || inputs.publish_nightly == true }}
+        run: |
+          $env:PATH = "$PWD\src\debug\output;$env:PATH"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          cd tst
+          ./debug/qdomyos-zwift-tests.exe
+          exit $LASTEXITCODE
+        if: ${{ ! matrix.config.python }}
 
       # - name: Exit if not on master branch
       #   if: github.ref == 'refs/heads/master'
@@ -550,6 +569,28 @@ jobs:
               assert cases, f"No tests executed for {name}"
               assert all(case.get("status") == "run" and case.get("result") == "completed"
                          and case.find("failure") is None for case in cases), name
+          PY
+
+      - name: Verify real Horizon FTMS replay regressions
+        working-directory: tst
+        run: |
+          GTEST_OUTPUT=xml:test-results/horizon-ftms-replay.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='HorizonTreadmillHeartRateTest.Replay*:HorizonTreadmillHeartRateTest.TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers:HorizonTreadmillHeartRateTest.TwoByteMoreDataFrameStillAcceptedAfterShortPacket'
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("test-results/horizon-ftms-replay.xml").getroot()
+          expected = {
+              "ReplayHorizon74ATFtmsCapture",
+              "ReplayKettlerAlphaRun600FtmsCapture",
+              "ReplayBhIBoxsterPlusFtmsCapture",
+              "TruncatedTreadmillDataNeverChangesMetricsAndNextPacketRecovers",
+              "TwoByteMoreDataFrameStillAcceptedAfterShortPacket",
+          }
+          cases = {case.get("name"): case for suite in root.findall("testsuite")
+                   if suite.get("name") == "HorizonTreadmillHeartRateTest"
+                   for case in suite.findall("testcase")}
+          assert expected <= cases.keys(), expected - cases.keys()
+          assert all(cases[name].get("status") == "run" and cases[name].get("result") == "completed"
+                     and cases[name].find("failure") is None for name in expected)
           PY
 
       - name: Upload test results
@@ -3690,7 +3731,10 @@ jobs:
         
       - name: Download artifacts
         uses: actions/download-artifact@v4
-                  
+
+      - name: Verify Raspberry Pi 64-bit release asset
+        run: test -s raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
+
       - name: Update nightly release
         uses: andelf/nightly-release@main
         env:
@@ -3765,7 +3809,7 @@ jobs:
             peloton-bike-plus-android-trial/android-debug-peloton-bike-plus.apk
             peloton-bike-android-trial/android-debug-peloton-bike.apk
             raspberry-pi-binary-armv6hf/qdomyos-zwift-armv6hf
-            raspberry-pi-binary-aarch64/qdomyos-zwift-aar
+            raspberry-pi-binary-aarch64/qdomyos-zwift-aarch64
   # Experimental, non-blocking until installation + real-gesture assertions pass
   # on the PR head. It is NOT evidence that the fix is ready for a blind user.
   android-real-talkback-experimental:

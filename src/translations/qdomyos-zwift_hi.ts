@@ -26,12 +26,59 @@
         <translation>आकार</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>चित्र</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>यह आकार केवल मान दिखाता है। AVG, MAX या चार्ट के लिए बड़ा आकार चुनें।</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>AVG और MAX दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>रूप</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>बाकी</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>पूरा किया</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>रिंग</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>कैसेट</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>चेन</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>सीढ़ियाँ</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>चाप</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>पट्टी</translation>
     </message>
 </context>
 <context>
@@ -534,6 +581,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>कैसेट या उसके कॉग चुनें, अधिकतम %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>चेनरिंग चुनें, अधिकतम %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -758,6 +818,16 @@ Would you like to enable the required services?</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>लक्ष्य %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>ऐप पर लौटें</translation>
     </message>
@@ -873,6 +943,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>गति लक्ष्य बदलें</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>लक्ष्य बदलें</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -951,6 +1025,48 @@ Roberto Viola</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>अपनी बाइक, ट्रेडमिल या रोइंग मशीन चालू करें, फिर दोबारा खोजने के लिए ऊपर Bluetooth आइकन पर टैप करें।</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>इसकी सेटिंग्स: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>सभी</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>साइकिल</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>ट्रेडमिल</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>रोइंग</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>एलिप्टिकल</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>दूसरी मशीनों की सेटिंग्स छिपाएँ</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>दूसरी मशीनों की सेटिंग्स दिखाएँ</translation>
     </message>
 </context>
 <context>
@@ -1722,6 +1838,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith ट्रेडमिल की Bluetooth सेवा उपलब्ध नहीं है। कनेक्शन का दोबारा प्रयास किया जा रहा है; समस्या बनी रहे तो ट्रेडमिल को पुनः चालू करें।</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 खोजा जा रहा है...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 नहीं मिला। सुनिश्चित करें कि यह चालू और सक्रिय है।</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1881,6 +2005,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 विकल्प</translation>
     </message>
 </context>
 <context>
@@ -2181,6 +2312,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>सेकंड</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>आपकी बाइक</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>वे दाँते जिन पर चेन असल में चढ़ी है। राइड के दौरान चेन वहीं रहती है। Zwift Ride: चेनरिंग 42, Zwift Cog: कॉग 14।</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>वर्चुअल गियर</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>कस्टम</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>मानक (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>चेनरिंग</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>कैसेट</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>यह तालिका चेनरिंग और कैसेट से नहीं बनाई गई थी। जब तक आप यहाँ नए मान सेव नहीं करते, यह वैसी ही रहेगी।</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>गियर %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>गियर अनुपात</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>हल्का</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>भारी</translation>
     </message>
 </context>
 <context>
@@ -3456,6 +3638,11 @@ Do you want to update QZ settings?</source>
         <translation>प्रशिक्षण कार्यक्रम</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>मानचित्र की पृष्ठभूमि के लिए इंटरनेट चाहिए</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>हृदय गति PID एक्चुएटर</translation>
@@ -3982,6 +4169,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>मिनट</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>लक्ष्य:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>दूरी</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>कैलोरी</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>कुल चढ़ाई</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>घटाएँ</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>बढ़ाएँ</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>अब तक पूरा: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>चढ़ाई तभी गिनी जाती है जब ढलान हो।</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>“लक्ष्य” टाइल दिखाती है कि कितना बाकी है। लक्ष्य वर्कआउट को नहीं रोकता।</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>सहेजें</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>कोई लक्ष्य नहीं</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -4419,6 +4669,14 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>उन्नत</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>हर गियर की तालिका, पहिए का आकार और प्रोटोकॉल</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4464,6 +4722,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, ढलान</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -5704,6 +5967,73 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>लक्ष्य कैडेंस (छलांग/मि)</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>%1 में से</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 बाकी</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>लक्ष्य पूरा हुआ</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>बाकी</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%2 में से %1</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>लगभग %1 मिनट बाकी</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 मिनट</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>लक्ष्य: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>चढ़ाई: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% पूरा</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>लक्ष्य पूरा हुआ: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>लक्ष्य सहेज लिया गया है। उपकरण कनेक्ट होने पर इसकी टाइल दिखाई देगी।</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“लक्ष्य” टाइल होम पेज पर जोड़ दी गई है।</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -6298,6 +6628,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
     </message>
 </context>
 <context>
@@ -12081,6 +12415,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>केवल पुराने DKN TC174 रोइंग मशीन के लिए। FTMS Bike और FTMS Rower को अक्षम पर सेट करें और QZ को पुनः प्रारंभ करें। केवल पढ़ने के लिए नैदानिक सहायता।</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>यही खोज चुने गए कैडेंस और पावर सेंसर (फ़ुटपॉड भी) भी खोजती है जो अभी कनेक्ट नहीं हुए हैं।</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>यदि शुरू होने पर QZ को सेंसर नहीं मिलता, तो फिर से खोजने के लिए होम पेज पर &quot;Cadence / कैडेंस&quot; या &quot;Step Count&quot; टाइल पर टैप करें। अपने आप खोजने के लिए &quot;Heart Rate Options&quot; में &quot;शुरू होने पर हृदय गति सेंसर खोजें&quot; चालू करें।</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -12992,6 +13334,14 @@ Default: A = -0.96, B = 1.33</source>
     <message>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>केवल ट्रेडमिल के लिए। चुनी गई अवधि में लक्ष्य औसत तक पहुँचने के लिए आवश्यक गति दिखाता है। लक्ष्य बदलने के लिए टाइल पर टैप करें; यह ट्रेडमिल को नियंत्रित नहीं करता।</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>वर्कआउट का लक्ष्य</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>वर्कआउट के लक्ष्य में कितना बाकी है: दूरी, समय, कैलोरी या कुल चढ़ाई। लक्ष्य मेनू में “वर्कआउट का लक्ष्य” से या टाइल पर टैप करके चुनें।</translation>
     </message>
 </context>
 <context>

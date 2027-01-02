@@ -22,6 +22,9 @@ on:
       - 'src/inner_templates/chartjs/chartfullscreen.js'
       - 'tests/test_chart_auto_advance.py'
       - 'tests/chart_auto_advance_harness.js'
+      - 'src/inner_templates/chartjs/qzmetriccharts.js'
+      - 'tests/test_metric_chart_zones.py'
+      - 'tests/metric_charts_harness.js'
       - '.github/workflows/chart-smoothing.yml'
   workflow_dispatch:
 
@@ -60,3 +63,7 @@ jobs:
       # the charts of a full screen switch by themselves after a tap on the counter, with the period of the settings
       - name: Test the automatic switching of the full screen charts
         run: python3 -m unittest -v tests/test_chart_auto_advance.py
+
+      # the charts of a program: the power in the colours of its zones, the time axis at round minutes
+      - name: Test the zones on the charts of a program
+        run: python3 -m unittest -v tests/test_metric_chart_zones.py

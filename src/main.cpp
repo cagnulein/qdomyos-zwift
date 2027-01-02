@@ -81,6 +81,7 @@
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 #include "windowonscreen.h"
+#include <QScopeGuard>
 #include <QScreen>
 #include <QSharedPointer>
 #include <QWindow>
@@ -726,6 +727,21 @@ static bool scrollItemIntoView(QQuickItem *item) {
             up = up->parentItem();
         if (!up)
             continue;
+        // A row that scrolls sideways (MachineChips.qml) is scrolled so too: it has a sidewaysMargin, the room its arrows take
+        const QVariant sidewaysMargin = flickable->property("sidewaysMargin");
+        if (sidewaysMargin.isValid()) {
+            const QRectF rect = item->mapRectToItem(flickable, QRectF(0, 0, item->width(), item->height()));
+            const qreal left = rect.left() - sidewaysMargin.toReal();
+            const qreal right = rect.right() + sidewaysMargin.toReal() - flickable->width();
+            const qreal contentX = flickable->property("contentX").toReal();
+            const qreal end = flickable->property("contentWidth").toReal() - flickable->width();
+            const qreal target = qBound(qreal(0), contentX + (left < 0 ? left : right > 0 ? qMin(left, right) : 0), qMax(qreal(0), end));
+            if (target != contentX) {
+                flickable->setProperty("contentX", target);
+                scrolled = true;
+            }
+            continue;
+        }
         const qreal height = flickable->height();
         qreal top, bottom;
         contentYRange(flickable, &top, &bottom);
@@ -2883,6 +2899,13 @@ int main(int argc, char *argv[]) {
     bluetooth bl(logs, deviceName, noWriteResistance, noHeartService, pollDeviceTime, noConsole, testResistance,
                  bikeResistanceOffset,
                  bikeResistanceGain); // FIXED: clang-analyzer-cplusplus.NewDeleteLeaks - potential leak
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Runs when main() returns: the window is gone by then with the QML engine, and restart() has started the new QZ
+    const auto finishMail = qScopeGuard([] {
+        if (homeform::singleton())
+            homeform::singleton()->finishMailOnQuit();
+    });
+#endif
 
     QString mqtt_host = settings.value(QZSettings::mqtt_host, QZSettings::default_mqtt_host).toString();
     int mqtt_port = settings.value(QZSettings::mqtt_port, QZSettings::default_mqtt_port).toInt();

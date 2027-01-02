@@ -5,12 +5,17 @@ include(gtest_dependency.pri)
 
 TEMPLATE = app
 
-RESOURCES += Devices/ypoom5distance.qrc
+RESOURCES += Devices/ypoom5distance.qrc Devices/logreplay.qrc
 
 CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG += thread
 CONFIG += androidextras
+# As in src/qdomyos-zwift.pri: the library is built in debug there and uses QtHttpServer, the tests link with it
+mingw {
+    CONFIG += debug
+    qtHaveModule(httpserver): QT += httpserver
+}
 
 SOURCES += \
         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \
@@ -38,6 +43,7 @@ SOURCES += \
         ToolTests/sessiontargetspeedtests.cpp \
         ToolTests/treadmillrunnclosedlooptests.cpp \
         ToolTests/treadmillcaloriestests.cpp \
+        ToolTests/declinewattstests.cpp \
         ToolTests/strydbatterytoasttests.cpp \
         ToolTests/corospod2protocoltests.cpp \
         ToolTests/datafoldertests.cpp \
@@ -46,6 +52,7 @@ SOURCES += \
         ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/datelocaletests.cpp \
+        ToolTests/nextsteptiletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
         ToolTests/voiceoverpagetests.cpp \
         ToolTests/sessionhistorytests.cpp \
@@ -54,8 +61,12 @@ SOURCES += \
         ToolTests/workoutsnapshottests.cpp \
         ToolTests/charttiletests.cpp \
         ToolTests/tilesizetests.cpp \
+        ToolTests/gearsdrivetests.cpp \
+        ToolTests/resistanceleveltests.cpp \
         ToolTests/currentsetuptests.cpp \
+        ToolTests/pelotonstarttests.cpp \
         ToolTests/requiredspeedgoaltests.cpp \
+        ToolTests/workoutgoaltests.cpp \
         ToolTests/testsettingstestsuite.cpp \
         ToolTests/testsettingssecuritytestsuite.cpp \
         ToolTests/profilesettingsdecrypttests.cpp \
@@ -73,6 +84,7 @@ SOURCES += \
         Devices/TestShimanoDi2Controller.cpp \
         Devices/TestApexBikeParser.cpp \
         Devices/TestEchelonUnlock.cpp \
+        Devices/TestEchelonStrideTelemetry.cpp \
         Devices/TestFitProProtocol.cpp \
         Devices/TestNautilusTreadmillParser.cpp \
         Devices/TestBowflexT216TreadmillParser.cpp \
@@ -96,6 +108,7 @@ SOURCES += \
         Devices/TestKeepBikeParser.cpp \
         Devices/TestFitshowRowerParser.cpp \
         Devices/TestSportsPlusBikeParser.cpp \
+        Devices/TestSportsPlusRower.cpp \
         Devices/TestWahooKickrRunParser.cpp \
         Devices/TestLifeFitness95TParser.cpp \
         Devices/TestLifeFitnessWorkout.cpp \
@@ -108,6 +121,7 @@ SOURCES += \
         Devices/TestBkoolStandaloneResistance.cpp \
         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
+        Devices/TestChosenSensorSearch.cpp \
         Devices/TestDirconSerialNumber.cpp \
         Devices/TestIConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \
@@ -122,6 +136,9 @@ SOURCES += \
         Devices/TestComputrainerInclination.cpp \
         Devices/TestPausePower.cpp \
         Devices/TestConnectionLost.cpp \
+        Devices/TestLogReplay.cpp \
+        Devices/TestOctaneElliptical.cpp \
+        Devices/TestFirstCrankPacket.cpp \
         Devices/TestWattKgAfterStop.cpp \
         Devices/TestRowerWorkoutCounters.cpp \
         Devices/TestTargetZoneStart.cpp \

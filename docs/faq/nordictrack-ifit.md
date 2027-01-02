@@ -27,7 +27,9 @@ These builds work **only with the newer iFIT 3D interface** and require iFIT to 
 - Bike: `android-debug-nordictrack-bike.apk`
 - Rower: `android-debug-nordictrack-rower.apk`
 
-There is currently no NordicTrack gRPC elliptical build.
+There is currently no released NordicTrack gRPC elliptical build in the standard nightly list. An experimental read-only elliptical APK is being tested separately in [PR #6391](https://github.com/cagnulein/qdomyos-zwift/pull/6391).
+
+**AirGlide 16i:** An owner of a NordicTrack AirGlide 16i with an Android 13 GlassOS console confirmed that the experimental `android-debug-nordictrack-elliptical.apk` (from the `nordictrack-elliptical-android-trial` CI artifact) received live workout data from iFIT after the FitPro USB elliptical build had failed to provide telemetry. Use the gRPC method with iFIT active rather than stopping it for FitPro USB. This test build is read-only and does not send physical resistance or incline commands. The PR is still unmerged, and sustained transmission to a separate training app has not been validated.
 
 #### FitPro USB builds
 
@@ -86,6 +88,24 @@ adb install -r android-debug-nordictrack-treadmill.apk
 
 Replace the APK filename with the gRPC or FitPro build appropriate for your machine.
 
+### Method 3: transfer the official APK over a private local network
+
+If an older console's browser cannot download from GitHub and neither ADB nor USB storage offers a usable installation path, download the correct official APK on your computer first. A NordicTrack S22i (NTEX02117.2, Android 5.1.1) owner successfully installed the FitPro bike APK this way from a Windows PC.
+
+1. Put the official APK in a dedicated folder containing only the APK, for example `C:\QZTransfer\APK`. Connect the PC and console to the same trusted private network.
+2. If Python 3 is already available, open Command Prompt. If it is not installed, the official Python for Windows embeddable ZIP is an alternative: extract the entire ZIP into a separate folder and run its `python.exe` from that folder (or use its full path). Follow any computer administrator restrictions; do not change security policies to make this work.
+3. Use `ipconfig` to find the PC's active local IPv4 address. For example, with address `192.168.1.100`, run:
+
+   ```text
+   python -m http.server 8000 --bind 192.168.1.100 --directory C:\QZTransfer\APK
+   ```
+
+   If using the extracted ZIP, replace `python` with the path to its extracted `python.exe`. Substitute your own local IP and APK folder.
+4. In the console browser, open `http://192.168.1.100:8000/android-debug-fitpro-bike.apk`, again substituting your actual PC address and the filename appropriate for your equipment. Open the downloaded APK from Android Downloads and install it.
+5. Press **Ctrl+C** in the PC's Command Prompt to stop the temporary server as soon as the download finishes. It is not needed for workouts.
+
+Serve only the dedicated APK folder on a trusted local network. Do not expose the server to the Internet, forward ports, or change firewall rules on a public or managed network. The confirmed S22i setup displayed live watts and cadence after installation; the procedure does not establish hardware support for other consoles.
+
 ## What do I do after installation?
 
 ### If you installed a gRPC build
@@ -133,6 +153,10 @@ If live cycling metrics briefly appear and then drop to zero, and Garmin integra
 A Gen 5 S22i owner running Android 7.1.2 confirmed that the December 23, 2026 nightly **android-debug-fitpro-bike.apk**, installed directly on the console using its browser, received live speed, cadence, power, resistance and incline. The native workout player was stopped for the FitPro setup. The owner also confirmed connecting a computer to QZ's WebSocket API; see the [WebSocket API guide](../40_web_socket_api.md).
 
 This confirms telemetry and WebSocket connectivity on that console, not automatic resistance or incline control. Use the FitPro USB installation guidance above; the exact setting change that resolved the initial zero readings was not isolated.
+
+### MyWhoosh with a console-installed FitPro bike build
+
+An S22i owner explicitly confirmed that the GitHub **android-debug-fitpro-bike.apk** installed on the console worked with MyWhoosh; the exact S22i revision and individual control modes were not reported. Another older S22i installation confirmed live watts and cadence and virtual-trainer discovery. Use the FitPro procedure above, leave QZ running on the console with the native iFIT app stopped, and pair QZ from MyWhoosh on a separate device. Look for **Wahoo KICKR 0000** as power source and controllable trainer rather than a device literally called QZ; **Wahoo HRM** is the heart-rate service. There is no need to run another QZ instance on the device running MyWhoosh. Test any desired automatic resistance mode separately.
 
 ## How can I hide the iFIT overlay when using QZ as the main console dashboard (gRPC)?
 
@@ -242,3 +266,9 @@ The owner confirmed that both incline and speed became available after moving th
 Yes. The [QZ WebSocket API guide](../40_web_socket_api.md#usage) documents the workout event, which publishes the live training metrics approximately once per second. An Android console owner has confirmed connecting a computer to QZ's API. The WebSocket feed is independent of whether the machine's particular driver supports motor control.
 
 **Network safety:** QZ's current built-in WebSocket/HTTP server listens on all network interfaces, and the API also accepts control commands. A client reading only telemetry does not make the server read-only. The current implementation does not provide a supported localhost-only, read-only or authenticated mode. Use only a trusted, isolated local network, restrict access to the console at the network level if possible, and never port-forward or expose the server to the Internet or untrusted clients. This is especially important on treadmills where control commands may change belt speed or incline. Always keep the physical safety controls available.
+
+## Can QZ control the NordicTrack S27i directly on its console?
+
+An S27i owner with an Android 9 console confirmed that QZ ran directly on the bike's touchscreen and that both physical resistance and incline control worked. The exact APK type and version were not identified, so follow the [console build selection above](#can-i-run-qz-directly-on-a-nordictrack-or-proform-console-without-qz-companion) based on the iFIT interface and verify the controls before riding.
+
+For local route workouts, QZ's **Open GPX** feature can load a route with elevation data from the console itself; see the [GPX training program guidance](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). This is an alternative to running a separate 3D cycling app. The S27i report confirms the console's controls, not automatic GPX gradient control or a MyWhoosh session on the console.

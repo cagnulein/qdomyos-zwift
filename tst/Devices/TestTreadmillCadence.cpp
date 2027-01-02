@@ -48,6 +48,24 @@ class TreadmillCadenceTestAccess {
         device.characteristicChanged(QLowEnergyCharacteristic(),
                                      QByteArray::fromHex("0012010402310000000058020000000000000000"));
     }
+    // Commercial and Ultra LE share the 02 2F legacy telemetry format. The
+    // Commercial LE carries a distance-like value, not power, in bytes 14-15.
+    static void feedLeTelemetry(proformtreadmill &device, bool commercial, uint16_t speedHundredths,
+                                uint16_t inclineHundredths, uint16_t counter) {
+        device.initDone = true;
+        device.nordictrack_treadmill_commercial_le = commercial;
+        device.nordictrack_treadmill_ultra_le = !commercial;
+        QByteArray packet = QByteArray::fromHex("00120104022f0000000000000000000000000000");
+        auto putLe16 = [&packet](int index, uint16_t value) {
+            packet[index] = static_cast<char>(value & 0xff);
+            packet[index + 1] = static_cast<char>(value >> 8);
+        };
+        putLe16(10, speedHundredths);
+        putLe16(12, inclineHundredths);
+        putLe16(14, counter);
+        device.lastRefreshCharacteristicChanged = QDateTime::currentDateTime().addMSecs(-1000);
+        device.characteristicChanged(QLowEnergyCharacteristic(), packet);
+    }
     static void feedRsc(horizontreadmill &device, uint8_t cadence) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2A53),
                                      QByteArray::fromHex("00aa01") + QByteArray(1, char(cadence)));
@@ -88,6 +106,8 @@ template <class Driver> class TreadmillCadenceTest : public ::testing::Test {
 };
 using Drivers = ::testing::Types<Horizon, Ypoo, Proform, ProformGeneric>;
 TYPED_TEST_SUITE(TreadmillCadenceTest, Drivers);
+
+class ProformLeTelemetryTest : public TreadmillCadenceTest<Proform> {};
 
 class HorizonRscCadenceTest : public TreadmillCadenceTest<Horizon> {
   protected:
@@ -176,4 +196,36 @@ TEST_F(HorizonRscCadenceTest, WithoutASelectedSensorRscIsUsedAsBefore) {
     device.cadenceSensor(85);
     Access::feedRsc(device, 70);
     EXPECT_DOUBLE_EQ(device.currentCadence().value(), 70);
+}
+
+TEST_F(ProformLeTelemetryTest, CommercialLeContinuesUpdatingAboveDistanceThreshold) {
+    // Sanitized #6312 sequence: the cumulative field crosses the 3000 guard,
+    // then an actual speed change must still be reflected in telemetry.
+    proformtreadmill device(false, false);
+    Access::feedLeTelemetry(device, true, 1500, 100, 2998);
+    ASSERT_DOUBLE_EQ(device.currentSpeed().value(), 15.0);
+    ASSERT_DOUBLE_EQ(device.currentInclination().value(), 1.0);
+    const double beforeThreshold = device.currentDistance().value();
+
+    Access::feedLeTelemetry(device, true, 1500, 100, 3003);
+    EXPECT_GT(device.currentDistance().value(), beforeThreshold);
+    const double afterThreshold = device.currentDistance().value();
+
+    Access::feedLeTelemetry(device, true, 1000, 200, 3008);
+    EXPECT_DOUBLE_EQ(device.currentSpeed().value(), 10.0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().value(), 2.0);
+    EXPECT_GT(device.currentDistance().value(), afterThreshold);
+}
+
+TEST_F(ProformLeTelemetryTest, UltraLeRetainsExistingOutOfRangePowerFilter) {
+    proformtreadmill device(false, false);
+    Access::feedLeTelemetry(device, false, 1500, 100, 2998);
+    ASSERT_DOUBLE_EQ(device.currentSpeed().value(), 15.0);
+    ASSERT_DOUBLE_EQ(device.currentInclination().value(), 1.0);
+    const double beforeThreshold = device.currentDistance().value();
+
+    Access::feedLeTelemetry(device, false, 1000, 200, 3003);
+    EXPECT_DOUBLE_EQ(device.currentSpeed().value(), 15.0);
+    EXPECT_DOUBLE_EQ(device.currentInclination().value(), 1.0);
+    EXPECT_DOUBLE_EQ(device.currentDistance().value(), beforeThreshold);
 }

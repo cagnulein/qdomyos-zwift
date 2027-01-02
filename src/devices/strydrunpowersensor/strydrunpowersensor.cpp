@@ -148,7 +148,7 @@ void strydrunpowersensor::update() {
                 .toBool();
         update_metrics(false, watts(), !(power_as_treadmill || cadence_as_treadmill));
 
-        if (lastGoodCadence.secsTo(QDateTime::currentDateTime()) > 5 && !charNotified) {
+        if (lastGoodCadence.secsTo(QZClock::currentDateTime()) > 5 && !charNotified) {
             readMethod = true;
             qDebug() << "no cadence for 5 secs, switching to reading method";
         }
@@ -208,8 +208,12 @@ void strydrunpowersensor::serviceDiscovered(const QBluetoothUuid &gatt) {
 
 void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &characteristic,
                                                 const QByteArray &newValue) {
+    processCharacteristic(characteristic.uuid(), newValue);
+}
+
+void strydrunpowersensor::processCharacteristic(const QBluetoothUuid &uuid, const QByteArray &newValue) {
     if (corosPod) {
-        if (characteristic.uuid() != corosNotifyUuid)
+        if (uuid != corosNotifyUuid)
             return;
         double cadence = 0;
         if (corosProtocol.decodeCadence(reinterpret_cast<const uint8_t *>(newValue.constData()),
@@ -222,9 +226,8 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         return;
     }
 
-    qDebug() << "<<" << characteristic.uuid() << newValue.toHex(' ') << newValue.length();
-    Q_UNUSED(characteristic);
-    QDateTime now = QDateTime::currentDateTime();
+    qDebug() << "<<" << uuid << newValue.toHex(' ') << newValue.length();
+    QDateTime now = QZClock::currentDateTime();
     QSettings settings;
     bool cadence_as_treadmill = settings
                                     .value(QZSettings::cadence_sensor_as_treadmill,
@@ -239,7 +242,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
 
     charNotified = true;
 
-    if (characteristic.uuid() == QBluetoothUuid((quint16)0x2A19)) {
+    if (uuid == QBluetoothUuid((quint16)0x2A19)) {
         const int battery = newValue.isEmpty() ? -1 : static_cast<quint8>(newValue.at(0));
         if (batteryToastPolicy.observe(battery)) {
             qDebug() << QStringLiteral("battery: ") << battery;
@@ -248,7 +251,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         return;
     }
 
-    if (characteristic.uuid() == QBluetoothUuid::CyclingPowerMeasurement) {
+    if (uuid == QBluetoothUuid::CyclingPowerMeasurement) {
         lastPacket = newValue;
 
         uint16_t flags = (((uint16_t)((uint8_t)newValue.at(1)) << 8) | (uint16_t)((uint8_t)newValue.at(0)));
@@ -261,7 +264,8 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             powerReceived = true;
             double weight = settings.value(QZSettings::weight, QZSettings::default_weight).toFloat();
             double vwatts = ((9.8 * weight) * (currentInclination().value() / 100.0));
-            m_watt = (((uint16_t)((uint8_t)newValue.at(3)) << 8) | (uint16_t)((uint8_t)newValue.at(2))) + vwatts;
+            m_watt = qMax(
+                0.0, (((uint16_t)((uint8_t)newValue.at(3)) << 8) | (uint16_t)((uint8_t)newValue.at(2))) + vwatts);
         }
 
         emit powerChanged(m_watt.value());
@@ -299,14 +303,14 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
                      (60000.0 / ((double)lastRefreshPowerChanged.msecsTo(now))));
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
         lastRefreshPowerChanged = now;
-    } else if (characteristic.uuid() == QBluetoothUuid::HeartRateMeasurement) {
+    } else if (uuid == QBluetoothUuid::HeartRateMeasurement) {
         if (newValue.length() > 1) {
             Heart = (uint8_t)newValue[1];
             emit onHeartRate((uint8_t)Heart.value());
         }
 
         emit debug(QStringLiteral("Current heart: ") + QString::number(Heart.value()));
-    } else if (characteristic.uuid() == QBluetoothUuid((quint16)0x2ACD)) {
+    } else if (uuid == QBluetoothUuid((quint16)0x2ACD)) {
         lastPacket = newValue;
 
         // inclination for NPE RUNN
@@ -458,7 +462,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         if (Flags.forceBelt) {
             // todo
         }
-    } else if (characteristic.uuid() == QBluetoothUuid::RSCMeasurement) {
+    } else if (uuid == QBluetoothUuid::RSCMeasurement) {
         uint8_t flags = (uint8_t)newValue.at(0);
         bool InstantaneousStrideLengthPresent = (flags & 0x01);
         bool TotalDistancePresent = (flags & 0x02) ? true : false;
@@ -497,11 +501,12 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         Cadence = cadence;
         emit cadenceChanged(cadence);
         if (treadmill_from_sensor) {
+            // The Zwift RunPod sends the speed 0 once and is silent until the next step: the time after a 0 is a stand
+            const double movedMs = Speed.value() == 0 ? 0 : lastRefreshCadenceChanged.msecsTo(now);
             Speed = speed;
 
             emit speedChanged(speed);
-            Distance += ((Speed.value() / 3600000.0) *
-                         ((double)lastRefreshCadenceChanged.msecsTo(now)));
+            Distance += (Speed.value() / 3600000.0) * movedMs;
             emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
             emit debug(QStringLiteral("Current Speed: ") + QString::number(speed));
             if (powerReceived == false) {
@@ -512,7 +517,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         }
         emit debug(QStringLiteral("Current Cadence: ") + QString::number(cadence));
         lastRefreshCadenceChanged = now;
-    } else if (characteristic.uuid() == QBluetoothUuid::CSCMeasurement) {
+    } else if (uuid == QBluetoothUuid::CSCMeasurement) {
         uint16_t _LastCrankEventTime = 0;
         double _CrankRevs = 0;
         uint16_t _LastWheelEventTime = 0;
@@ -554,16 +559,21 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             LastCrankEventTime = _LastCrankEventTime;
         }
 
-        int16_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
+        int32_t deltaT = LastCrankEventTime - oldLastCrankEventTime;
         if (deltaT < 0) {
-            deltaT = LastCrankEventTime + 65535 - oldLastCrankEventTime;
+            deltaT = LastCrankEventTime + 65536 - oldLastCrankEventTime;
         }
 
-        if (CrankRevs != oldCrankRevs && deltaT) {
+        // The first packet has the turns counted before: only a start to count from. The same for the first turn after a
+        // minute, because the time of the sensor starts again every 64 seconds
+        const bool revsKnown = lastRevsChanged.isValid() && lastRevsChanged.msecsTo(now) < 60000;
+        if (!lastRevsChanged.isValid() || CrankRevs != oldCrankRevs)
+            lastRevsChanged = now;
+        if (revsKnown && CrankRevs != oldCrankRevs && deltaT) {
             double cadence = ((CrankRevs - oldCrankRevs) / deltaT) * 1024 * 60;
 
             if ((cadence >= 0 && (cadence < 256 || _CrankRevs == 0) && CrankPresent) ||
-                (!CrankPresent && WheelPresent))
+                (cadence >= 0 && !CrankPresent && WheelPresent))
                 Cadence = cadence;
             lastGoodCadence = now;
         } else if (lastGoodCadence.msecsTo(now) > 2000) {
@@ -588,7 +598,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
         }
         lastRefreshCadenceChanged = now;
 
-    } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("0000ff00-0000-1000-8000-00805f9b34fb"))) {
+    } else if (uuid == QBluetoothUuid(QStringLiteral("0000ff00-0000-1000-8000-00805f9b34fb"))) {
         if (newValue.length() == 5 && newValue.at(0) == 0x0f) {
             GroundContactMS = (((uint16_t)((uint8_t)newValue.at(2)) << 8) | (uint16_t)((uint8_t)newValue.at(1)));
             emit groundContactChanged(GroundContactMS.value());
@@ -597,7 +607,7 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
             qDebug() << QStringLiteral("Current GroundContactMS:") << GroundContactMS.value();
             qDebug() << QStringLiteral("Current VerticalOscillationMM:") << VerticalOscillationMM.value();
         }
-    } else if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("7e78aa19-72cd-d3b8-a81f-5b7e589bea0f"))) {
+    } else if (uuid == QBluetoothUuid(QStringLiteral("7e78aa19-72cd-d3b8-a81f-5b7e589bea0f"))) {
         if (newValue.length() == 20 && newValue.at(0) == 0x32) {
             GroundContactMS = (((uint16_t)((uint8_t)newValue.at(5)) << 8) | (uint16_t)((uint8_t)newValue.at(4)));
             emit groundContactChanged(GroundContactMS.value());

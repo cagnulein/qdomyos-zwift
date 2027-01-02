@@ -852,6 +852,8 @@ void virtualtreadmill::wahooCharacteristicChanged(const QLowEnergyCharacteristic
 }
 
 void virtualtreadmill::reconnect() {
+    if (auto *belt = qobject_cast<treadmill *>(treadMill))
+        belt->clearVirtualGrade();
     QSettings settings;
     bool bluetooth_relaxed =
         settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool();
@@ -977,7 +979,9 @@ void virtualtreadmill::treadmillProvider() {
               inclination -= offset;
               inclination /= gain;
         }
-    uint16_t normalizeSpeed = (uint16_t)qRound(treadMill->currentSpeed().value() * 100);
+        auto *belt = qobject_cast<treadmill *>(treadMill);
+        const double outputSpeed = belt ? belt->virtualSpeedKmh() : treadMill->currentSpeed().value();
+        uint16_t normalizeSpeed = (uint16_t)qRound(outputSpeed * 100);
 
     // really connected to a device
     //if (h->virtualtreadmill_updateFTMS(
@@ -1033,6 +1037,8 @@ void virtualtreadmill::treadmillProvider() {
 
         if ((uint64_t)QDateTime::currentSecsSinceEpoch() < lastSlopeChanged + slopeTimeoutSecs)
             writeP2AD9->changeSlope(h->virtualtreadmill_getCurrentSlope(), 0, 0);
+        else if (belt)
+            belt->clearVirtualGrade();
         
         // Treat FTMS speed requests as edge-triggered events. A repeated value sent later
         // must still be honored, but the same request must not be re-applied on every tick.
@@ -1048,7 +1054,9 @@ void virtualtreadmill::treadmillProvider() {
         } else if (speedChanged != 0 && speedChanged != lastSpeedChanged) {
             lastSpeedChanged = speedChanged;
         }
-        }
+    } else if (belt) {
+        belt->clearVirtualGrade();
+    }
         return;
     }
 #endif

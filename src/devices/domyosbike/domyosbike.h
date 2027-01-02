@@ -42,6 +42,7 @@ class domyosbike : public bike {
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
+    resistance_t resistanceLimit() override { return maxResistance(); }
     ~domyosbike() override;
     bool connected() override;
 
@@ -96,7 +97,7 @@ class domyosbike : public bike {
     bool isWriting = false;
     bool currentWriteWaitingForResponse = false;
     QTimer *writeTimeoutTimer = nullptr;
-    QDateTime lastRefreshCharacteristicChanged = QDateTime::currentDateTime();
+    QDateTime lastRefreshCharacteristicChanged = QZClock::currentDateTime();
     bool firstCharacteristicChanged = true;
 
     enum _BIKE_TYPE {

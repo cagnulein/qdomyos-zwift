@@ -2,7 +2,8 @@ import QtQuick 2.12
 
 // Modern look: the few values of an option as chips (Material 3: 32 high, corner 8, 48 of touch), all of them in
 // sight and the current one filled. They go on in the next row when the width ends.
-// Each item is the chip with the touch area around it: 8 to the next chip of the row belong to it, and 8 above and below
+// Each item is the chip with the touch area around it: 8 to the next chip of the row belong to it, and 8 above and below,
+// with closeRows 4 (the rows are 8 apart, as the chips); the touch area then reaches 4 over the next row or the edge
 Flow {
     id: chips
 
@@ -12,6 +13,12 @@ Flow {
     property color base: window.ui.surface
     // A screen reader says it before the text of a chip: "Minutes shown: 5"
     property string caption: ""
+    // In a window of its own: read while it is open, not left out as the chips of the page under it
+    property bool inWindow: false
+    readonly property bool covered: window.modalOpen && !inWindow
+    property bool closeRows: false
+    topPadding: closeRows ? 4 : 0
+    bottomPadding: topPadding
     signal chosen(var value)
 
     Repeater {
@@ -20,7 +27,7 @@ Flow {
             id: chip
             readonly property bool selected: modelData === chips.current
             width: Math.min(Math.max(48, chipText.implicitWidth + 24) + 8, chips.width)
-            height: Math.max(48, frame.height + 8)
+            height: chips.closeRows ? frame.height + 8 : Math.max(48, frame.height + 8)
 
             UiFrame {
                 id: frame
@@ -58,6 +65,8 @@ Flow {
             MouseArea {
                 id: chipArea
                 anchors.fill: parent
+                anchors.topMargin: chips.closeRows ? -4 : 0
+                anchors.bottomMargin: anchors.topMargin
                 onClicked: chips.chosen(modelData)
                 Accessible.ignored: true
             }
@@ -65,8 +74,8 @@ Flow {
             Accessible.name: (chips.caption !== "" ? chips.caption + " " : "") + chipText.text
             Accessible.checkable: true
             Accessible.checked: selected
-            Accessible.focusable: !window.modalOpen
-            Accessible.ignored: window.modalOpen
+            Accessible.focusable: !chips.covered
+            Accessible.ignored: chips.covered
             Accessible.onPressAction: chips.chosen(modelData)
         }
     }

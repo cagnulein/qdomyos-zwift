@@ -695,7 +695,8 @@ static QString qzSpinBoxText(QAccessibleInterface *iface) {
     NSString *label = [self qz_accessibilityLabel]; // Qt's own, after the swap
     QAccessibleInterface *iface = QAccessible::accessibleInterface(self.axid);
     if (!iface || !iface->isValid() ||
-        (iface->role() != QAccessible::EditableText && iface->role() != QAccessible::SpinBox))
+        (iface->role() != QAccessible::EditableText && iface->role() != QAccessible::SpinBox &&
+         iface->role() != QAccessible::Slider))
         return label;
     NSMutableArray<NSString *> *values = [NSMutableArray arrayWithObject:[self accessibilityValue] ?: @""];
     // the name of a SpinBox can have the bare number where the field shows it with a group separator ("1,000")

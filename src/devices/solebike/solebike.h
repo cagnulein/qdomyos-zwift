@@ -38,6 +38,10 @@ class solebike : public bike {
     solebike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t maxResistance() override { return max_resistance; }
+    // 40 levels are known of the LCR only
+    resistance_t resistanceLimit() override {
+        return bluetoothDevice.name().startsWith(QLatin1String("LCR"), Qt::CaseInsensitive) ? max_resistance : 0;
+    }
     bool connected() override;
 
   private:

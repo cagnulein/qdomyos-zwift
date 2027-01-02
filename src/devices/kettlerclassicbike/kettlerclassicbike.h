@@ -22,6 +22,8 @@ class kettlerclassicbike : public bike {
 
     bool connected() override;
     resistance_t maxResistance() override;
+    // 32 is only the default, the brake tells its highest level
+    resistance_t resistanceLimit() override { return maxLevelKnown ? maxResistance() : 0; }
     uint16_t watts() override;
     void setPaused(bool p) override;
 
@@ -127,6 +129,7 @@ class kettlerclassicbike : public bike {
     quint16 maxPower = 600;
     quint8 minLevel = 1;
     quint8 maxLevel = 32;
+    bool maxLevelKnown = false;
     quint8 level = 1;
     int diameterInMM = 2000;
     bool brakeModeLevel = true;

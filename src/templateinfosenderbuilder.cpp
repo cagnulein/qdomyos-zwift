@@ -895,6 +895,9 @@ void TemplateInfoSenderBuilder::onGetWorkoutPreview(TemplateInfoSender *tempSend
         outObj[QStringLiteral("cadence")] = cadence;
         outObj[QStringLiteral("deviceType")] = deviceType;
 
+        // The zones of the power tile, by the FTP of the settings: empty without an FTP
+        outObj[QStringLiteral("powerZones")] = QJsonArray::fromVariantList(hf->chartZones(QStringLiteral("watt")));
+
         // Add miles_unit setting
         QSettings settings;
         outObj[QStringLiteral("miles_unit")] = settings.value(QStringLiteral("miles_unit"), false).toBool();
@@ -1995,7 +1998,7 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         obj.setProperty(QStringLiteral("peloton_offset"), pelotonOffset());
         obj.setProperty(QStringLiteral("peloton_ask_start"), pelotonAskStart());
         obj.setProperty(QStringLiteral("autoresistance"), homeform::singleton()->autoResistance());
-        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextRows->value());
+        obj.setProperty(QStringLiteral("nextrow"), homeform::singleton()->nextStepText);
         if (homeform::singleton()->trainingProgram()) {
             trainprogram *program = homeform::singleton()->trainingProgram();
             const trainrow currentRow = program->getRowFromCurrent(0);

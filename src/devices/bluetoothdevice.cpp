@@ -22,7 +22,7 @@ bluetoothdevice::~bluetoothdevice() {
 }
 
 BLUETOOTH_TYPE bluetoothdevice::deviceType() { return UNKNOWN; }
-void bluetoothdevice::start() { requestStart = 1; lastStart = QDateTime::currentMSecsSinceEpoch(); }
+void bluetoothdevice::start() { requestStart = 1; lastStart = QZClock::currentMSecsSinceEpoch(); }
 void bluetoothdevice::stop(bool pause) {
     requestStop = 1;
     if (pause)
@@ -51,6 +51,7 @@ double bluetoothdevice::currentCrankRevolutions() { return 0; }
 uint16_t bluetoothdevice::lastCrankEventTime() { return 0; }
 
 virtualdevice *bluetoothdevice::VirtualDevice() { return this->virtualDevice; }
+void bluetoothdevice::closeVirtualDevice() { setVirtualDevice(nullptr, VIRTUAL_DEVICE_MODE::NONE); }
 void bluetoothdevice::changeResistance(resistance_t resistance) {}
 void bluetoothdevice::changePower(int32_t power) {}
 void bluetoothdevice::changeInclination(double grade, double percentage) {}
@@ -209,7 +210,7 @@ bluetoothdevice::ConnectionChange bluetoothdevice::trackConnection(bool connecte
     // many drivers don't call update_metrics() without a connection: count the time up to Pause or Stop now, the time
     // from there to Resume or Start is not a part of what follows. A console that counts the time brings its own
     if (!workoutRunning) {
-        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime now = QZClock::currentDateTime();
         if (justPaused && !_firstUpdate && !elapsed.isConsoleTotal() &&
             (currentSpeed().value() > 0.0 || QSettings().value(QZSettings::continuous_moving, true).toBool()))
             addElapsed(_lastTimeUpdate.msecsTo(now) / 1000.0, !m_connectionLost);
@@ -393,7 +394,7 @@ void bluetoothdevice::setVirtualDevice(virtualdevice *virtualDevice, VIRTUAL_DEV
 // keiser m3i has a separate management of this, so please check it
 void bluetoothdevice::update_metrics(bool watt_calc, const double watts, const bool from_accessory) {
 
-    QDateTime current = QDateTime::currentDateTime();
+    QDateTime current = QZClock::currentDateTime();
     double deltaTime = (((double)_lastTimeUpdate.msecsTo(current)) / ((double)1000.0));
     QSettings settings;
     QString heartRateBeltName =
@@ -533,7 +534,7 @@ void bluetoothdevice::updateHeartFromDeviceOrExternal(double deviceHeart) {
     }
     bool ignoreBuiltin =
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool();
-    qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    qint64 nowMs = QZClock::currentMSecsSinceEpoch();
     if (deviceHeart > 0 && !ignoreBuiltin) {
         Heart = deviceHeart;
         lastDeviceHeartRateMs = nowMs;
@@ -548,12 +549,12 @@ void bluetoothdevice::rememberUnusedDeviceHeart(double deviceHeart) {
     if (deviceHeart <= 0 || deviceHeart >= 255)
         return;
     lastUnusedDeviceHeart = deviceHeart;
-    lastUnusedDeviceHeartMs = QDateTime::currentMSecsSinceEpoch();
+    lastUnusedDeviceHeartMs = QZClock::currentMSecsSinceEpoch();
 }
 
 int bluetoothdevice::unusedDeviceHeart(qint64 withinMs) const {
     QSettings settings;
-    if (lastUnusedDeviceHeartMs == 0 || QDateTime::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
+    if (lastUnusedDeviceHeartMs == 0 || QZClock::currentMSecsSinceEpoch() - lastUnusedDeviceHeartMs >= withinMs ||
         settings.value(QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool())
         return 0;
     return qRound(lastUnusedDeviceHeart);

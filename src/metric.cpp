@@ -147,7 +147,7 @@ void metric::store(double v, bool applyGainAndOffset, bool includeZeroInStats) {
         v = applySettings(v, applyGainAndOffset);
 
     // UTC: no local-time conversion on every value; callers only use differences (msecsTo/secsTo) and epoch
-    QDateTime now = QDateTime::currentDateTimeUtc();
+    QDateTime now = QZClock::currentDateTimeUtc();
     // std::isfinite, not v != INFINITY: NaN != NaN, so v != INFINITY lets a NaN (sqrt of a negative, 0/0) through
     if (v != m_value && std::isfinite(v)) {
         m_valueChanged = now;

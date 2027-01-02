@@ -38,6 +38,8 @@ class fitplusbike : public bike {
   public:
     fitplusbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     resistance_t maxResistance() override { return max_resistance; }
+    // 24 is only the default: known when the bike or its name tells the limit
+    resistance_t resistanceLimit() override { return max_resistance_known ? max_resistance : 0; }
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     bool connected() override;
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
@@ -46,6 +48,7 @@ class fitplusbike : public bike {
 
   private:
     resistance_t max_resistance = 24;
+    bool max_resistance_known = false;
     void btinit();
     void writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
