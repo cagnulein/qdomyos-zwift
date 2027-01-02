@@ -8,6 +8,7 @@
 #include <QMetaEnum>
 #include <QProcess>
 #include <QSettings>
+#include <QScopedValueRollback>
 #include <QThread>
 #include <chrono>
 #include <math.h>
@@ -444,13 +445,6 @@ void nordictrackifitadbbike::processPendingDatagrams() {
                 bool erg_mode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
                 bool nordictrackadbbike_gear_resistance_mode = settings.value(QZSettings::nordictrackadbbike_gear_resistance_mode, QZSettings::default_nordictrackadbbike_gear_resistance_mode).toBool();
                 
-                // Check if erg_mode has been disabled and we had an active watts target
-                if (!erg_mode && lastErgMode && hasActiveWattsTarget) {
-                    qDebug() << "ERG mode disabled, disabling constant watts target";
-                    disableGrpcWatts();
-                }
-                lastErgMode = erg_mode;
-                
                 if (requestInclination != -100 && erg_mode && requestResistance != -100) {
                     qDebug() << "forcing inclination based on the erg mode resistance request of" << requestResistance;
                     requestInclination = requestResistance;
@@ -787,6 +781,12 @@ void nordictrackifitadbbike::update() {
             requestResistance = -1;
         }
         
+        const bool ergMode = settings.value(QZSettings::zwift_erg, QZSettings::default_zwift_erg).toBool();
+        if (grpcErg != GrpcErg::Idle && (!autoResistanceEnable || (lastErgMode && !ergMode)))
+            clearAppTargetPower();
+        lastErgMode = ergMode;
+        updateGrpcErg();
+
         if(requestResistance != - 1) {
             setGrpcResistance(requestResistance);
             requestResistance = -1;
@@ -1195,50 +1195,80 @@ void nordictrackifitadbbike::setGrpcIncline(double incline) {
 #endif
 }
 
-void nordictrackifitadbbike::setGrpcWatts(double watts) {
+void nordictrackifitadbbike::clearAppTargetPower() {
 #ifdef Q_OS_ANDROID
-    if (grpcInitialized) {
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "setWatts",
-            "(D)V",
-            watts
-        );
-        emit debug(QString("Set gRPC watts to: %1").arg(watts));
-        hasActiveWattsTarget = (watts > 0);
-    }
+    if (!grpcInitialized || grpcErg == GrpcErg::Idle)
+        return;
+
+    QAndroidJniObject::callStaticMethod<void>(
+        "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "releaseBikeErg", "()V");
+    grpcErg = GrpcErg::Idle;
+    grpcErgTarget = 0;
+    grpcErgSentTarget = 0;
+    RequestedPower = 0;
+    requestPower = -1;
+    requestResistance = -1;
 #endif
 }
 
-void nordictrackifitadbbike::disableGrpcWatts() {
+void nordictrackifitadbbike::forgetAppCommand() {
+    bike::forgetAppCommand();
+    clearAppTargetPower();
+}
+
+void nordictrackifitadbbike::updateGrpcErg() {
 #ifdef Q_OS_ANDROID
-    if (grpcInitialized) {
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/GrpcTreadmillService",
-            "disableConstantWatts",
-            "()V"
-        );
-        emit debug("Disabled gRPC constant watts mode");
-        hasActiveWattsTarget = false;
+    if (grpcErg != GrpcErg::Pending)
+        return;
+    const jint result = QAndroidJniObject::callStaticMethod<jint>(
+        "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "getBikeErgResult", "(I)I",
+        static_cast<jint>(grpcErgRequest));
+    if (result == 0)
+        return;
+    if (result == 1) {
+        grpcErg = GrpcErg::Native;
+        if (grpcErgTarget != grpcErgSentTarget)
+            changePower(grpcErgTarget);
+    } else if (result == -1) {
+        grpcErg = GrpcErg::Fallback;
+        emit debug(QStringLiteral("Bike ERG: using QZ resistance fallback"));
+        bike::changePower(grpcErgTarget);
+    } else {
+        grpcErg = GrpcErg::ReleaseUnconfirmed;
+        emit debug(QStringLiteral("Bike ERG: holding resistance until iFIT control can be released"));
     }
 #endif
 }
 
 void nordictrackifitadbbike::changePower(int32_t power) {
-    // Call base class implementation first to set RequestedPower
-    bike::changePower(power);
-    
-    // If gRPC is available, use it to set the power directly
 #ifdef Q_OS_ANDROID
-    if (grpcInitialized && power > 0) {
-        setGrpcWatts(static_cast<double>(power));
-        emit debug(QString("changePower: Set power to %1W via gRPC").arg(power));
-    } else {
-        emit debug(QString("changePower: Power request %1W (gRPC not available or power <= 0)").arg(power));
+    if (grpcInitialized) {
+        if (power <= 0 || !autoResistanceEnable) {
+            clearAppTargetPower();
+            RequestedPower = power;
+            return;
+        }
+
+        grpcErgTarget = power;
+        if (grpcErg != GrpcErg::Fallback) {
+            // Keep the requested metric without queuing a resistance behind the native request.
+            const QScopedValueRollback<bool> useNativeErg(ergModeSupported, true);
+            bike::changePower(power);
+            if (grpcErg == GrpcErg::Pending || grpcErg == GrpcErg::ReleaseUnconfirmed ||
+                grpcErgSentTarget == power)
+                return;
+            requestResistance = -1;
+            grpcErgSentTarget = power;
+            const bool probe = grpcErg == GrpcErg::Idle;
+            grpcErg = GrpcErg::Pending;
+            QAndroidJniObject::callStaticMethod<void>(
+                "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "requestBikeErg", "(IIZ)V",
+                static_cast<jint>(++grpcErgRequest), static_cast<jint>(power), static_cast<jboolean>(probe));
+            return;
+        }
     }
-#else
-    emit debug(QString("changePower: Power request %1W (Android gRPC not available)").arg(power));
 #endif
+    bike::changePower(power);
 }
 
 bool nordictrackifitadbbike::changeFanSpeed(uint8_t speed) {

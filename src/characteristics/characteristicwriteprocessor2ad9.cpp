@@ -42,6 +42,12 @@ int CharacteristicWriteProcessor2AD9::writeProcess(quint16 uuid, const QByteArra
                 notifier->answer = reply;
             return CP_OK;
         }
+        if (dt == BIKE && (cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL ||
+                           cmd == FTMS_SET_TARGET_INCLINATION ||
+                           cmd == FTMS_SET_INDOOR_BIKE_SIMULATION_PARAMS ||
+                           cmd == FTMS_STOP_PAUSE)) {
+            static_cast<bike *>(Bike)->clearAppTargetPower();
+        }
         if (dt == BIKE || dt == ROWING) {
             emit ftmsCharacteristicChanged(QLowEnergyCharacteristic(), data);
             if (cmd == FTMS_SET_TARGET_RESISTANCE_LEVEL) {
