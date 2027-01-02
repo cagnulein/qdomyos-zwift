@@ -126,7 +126,8 @@ UiPopup {
                         inputMethodHints: goalPopup.goal.whole ? Qt.ImhDigitsOnly : Qt.ImhFormattedNumbersOnly
                         selectByMouse: true
                         invalid: text.trim() !== "" && !goalPopup.valid
-                        Accessible.name: goalPopup.names[goalPopup.type] + ", " + text + " " + goalPopup.unit
+                        // the number last: VoiceOver reads the value of a field too and leaves it out of the name then
+                        Accessible.name: goalPopup.names[goalPopup.type] + ", " + goalPopup.unit + ": " + text
                     }
                     Label {
                         text: goalPopup.unit

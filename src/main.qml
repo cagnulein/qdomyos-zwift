@@ -3223,6 +3223,8 @@ ApplicationWindow {
                 ItemDelegate {
                     text: qsTr("Workout Goal")
                     width: parent.width
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Workout Goal")
                     onClicked: drawerAction("goal")
                     Accessible.onPressAction: clicked()
                 }

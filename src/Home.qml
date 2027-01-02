@@ -2502,7 +2502,8 @@ HomeForm {
                 function search() { rootItem.bluetoothSearchNow(); rootItem.searchChosenSensors(); }
                 onClicked: search()
                 Accessible.role: Accessible.Button
-                Accessible.name: name + ": " + value
+                // named by the tile only, as heartTap: the tile before it reads the value
+                Accessible.name: name
                 Accessible.focusable: !window.modalOpen
                 Accessible.ignored: !enabled || window.modalOpen
                 Accessible.onPressAction: { if (enabled) search() }
