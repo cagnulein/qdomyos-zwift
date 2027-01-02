@@ -1,5 +1,51 @@
 import CoreBluetooth
 
+// Connection publication state, independent of the radio for regression tests.
+struct QZPeripheralPublication {
+    private(set) var active = false
+    private var services = Set<ObjectIdentifier>()
+    private var pending = Set<ObjectIdentifier>()
+    private var failed = false
+    private var subscriptions: [UUID: Set<ObjectIdentifier>] = [:]
+
+    var ready: Bool { active && !failed && !services.isEmpty && pending.isEmpty }
+    var connected: Bool { !subscriptions.isEmpty }
+
+    mutating func reset() {
+        active = false
+        services.removeAll()
+        pending.removeAll()
+        subscriptions.removeAll()
+        failed = false
+    }
+    mutating func start() { reset(); active = true }
+    mutating func expect(_ service: AnyObject) {
+        guard active else { return }
+        let id = ObjectIdentifier(service)
+        services.insert(id)
+        pending.insert(id)
+    }
+    mutating func added(_ service: AnyObject, succeeded: Bool) -> Bool {
+        guard active, pending.remove(ObjectIdentifier(service)) != nil else { return false }
+        if !succeeded { failed = true }
+        return ready
+    }
+    func accepts(_ service: AnyObject?) -> Bool {
+        guard let service = service else { return false }
+        return ready && services.contains(ObjectIdentifier(service))
+    }
+    mutating func subscribe(_ characteristic: AnyObject, central: UUID) {
+        guard ready else { return }
+        subscriptions[central, default: []].insert(ObjectIdentifier(characteristic))
+    }
+    mutating func unsubscribe(_ characteristic: AnyObject, central: UUID) {
+        subscriptions[central]?.remove(ObjectIdentifier(characteristic))
+        if subscriptions[central]?.isEmpty == true { subscriptions.removeValue(forKey: central) }
+    }
+}
+// End QZPeripheralPublication
+
+
 let FitnessMachineServiceUuid = CBUUID(string: "0x1826");
 let FitnessMachineFeatureCharacteristicUuid = CBUUID(string: "0x2ACC");
 let supported_resistance_level_rangeCharacteristicUuid = CBUUID(string: "0x2AD6");
@@ -149,6 +195,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   public var connected: Bool = false
 
   private var notificationTimer: Timer! = nil
+  private var publication = QZPeripheralPublication()
     
   var updateQueue: [(characteristic: CBMutableCharacteristic, data: Data)] = []
     
@@ -168,9 +215,32 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
   }
   
+  private func invalidatePublication() {
+    notificationTimer?.invalidate()
+    notificationTimer = nil
+    connected = false
+    serviceToggle = 0
+    publication.reset()
+    updateQueue.removeAll()
+    steeringSubscribers.removeAll()
+    steeringReplies.removeAll()
+    steeringAnglePending = false
+    SwiftDebug.qtDebug("QZ-PERIPHERAL session invalidated; notifications stopped")
+  }
+
+  private func registerService(_ service: CBMutableService) {
+    publication.expect(service)
+    peripheralManager.add(service)
+  }
+
   func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
+    guard peripheral === peripheralManager else { return }
+    SwiftDebug.qtDebug("QZ-PERIPHERAL adapter state " + String(peripheral.state.rawValue))
     switch peripheral.state {
     case .poweredOn:
+      guard !publication.active else { return }
+      invalidatePublication()
+      publication.start()
       print("Peripheral manager is up and running")
       
         if(!self.garmin_bluetooth_compatibility) {
@@ -183,7 +253,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
                                                                    permissions: characteristicPermissions)
             
             heartRateService.characteristics = [heartRateCharacteristic]
-            self.peripheralManager.add(heartRateService)
+            registerService(heartRateService)
             
             self.FitnessMachineService = CBMutableService(type: FitnessMachineServiceUuid, primary: true)
             
@@ -236,7 +306,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
                                                      FitnessMachinestatusCharacteristic,
                                                      TrainingStatusCharacteristic ]
             
-            self.peripheralManager.add(FitnessMachineService)
+            registerService(FitnessMachineService)
             
             self.CSCService = CBMutableService(type: CSCServiceUUID, primary: true)
             
@@ -272,7 +342,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
                                           SensorLocationCharacteristic,
                                           CSCMeasurementCharacteristic,
                                           SCControlPointCharacteristic]
-            self.peripheralManager.add(CSCService)
+            registerService(CSCService)
         }
         self.PowerService = CBMutableService(type: PowerServiceUUID, primary: true)
         
@@ -301,7 +371,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
         PowerService.characteristics = [PowerFeatureCharacteristic,
                                         PowerSensorLocationCharacteristic,
                                         PowerMeasurementCharacteristic]
-          self.peripheralManager.add(PowerService)
+          registerService(PowerService)
 
        
         // ZwiftPlay
@@ -332,7 +402,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
           ZwiftPlayService.characteristics = [ZwiftPlayReadCharacteristic,
                                             ZwiftPlayWriteCharacteristic,
                                               ZwiftPlayIndicateCharacteristic]
-            self.peripheralManager.add(ZwiftPlayService)
+            registerService(ZwiftPlayService)
         } else if(watt_bike_emulator) {
           // WATT BIKE
           self.WattBikeService = CBMutableService(type: WattBikeServiceUUID, primary: true)
@@ -354,16 +424,14 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
 
           WattBikeService.characteristics = [WattBikeReadCharacteristic,
                                             WattBikeWriteCharacteristic]
-            self.peripheralManager.add(WattBikeService)          
+            registerService(WattBikeService)          
         }
         
         if steeringEnabled {
             addSteeringService()
         }
     default:
-      steeringSubscribers.removeAll()
-      steeringReplies.removeAll()
-      steeringAnglePending = false
+      invalidatePublication()
       print("Peripheral manager is down")
     }
   }
@@ -390,7 +458,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
             tx
         ]
         steeringService = service
-        peripheralManager.add(service)
+        registerService(service)
     }
 
     private func steeringReply(_ data: Data) -> Data? {
@@ -415,6 +483,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
 
     private func flushSteering() {
+        guard peripheralManager.state == .poweredOn, publication.ready else { return }
         guard peripheralManager.state == .poweredOn else { return }
         if let tx = steeringTxCharacteristic {
             while let next = steeringReplies.first {
@@ -432,6 +501,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
 
     func sendUpdates() -> Bool {
+        guard peripheralManager.state == .poweredOn, publication.ready else { return false }
         guard !updateQueue.isEmpty else { return false }
         
         let update = updateQueue.removeFirst()
@@ -443,12 +513,15 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
   func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn else { return }
+    let complete = publication.added(service, succeeded: error == nil)
+
     if let uwError = error {
       print("Failed to add service with error: \(uwError.localizedDescription)")
       return
     }
-            
-      
+    guard complete else { return }
+      SwiftDebug.qtDebug("QZ-PERIPHERAL services ready; starting advertising")
       if steeringEnabled {
           // Advertise the steering service together with FTMS. Keep the existing
           // services registered; CoreBluetooth handles the advertising size limit.
@@ -480,6 +553,8 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   
   
   func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn, publication.ready else { return }
+    SwiftDebug.qtDebug("QZ-PERIPHERAL advertising completion: " + String(describing: error))
     if let uwError = error {
       print("Failed to advertise with error: \(uwError.localizedDescription)")
       return
@@ -510,6 +585,8 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        guard peripheral === peripheralManager, peripheral.state == .poweredOn,
+              publication.ready, requests.allSatisfy({ publication.accepts($0.characteristic.service) }) else { return }
         // Steering has a separate GATT command channel; never send these writes into FTMS.
         if let request = requests.first, request.characteristic.uuid == steeringRxUUID || request.characteristic.uuid == steeringConfigUUID {
             if request.offset != 0 {
@@ -834,6 +911,8 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     }
     
   func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn,
+          publication.accepts(request.characteristic.service) else { return }
     SwiftDebug.qtDebug("virtualbike_zwift didReceiveRead: " + String(describing: request.characteristic))
     if request.characteristic == self.heartRateCharacteristic {
       request.value = self.calculateHeartRate()
@@ -857,6 +936,9 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
   
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn,
+          publication.accepts(characteristic.service) else { return }
+    SwiftDebug.qtDebug("QZ-PERIPHERAL didSubscribeTo " + characteristic.uuid.uuidString + " central " + central.identifier.uuidString)
     if characteristic.service?.uuid == steeringServiceUUID {
         if characteristic.uuid == steeringAngleCharacteristic?.uuid {
             steeringSubscribers[central.identifier] = central
@@ -866,13 +948,17 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
         return
     }
 
+    publication.subscribe(characteristic, central: central.identifier)
+    connected = publication.connected
     print("Successfully subscribed")
-	 self.connected = true
     updateSubscribers();
     self.startSendingDataToSubscribers()
   }
   
   func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn,
+          publication.accepts(characteristic.service) else { return }
+    SwiftDebug.qtDebug("QZ-PERIPHERAL didUnsubscribeFrom " + characteristic.uuid.uuidString + " central " + central.identifier.uuidString)
     if characteristic.service?.uuid == steeringServiceUUID {
         if characteristic.uuid == steeringAngleCharacteristic?.uuid {
             steeringSubscribers.removeValue(forKey: central.identifier)
@@ -881,12 +967,17 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
         return
     }
 
-    //self.notificationTimer.invalidate()
-	 self.connected = false
+    publication.unsubscribe(characteristic, central: central.identifier)
+    connected = publication.connected
+    if !connected {
+        notificationTimer?.invalidate()
+        notificationTimer = nil
+    }
     print("Successfully unsubscribed")
   }
 
   func startSendingDataToSubscribers() {
+    guard peripheralManager.state == .poweredOn, publication.ready else { return }
     if self.notificationTimer == nil {
         var t : Double = 0.2
         if(zwift_play_emulator) {
@@ -897,6 +988,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
 
   func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+    guard peripheral === peripheralManager, peripheral.state == .poweredOn, publication.ready else { return }
     flushSteering()
     print("Peripheral manager is ready to update subscribers")
     updateSubscribers();
@@ -1010,6 +1102,7 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
     var WattBikeSequence: UInt8 = 0
     
   @objc func updateSubscribers() {
+      guard peripheralManager.state == .poweredOn, publication.ready else { return }
       if(self.serviceToggle == 4 || garmin_bluetooth_compatibility || (self.serviceToggle == 3 && !zwift_play_emulator && !watt_bike_emulator))
       {
           let powerData = self.calculatePower()
@@ -1066,3 +1159,4 @@ class BLEPeripheralManagerZwift: NSObject, CBPeripheralManagerDelegate {
   }
   
 } /// class-end
+

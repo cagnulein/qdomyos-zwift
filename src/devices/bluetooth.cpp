@@ -4390,7 +4390,9 @@ void bluetooth::connectedAndDiscovered() {
     if (this->device() != nullptr) {
 
 #ifdef Q_OS_IOS
-        if (settings.value(QZSettings::ios_cache_heart_device, QZSettings::default_ios_cache_heart_device).toBool()) {
+        // Discovery runs again after a native adapter reset. Keep the existing sensor and its controller.
+        if (!heartRateBelt &&
+            settings.value(QZSettings::ios_cache_heart_device, QZSettings::default_ios_cache_heart_device).toBool()) {
             QString heartRateBeltName =
                 settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
             QString b =
@@ -6813,4 +6815,3 @@ void bluetooth::deviceUpdated(const QBluetoothDeviceInfo &device, QBluetoothDevi
     keepStrongestRssi(strongestRssi, device);
 }
 #endif
-
