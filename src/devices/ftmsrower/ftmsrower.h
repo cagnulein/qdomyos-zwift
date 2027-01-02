@@ -44,6 +44,7 @@ class ftmsrower : public rower {
     bool usesCalibratedDistance() const;
 
   protected:
+    bool acceptsDiscoveryService(const QBluetoothUuid &uuid) const;
     void updateCalibratedDistance(const QDateTime &now);
     void parseConcept2Data(const QBluetoothUuid &uuid, const QByteArray &newValue);
     enum class PM5StrokeSource { None, Concept2, Ftms };

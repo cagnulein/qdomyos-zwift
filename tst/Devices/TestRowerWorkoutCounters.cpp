@@ -7,6 +7,7 @@
 namespace {
 class ReplayRower : public ftmsrower {
 public:
+    using ftmsrower::acceptsDiscoveryService;
     ReplayRower() : ftmsrower(true, true) {}
     void concept2Stroke(const QByteArray &packet) {
         parseConcept2Data(QBluetoothUuid(QStringLiteral("ce060036-43e5-11e4-916c-0800200c9a66")), packet);
@@ -27,6 +28,48 @@ uint32_t decodeDistance(const QByteArray &field) {
            (static_cast<uint32_t>(static_cast<uint8_t>(field.at(1))) << 8) |
            (static_cast<uint32_t>(static_cast<uint8_t>(field.at(2))) << 16);
 }
+}
+
+TEST(RowerWorkoutCounters, ReplaysFtmsOnlyDescriptorConfirmations) {
+    // Sanitized capture in confirmation order. Handle 52 is the
+    // rower data CCCD. Failed writes never call descriptorWritten.
+    struct Event { const char *service; int handle; bool success; };
+    const Event events[] = {
+        {"00001801-0000-1000-8000-00805f9b34fb", 7, true},
+        {"00001816-0000-1000-8000-00805f9b34fb", 62, false},
+        {"00001816-0000-1000-8000-00805f9b34fb", 67, false},
+        {"00001818-0000-1000-8000-00805f9b34fb", 71, true},
+        {"00001818-0000-1000-8000-00805f9b34fb", 78, true},
+        {"00001826-0000-1000-8000-00805f9b34fb", 49, true},
+        {"00001826-0000-1000-8000-00805f9b34fb", 52, true},
+        {"00001826-0000-1000-8000-00805f9b34fb", 55, true},
+        {"00001826-0000-1000-8000-00805f9b34fb", 58, true},
+        {"0000fff0-0000-1000-8000-00805f9b34fb", 13, true},
+        {"f000ffc0-0451-4000-b000-000000000000", 36, true},
+        {"f000ffc0-0451-4000-b000-000000000000", 40, true},
+    };
+    ReplayRower device;
+    auto replay = [&](const QString &name, int expectedWrites, int expectedPending) {
+        device.bluetoothDevice = QBluetoothDeviceInfo(QUuid(), name, 0);
+        int writes = 0, pending = 0;
+        bool rowData = false;
+        for (const auto &event : events) {
+            if (!device.acceptsDiscoveryService(QBluetoothUuid(QString::fromLatin1(event.service))))
+                continue;
+            ++writes;
+            if (!event.success)
+                ++pending;
+            if (event.handle == 52 && event.success)
+                rowData = true;
+        }
+        EXPECT_TRUE(rowData);
+        EXPECT_EQ(expectedWrites, writes);
+        EXPECT_EQ(expectedPending, pending);
+    };
+    replay(QStringLiteral("XCX-000055"), 4, 0);
+    replay(QStringLiteral("xcx-123"), 4, 0);
+    replay(QStringLiteral("XCX"), 12, 2);
+    replay(QStringLiteral("OTHER-XCX-"), 12, 2);
 }
 
 TEST(RowerWorkoutCounters, ReplaysIssue5933AcrossTwoClasses) {

@@ -2867,8 +2867,8 @@ void bluetooth::deviceDiscovered(const QBluetoothDeviceInfo &device) {
                 // connect(tacxneo2Bike, SIGNAL(inclinationChanged(double)), this, SLOT(inclinationChanged(double)));
                 tacxneo2Bike->deviceDiscovered(b);
                 this->signalBluetoothDeviceConnected(tacxneo2Bike);
-            } else if (b.name().toUpper().startsWith(QStringLiteral("XCX-")) && !xcxBike && filter) {
-                // XCX exposes FTMS, CSC and Cycling Power services, but its working telemetry is
+            } else if (b.name().toUpper().startsWith(QStringLiteral("XCX-")) && !isConfiguredFtmsRowerDevice && !xcxBike && filter) {
+                // Unless explicitly selected as a rower, XCX bikes use
                 // proprietary FFF6. This name-specific branch must remain before generic FTMS.
                 this->setLastBluetoothDevice(b);
                 this->stopDiscovery();
