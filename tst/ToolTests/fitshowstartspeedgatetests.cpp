@@ -94,19 +94,7 @@ TEST(FitShowStopCommand, OrdinaryPauseAndMerachPauseAreUnchanged) {
     EXPECT_EQ(0x0a, fitshowStopCommand(true, true));
 }
 
-TEST(FitShowStopCommand, TimedOutStandardPauseFallsBackToPhysicalStop) {
-    EXPECT_TRUE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_PAUSE, true));
-    EXPECT_EQ(0x50, 0x53 ^ FITSHOW_CONTROL_STOP); // 02 53 03 50 03
-}
-
-TEST(FitShowStopCommand, SupersededPauseDoesNotFallBack) {
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_PAUSE, false));
-}
-
-TEST(FitShowStopCommand, MerachAndStopDoNotFallBack) {
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_STATUS_PAUSED, true));
-    EXPECT_FALSE(fitshowShouldFallbackToStop(FITSHOW_CONTROL_STOP, true));
-}
+// The Pause fallback to Stop is covered by FitShowCommandQueue tests.
 
 TEST(FitShowStopCommand, StopAfterPauseDoesNotReusePauseCommand) {
     EXPECT_EQ(0x06, fitshowStopCommand(true, false));
@@ -150,7 +138,13 @@ protected:
     void feedPacket(TestTreadmill &treadmill, const QByteArray &frame) {
         treadmill.characteristicChanged(QLowEnergyCharacteristic(), frame);
     }
-    void clearQueue(TestTreadmill &treadmill) { treadmill.bufferWrite.clear(); treadmill.debugMsgs.clear(); }
+    void clearQueue(TestTreadmill &treadmill) { treadmill.m_writeQueue.clear(); }
+    bool infoQueued(const TestTreadmill &treadmill, const char *info) {
+        for (size_t i = 0; i < treadmill.m_writeQueue.size(); ++i)
+            if (treadmill.m_writeQueue.infoAt(i) == info)
+                return true;
+        return false;
+    }
     void queueStop(TestTreadmill &treadmill, bool pause) { treadmill.queueStopOrPause(pause); }
     void queueResumeFromStatus(TestTreadmill &treadmill) { treadmill.startTape(); }
     bool waitingForRunning(const TestTreadmill &treadmill) { return treadmill.m_startSpeedGate.waitingForRunning(); }
@@ -158,8 +152,8 @@ protected:
         treadmill.expireFsResumeStart(treadmill.m_fsResumeStartAt + 15001);
     }
     bool supportsV11(const TestTreadmill &treadmill) { return treadmill.supportsFsPauseV11(); }
-    bool pauseQueued(const TestTreadmill &treadmill) { return treadmill.debugMsgs.contains(QStringLiteral("pause tape")); }
-    bool resumeQueued(const TestTreadmill &treadmill) { return treadmill.debugMsgs.contains(QStringLiteral("resume tape")); }
+    bool pauseQueued(const TestTreadmill &treadmill) { return infoQueued(treadmill, "pause tape"); }
+    bool resumeQueued(const TestTreadmill &treadmill) { return infoQueued(treadmill, "resume tape"); }
     void queueOther(TestTreadmill &treadmill) {
         const uint8_t other[] = {FITSHOW_SYS_DATA, FITSHOW_DATA_SPORT};
         treadmill.scheduleWrite(other, sizeof(other), QStringLiteral("other"));
@@ -205,7 +199,16 @@ protected:
     void queueSpeedWithFeedbackIncline(TestTreadmill &treadmill, double speed) {
         treadmill.forceSpeedOrIncline(speed, treadmill.rawInclination.value());
     }
-    QByteArray queued(const TestTreadmill &treadmill) { return treadmill.bufferWrite; }
+    // every queued command as its length and its payload
+    QByteArray queued(const TestTreadmill &treadmill) {
+        QByteArray all;
+        for (size_t i = 0; i < treadmill.m_writeQueue.size(); ++i) {
+            const std::vector<uint8_t> &payload = treadmill.m_writeQueue.payloadAt(i);
+            all.append(char(payload.size()));
+            all.append(reinterpret_cast<const char *>(payload.data()), int(payload.size()));
+        }
+        return all;
+    }
     int inclineSent(TestTreadmill &treadmill, double incline) {
         clearQueue(treadmill);
         treadmill.forceSpeedOrIncline(1.0, incline);
@@ -453,9 +456,6 @@ TEST(FitShowStopCommand, FsPauseV11DoesNotChangeOtherCommands) {
     EXPECT_EQ(0x03, fitshowStopCommand(false, false, true));
     EXPECT_EQ(0x06, fitshowStopCommand(true, false, false));
     EXPECT_EQ(0x0a, fitshowStopCommand(true, true, false));
-    EXPECT_TRUE(fitshowShouldFallbackToStop(0x0a, true, true));
-    EXPECT_FALSE(fitshowShouldFallbackToStop(0x0a, true, false));
-    EXPECT_FALSE(fitshowShouldFallbackToStop(0x0a, false, true));
 }
 
 TEST_F(FitShowTreadmillFeedbackTest, AdvertisedFsPauseUsesV11AndTrueResumeUses09) {
@@ -485,6 +485,16 @@ TEST_F(FitShowTreadmillFeedbackTest, PausedStatusAlsoConfirmsUnacknowledgedPause
     EXPECT_TRUE(pauseQueued(treadmill));
     feedStatus(treadmill, FITSHOW_STATUS_PAUSED, 0, 2);
     EXPECT_FALSE(pauseQueued(treadmill));
+}
+
+TEST_F(FitShowTreadmillFeedbackTest, StopSupersedesQueuedV11Pause) {
+    TestTreadmill treadmill;
+    configureFs(treadmill);
+    feedPacket(treadmill, QByteArray::fromHex("0250030f00025e03"));
+    clearQueue(treadmill);
+    queueStop(treadmill, true);
+    queueStop(treadmill, false);
+    EXPECT_EQ(QByteArray::fromHex("025303"), queued(treadmill));
 }
 
 TEST_F(FitShowTreadmillFeedbackTest, FsWithoutCapabilityKeepsLegacyPauseAndStart) {

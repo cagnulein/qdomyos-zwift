@@ -29,6 +29,7 @@
 #include <cmath>
 
 #include "fitshowadvertisement.h"
+#include "fitshowcommandqueue.h"
 #include "fitshowstartspeedgate.h"
 #include "fitshowstopcommand.h"
 #include "treadmill.h"
@@ -100,6 +101,7 @@ class fitshowtreadmill : public treadmill {
     bool checkIncomingPacket(const uint8_t *data, uint8_t data_len) const;
     void forceSpeedOrIncline(double requestSpeed, double requestIncline, bool sendOnce = false);
     void cancelPendingStartTarget(const QString &reason);
+    void cancelPendingPause(const QString &reason);
     bool supportsFsPauseV11() const;
     bool useFsResumeV11() const;
     void queueStartCommand(bool resumeV11);
@@ -116,12 +118,9 @@ class fitshowtreadmill : public treadmill {
     void scheduleWrite(const uint8_t *data, uint8_t data_len, const QString &info = QString());
     void startDiscover();
     void sendSportData();
-    void removeFromBuffer();
     void askFitshowBikeQuestion(const QString &reason);
     void askFitshowRowerQuestion();
     QBluetoothUuid serviceId;
-    int retrySend = 0;
-    bool pauseFallbackAllowed = false;
     bool noHeartService = false;
     bool anyrun = false;
     bool truetimer = false;
@@ -205,8 +204,7 @@ class fitshowtreadmill : public treadmill {
     int INDOORRUN_PARAM_NUM = 0;
     int INDOORRUN_DISTANCE_DATA = 0;
     int RUN_WAY = 0;
-    QStringList debugMsgs;
-    QByteArray bufferWrite;
+    FitShowCommandQueue m_writeQueue;
 
     QTimer *refresh;
 

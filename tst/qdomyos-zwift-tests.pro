@@ -50,6 +50,7 @@ SOURCES += \
         ToolTests/ksespinclinationtests.cpp \
         ToolTests/fitshowstartspeedgatetests.cpp \
         ToolTests/fitshowadvertisementtests.cpp \
+        ToolTests/fitshowcommandqueuetests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/datelocaletests.cpp \
         ToolTests/nextsteptiletests.cpp \
