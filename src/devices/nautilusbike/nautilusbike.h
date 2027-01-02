@@ -37,6 +37,7 @@ class nautilusbike : public bike {
     bool connected() override;
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     resistance_t maxResistance() override;
+    resistance_t resistanceLimit() override { return maxResistance(); }
 
   private:
     double GetSpeedFromPacket(const QByteArray &packet);

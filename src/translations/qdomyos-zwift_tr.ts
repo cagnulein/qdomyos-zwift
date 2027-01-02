@@ -26,12 +26,59 @@
         <translation>Boyut</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Çizim</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Bu boyut yalnızca değeri gösterir. Ort., maks. veya grafik için daha büyük bir boyut seçin.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Ort. ve maks. göster</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Görünüm</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Kalan</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Yapılan</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Halka</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Zincir</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Basamaklar</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Yay</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Çubuk</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Bir kaset veya dişlilerini seçin, en fazla %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Aynakolları seçin, en fazla %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +807,16 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <translation>Bir dahaki sefere Bluetooth&apos;u veya konum hizmetlerini açmanız hatırlatılsın mı?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>hedef %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Uygulamaya geri ver</translation>
     </message>
@@ -818,6 +888,10 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
         <source>Edit speed goal</source>
         <translation>Hız hedefini düzenle</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Hedefi düzenle</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -876,6 +950,48 @@ Gerekli hizmetleri açmak ister misiniz?</translation>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Bisikletinizi, koşu bandınızı veya kürek makinenizi açın, ardından yeniden aramak için üstteki Bluetooth simgesine dokunun.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Şunun ayarları: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Tümü</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bisiklet</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Koşu bandı</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Kürek</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptik</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Diğer aletlerin ayarlarını gizle</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Diğer aletlerin ayarlarını göster</translation>
     </message>
 </context>
 <context>
@@ -1651,6 +1767,14 @@ QZ ayarları güncellensin mi?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith koşu bandının Bluetooth hizmeti kullanılamıyor. Bağlantı yeniden deneniyor; sorun devam ederse koşu bandını yeniden başlatın.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Aranıyor: %1…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Bulunamadı: %1. Açık ve etkin olduğunu kontrol edin.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1806,6 +1930,13 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>En fazla: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 seçenekleri</translation>
     </message>
 </context>
 <context>
@@ -2114,6 +2245,57 @@ QZ ayarları güncellensin mi?</translation>
     <message>
         <source>sec</source>
         <translation>saniye</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Bisikletiniz</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zincirinizin üzerinde durduğu aynakol ve arka dişlinin diş sayısı. Sürüş boyunca zincir orada kalır. Zwift Ride: aynakol 42, Zwift Cog: arka dişli 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Sanal vitesler</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Özel</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standart (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Aynakollar</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kaset</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Bu tablo aynakollardan ve kasetten oluşturulmadı. Burada yenilerini kaydedene kadar olduğu gibi kalır.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>%1. vites · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Vites oranları</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Hafif</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Ağır</translation>
     </message>
 </context>
 <context>
@@ -3193,6 +3375,11 @@ QZ ayarları güncellensin mi?</translation>
         <translation>Aralık {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Harita arka planı için internet gerekir</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Toplam irtifa kazanımı</translation>
     </message>
@@ -3607,6 +3794,69 @@ Aşağıdaki sorular QZ&apos;yi ekipmanınıza ve hedeflerinize göre özelleşt
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>dk</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Hedef:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Mesafe</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Süre</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalori</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Toplam tırmanış</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Azalt</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Artır</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Şimdiye kadar: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Tırmanış yalnızca eğim varken sayılır.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>“Hedef” kutucuğu ne kadar kaldığını gösterir. Hedef, antrenmanı durdurmaz.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Kaydet</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Hedef yok</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3772,6 +4022,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Apple Health&apos;e yükle</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Antrenmanı yeniden oynat</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4050,6 +4304,14 @@ This may take a few moments on first startup.</source>
         <translation>Hazır vites profilleri</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Gelişmiş</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Her vites için tablo, tekerlek boyutu ve protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Bir profil seçin…</translation>
     </message>
@@ -4095,6 +4357,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Hız (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, eğim</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4233,7 +4500,7 @@ This may take a few moments on first startup.</source>
         <translation>Fan hızı</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4411,6 +4678,13 @@ This may take a few moments on first startup.</source>
         <translation>Duraklat</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Devam et</lengthvariant>
+            <lengthvariant>Devam</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>Topar.</translation>
@@ -4565,7 +4839,7 @@ This may take a few moments on first startup.</source>
         <translation>, maksimum nabız </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, jul </translation>
     </message>
     <message>
@@ -4948,6 +5222,32 @@ This may take a few moments on first startup.</source>
         <translation>Bu antrenmanın FIT dosyası paylaşılamadı</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Önce devam ettirilen antrenmanı bitirin</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Antrenman dosyası okunamadı</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Bu antrenmanı yeniden oynatmak için simüle cihazlardan yalnızca &quot;%1&quot; seçeneğini açın ve QZ&apos;yi yeniden başlatın</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Yeniden oynatma hazır: %1. Başlat&apos;a basın</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Yeniden oynatma başladı: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Yeniden oynatma bitti, antrenman duraklatıldı</translation>
+    </message>
+    <message>
         <source>meters</source>
         <translation>m</translation>
     </message>
@@ -5296,6 +5596,73 @@ ve QZ&apos;yi yeniden başlatın</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Hedef kad. (atl./dk)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 kaldı</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Hedefe ulaşıldı</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>kaldı</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>yaklaşık %1 dk kaldı</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 dk</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Hedef: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Tırmanış: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%%1 tamamlandı</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Hedefe ulaşıldı: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Hedef kaydedildi. Kutucuğu, ekipman bağlanınca görünür.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>“Hedef” kutucuğu ana sayfaya eklendi.</translation>
     </message>
 </context>
 <context>
@@ -5902,6 +6269,10 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <source>Build %1 UTC</source>
         <translation>Derleme %1 UTC</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -6371,7 +6742,7 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Fan</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Enerji (kJ)</translation>
     </message>
     <message>
@@ -7676,8 +8047,12 @@ QZ&apos;nin bu değeri değiştirmesine izin verilsin mi?
         <translation>Yalnızca Android ve iOS için: QZ, eğimi Zwift uygulamasından gerçek zamanlı olarak okur ve koşu bandınızın eğimini ayarlar. Zwift antrenmanlarında çalışmaz</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Yalnızca QZ&apos;nin Zwift ile aynı cihazda çalıştığı PC için. Bu ayar, QZ&apos;deki yapay zekâyı (YZ) etkinleştirir: YZ, eğimi Zwift uygulamasından okur ve koşu bandınızın eğimini ayarlar. Bunu bildirmek için ekran kaydıyla ilgili bir açılır pencere görünür.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift: koşu bandında otomatik eğim (YZ ile ekran okuma)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Yalnızca QZ&apos;nin Zwift ile aynı cihazda çalıştığı Android ve PC için. Bu ayar, QZ&apos;deki yapay zekâyı (YZ) etkinleştirir: YZ, eğimi Zwift uygulamasından okur ve koşu bandınızın eğimini ayarlar. Bunu bildirmek için ekran kaydıyla ilgili bir açılır pencere görünür.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8038,8 +8413,8 @@ Kodu aşağıya girin:</translation>
         <translation>Maks. eğim:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Koşu bandınızın en yüksek eğim değeri yerine bu değer kullanılır (eğim hareketini azaltmak için). Varsayılan: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Koşu bandınızın en yüksek eğim değeri yerine bu değer kullanılır (eğim hareketini azaltmak için). Varsayılan: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8087,7 +8462,7 @@ Kodu aşağıya girin:</translation>
         <translation>FTMS koşu bandı:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Genel bir FTMS koşu bandınız varsa ve kutucuklar QZ ana ekranında görünmüyorsa, burada koşu bandınızın Bluetooth adını seçin.</translation>
     </message>
     <message>
@@ -8667,7 +9042,7 @@ IMPORTANT NOTES:
         <translation>Gerçek eğimi sanal cihaza gönder</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Varsayılan olarak QZ, sanal Bluetooth/DIRCON cihazına koşu bandının mevcut eğimini gönderir. Bu açıldığında eğim çarpanı ve ofseti hesaba katılmadan eğim gönderilir. Varsayılan: kapalı.</translation>
     </message>
     <message>
@@ -8703,7 +9078,7 @@ IMPORTANT NOTES:
         <translation>Eğim gecikmesi:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Her değişiklik arasına gecikme ekleyerek eğim değişikliklerini yavaşlatır. Tüm koşu bandı/bisiklet modellerinde uygulanmaz. Varsayılan: 0.</translation>
     </message>
     <message>
@@ -9315,7 +9690,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Simüle cihaz (bisiklet)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ&apos;nin bir bisiklete bağlıymış gibi davranmasını sağlar. Açık olduğunda QZ kaloriyi nabzınıza göre hesaplar. Bu ayarın kullanım örnekleri: ○ Ekipman gerektirmeyen Peloton derslerinin (ör. kuvvet veya yoga antrenmanı) verilerini kaydetmek için. ○ Cihazınıza bağlanmadan QZ panelindeki kutucukları düzenlemek için. ○ Cihazınıza bağlanmadan QZ Apple Watch uygulamasını kullanmak için.</translation>
     </message>
     <message>
@@ -9387,7 +9762,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Android bildirimi</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Yalnızca Android: QZ arka planda çalışırken Android&apos;in onu kapatmaması için bunu açın</translation>
     </message>
     <message>
@@ -10371,6 +10746,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Yalnızca eski DKN TC174 kürek cihazı için. “FTMS bisiklet” ve “FTMS kürek makinesi” ayarlarını “Devre dışı” yapın ve QZ&apos;yi yeniden başlatın. Yalnızca okumaya yönelik tanılama desteği.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Aynı arama, seçilen ve henüz bağlanmamış kadans ve güç sensörlerini de (ayak sensörü dahil) arar.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>QZ başlangıçta sensörü bulamazsa yeniden aramak için ana sayfadaki “Kadans” veya “Adım sayısı” kutucuğuna dokunun. Otomatik arama için “Nabız seçenekleri” bölümünde “Başlangıçta nabız sensörü ara” seçeneğini açın.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10674,7 +11057,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Koşu bandının dahili fan hızı (yalnızca koşu bandı)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Enerji (kJ)</translation>
     </message>
     <message>
@@ -11283,6 +11666,14 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Yalnızca koşu bandı. Seçilen sürede hedef ortalamaya ulaşmak için gereken hızı gösterir. Hedefleri değiştirmek için kutucuğa dokunun; koşu bandını kontrol etmez.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Antrenman hedefi</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Antrenman hedefinden kalan: mesafe, süre, kalori veya toplam tırmanış. Hedefi menüdeki “Antrenman hedefi” ile veya kutucuğa dokunarak seçin.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11582,7 +11973,7 @@ Varsayılan: A = -0.96, B = 1.33</translation>
         <translation>Maks. nabız</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Enerji</translation>
     </message>
     <message>

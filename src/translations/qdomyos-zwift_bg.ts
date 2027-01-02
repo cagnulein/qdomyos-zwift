@@ -26,12 +26,59 @@
         <translation>Размер</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Изображение</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Този размер показва само стойността. За СР., МАКС. или графика изберете по-голям.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Показвай СР. и МАКС.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Вид</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Оставащо</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Изминато</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Пръстен</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Верига</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Стъпала</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Дъга</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Лента</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Изберете касета или отделни венци, най-много %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Изберете предните венци, най-много %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +791,16 @@ Would you like to enable the required services?</source>
         <translation>Искате ли следващия път да ви напомним да включите Bluetooth или услугите за местоположение?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>от %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>цел %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Върни на приложението</translation>
     </message>
@@ -802,6 +872,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>Редактиране на целта за скорост</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Промяна на целта</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Включете уреда, след което докоснете иконата Bluetooth горе, за да потърсите отново.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Настройки за: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Всички</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Вело</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Пътека</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Гребен</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Елиптичен</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Скриване на настройките за други уреди</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Показване на настройките за други уреди</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth услугата на бягащата пътека Kingsmith не е налична. Повторен опит за свързване; ако проблемът продължава, рестартирайте пътеката.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Търсене на %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 не е намерен. Уверете се, че е включен и активен.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>Максимум: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Опции за %1</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>сек</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Вашият велосипед</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Зъбите, на които стои веригата. Тя остава там, докато карате. Zwift Ride: преден венец 42, Zwift Cog: задно зъбно колело 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Виртуални предавки</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Свои стойности</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Стандартни (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Предни венци</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Касета</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Тази таблица не е съставена от предни венци и касета. Тя остава както е, докато не запазите нови тук.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Предавка %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Предавателни отношения</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>По-леко</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>По-тежко</translation>
     </message>
 </context>
 <context>
@@ -3165,6 +3347,11 @@ Do you want to update QZ settings?</source>
         <translation>Интервал {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>За фона на картата е нужен интернет</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Общо изкачване</translation>
     </message>
@@ -3579,6 +3766,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>мин</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Цел на тренировката</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Цел:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Разстояние</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Време</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Калории</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Изкачване</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Намали</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Увеличи</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Изпълнено досега: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Изкачването се отчита само когато има наклон.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Плочката „Цел“ показва колко остава. Целта не спира тренировката.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Запази</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отказ</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Без цел</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3746,6 +3996,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Качи в Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Възпроизведи тренировката</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4012,6 +4266,14 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Готови профили за предавки</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Разширени</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Таблицата предавка по предавка, размерът на колелото и протоколът</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Изберете профил...</translation>
     </message>
@@ -4057,6 +4319,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Скорост (%1/ч)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, наклон</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4195,7 +4462,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Скорост на вентилатора</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -4397,6 +4664,13 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>Пауза</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Продължи</lengthvariant>
+            <lengthvariant>Напред</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>отместване </translation>
     </message>
@@ -4587,7 +4861,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>, максимален пулс </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, джаули </translation>
     </message>
     <message>
@@ -4694,6 +4968,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT файлът на тази тренировка не може да бъде споделен</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Първо завършете продължената тренировка</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Файлът на тренировката не може да бъде прочетен</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>За да възпроизведете тази тренировка, включете само „%1“ от симулираните уреди и рестартирайте QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Възпроизвеждането е готово: %1. Натиснете „Старт“</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Възпроизвеждането започна: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Възпроизвеждането приключи, тренировката е на пауза</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -5250,6 +5550,73 @@ and restart QZ</source>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Целеви каданс (ск./мин)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>от %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 остават</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Целта е постигната</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>остават</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 от %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>още около %1 мин</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 мин</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Цел: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Изкачване: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% изпълнено</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Целта е постигната: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Целта е запазена. Плочката ѝ се появява, след като уредът се свърже.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Плочката „Цел“ е добавена на началната страница.</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +6196,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>Компилация %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Цел на тренировката</translation>
     </message>
 </context>
 <context>
@@ -6700,8 +7071,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Само за Android и iOS: QZ получава наклона в реално време от Zwift и регулира наклона на бягащата пътека. Не работи по време на тренировка.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Само за компютър, на който QZ работи на същото устройство като Zwift. Настройката включва изкуствен интелект в QZ, който прочита наклона от Zwift и регулира бягащата пътека. Ще се появи съобщение за запис на екрана.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Автоматичен наклон на пътеката в Zwift (ИИ чете екрана)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Само за Android и компютър, на който QZ работи на същото устройство като Zwift. Настройката включва изкуствен интелект в QZ, който прочита наклона от Zwift и регулира бягащата пътека. Ще се появи съобщение за запис на екрана.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -6960,8 +7335,8 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Макс. наклон:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Заменя максималния наклон на бягащата пътека, за да ограничи движението ѝ. По подразбиране е -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Заменя максималния наклон на бягащата пътека, за да ограничи движението ѝ. По подразбиране е 100.</translation>
     </message>
     <message>
         <source>Inclination Overrides</source>
@@ -7919,8 +8294,8 @@ Please enter it below:</source>
         <translation>Симулирай наклон чрез скоростта</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Ако имате стандартен FTMS велоергометър и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името му.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Ако имате стандартна FTMS бягаща пътека и плочките не се появяват на основния екран на QZ, изберете тук Bluetooth името ѝ.</translation>
     </message>
     <message>
         <source>KingSmith Options</source>
@@ -8043,7 +8418,7 @@ IMPORTANT NOTES:
         <translation>Изпращай действителния наклон към виртуалния мост</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>По подразбиране QZ изпраща текущия наклон на пътеката към виртуалния Bluetooth/DIRCON мост. При включване изпраща наклона без коефициента или отместването. По подразбиране е изключено.</translation>
     </message>
     <message>
@@ -9148,7 +9523,7 @@ IMPORTANT NOTES:
         <translation>Вентилатор</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -9224,7 +9599,7 @@ IMPORTANT NOTES:
         <translation>Закъснение на наклона:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Забавя промените на наклона, като добавя пауза между тях. Не се прилага за всички модели пътеки и велосипеди. По подразбиране е 0.</translation>
     </message>
     <message>
@@ -9780,7 +10155,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Симулирано устройство (велосипед)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Симулира свързване на QZ с велосипед. При включване QZ изчислява калориите според пулса. Примери: записване на данни от часове в Peloton без свързан уред, като йога или силови упражнения; подреждане на плочките без свързване на уред; използване на приложението QZ за Apple Watch без свързан уред.</translation>
     </message>
     <message>
@@ -9852,7 +10227,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Известие за Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Само за Android: включете, за да не позволява Android да прекратява QZ, когато работи във фонов режим.</translation>
     </message>
     <message>
@@ -10271,6 +10646,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Bulgarian</source>
         <translation>Български</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Същото търсене намира и избраните сензори за каданс и мощност (също и сензор за крачки на обувката), които още не са свързани.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ако QZ не намери сензора при стартиране, докоснете плочката „Каданс“ или „Брой крачки“ на началната страница, за да търсите отново. За автоматично търсене включете „Търси сензор за пулс при стартиране“ в „Опции за пулса“.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10586,7 +10969,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Скорост на вградения вентилатор на пътеката (само за пътека)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Работа (kJ)</translation>
     </message>
     <message>
@@ -11183,6 +11566,14 @@ Default: A = -0.96, B = 1.33</source>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Само за бягаща пътека. Показва скоростта, необходима за достигане на целевата средна стойност за избраното време. Докоснете плочката за промяна на целите; тя не управлява пътеката.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Цел на тренировката</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Колко остава до целта на тренировката: разстояние, време, калории или изкачване. Изберете целта от „Цел на тренировката“ в менюто или с докосване на плочката.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11482,7 +11873,7 @@ Default: A = -0.96, B = 1.33</source>
         <translation>Максимален пулс</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Текуща работа</translation>
     </message>
     <message>

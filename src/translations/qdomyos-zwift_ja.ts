@@ -26,12 +26,59 @@
         <translation>サイズ</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>図</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>このサイズでは値だけを表示します。平均、最大、グラフを表示するには、大きいサイズを選んでください。</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>平均と最大を表示</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>表示形式</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>残り</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>実績</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>リング</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>カセット</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>チェーン</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>階段</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>円弧</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>バー</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>カセットまたは個々のコグを選択（最大%1枚）</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>チェーンリングを選択（最大%1枚）</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +807,16 @@ Would you like to enable the required services?</source>
         <translation>次回、Bluetoothまたは位置情報サービスを有効にするよう通知しますか？</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>目標 %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>アプリに戻す</translation>
     </message>
@@ -818,6 +888,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>速度目標を編集</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>目標を編集</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -876,6 +950,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>バイク、トレッドミル、またはローイングマシンの電源を入れ、上部のBluetoothアイコンをタップして再検索してください。</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>設定の対象: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>バイク</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>トレッドミル</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>ローイング</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>エリプティカル</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>他のマシンの設定を隠す</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>他のマシンの設定を表示</translation>
     </message>
 </context>
 <context>
@@ -1651,6 +1767,14 @@ QZの設定を更新しますか?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith ランニングマシンの Bluetooth サービスを利用できません。再接続を試みています。問題が続く場合は、ランニングマシンを再起動してください。</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 を検索しています...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 が見つかりません。電源が入っていてスリープしていないか確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1806,6 +1930,13 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>最大: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1設定</translation>
     </message>
 </context>
 <context>
@@ -2114,6 +2245,57 @@ QZの設定を更新しますか?</translation>
     <message>
         <source>sec</source>
         <translation>秒</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>お使いのバイク</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>実際にチェーンがかかっている歯数です。走行中もチェーンはその位置のままです。Zwift Ride: チェーンリング42、Zwift Cog: コグ14。</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>仮想ギア</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>カスタム</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>標準（%1）</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>チェーンリング</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>カセット</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>このテーブルはチェーンリングとカセットから作成されたものではありません。ここで新しい値を保存するまで、そのまま維持されます。</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>ギア %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>ギア比</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>軽い</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>重い</translation>
     </message>
 </context>
 <context>
@@ -3193,6 +3375,11 @@ QZの設定を更新しますか?</translation>
         <translation>インターバル {number}、{field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地図の背景にはインターネットが必要です</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>累積上昇高度</translation>
     </message>
@@ -3607,6 +3794,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>目標：</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>距離</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>時間</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>カロリー</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>獲得標高</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>減らす</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>増やす</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>ここまでの実績：%1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>獲得標高は傾斜があるときだけ加算されます。</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>「目標」タイルに残りが表示されます。目標に達してもワークアウトは停止しません。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>目標なし</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3780,6 +4030,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Apple Healthにアップロード</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>ワークアウトを再生</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4050,6 +4304,14 @@ This may take a few moments on first startup.</source>
         <translation>ギアプロファイルのプリセット</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>詳細設定</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>ギアごとのテーブル、ホイールサイズ、プロトコル</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>プロファイルを選択...</translation>
     </message>
@@ -4095,6 +4357,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>速度 (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1、傾斜</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4241,7 +4508,7 @@ This may take a few moments on first startup.</source>
         <translation>ファンの速度</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>仕事量(kJ)</translation>
     </message>
     <message>
@@ -4443,6 +4710,10 @@ This may take a few moments on first startup.</source>
         <translation>一時停止</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>再開</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>オフセット </translation>
     </message>
@@ -4637,7 +4908,7 @@ This may take a few moments on first startup.</source>
         <translation>, 最大心拍数 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, ジュール </translation>
     </message>
     <message>
@@ -4744,6 +5015,32 @@ This may take a few moments on first startup.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>このワークアウトのFITファイルを共有できませんでした</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>先に再開したワークアウトを終了してください</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>ワークアウトのファイルを読み込めませんでした</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>このワークアウトを再生するには、仮想デバイスのうち「%1」だけをオンにして QZ を再起動してください</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>再生の準備ができました：%1。「スタート」を押してください</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>再生を開始しました：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>再生が終わりました。ワークアウトは一時停止中です</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -5304,6 +5601,73 @@ QZを再起動してください</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>目標ケイデンス(回/分)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 残り</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>目標達成</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>残り</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>あと約%1分</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>目標：%1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>獲得標高：%1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% 完了</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>目標達成：%1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>目標を保存しました。機器が接続されるとタイルが表示されます。</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>「目標」タイルをホーム画面に追加しました。</translation>
     </message>
 </context>
 <context>
@@ -5909,6 +6273,10 @@ QZ がこの値を変更することを許可しますか？
     <message>
         <source>Build %1 UTC</source>
         <translation>ビルド %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
     </message>
 </context>
 <context>
@@ -7676,7 +8044,7 @@ QZ がこの値を変更することを許可しますか？
         <translation>ファン</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -7908,8 +8276,12 @@ QZ がこの値を変更することを許可しますか？
         <translation>AndroidおよびiOSのみ: QZはZwiftアプリから傾斜をリアルタイムで読み取り、トレッドミル上の傾斜を調整します。Zwiftのワークアウト中は機能しません</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZがZwiftと同じPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwiftトレッドミル自動傾斜調整（AI画面読み取り）</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZがZwiftと同じAndroid端末またはPC上で動作している場合のみ対象です。この設定を有効にすると、QZのAIがZwiftアプリから傾斜を読み取り、トレッドミルの傾斜を自動調整します。このことを知らせるため、画面録画に関するポップアップが表示されます。</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8370,8 +8742,8 @@ Please enter it below:</source>
         <translation>最大傾斜：</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は -100 です。</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>トレッドミルの最大傾斜値を設定します（傾斜の動きを軽減するため）。デフォルト値は 100 です。</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8419,7 +8791,7 @@ Please enter it below:</source>
         <translation>FTMSトレッドミル：</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>一般的なFTMS対応トレッドミルをお持ちで、QZのメイン画面にタイルが表示されない場合は、ここで機器のBluetooth名を選択してください。</translation>
     </message>
     <message>
@@ -9188,7 +9560,7 @@ IMPORTANT NOTES:
         <translation>仮想デバイスへ実際の傾斜を送信</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>通常、QZは仮想Bluetooth/DIRCONデバイスにトレッドミルの現在の傾斜を送信します。これを有効にすると、傾斜ゲインやオフセットを考慮しない値が代わりに送信されます。デフォルト: オフ。</translation>
     </message>
     <message>
@@ -9236,7 +9608,7 @@ IMPORTANT NOTES:
         <translation>傾斜変更の遅延秒数：</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>各傾斜変化の間に遅延を挟むことで&#x3000;傾斜の自動変化スピードを緩やかにします（一部対応していないトレッドミルやバイクのモデルもあります）&#x3000;デフォルトは 0 です</translation>
     </message>
     <message>
@@ -9932,7 +10304,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>仮想デバイス（バイク）のシミュレート</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZが自転車に接続されている状態をシミュレートします。これをオンにすると、QZは心拍数に基づいてKCalを計算します。この設定を使用する例：○ 機器を使わないPelotonクラスのデータを取得する場合（例：筋力またはヨガのワークアウト）。○ 機器に接続せずにQZダッシュボードのタイルを配置する場合。○ 機器に接続せずにQZ Apple Watchアプリを使用する場合。</translation>
     </message>
     <message>
@@ -10004,7 +10376,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>Androidバックグラウンド通知保持</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Androidのみ：有効にするとQZがバックグラウンドで動作している際に&#x3000;Androidシステムによってアプリが強制終了されるのを防ぎます</translation>
     </message>
     <message>
@@ -10431,6 +10803,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>旧型のDKN TC174ローイングマシン専用です。「FTMS規格対応バイクの個別選択」と「FTMS ローイングマシン」を「無効」に設定し、QZを再起動してください。診断用の読み取り専用サポートです。</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>同じ検索で、選択済みでまだ接続されていないケイデンスセンサーとパワーセンサー（フットポッドも）も探します。</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>開始時にセンサーが見つからない場合は、ホーム画面の「ケイデンス」または「歩数」タイルをタップすると再検索します。自動で検索するには、「心拍計・センサー設定」の「開始時に心拍センサーを探す」をオンにしてください。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10750,7 +11130,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>トレッドミル内蔵ファンの速度（トレッドミルのみ）</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>キロジュール</translation>
     </message>
     <message>
@@ -11355,6 +11735,14 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>トレッドミル専用。指定時間で目標平均速度に到達するために必要な速度を表示します。タイルをタップして目標を変更できます。トレッドミルは制御しません。</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>ワークアウトの目標</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>ワークアウトの目標（距離、時間、カロリー、獲得標高のいずれか）までの残り。目標はメニューの「ワークアウトの目標」またはタイルのタップで選びます。</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11654,7 +12042,7 @@ AとBの両方が0の場合、QZはデフォルトの計算式（9.8 × 体重 �
         <translation>最高心拍数</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>現在のエネルギー消費量（キロジュール）</translation>
     </message>
     <message>

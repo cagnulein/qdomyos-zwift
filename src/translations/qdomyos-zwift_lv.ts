@@ -26,12 +26,59 @@
         <translation>Izmērs</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Zīmējums</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Šis izmērs rāda tikai vērtību. Lai redzētu VID., MAKS. vai grafiku, izvēlieties lielāku.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Rādīt VID. un MAKS.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Izskats</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Atlicis</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Paveikts</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Gredzens</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Ķēde</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Pakāpieni</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Loks</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Josla</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Izvēlieties kaseti vai tās zobratus, ne vairāk kā %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Izvēlieties priekšējos zobratus, ne vairāk kā %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +791,16 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
         <translation>Vai nākamreiz atgādināt, ka jāieslēdz Bluetooth vai atrašanās vietas pakalpojumi?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>no %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>mērķis %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Atgriezties lietotnē</translation>
     </message>
@@ -802,6 +872,10 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
         <source>Edit speed goal</source>
         <translation>Mainīt ātruma mērķi</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Mainīt mērķi</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Vai vēlaties ieslēgt nepieciešamos pakalpojumus?</translation>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Ieslēdziet velotrenažieri, skrejceliņu vai airēšanas trenažieri, pēc tam augšā pieskarieties Bluetooth ikonai, lai meklētu vēlreiz.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Iestatījumi: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Visi</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Velo</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Skrejceliņš</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Airēšana</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptiskais</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Paslēpt citu trenažieru iestatījumus</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Rādīt citu trenažieru iestatījumus</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith skrejceliņa Bluetooth pakalpojums nav pieejams. Mēģina savienot vēlreiz; ja problēma atkārtojas, restartējiet skrejceliņu.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Meklē %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nav atrasts. Pārliecinieties, ka tas ir ieslēgts un aktīvs.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maksimums: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 opcijas</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
     <message>
         <source>sec</source>
         <translation>s</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Jūsu velosipēds</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>To zobratu zobi, uz kuriem ir ķēde. Braucot tā paliek uz tiem. Zwift Ride: priekšējais zobrats 42, Zwift Cog: aizmugurējais zobrats 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuālie pārnesumi</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Pielāgoti</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standarta (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Priekšējie zobrati</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kasete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Šī tabula nav veidota no priekšējiem zobratiem un kasetes. Tā paliks, kāda ir, līdz šeit saglabāsiet jaunus.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Pārnesums %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Pārnesumu attiecības</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Vieglāk</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Smagāk</translation>
     </message>
 </context>
 <context>
@@ -3165,6 +3347,11 @@ Vai vēlaties atjaunināt QZ iestatījumus?</translation>
         <translation>Intervāls {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartes fonam nepieciešams internets</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Kopējais kāpums</translation>
     </message>
@@ -3579,6 +3766,69 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Mērķis:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Attālums</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Laiks</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorijas</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Kāpums</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Samazināt</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Palielināt</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Līdz šim paveikts: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Kāpums tiek skaitīts tikai tad, kad ir slīpums.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Flīze „Mērķis” rāda, cik atlicis. Mērķis treniņu neaptur.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Saglabāt</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Atcelt</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez mērķa</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3726,6 +3976,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Upload to Apple Health</source>
         <translation>Augšupielādēt lietotnē Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Atskaņot treniņu</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4012,6 +4266,14 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Iepriekš iestatīti pārnesumu profili</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Papildu</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabula pa pārnesumiem, riteņa izmērs un protokols</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Izvēlieties profilu...</translation>
     </message>
@@ -4057,6 +4319,11 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>Speed (%1/h)</source>
         <translation>Ātrums (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, slīpums</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4195,7 +4462,7 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Ventilatora ātrums</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Darbs (kJ)</translation>
     </message>
     <message>
@@ -4455,6 +4722,10 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>Pauze</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Atsākt</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>nobīde </translation>
     </message>
@@ -4645,7 +4916,7 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
         <translation>, maksimālais pulss </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, darbs džoulos </translation>
     </message>
     <message>
@@ -4752,6 +5023,32 @@ Tālākie jautājumi palīdzēs pielāgot QZ jūsu aprīkojumam un mērķiem.</t
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>Šī treniņa FIT failu neizdevās kopīgot</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Vispirms pabeidziet turpināto treniņu</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Neizdevās nolasīt treniņa failu</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Lai atskaņotu šo treniņu, no simulētajām ierīcēm ieslēdziet tikai “%1” un restartējiet QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Atskaņošana ir gatava: %1. Nospiediet “Sākt”</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Atskaņošana sākta: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Atskaņošana beigusies, treniņš ir apturēts</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -5250,6 +5547,73 @@ un restartējiet QZ</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Mērķa kad.(lēc./min)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>no %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 atlicis</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Mērķis sasniegts</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>atlicis</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 no %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>vēl apmēram %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Mērķis: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Kāpums: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% paveikts</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Mērķis sasniegts: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Mērķis ir saglabāts. Tā flīze parādās, kad ierīce ir savienota.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Flīze „Mērķis” ir pievienota sākumlapai.</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +6193,10 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
     <message>
         <source>Build %1 UTC</source>
         <translation>Būvējums %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
     </message>
 </context>
 <context>
@@ -6411,7 +6779,7 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
         <translation>Ventilators</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbs (kJ)</translation>
     </message>
     <message>
@@ -7760,8 +8128,12 @@ Nē: QZ ieslēdz „Protokols bez riteņa diametra” (Iestatījumi &gt; Velotre
         <translation>Tikai Android un iOS: QZ reāllaikā nolasa slīpumu no lietotnes Zwift un pielāgo skrejceliņa slīpumu. Treniņa laikā tas nedarbojas</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Tikai datorā, ja QZ darbojas tajā pašā ierīcē, kur Zwift. Šis iestatījums ieslēdz QZ mākslīgo intelektu (AI), kas nolasa slīpumu no lietotnes Zwift un pielāgo skrejceliņa slīpumu. Par to brīdinās uznirstošais logs par ekrāna ierakstīšanu.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift skrejceliņa auto slīpums (AI nolasa ekrānu)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Tikai Android ierīcē un datorā, ja QZ darbojas tajā pašā ierīcē, kur Zwift. Šis iestatījums ieslēdz QZ mākslīgo intelektu (AI), kas nolasa slīpumu no lietotnes Zwift un pielāgo skrejceliņa slīpumu. Par to brīdinās uznirstošais logs par ekrāna ierakstīšanu.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8210,8 +8582,8 @@ Ievadiet to zemāk:</translation>
         <translation>Maks. slīpums:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Aizstāj skrejceliņa lielāko slīpuma vērtību (lai samazinātu slīpuma kustību). Pēc noklusējuma: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Aizstāj skrejceliņa lielāko slīpuma vērtību (lai samazinātu slīpuma kustību). Pēc noklusējuma: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8259,7 +8631,7 @@ Ievadiet to zemāk:</translation>
         <translation>FTMS skrejceliņš:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ja jums ir parasts FTMS skrejceliņš un flīzes neparādās QZ galvenajā ekrānā, izvēlieties šeit sava skrejceliņa Bluetooth nosaukumu.</translation>
     </message>
     <message>
@@ -9052,7 +9424,7 @@ SVARĪGAS PIEZĪMES:
         <translation>Sūtīt īsto slīpumu uz virtuālo tiltu</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Pēc noklusējuma QZ uz virtuālo Bluetooth/DIRCON tiltu sūta pašreizējo skrejceliņa slīpumu. Kad ieslēgts, tiek sūtīts slīpums, kurā nav ņemts vērā slīpuma koeficients un nobīde. Pēc noklusējuma: izslēgts.</translation>
     </message>
     <message>
@@ -9100,7 +9472,7 @@ SVARĪGAS PIEZĪMES:
         <translation>Slīpuma aizkave:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Palēnina slīpuma izmaiņas, starp tām pievienojot aizkavi. To piemēro ne visiem skrejceliņu un velotrenažieru modeļiem. Pēc noklusējuma: 0.</translation>
     </message>
     <message>
@@ -9800,8 +10172,8 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <translation>Simulēta ierīce (velotrenažieris)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Imitē, ka QZ ir savienots ar velotrenažieri. Kad ieslēgts, QZ rēķina kcal pēc jūsu pulsa. Piemēri, kad izmantot šo iestatījumu: ○ Lai reģistrētu Peloton nodarbību datus nodarbībām bez pievienota trenažiera (piemēram, spēka vai jogas treniņam).. ○ Lai sakārtotu flīzes QZ panelī, nepievienojoties trenažierim. ○ Lai izmantotu QZ Apple Watch lietotni, nepievienojoties trenažierim.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Imitē, ka QZ ir savienots ar velotrenažieri. Kad ieslēgts, QZ rēķina kcal pēc jūsu pulsa. Piemēri, kad izmantot šo iestatījumu: ○ Lai reģistrētu Peloton nodarbību datus nodarbībām bez pievienota trenažiera (piemēram, spēka vai jogas treniņam). ○ Lai sakārtotu flīzes QZ panelī, nepievienojoties trenažierim. ○ Lai izmantotu QZ Apple Watch lietotni, nepievienojoties trenažierim.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9872,7 +10244,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <translation>Android paziņojums</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Tikai Android: ieslēdziet, lai Android neaizvērtu QZ, kad tas darbojas fonā</translation>
     </message>
     <message>
@@ -10271,6 +10643,14 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Tā pati meklēšana meklē arī izvēlētos kadences un jaudas sensorus (arī apavu sensoru), kas vēl nav savienoti.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ja QZ palaižot neatrod sensoru, sākumlapā pieskarieties flīzei „Kadence” vai „Soļu skaits”, lai meklētu vēlreiz. Lai meklētu automātiski, sadaļā „Pulsa opcijas” ieslēdziet „Palaižot meklēt pulsa sensoru”.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10582,7 +10962,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <translation>Skrejceliņā iebūvētā ventilatora ātrums (tikai skrejceliņiem)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Darbs (kJ)</translation>
     </message>
     <message>
@@ -11183,6 +11563,14 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Tikai skrejceliņam. Parāda ātrumu, kas vajadzīgs, lai izvēlētajā laikā sasniegtu mērķa vidējo ātrumu. Pieskarieties flīzei, lai mainītu jebkuru no mērķiem; tā nekad nevada skrejceliņu.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treniņa mērķis</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Cik atlicis līdz treniņa mērķim: attālums, laiks, kalorijas vai kāpums. Izvēlieties mērķi izvēlnē ar „Treniņa mērķis” vai pieskaroties flīzei.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11482,7 +11870,7 @@ Pēc noklusējuma: A = -0.96, B = 1.33</translation>
         <translation>Maks. pulss</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Pašreizējais darbs (kJ)</translation>
     </message>
     <message>

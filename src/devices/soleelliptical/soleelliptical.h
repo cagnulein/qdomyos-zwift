@@ -36,6 +36,7 @@ class soleelliptical : public elliptical {
     ~soleelliptical();
     bool connected() override;
     resistance_t maxResistance() override;
+    resistance_t resistanceLimit() override { return m_isXterraXe88 ? maxResistance() : 0; }
     bool inclinationAvailableByHardware() override;
     double minStepInclination() override { return 1; }
 

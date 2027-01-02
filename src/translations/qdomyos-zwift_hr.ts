@@ -26,12 +26,59 @@
         <translation>Veličina</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Crtež</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Ova veličina prikazuje samo vrijednost. Za prosj., maks. ili grafikon odaberite veću.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Prikaži prosj. i maks.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Izgled</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Preostalo</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Odrađeno</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Prsten</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Lanac</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Stepenice</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Luk</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Traka</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Odaberite kazetu ili njezine lančanike, najviše %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Odaberite prednje lančanike, najviše %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +791,16 @@ Would you like to enable the required services?</source>
         <translation>Želite li da vas sljedeći put podsjetimo na uključivanje Bluetootha ili lokacijskih usluga?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>od %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>cilj %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Vrati aplikaciji</translation>
     </message>
@@ -802,6 +872,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>Uredi cilj brzine</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Uredi cilj</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Uključite sobni bicikl, traku za trčanje ili veslački trenažer, a zatim dodirnite ikonu Bluetootha na vrhu za novo pretraživanje.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Postavke za: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Sve</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicikl</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Traka</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Veslanje</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Eliptični</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Sakrij postavke za druge sprave</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Prikaži postavke za druge sprave</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth usluga trake Kingsmith nije dostupna. Ponovni pokušaj povezivanja; ako se problem nastavi, ponovno pokrenite traku.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Pretraživanje: %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 nije pronađen. Provjerite je li uključen i aktivan.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>Najviše: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Mogućnosti za %1</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>sekunde</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Vaš bicikl</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Zupci lančanika na kojima je lanac. Tijekom vožnje ostaje na njima. Zwift Ride: prednji lančanik 42, Zwift Cog: stražnji lančanik 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtualni stupnjevi prijenosa</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Prilagođeno</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standardno (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Prednji lančanici</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kazeta</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Ova tablica nije sastavljena od prednjih lančanika i kazete. Ostaje kakva jest dok ovdje ne spremite nove.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Stupanj %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Prijenosni omjeri</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lakše</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Teže</translation>
     </message>
 </context>
 <context>
@@ -3165,6 +3347,11 @@ Do you want to update QZ settings?</source>
         <translation>Interval {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Za podlogu karte potreban je internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Ukupni uspon</translation>
     </message>
@@ -3579,6 +3766,69 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cilj treninga</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Cilj:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Udaljenost</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Vrijeme</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorije</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Uspon</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Smanji</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Povećaj</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Dosad odrađeno: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Uspon se broji samo dok postoji nagib.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Pločica „Cilj” pokazuje koliko je preostalo. Cilj ne zaustavlja trening.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Spremi</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Odustani</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Bez cilja</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3726,6 +3976,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     <message>
         <source>Upload to Apple Health</source>
         <translation>Prenesi na Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Reproduciraj trening</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4012,6 +4266,14 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Unaprijed postavljeni profili prijenosa</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Napredno</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tablica stupanj po stupanj, veličina kotača i protokol</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Odaberite profil...</translation>
     </message>
@@ -4057,6 +4319,11 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     <message>
         <source>Speed (%1/h)</source>
         <translation>Brzina (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, nagib</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4195,7 +4462,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -4455,6 +4722,10 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>Pauza</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>Nastavi</translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>pomak </translation>
     </message>
@@ -4645,7 +4916,7 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
         <translation>, najveći puls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, rad u džulima </translation>
     </message>
     <message>
@@ -4752,6 +5023,32 @@ Pomoću sljedećih pitanja prilagodit ćemo QZ vašoj opremi i ciljevima.</trans
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>FIT datoteku ovog treninga nije bilo moguće podijeliti</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Najprije završi nastavljeni trening</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Datoteku treninga nije bilo moguće pročitati</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Za reprodukciju ovog treninga od simuliranih uređaja uključi samo „%1” i ponovno pokreni QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reprodukcija je spremna: %1. Pritisni Pokreni</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reprodukcija je počela: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Reprodukcija je završila, trening je pauziran</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -5250,6 +5547,73 @@ i ponovno pokrenite QZ</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cilj. kad. (skok/min)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>od %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 preostalo</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Cilj ostvaren</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>preostalo</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 od %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>još oko %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Cilj: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Uspon: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % odrađeno</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Cilj ostvaren: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Cilj je spremljen. Pločica se pojavljuje kad se uređaj poveže.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Pločica „Cilj” dodana je na početnu stranicu.</translation>
     </message>
 </context>
 <context>
@@ -5829,6 +6193,10 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
     <message>
         <source>Build %1 UTC</source>
         <translation>Međuverzija %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cilj treninga</translation>
     </message>
 </context>
 <context>
@@ -6411,7 +6779,7 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Ventilator</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -7760,8 +8128,12 @@ Ne: QZ uključuje „Bez protokola promjera kotača” (Postavke &gt; Mogućnost
         <translation>Samo za Android i iOS: QZ u stvarnom vremenu čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. Ne radi tijekom treninga (workout)</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Samo za PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift automatski nagib trake (AI čita zaslon)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Samo za Android i PC kad QZ radi na istom uređaju kao i Zwift. Ova postavka uključuje AI (umjetnu inteligenciju) u QZ koja čita nagib iz aplikacije Zwift i prilagođava nagib vaše trake za trčanje. O tome će vas obavijestiti skočni prozor o snimanju zaslona.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8210,8 +8582,8 @@ Unesite ga u nastavku:</translation>
         <translation>Najveći nagib:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Zamjenjuje vrijednost najvećeg nagiba vaše trake za trčanje (kako bi se smanjilo pomicanje nagiba). Zadano: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8259,7 +8631,7 @@ Unesite ga u nastavku:</translation>
         <translation>FTMS traka za trčanje:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Ako imate generičku FTMS traku za trčanje, a pločice se ne pojavljuju na glavnom zaslonu QZ, ovdje odaberite Bluetooth naziv svoje trake.</translation>
     </message>
     <message>
@@ -9052,7 +9424,7 @@ VAŽNE NAPOMENE:
         <translation>Šalji stvarni nagib virtualnom mostu</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>QZ prema zadanim postavkama virtualnom Bluetooth/DIRCON mostu šalje trenutačni nagib trake za trčanje. Ako ovo uključite, slat će nagib bez faktora i pomaka nagiba. Zadano: isključeno.</translation>
     </message>
     <message>
@@ -9100,7 +9472,7 @@ VAŽNE NAPOMENE:
         <translation>Odgoda nagiba:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Usporava promjene nagiba dodavanjem odgode između njih. Ne primjenjuje se na sve modele traka za trčanje i sobnih bicikala. Zadano: 0.</translation>
     </message>
     <message>
@@ -9800,8 +10172,8 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Simulirani uređaj (sobni bicikl)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga).. ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Simulira da je QZ povezan sa sobnim biciklom. Kada je uključeno, QZ izračunava kcal na temelju vašeg pulsa. Primjeri kada koristiti ovu postavku: ○ Za bilježenje podataka Peloton treninga bez povezane sprave (npr. trening snage ili joga). ○ Za raspoređivanje pločica na nadzornoj ploči aplikacije QZ bez povezivanja sa spravom. ○ Za korištenje aplikacije QZ za Apple Watch bez povezivanja sa spravom.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9872,7 +10244,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Android obavijest</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Samo Android: uključite kako Android ne bi gasio QZ dok radi u pozadini</translation>
     </message>
     <message>
@@ -10271,6 +10643,14 @@ Zadano: A = -0.96, B = 1.33</translation>
         <source>Nordictrack T Series 8</source>
         <translation>Nordictrack T Series 8</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Isto pretraživanje traži i odabrane senzore kadence i snage (i senzor na tenisici) koji još nisu povezani.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Ako QZ ne pronađe senzor pri pokretanju, dodirnite pločicu „Kadenca” ili „Broj koraka” na početnoj stranici za ponovno pretraživanje. Za automatsko pretraživanje uključite „Traži senzor pulsa pri pokretanju” u odjeljku „Mogućnosti pulsa”.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10582,7 +10962,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Brzina ugrađenog ventilatora trake za trčanje (samo traka za trčanje)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Rad (kJ)</translation>
     </message>
     <message>
@@ -11183,6 +11563,14 @@ Zadano: A = -0.96, B = 1.33</translation>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Samo za traku za trčanje. Prikazuje brzinu potrebnu za postizanje ciljne prosječne brzine u odabranom trajanju. Dodirnite pločicu za promjenu bilo kojeg cilja; ona nikada ne upravlja trakom za trčanje.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Cilj treninga</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Koliko je preostalo do cilja treninga: udaljenost, vrijeme, kalorije ili uspon. Cilj odaberite stavkom „Cilj treninga” u izborniku ili dodirom pločice.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11482,7 +11870,7 @@ Zadano: A = -0.96, B = 1.33</translation>
         <translation>Maks. puls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Trenutačni rad</translation>
     </message>
     <message>

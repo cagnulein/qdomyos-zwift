@@ -26,12 +26,59 @@
         <translation>大小</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>圖示</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>此尺寸只顯示數值。要顯示平均、最大或圖表，請選擇更大的尺寸。</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>顯示平均和最大</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>樣式</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>剩餘</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>已完成</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>圓環</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飛輪</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>鏈條</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>階梯</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>弧形</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>橫條</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>選擇飛輪或其中的齒片，最多 %1 片</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>選擇大盤，最多 %1 片</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -687,6 +747,16 @@ Would you like to enable the required services?</source>
         <translation>取消</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>目標 %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>返回應用程式</translation>
     </message>
@@ -802,6 +872,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>編輯速度目標</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>編輯目標</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>開啟健身車、跑步機或划船機，然後點選上方的藍牙圖示重新搜尋。</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>設定適用於：%1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>健身車</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>跑步機</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>划船機</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>橢圓機</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>隱藏其他器材的設定</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>顯示其他器材的設定</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith 跑步機的藍牙服務無法使用。正在重新嘗試連線；若問題持續發生，請重新啟動跑步機。</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>正在搜尋 %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>找不到 %1。請確認已開啟且未處於休眠狀態。</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>最大值：%1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 選項</translation>
     </message>
 </context>
 <context>
@@ -2086,6 +2217,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>秒</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>您的自行車</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>鏈條實際所在的齒數。騎乘時鏈條會一直停留在該位置。Zwift Ride：大盤 42，Zwift Cog：飛輪 14。</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>虛擬檔位</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自訂</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>標準（%1）</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>大盤</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>飛輪</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>此檔位表不是由大盤和飛輪產生的。在您於此處儲存新的齒數之前，它會保持不變。</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>檔位 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>齒比</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>更輕</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>更重</translation>
     </message>
 </context>
 <context>
@@ -3133,6 +3315,11 @@ Do you want to update QZ settings?</source>
         <translation>間歇 {number}，{field}：{error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>地圖背景需要網路連線</translation>
+    </message>
+    <message>
         <source>HR PID actuator</source>
         <extracomment>Workout editor field (treadmill): what the machine changes to keep the heart rate in the target zone during this interval.</extracomment>
         <translation>心率 PID 致動器</translation>
@@ -3579,6 +3766,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>分鐘</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>訓練目標</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>目標：</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>距離</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>時間</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>卡路里</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>爬升高度</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>減少</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>增加</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>已完成：%1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>僅在有坡度時計算爬升高度。</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>「目標」圖磚顯示剩餘量。達到目標不會停止訓練。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>無目標</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3730,6 +3980,10 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>上傳到 Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>重播訓練</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4012,6 +4266,14 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>預設檔位設定檔</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>進階</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>逐檔設定的檔位表、輪徑和通訊協定</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>選擇設定檔...</translation>
     </message>
@@ -4057,6 +4319,11 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>速度（%1/h）</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1，坡度</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4195,7 +4462,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>風扇速度</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>千焦</translation>
     </message>
     <message>
@@ -4373,6 +4640,10 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>暫停</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>恢復</translation>
@@ -4523,7 +4794,7 @@ The following questions will customize QZ for your equipment and goals.</source>
         <translation>， 最大心率 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>， 焦耳 </translation>
     </message>
     <message>
@@ -4630,6 +4901,32 @@ The following questions will customize QZ for your equipment and goals.</source>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>無法分享此訓練的 FIT 檔案</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>請先結束已恢復的訓練</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>無法讀取訓練檔案</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>要重播此訓練，請在模擬裝置中只開啟「%1」，然後重新啟動 QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>重播已就緒：%1。請按「開始」</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>重播已開始：%1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>重播已結束，訓練已暫停</translation>
     </message>
     <message>
         <source>Watts</source>
@@ -5251,6 +5548,73 @@ and restart QZ</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>目標跳繩頻率（次/分）</translation>
     </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 剩餘</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>已達成目標</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>剩餘</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>還需約 %1 分鐘</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 分鐘</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>目標：%1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>爬升：%1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>已完成 %1%</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>已達成目標：%1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>目標已儲存。裝置連線後會顯示其圖磚。</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>「目標」圖磚已新增至首頁。</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -5834,6 +6198,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <source>Build %1 UTC</source>
         <translation>組建版本 %1 UTC</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>訓練目標</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -6223,7 +6591,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>風扇</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>總功</translation>
     </message>
     <message>
@@ -7460,8 +7828,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>僅限 Android 和 iOS：QZ 會從 Zwift 應用程式即時讀取坡度，並調整您跑步機的坡度。在 Zwift 訓練（workout）中無法使用</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>僅適用於 QZ 與 Zwift 在同一台 PC 上執行時。此設定會啟用 QZ 的 AI（人工智慧），從 Zwift 應用程式讀取 Zwift 的坡度並調整您跑步機的坡度。系統會跳出螢幕錄製的通知視窗告知此事。</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift 跑步機自動坡度（AI 螢幕辨識）</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>僅適用於 QZ 與 Zwift 在同一台 Android 裝置或 PC 上執行時。此設定會啟用 QZ 的 AI（人工智慧），從 Zwift 應用程式讀取 Zwift 的坡度並調整您跑步機的坡度。系統會跳出螢幕錄製的通知視窗告知此事。</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7814,8 +8186,8 @@ Please enter it below:</source>
         <translation>最大坡度：</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>覆寫跑步機的最大坡度值（以減少坡度變化）。預設值為 -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>覆寫跑步機的最大坡度值（以減少坡度變化）。預設值為 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -7863,7 +8235,7 @@ Please enter it below:</source>
         <translation>FTMS 跑步機：</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>如果您使用通用 FTMS 跑步機，且 QZ 主畫面上沒有出現資訊磚，請在此選擇跑步機的藍牙名稱。</translation>
     </message>
     <message>
@@ -8443,7 +8815,7 @@ IMPORTANT NOTES:
         <translation>向虛擬橋接傳送實際坡度</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>預設 QZ 會將跑步機目前的坡度傳送到虛擬藍牙/DIRCON 橋接。啟用後，改為傳送未套用坡度增益或調整的數值。預設值：關閉。</translation>
     </message>
     <message>
@@ -8479,7 +8851,7 @@ IMPORTANT NOTES:
         <translation>坡度延遲：</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>這會在每次坡度變化之間加入延遲，讓坡度變化變慢。並非所有跑步機/健身車型號都適用。預設值為 0。</translation>
     </message>
     <message>
@@ -9091,7 +9463,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>模擬裝置（健身車）</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>模擬 QZ 已連線到健身車。開啟後，QZ 會根據您的心率計算 KCal。適用情境範例：○ 為沒有連線裝置的 Peloton 課程（例如肌力或瑜伽訓練）記錄課程資料。○ 不連線裝置也能在 QZ 儀表板上排列資訊磚。○ 不連線裝置也能使用 QZ Apple Watch 應用程式。</translation>
     </message>
     <message>
@@ -9163,7 +9535,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>Android 通知</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>僅限 Android：啟用後可防止 QZ 在背景執行時被 Android 終止</translation>
     </message>
     <message>
@@ -10279,6 +10651,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>僅適用於舊款 DKN TC174 划船機。請將「FTMS 健身車」和「FTMS 划船機」設為「已停用」，然後重新啟動 QZ。僅支援唯讀診斷。</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>同一次搜尋也會尋找已選擇但尚未連線的踏頻感測器和功率感測器（包括跑步感測器）。</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>如果 QZ 啟動時找不到感測器，請點按首頁上的「踏頻 / 步頻」或「步數」磚重新搜尋。若要自動搜尋，請在「心率選項」中開啟「啟動時搜尋心率感測器」。</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10582,7 +10962,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>跑步機內建風扇速度（僅限跑步機）</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>總功</translation>
     </message>
     <message>
@@ -11191,6 +11571,14 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>僅適用於跑步機。顯示在選定時間內達到目標平均速度所需的速度。點按卡片可更改目標；此功能不會控制跑步機。</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>訓練目標</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>距訓練目標的剩餘量，可以是距離、時間、卡路里或爬升高度。透過選單中的「訓練目標」或點一下圖磚來選擇目標。</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11490,7 +11878,7 @@ Stryd 感測器請使用：A = -0.96, B = 1.33
         <translation>最大心率</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>實際總功</translation>
     </message>
     <message>

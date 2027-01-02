@@ -26,12 +26,59 @@
         <translation>Størrelse</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Tegning</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Denne størrelsen viser bare verdien. Velg en større for GJ.SN., MAKS. eller et diagram.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Vis GJ.SN. og MAKS.</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Utseende</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Igjen</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Fullført</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Ring</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Kjede</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Trinn</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Bue</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Stolpe</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Velg en kassett eller tannhjulene i den, maks. %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Velg krankdrev, maks. %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -731,6 +791,16 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <translation>Vil du bli minnet på å slå på Bluetooth eller plasseringstjenester neste gang?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>av %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>mål %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Tilbake til appen</translation>
     </message>
@@ -802,6 +872,10 @@ Vil du slå på de nødvendige tjenestene?</translation>
         <source>Edit speed goal</source>
         <translation>Endre hastighetsmål</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Endre mål</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -860,6 +934,48 @@ Vil du slå på de nødvendige tjenestene?</translation>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Slå på sykkelen, tredemøllen eller romaskinen, og trykk deretter på Bluetooth-ikonet øverst for å søke på nytt.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Innstillinger for: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Sykkel</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Tredemølle</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Romaskin</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Ellipse</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Skjul innstillinger for andre apparater</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Vis innstillinger for andre apparater</translation>
     </message>
 </context>
 <context>
@@ -1635,6 +1751,14 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Bluetooth-tjenesten til Kingsmith-tredemøllen er utilgjengelig. Prøver å koble til på nytt; start tredemøllen på nytt hvis problemet vedvarer.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Søker etter %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>Fant ikke %1. Kontroller at den er på og våken.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1790,6 +1914,13 @@ Vil du oppdatere QZ-innstillingene?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>Maksimum: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Alternativer for %1</translation>
     </message>
 </context>
 <context>
@@ -2098,6 +2229,57 @@ Vil du oppdatere QZ-innstillingene?</translation>
     <message>
         <source>sec</source>
         <translation>sekunder</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Sykkelen din</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Antall tenner på krankdrevet og tannhjulet som kjedet ligger på. Det blir liggende der mens du sykler. Zwift Ride: krankdrev 42, Zwift Cog: tannhjul 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Virtuelle gir</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Egne verdier</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Krankdrev</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Kassett</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Denne tabellen er ikke laget ut fra krankdrev og kassett. Den forblir uendret til du lagrer nye her.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Gir %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Girforhold</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Lettere</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Tyngre</translation>
     </message>
 </context>
 <context>
@@ -3177,6 +3359,11 @@ Vil du oppdatere QZ-innstillingene?</translation>
         <translation>Intervall {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>Kartbakgrunnen krever internett</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Totalt antall høydemeter</translation>
     </message>
@@ -3591,6 +3778,69 @@ De neste spørsmålene tilpasser QZ til utstyret og målene dine.</translation>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treningsmål</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Mål:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distanse</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tid</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Kalorier</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Høydemeter</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Reduser</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Øk</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Gjort så langt: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>Høydemeter telles bare når det er stigning.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>Flisen «Mål» viser hvor mye som er igjen. Målet stopper ikke økten.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Ingen mål</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3756,6 +4006,10 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Last opp til Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Spill av treningsøkt</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4034,6 +4288,14 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Forhåndsvalgte girprofiler</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avansert</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>Tabellen gir for gir, hjulstørrelsen og protokollen</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Velg en profil…</translation>
     </message>
@@ -4079,6 +4341,11 @@ Dette kan ta litt tid ved første oppstart.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Fart (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, stigning</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4217,7 +4484,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Viftehastighet</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -4395,6 +4662,13 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>Pause</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Fortsett</lengthvariant>
+            <lengthvariant>Videre</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>Restit.</translation>
@@ -4549,7 +4823,7 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>, makspuls </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, joule </translation>
     </message>
     <message>
@@ -4932,6 +5206,32 @@ Dette kan ta litt tid ved første oppstart.</translation>
         <translation>FIT-filen for denne økten kunne ikke deles</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>Avslutt først den gjenopptatte treningsøkten</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>Filen med treningsøkten kunne ikke leses</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>For å spille av denne treningsøkten må du slå på bare «%1» av de simulerte enhetene og starte QZ på nytt</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Avspilling klar: %1. Trykk på Start</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Avspilling startet: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>Avspillingen er ferdig, treningsøkten er satt på pause</translation>
+    </message>
+    <message>
         <source>meters</source>
         <translation>meter</translation>
     </message>
@@ -5280,6 +5580,73 @@ og start QZ på nytt</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Målkadens (hopp/min)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>av %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 igjen</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Målet er nådd</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>igjen</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 av %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>ca. %1 min igjen</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Mål: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Høydemeter: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % fullført</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Målet er nådd: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>Målet er lagret. Flisen vises når utstyret er tilkoblet.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Flisen «Mål» er lagt til på startsiden.</translation>
     </message>
 </context>
 <context>
@@ -5886,6 +6253,10 @@ Skal QZ få endre denne verdien?
         <source>Build %1 UTC</source>
         <translation>Bygg %1 UTC</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treningsmål</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -6347,7 +6718,7 @@ Skal QZ få endre denne verdien?
         <translation>Vifte</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -7636,8 +8007,12 @@ Skal QZ få endre denne verdien?
         <translation>Bare for Android og iOS: QZ leser stigningen i sanntid fra Zwift-appen og justerer stigningen på tredemøllen. Fungerer ikke i strukturerte økter i Zwift.</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Bare for PC der QZ kjører på samme enhet som Zwift. Denne innstillingen slår på KI (kunstig intelligens) i QZ, som leser stigningen fra Zwift-appen og justerer stigningen på tredemøllen. Et popup-vindu om skjermopptak vises for å varsle om dette.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Automatisk stigning fra Zwift (tredemølle, KI-skjermlesing)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Bare for Android og PC der QZ kjører på samme enhet som Zwift. Denne innstillingen slår på KI (kunstig intelligens) i QZ, som leser stigningen fra Zwift-appen og justerer stigningen på tredemøllen. Et popup-vindu om skjermopptak vises for å varsle om dette.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -7990,8 +8365,8 @@ Skriv den inn nedenfor:</translation>
         <translation>Maks. stigning:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Overstyrer høyeste stigningsverdi for tredemøllen (for å begrense stigningsbevegelsen). Standard: -100.</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Overstyrer høyeste stigningsverdi for tredemøllen (for å begrense stigningsbevegelsen). Standard: 100.</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8039,7 +8414,7 @@ Skriv den inn nedenfor:</translation>
         <translation>FTMS-tredemølle:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>Hvis du har en vanlig FTMS-tredemølle og flisene ikke vises på hovedskjermen i QZ, velger du her Bluetooth-navnet på tredemøllen.</translation>
     </message>
     <message>
@@ -8619,7 +8994,7 @@ VIKTIG:
         <translation>Send faktisk stigning til virtuell enhet</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Som standard sender QZ gjeldende stigning på tredemøllen til den virtuelle Bluetooth/DIRCON-enheten. Når dette er på, sendes i stedet stigningen uten stigningsfaktor og justering. Standard: av.</translation>
     </message>
     <message>
@@ -8655,7 +9030,7 @@ VIKTIG:
         <translation>Stigningsforsinkelse:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Gjør stigningsendringene tregere ved å legge inn en forsinkelse mellom hver endring. Gjelder ikke alle modeller av tredemøller og sykler. Standard: 0.</translation>
     </message>
     <message>
@@ -9267,7 +9642,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Simulert enhet (sykkel)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>Simulerer at QZ er koblet til en sykkel. Når dette er på, beregner QZ kcal ut fra pulsen. Eksempler på når du kan bruke innstillingen: ○ For å registrere data fra Peloton-timer uten tilkoblet utstyr (f.eks. en styrke- eller yogaøkt). ○ For å ordne flisene på QZ-dashbordet uten å koble til utstyret. ○ For å bruke QZ-appen for Apple Watch uten å koble til utstyret.</translation>
     </message>
     <message>
@@ -9339,7 +9714,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Android-varsel</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Bare Android: Slå på dette for å hindre at Android avslutter QZ når appen kjører i bakgrunnen.</translation>
     </message>
     <message>
@@ -10347,6 +10722,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Kun for den eldre romaskinen DKN TC174. Sett «FTMS-sykkel» og «FTMS-romaskin» til «Av», og start QZ på nytt. Diagnosestøtte med kun lesetilgang.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>Det samme søket leter også etter de valgte kadens- og effektsensorene (også en fotsensor) som ikke er tilkoblet ennå.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Hvis QZ ikke finner sensoren ved start, trykker du på flisen «Kadens» eller «Antall skritt» på startsiden for å søke på nytt. Slå på «Søk etter en pulsmåler ved start» under «Pulsalternativer» for å søke automatisk.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10650,7 +11033,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Hastigheten på den innebygde viften på tredemøllen (bare for tredemølle)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>
@@ -11259,6 +11642,14 @@ Standard: A = -0.96, B = 1.33</translation>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Kun tredemølle. Viser hastigheten som kreves for å nå ønsket gjennomsnitt innen valgt tid. Trykk på flisen for å endre målene; den styrer ikke tredemøllen.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Treningsmål</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Hvor mye som er igjen av målet for økten: en distanse, en tid, kalorier eller høydemeter. Velg målet med «Treningsmål» i menyen eller med et trykk på flisen.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11558,7 +11949,7 @@ Standard: A = -0.96, B = 1.33</translation>
         <translation>Makspuls</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Arbeid (kJ)</translation>
     </message>
     <message>

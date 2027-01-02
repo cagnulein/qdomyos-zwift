@@ -379,7 +379,8 @@ void lockscreen::workoutTrackingUpdate(double speed, unsigned short cadence, uns
                                        double interruptedCalories) {
     const double healthCadence = (deviceType == BIKE) ? cadence : cadence * 2.0;
     qDebug() << "Apple Health workout elevation gain:" << elevationGain;
-    if(workoutTracking != nil && !appleWatchAppInstalled())
+    // a replay is a copy of a recorded workout: the first power would start a second one in Apple Health
+    if(workoutTracking != nil && !appleWatchAppInstalled() && !WorkoutReplay::instance()->usedInSession())
         [workoutTracking addMetricsWithPower:watt cadence:healthCadence speed:speed * 100 kcal:currentCalories steps:currentSteps deviceType:deviceType distance:currentDistance totalKcal:totalKcal elevationGain:elevationGain heartRate:heartRate];
 
     // Start Live Activity on first update, then keep updating

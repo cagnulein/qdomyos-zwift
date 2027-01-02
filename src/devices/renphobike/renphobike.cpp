@@ -844,6 +844,15 @@ uint8_t renphobike::resistanceFromPowerRequest(uint16_t power)
     return Resistance.value();
 }*/
 
+resistance_t renphobike::resistanceLimit() {
+    // with the double resistance the level is not halved, and goes over 80
+    QSettings settings;
+    return settings.value(QZSettings::renpho_bike_double_resistance, QZSettings::default_renpho_bike_double_resistance)
+                   .toBool()
+               ? 0
+               : max_resistance;
+}
+
 double renphobike::bikeResistanceToPeloton(double resistance) {
     QSettings settings;
     bool renpho_peloton_conversion_v2 =

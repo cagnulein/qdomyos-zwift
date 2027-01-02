@@ -26,12 +26,59 @@
         <translation>Tamaño</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>Dibujo</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>Este tamaño muestra solo el valor. Para PROM, MÁX o un gráfico, elige uno mayor.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>Mostrar PROM y MÁX</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aspecto</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>Restante</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>Hecho</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>Anillo</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casete</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>Cadena</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>Peldaños</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>Arco</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>Barra</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>Elige un casete o sus piñones, hasta %1</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>Elige los platos, hasta %1</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +807,16 @@ Would you like to enable the required services?</source>
         <translation>¿Quieres que la próxima vez te recordemos activar Bluetooth o los servicios de ubicación?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>de %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>objetivo %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>Devolver a la app</translation>
     </message>
@@ -818,6 +888,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>Editar objetivo de velocidad</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>Editar objetivo</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -876,6 +950,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>Enciende tu bicicleta, cinta de correr o remo y toca el icono de Bluetooth de arriba para buscar de nuevo.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>Ajustes para: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>Todo</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>Bicicleta</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>Cinta</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>Remo</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>Elíptica</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>Ocultar los ajustes de otras máquinas</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>Mostrar los ajustes de otras máquinas</translation>
     </message>
 </context>
 <context>
@@ -1651,6 +1767,14 @@ Do you want to update QZ settings?</source>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>El servicio Bluetooth de la cinta de correr Kingsmith no está disponible. Se está reintentando la conexión; si el problema persiste, reinicia la cinta.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>Buscando %1...</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1 no encontrado. Comprueba que esté encendido y activo.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1806,6 +1930,13 @@ Do you want to update QZ settings?</source>
     <message>
         <source>Maximum: %1</source>
         <translation>Máximo: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>Opciones de %1</translation>
     </message>
 </context>
 <context>
@@ -2114,6 +2245,57 @@ Do you want to update QZ settings?</source>
     <message>
         <source>sec</source>
         <translation>segundos</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>Tu bicicleta</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>Los dientes del plato y del piñón en los que va la cadena. Se queda ahí mientras pedaleas. Zwift Ride: plato 42, Zwift Cog: piñón 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>Marchas virtuales</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizado</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>Estándar (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>Platos</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>Casete</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>Esta tabla no se creó a partir de platos y un casete. Se queda como está hasta que guardes otros nuevos aquí.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>Marcha %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>Relaciones de transmisión</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>Más suave</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>Más dura</translation>
     </message>
 </context>
 <context>
@@ -3193,6 +3375,11 @@ Do you want to update QZ settings?</source>
         <translation>Intervalo {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>El fondo del mapa necesita Internet</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>Desnivel positivo acumulado</translation>
     </message>
@@ -3607,6 +3794,69 @@ Las siguientes preguntas personalizarán QZ para tu equipo y tus objetivos.</tra
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objetivo del entrenamiento</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>Objetivo:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Distancia</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tiempo</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>Calorías</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>Elevación</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>Reducir</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>Aumentar</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>Hecho hasta ahora: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>La elevación solo se cuenta mientras hay inclinación.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>El mosaico «Objetivo» muestra cuánto queda. El objetivo no detiene el entrenamiento.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>Sin objetivo</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3780,6 +4030,10 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Subir a Apple Health</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>Reproducir entrenamiento</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4050,6 +4304,14 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Perfiles de marchas predefinidos</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>Avanzado</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>La tabla marcha a marcha, el tamaño de la rueda y el protocolo</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>Selecciona un perfil...</translation>
     </message>
@@ -4095,6 +4357,11 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>Speed (%1/h)</source>
         <translation>Velocidad (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, inclinación</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4241,7 +4508,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Velocidad del ventilador</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>kJ</translation>
     </message>
     <message>
@@ -4443,6 +4710,13 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>Pausa</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation variants="yes">
+            <lengthvariant>Reanudar</lengthvariant>
+            <lengthvariant>Seguir</lengthvariant>
+        </translation>
+    </message>
+    <message>
         <source>offset </source>
         <translation>desfase </translation>
     </message>
@@ -4637,7 +4911,7 @@ Esto puede tardar un poco en el primer inicio.</translation>
         <translation>, frecuencia cardíaca máxima </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, julios </translation>
     </message>
     <message>
@@ -4744,6 +5018,32 @@ Esto puede tardar un poco en el primer inicio.</translation>
     <message>
         <source>The FIT file of this workout could not be shared</source>
         <translation>No se pudo compartir el archivo FIT de este entrenamiento</translation>
+    </message>
+    <message>
+        <source>Finish the continued workout first</source>
+        <translation>Termina primero el entrenamiento reanudado</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>No se pudo leer el archivo del entrenamiento</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>Para reproducir este entrenamiento, activa solo «%1» entre los dispositivos falsos y reinicia QZ</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>Reproducción lista: %1. Pulsa Empezar</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>Reproducción iniciada: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>La reproducción ha terminado, el entrenamiento está en pausa</translation>
     </message>
     <message>
         <source>License Approved!</source>
@@ -5304,6 +5604,73 @@ y reinicia QZ</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>Cadencia obj.(salt./min)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>de %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 restantes</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>Objetivo alcanzado</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>restante</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>faltan unos %1 min</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>Objetivo: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>Ascenso: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1 % completado</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>Objetivo alcanzado: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>El objetivo se ha guardado. Su mosaico aparece cuando el equipo está conectado.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>Se ha añadido el mosaico «Objetivo» a la página principal.</translation>
     </message>
 </context>
 <context>
@@ -5909,6 +6276,10 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
     <message>
         <source>Build %1 UTC</source>
         <translation>Versión %1 UTC</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objetivo del entrenamiento</translation>
     </message>
 </context>
 <context>
@@ -7652,7 +8023,7 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Ventilador</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Julios</translation>
     </message>
     <message>
@@ -7884,8 +8255,12 @@ No: QZ turns on Without Wheel Diameter Protocol (Settings &gt; Bike Options &gt;
         <translation>Solo para Android y iOS: QZ leerá la inclinación en tiempo real desde la aplicación Zwift y ajustará la inclinación en tu cinta de correr. No funciona en los entrenamientos</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>Solo para PC donde QZ se ejecuta en el mismo dispositivo Zwift. Esta configuración activa la IA (Inteligencia Artificial) en QZ, la cual leerá la inclinación de Zwift desde la aplicación Zwift y ajustará la inclinación de tu cinta de correr. Aparecerá una ventana emergente sobre la grabación de pantalla para notificar esto.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Inclinación automática de Zwift en cinta (lectura de pantalla con IA)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>Solo para Android y PC donde QZ se ejecuta en el mismo dispositivo que Zwift. Esta configuración activa la IA (Inteligencia Artificial) en QZ, la cual leerá la inclinación de Zwift desde la aplicación Zwift y ajustará la inclinación de tu cinta de correr. Aparecerá una ventana emergente sobre la grabación de pantalla para notificar esto.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8346,8 +8721,8 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Inclinación máx.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>Define el valor máximo de inclinación de tu cinta de correr (para reducir el movimiento de inclinación). Por defecto es -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>Define el valor máximo de inclinación de tu cinta de correr (para reducir el movimiento de inclinación). Por defecto es 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8395,8 +8770,8 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Cinta de correr FTMS:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
-        <translation>Si tienes una bicicleta FTMS genérica y los mosaicos no aparecen en la pantalla principal de QZ, selecciona aquí el nombre Bluetooth de tu bicicleta.</translation>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
+        <translation>Si tienes una cinta de correr FTMS genérica y los mosaicos no aparecen en la pantalla principal de QZ, selecciona aquí el nombre Bluetooth de tu cinta.</translation>
     </message>
     <message>
         <source>Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about settings for your specific equipment with QZ, click here to open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.</source>
@@ -9160,7 +9535,7 @@ NOTAS IMPORTANTES:
         <translation>Enviar inclinación real al puente virtual</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>Por defecto, QZ envía a través del puente virtual Bluetooth/DIRCON la inclinación actual de la cinta de correr. Al habilitar esto, enviará en su lugar la inclinación sin aplicar la ganancia ni el desfase. Predeterminado: desactivado.</translation>
     </message>
     <message>
@@ -9208,7 +9583,7 @@ NOTAS IMPORTANTES:
         <translation>Retraso de inclinación:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>Esto ralentiza los cambios de inclinación añadiendo un retraso entre cada cambio. Esto no se aplica a todos los modelos de cinta de correr/bicicleta. El valor predeterminado es 0.</translation>
     </message>
     <message>
@@ -9900,8 +10275,8 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Dispositivo falso (bicicleta)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
-        <translation>Simula que QZ está conectado a una bicicleta. Cuando esto esté activado, QZ calculará KCal basándose en tu frecuencia cardíaca. Ejemplos de cuándo usar esta configuración: ○ Para capturar datos de clases de Peloton para clases sin equipo conectado (por ejemplo, un entrenamiento de fuerza o yoga).. ○ Para organizar mosaicos en el panel de QZ sin conectar tu equipo. ○ Para usar la aplicación QZ Apple Watch sin conectar tu equipo.</translation>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <translation>Simula que QZ está conectado a una bicicleta. Cuando esto esté activado, QZ calculará KCal basándose en tu frecuencia cardíaca. Ejemplos de cuándo usar esta configuración: ○ Para capturar datos de clases de Peloton para clases sin equipo conectado (por ejemplo, un entrenamiento de fuerza o yoga). ○ Para organizar mosaicos en el panel de QZ sin conectar tu equipo. ○ Para usar la aplicación QZ Apple Watch sin conectar tu equipo.</translation>
     </message>
     <message>
         <source>To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.</source>
@@ -9972,7 +10347,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Notificación de Android</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Solo Android: actívalo para evitar que Android cierre QZ cuando se ejecuta en segundo plano</translation>
     </message>
     <message>
@@ -10399,6 +10774,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>Solo para la antigua máquina de remo DKN TC174. Configura «Bicicleta FTMS» y «Remo FTMS» como «Desactivado» y reinicia QZ. Soporte de diagnóstico de solo lectura.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>La misma búsqueda también busca los sensores de cadencia y de potencia elegidos (también un podómetro de zapatilla) que aún no están conectados.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>Si QZ no encuentra el sensor al inicio, toca el mosaico «Cadencia» o «Recuento de pasos» en la página principal para volver a buscar. Para buscar automáticamente, activa «Buscar un sensor de frecuencia cardíaca al inicio» en «Opciones de frecuencia cardíaca».</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10722,7 +11105,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Velocidad del ventilador incorporado de la cinta de correr (solo cinta de correr)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>Julios</translation>
     </message>
     <message>
@@ -11327,6 +11710,14 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>Solo para cinta de correr. Muestra la velocidad necesaria para alcanzar una media objetivo en la duración elegida. Toca la tarjeta para cambiar los objetivos; nunca controla la cinta.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>Objetivo del entrenamiento</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>Lo que queda del objetivo del entrenamiento: una distancia, un tiempo, calorías o ganancia de elevación. Elija el objetivo con «Objetivo del entrenamiento» en el menú o con un toque en el mosaico.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11626,7 +12017,7 @@ Predeterminado: A = -0.96, B = 1.33</translation>
         <translation>Frecuencia cardíaca máxima</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>Julios actuales</translation>
     </message>
     <message>

@@ -29,6 +29,7 @@ class freebeatboombike : public bike {
     uint16_t watts() override;
     resistance_t pelotonToBikeResistance(int pelotonResistance) override;
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
+    resistance_t resistanceLimit() override { return maxResistance; }
 
     static bool parseTelemetry(const QByteArray &packet, Telemetry *telemetry);
     static double distanceIncrement(double speedKmh, qint64 elapsedMsecs);

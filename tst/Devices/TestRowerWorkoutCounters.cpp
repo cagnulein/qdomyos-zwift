@@ -1,9 +1,10 @@
 #include <cmath>
 #include <gtest/gtest.h>
+#include <QSettings>
+#include "qzsettings.h"
 #include "devices/ftmsrower/ftmsrower.h"
 #include "virtualdevices/virtualrower.h"
 #include "Tools/testsettings.h"
-#include "qzsettings.h"
 
 namespace {
 class ReplayRower : public ftmsrower {
@@ -18,6 +19,10 @@ public:
     }
     void ftmsStroke(uint16_t count) { updatePM5StrokeCount(count, PM5StrokeSource::Ftms); }
     void advanceDistance(double km) { Distance += km; }
+    void speedSample(double kmh, const QDateTime &now) {
+        Speed = kmh;
+        updateCalibratedDistance(now);
+    }
     void setHardwareDistance(double km) { Distance = km; }
 };
 uint32_t decodeDistance(const QByteArray &field) {
@@ -422,6 +427,25 @@ TEST_F(RowerFtmsPowerOptions, DerivedDistanceIgnoresGapsResetStopAndBackwardCloc
     EXPECT_NEAR(step, r.odometer(), 1e-8);
 }
 
+TEST_F(RowerFtmsPowerOptions, CalibratedDistanceIntegratesPowerDerivedSpeedOnce) {
+    options(true, true);
+    settings.qsettings.setValue(QZSettings::ftms_rower_calibrated_distance, true);
+    settings.qsettings.setValue(QZSettings::speed_gain, 1.5);
+    settings.qsettings.setValue(QZSettings::speed_offset, 1.0);
+    RowerFtmsPowerReplay r;
+    r.frame(1000, 1, 24, 100, 180, 90, 125);
+    EXPECT_DOUBLE_EQ(0, r.odometer());
+    const double firstSpeed = rower::calculateSpeedFromPower(150) * 1.5 + 1.0;
+    EXPECT_NEAR(firstSpeed, r.currentSpeed().value(), 1e-8);
+    r.frame(2000, 2, 24, 200, 180, 90, 150);
+    const double secondSpeed = rower::calculateSpeedFromPower(200) * 1.5 + 1.0;
+    EXPECT_NEAR(secondSpeed, r.currentSpeed().value(), 1e-8);
+    EXPECT_NEAR(firstSpeed / 3600.0, r.odometer(), 1e-8);
+    r.frame(3000, 3, 0, 200, 0, 0, 150);
+    EXPECT_DOUBLE_EQ(0, r.measuredPower());
+    EXPECT_NEAR((firstSpeed + secondSpeed) / 3600.0, r.odometer(), 1e-8);
+}
+
 TEST_F(RowerFtmsPowerOptions, InvalidNativePowerDoesNotGenerateDerivedSpeed) {
     options(false, true);
     RowerFtmsPowerReplay r;
@@ -564,4 +588,71 @@ TEST_F(RowerFtmsPowerOptions, CapturedFit3844RetainsNativePaceAndDistance) {
         EXPECT_NEAR(1800.0/p.pace,r.currentSpeed().value(),1e-8);
         EXPECT_DOUBLE_EQ(p.watts,r.measuredPower());
     }
+}
+
+namespace {
+class CalibratedRowerDistanceTest : public testing::Test {
+protected:
+    QSettings settings;
+    QVariant oldEnabled, oldGain, oldOffset;
+    void SetUp() override {
+        oldEnabled = settings.value(QZSettings::ftms_rower_calibrated_distance);
+        oldGain = settings.value(QZSettings::speed_gain);
+        oldOffset = settings.value(QZSettings::speed_offset);
+        settings.setValue(QZSettings::ftms_rower_calibrated_distance, true);
+        settings.setValue(QZSettings::speed_gain, 1.5);
+        settings.setValue(QZSettings::speed_offset, 1.0);
+    }
+    void restore(const QString &key, const QVariant &old) {
+        if (old.isValid()) settings.setValue(key, old);
+        else settings.remove(key);
+    }
+    void TearDown() override {
+        restore(QZSettings::ftms_rower_calibrated_distance, oldEnabled);
+        restore(QZSettings::speed_gain, oldGain);
+        restore(QZSettings::speed_offset, oldOffset);
+    }
+};
+}
+
+TEST_F(CalibratedRowerDistanceTest, IntegratesCalibratedSpeedOnce) {
+    ReplayRower rower;
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t); // 16 km/h after gain and offset
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.speedSample(10, t.addMSecs(1000));
+    rower.speedSample(10, t.addMSecs(1000)); // duplicate timestamp
+    EXPECT_NEAR(16.0 / 3600.0, rower.odometer(), 1e-9);
+    rower.speedSample(0, t.addMSecs(2000));
+    rower.speedSample(0, t.addMSecs(3000));
+    EXPECT_NEAR(32.0 / 3600.0, rower.odometer(), 1e-9);
+}
+
+TEST_F(CalibratedRowerDistanceTest, SkipsPauseResetAndLongGaps) {
+    ReplayRower rower;
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t);
+    rower.speedSample(10, t.addMSecs(10000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.setPaused(true);
+    rower.speedSample(10, t.addMSecs(11000));
+    rower.setPaused(false);
+    rower.speedSample(10, t.addMSecs(12000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+    rower.speedSample(10, t.addMSecs(13000));
+    EXPECT_NEAR(16.0 / 3600.0, rower.odometer(), 1e-9);
+    rower.clearStats();
+    rower.speedSample(10, t.addMSecs(14000));
+    EXPECT_DOUBLE_EQ(0, rower.odometer());
+}
+
+TEST_F(CalibratedRowerDistanceTest, DisabledLeavesExistingDistanceUntouched) {
+    settings.remove(QZSettings::ftms_rower_calibrated_distance);
+    ReplayRower rower;
+    EXPECT_FALSE(rower.usesCalibratedDistance());
+    rower.setHardwareDistance(0.790);
+    const auto t = QDateTime::fromMSecsSinceEpoch(100000);
+    rower.speedSample(10, t);
+    rower.speedSample(10, t.addMSecs(1000));
+    EXPECT_DOUBLE_EQ(0.790, rower.odometer());
 }

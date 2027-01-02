@@ -6,6 +6,7 @@
 #include "metric.h"
 #include "qzsettings.h"
 #include "ergtable.h"
+#include "workoutreplay.h"
 
 #include <QBluetoothDeviceDiscoveryAgent>
 #include <QBluetoothDeviceInfo>
@@ -289,6 +290,11 @@ class bluetoothdevice : public QObject {
      * @brief VirtualDevice The virtual bridge to Zwift for example, or to any 3rd party app.
      */
     virtualdevice *VirtualDevice();
+
+    /**
+     * @brief closeVirtualDevice Ends the virtual bridge: its Bluetooth advertising and its network port are free again.
+     */
+    void closeVirtualDevice();
 
     /**
      * @brief watts Calculates the amount of power used. Units: watts
@@ -602,6 +608,13 @@ class bluetoothdevice : public QObject {
      */
     virtual resistance_t maxResistance();
 
+    /**
+     * @brief The highest level currentResistance() can show on this machine, 0 when it is not known. A driver returns it only
+     * when its limit is the one of the machine and currentResistance() is on the same scale; maxResistance() is 100 also
+     * where nobody knows, and in some drivers it is watts. Used to draw the Resistance tile, not to limit the commands.
+     */
+    virtual resistance_t resistanceLimit() { return 0; }
+
     // Metrics for core temperature data
     metric CoreBodyTemperature;  // Core body temperature in °C or °F
     metric SkinTemperature;      // Skin temperature in °C or °F
@@ -658,6 +671,14 @@ class bluetoothdevice : public QObject {
     void verticalOscillationChanged(double verticalOscillation);
 
   protected:
+    /**
+     * @brief replayWorkout For the fake devices: the next elapsedMs of the workout replayed from the history.
+     * Sets power, cadence, speed and heart rate from its file; a pause and the end of the replay set zeros.
+     * @param sample The second of the file, a field that is not in the file is negative.
+     * @return INACTIVE: there is no replay, nothing was set.
+     */
+    WorkoutReplay::State replayWorkout(qint64 elapsedMs, WorkoutReplay::Sample *sample);
+
     /**
      * @brief Mode of operation for the virtual device with the bluetoothdevice object.
      */

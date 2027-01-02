@@ -16,6 +16,7 @@
 #include <QOAuth2AuthorizationCodeFlow>
 #include <QOAuthHttpServerReplyHandler>
 #include <QObject>
+#include <QPointer>
 #include <QTcpServer>
 #include <QTcpSocket>
 
@@ -23,8 +24,11 @@
 
 #include <QStringList>
 
+#include <QMap>
 #include <QTimer>
 #include <QUrlQuery>
+
+#include <functional>
 
 #include "filedownloader.h"
 #include "homefitnessbuddy.h"
@@ -49,7 +53,9 @@ class peloton : public QObject {
 
     Q_OBJECT
   public:
-    explicit peloton(bluetooth *bl, QObject *parent = nullptr);
+    // network makes the managers of the requests: a test gives its own, without the internet
+    typedef std::function<QNetworkAccessManager *(QObject *parent)> networkFactory;
+    explicit peloton(bluetooth *bl, QObject *parent = nullptr, const networkFactory &network = networkFactory());
     QList<trainrow> trainrows;
     static int rowingLevelStep(int level, int delta);
     static void applyRowingPace(trainrow &row, double slowSpeed, double fastSpeed);
@@ -103,6 +109,8 @@ class peloton : public QObject {
     int workout_retry_count = 0;
     bool peloton_credentials_wrong = false;
     bool needsReauth = false;
+    // a login that is refused again after a refresh does not ask for another one
+    bool refreshTried = false;
     QNetworkAccessManager *mgr = nullptr;
 
     QJsonDocument current_workout;
@@ -135,11 +143,28 @@ class peloton : public QObject {
     QString pelotonPendingState;
     QTcpServer *pelotonDesktopRelayServer = nullptr;
     QOAuth2AuthorizationCodeFlow *peloton_connect();
-    void peloton_refreshtoken();    
+    void peloton_refreshtoken();
+    bool savedTokenIsFresh(const QString &userId);
+    void requestNewToken();
+    void refreshtoken_onfinish(QNetworkReply *reply, const QString &userId, const QString &sentRefreshToken);
+    void startWithSavedToken();
+    void startLogin();
+    void cancelRequests();
+    QNetworkAccessManager *newNetwork();
+    networkFactory network;
+    // The refreshes on their way, by user: a user has one at a time, the token of a refresh is good for one request
+    QMap<QString, QNetworkReply *> refreshReplies;
+    // The one the login waits for. The others only save the new tokens of their user
+    QNetworkReply *loginRefresh = nullptr;
+    // From the class found in the workout list to workoutStarted()
+    bool loadingWorkout = false;
     QNetworkReply *replyPeloton;
     QAbstractOAuth::ModifyParametersFunction buildModifyParametersFunction(const QUrl &clientIdentifier,
                                                                            const QUrl &clientIdentifierSharedKey);
-    bool exchangeAuthorizationCode(const QString &code);
+    void exchangeAuthorizationCode(const QString &code);
+    void authorizationCode_onfinish(QNetworkReply *reply);
+    // The login by hand that waits for its tokens. Deleted with manager when another one starts
+    QPointer<QNetworkReply> codeReply;
     bool isAcceptedCallbackUrl(const QUrl &url) const;
     void completeOAuthLogin();
 #if !defined(Q_OS_ANDROID)

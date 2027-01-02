@@ -15,6 +15,8 @@ Rectangle {
     property string chevron: "expand_more"
     // Name of a leading icon (a key of UiIcons.codes); empty - no icon, the title starts at 16
     property string iconName: ""
+    // A section of another machine (MachineFilter.qml): a dashed outline while it is closed
+    property bool dashed: false
     signal clicked()
 
     Layout.fillWidth: true
@@ -35,6 +37,12 @@ Rectangle {
     // only when the name is empty (QTBUG-128494, fixed in Qt 6.10 by joining them with ", ")
     Accessible.name: chevron === "expand_more" ? title + ", " + (isOpen ? qsTr("Expanded") : qsTr("Collapsed")) : title
     Accessible.onPressAction: header.clicked()
+
+    Loader {
+        active: header.dashed && !header.isOpen
+        anchors.fill: parent
+        sourceComponent: UiDashedFrame { radius: header.radius }
+    }
 
     Rectangle {
         visible: header.isOpen && !header.nested

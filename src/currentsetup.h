@@ -147,4 +147,21 @@ class CurrentSetup {
     static QVariantMap serverRow(const char *icon, const QString &role, const Server &server, const char *key);
 };
 
+// The kind of the trainer QZ used last, for the settings pages by kind of machine (MachineFilter.qml): "bike",
+// "treadmill", "rower" or "elliptical". It has a file of its own: the list of previous devices is not in the order of use
+// within a day, and has no trainers without a Bluetooth name (USB, ANT+, some of the native iOS ones)
+class LastMachine {
+  public:
+    explicit LastMachine(const QString &fileName);
+    // Every second, the trainer QZ has now: written when it is another kind and it is connected, not only found
+    void use(BLUETOOTH_TYPE type, CurrentSetup::Link link);
+    // Of the trainer in use, without one (UNKNOWN) of the last one. Nothing written yet: the first trainer of the list.
+    // Empty: none yet, or a kind without settings of its own
+    QString kind(BLUETOOTH_TYPE inUse, const QList<CurrentSetup::Device> &previous) const;
+
+  private:
+    QString m_fileName;
+    QString m_last;
+};
+
 #endif // CURRENTSETUP_H

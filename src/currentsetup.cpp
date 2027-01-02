@@ -1,8 +1,13 @@
 #include "currentsetup.h"
 #include <QCoreApplication>
+#include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 
 QVariantList CurrentSetup::rows(const Snapshot &setup) {
     QVariantList list;
@@ -162,6 +167,56 @@ bool CurrentSetup::addDevice(QList<Device> &devices, const Device &device) {
     }
     devices.prepend(device);
     return true;
+}
+
+static QString machineKind(BLUETOOTH_TYPE type) {
+    switch (type) {
+    case BIKE:
+        return QStringLiteral("bike");
+    case TREADMILL:
+        return QStringLiteral("treadmill");
+    case ROWING:
+        return QStringLiteral("rower");
+    case ELLIPTICAL:
+        return QStringLiteral("elliptical");
+    default:
+        return QString();
+    }
+}
+
+// A jump rope or a stair climber was the last one: the settings are shown for all the machines
+static const char otherMachine[] = "other";
+
+LastMachine::LastMachine(const QString &fileName) : m_fileName(fileName) {
+    QFile file(fileName);
+    if (file.open(QIODevice::ReadOnly))
+        m_last = QString::fromLatin1(file.readAll()).trimmed();
+}
+
+void LastMachine::use(BLUETOOTH_TYPE type, CurrentSetup::Link link) {
+    // Unknown: a driver that does not tell its connection
+    if (type == UNKNOWN || (link != CurrentSetup::Connected && link != CurrentSetup::Unknown))
+        return;
+    const QString kind = machineKind(type).isEmpty() ? QString::fromLatin1(otherMachine) : machineKind(type);
+    if (kind == m_last)
+        return;
+    m_last = kind;
+    QDir().mkpath(QFileInfo(m_fileName).path());
+    QSaveFile file(m_fileName);
+    if (!file.open(QIODevice::WriteOnly) || file.write(kind.toLatin1()) < 0 || !file.commit())
+        qDebug() << "last machine not saved" << m_fileName << file.errorString();
+}
+
+QString LastMachine::kind(BLUETOOTH_TYPE inUse, const QList<CurrentSetup::Device> &previous) const {
+    if (inUse != UNKNOWN)
+        return machineKind(inUse);
+    if (!m_last.isEmpty())
+        return m_last == QLatin1String(otherMachine) ? QString() : m_last;
+    for (const CurrentSetup::Device &device : previous) {
+        if (device.isTrainer)
+            return machineKind(device.trainerType);
+    }
+    return QString();
 }
 
 QByteArray CurrentSetup::devicesToJson(const QList<Device> &devices) {

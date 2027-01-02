@@ -4,6 +4,7 @@ import QtQuick.Dialogs 1.0
 import QtQuick.Layouts 1.3
 import QtQuick.Controls 2.15
 import QtQuick.Controls.Material 2.0
+import "MachineTypes.js" as MachineTypes
 
 ScrollView {
     // Modern look: the rows Body Large, the role of a settings row (window.ui.rowFont)
@@ -43,6 +44,19 @@ ScrollView {
     // page changed
     property var settings
 
+    // The tiles of one kind of machine. Told to the cards here, not in each of them: which tile is for which machine
+    // stands in one list (MachineTypes.js). Not readonly, see settings.qml
+    property var machineFilter: MachineFilter { settings: settingsTilesPane.settings }
+    Component.onCompleted: {
+        var kids = tilesColumn.children
+        for (var i = 0; i < kids.length; i++) {
+            if (kids[i].linkedBoolSetting === undefined || kids[i].machines === undefined)
+                continue
+            kids[i].machines = MachineTypes.tiles[kids[i].linkedBoolSetting] || ""
+            kids[i].machineFilter = machineFilter
+        }
+    }
+
     // The chart of a tile (TileChartRows): the stored styles and their labels
     readonly property string chartStyleLabel: qsTr("Chart style:")
     readonly property var chartStyleLabels: ({ "off": qsTr("Off"), "curve": qsTr("Value and curve"), "full": qsTr("Full tile chart") })
@@ -76,6 +90,8 @@ ScrollView {
                 bottomPadding: 8
             }
         }
+
+        MachineChips { filter: settingsTilesPane.machineFilter }
 
         NewPageElement {
             id: labelShortcutsSettings
@@ -957,7 +973,7 @@ ScrollView {
 
         AccordionCheckElement {
             id: joulsEnabledAccordion
-            title: qsTr("Jouls")
+            title: qsTr("Joules")
             linkedBoolSetting: "tile_jouls_enabled"
             settings: settingsTilesPane.settings
             card: true
@@ -1208,6 +1224,41 @@ ScrollView {
                     enabled: lapElapsedOrderTextField.dirty
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     onClicked: {settings.tile_lapelapsed_order = lapElapsedOrderTextField.displayText; toast.show(qsTr("Setting saved!")); }
+                }
+            }
+        }
+
+        AccordionCheckElement {
+            id: workoutGoalEnabledAccordion
+            title: qsTr("Workout Goal")
+            linkedBoolSetting: "tile_workout_goal_enabled"
+            settings: settingsTilesPane.settings
+            card: true
+            description: qsTr("What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.")
+            accordionContent: RowLayout {
+                spacing: 10
+                Label {
+                    id: labelWorkoutGoalOrder
+                    text: qsTr("Order index:")
+                    wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+                    Layout.fillWidth: true
+                    horizontalAlignment: window.ui.modern ? Text.AlignLeft : Text.AlignRight
+                }
+                UiComboBox {
+                    id: workoutGoalOrderTextField
+                    Accessible.name: workoutGoalEnabledAccordion.title + ", " + labelWorkoutGoalOrder.text + " " + displayText
+                    model: rootItem.tile_order
+                    savedText: settings.tile_workout_goal_order
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onActivated: displayText = workoutGoalOrderTextField.currentValue
+                }
+                UiButton {
+                    id: okWorkoutGoalOrderButton
+                    text: qsTr("OK")
+                    enabled: workoutGoalOrderTextField.dirty
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    onClicked: { settings.tile_workout_goal_order = workoutGoalOrderTextField.displayText; toast.show(qsTr("Setting saved!")) }
                 }
             }
         }
@@ -1532,6 +1583,9 @@ ScrollView {
 
         AccordionElement {
             title: qsTr("Required Speed (Target Average)")
+            // Its tiles are made when it opens, later than onCompleted above: the section goes with the machine itself
+            machines: MachineTypes.tiles.tile_required_speed_enabled
+            machineFilter: settingsTilesPane.machineFilter
             color: "#424242"
             accordionContent: ColumnLayout {
                 Layout.fillWidth: true
@@ -6553,5 +6607,7 @@ ScrollView {
                 }
             }
         }
+
+        MachineOthersRow { filter: settingsTilesPane.machineFilter }
     }
 }

@@ -162,6 +162,7 @@ DEFINE_DEVICE(SoleFTMSRower, "Sole FTMS Rower");
 DEFINE_DEVICE(SpiritTreadmill, "Spirit Treadmill");
 DEFINE_DEVICE(SportsPlusBike, "Sports Plus Bike");
 DEFINE_DEVICE(SportsPlusRower, "Sports Plus Rower");
+DEFINE_DEVICE(SportsPlusSpMr009Ie, "SportPlus SP-MR-009-iE");
 DEFINE_DEVICE(SportsTechBike, "Sports Tech Bike");
 DEFINE_DEVICE(StagesBike_Assioma_PowerSensorDisabled, "Stages Bike (Assioma / Power Sensor disabled)");
 DEFINE_DEVICE(StagesBike, "Stages Bike");

@@ -26,12 +26,59 @@
         <translation>크기</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <extracomment>The picture on the Gears tile: &quot;Cassette&quot; (the sprockets from behind) or &quot;Chain&quot; (side view); on the Resistance tile: &quot;Steps&quot;, &quot;Arc&quot; or &quot;Bar&quot;</extracomment>
+        <translation>그림</translation>
+    </message>
+    <message>
         <source>This size shows only the value. For AVG, MAX or a chart choose a larger one.</source>
         <translation>이 크기는 값만 표시합니다. 평균, 최대 또는 그래프를 보려면 더 큰 크기를 선택하세요.</translation>
     </message>
     <message>
         <source>Show AVG and MAX</source>
         <translation>평균 및 최대 표시</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>모양</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <extracomment>Look of the Goal tile: the large number is what is left of the distance or the time</extracomment>
+        <translation>남은 양</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <extracomment>Look of the Goal tile: the large number is the distance or the time done so far, not &quot;finished&quot;</extracomment>
+        <translation>완료한 양</translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <extracomment>Look of the Goal tile: a ring that fills up</extracomment>
+        <translation>링</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation>체인</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <extracomment>The level on the Resistance tile as bars that grow to the right, like a staircase. Not the steps of a walk</extracomment>
+        <translation>계단</translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <extracomment>The level on the Resistance tile as a dial, like a speedometer</extracomment>
+        <translation>호</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <extracomment>The level on the Resistance tile as a straight horizontal scale</extracomment>
+        <translation>막대</translation>
     </message>
 </context>
 <context>
@@ -468,6 +515,19 @@
     </message>
 </context>
 <context>
+    <name>GearTeethField</name>
+    <message>
+        <source>Choose a cassette or its cogs, up to %1</source>
+        <extracomment>%1 - the largest number of cogs</extracomment>
+        <translation>카세트 또는 코그를 선택하세요(최대 %1개)</translation>
+    </message>
+    <message>
+        <source>Choose the chainrings, up to %1</source>
+        <extracomment>%1 - the largest number of chainrings</extracomment>
+        <translation>체인링을 선택하세요(최대 %1개)</translation>
+    </message>
+</context>
+<context>
     <name>HeartRateSuggestion</name>
     <message>
         <source>Heart rate sensor found: %1</source>
@@ -747,6 +807,16 @@ Would you like to enable the required services?</source>
         <translation>다음에 Bluetooth 또는 위치 서비스를 켜도록 알림을 받으시겠습니까?</translation>
     </message>
     <message>
+        <source>of %1</source>
+        <extracomment>&quot;4&quot; is the gear in use, in large digits over this line: of 15</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>target %1</source>
+        <extracomment>The resistance level the workout asks for, under the level of now: target 19</extracomment>
+        <translation>목표 %1</translation>
+    </message>
+    <message>
         <source>Return to app</source>
         <translation>앱에 돌려주기</translation>
     </message>
@@ -818,6 +888,10 @@ Would you like to enable the required services?</source>
         <source>Edit speed goal</source>
         <translation>속도 목표 수정</translation>
     </message>
+    <message>
+        <source>Edit goal</source>
+        <translation>목표 수정</translation>
+    </message>
 </context>
 <context>
     <name>HomeForm.ui</name>
@@ -876,6 +950,48 @@ Would you like to enable the required services?</source>
     <message>
         <source>Turn on your bike, treadmill or rower, then tap the Bluetooth icon at the top to search again.</source>
         <translation>자전거, 트레드밀 또는 로잉 머신의 전원을 켠 다음 상단의 Bluetooth 아이콘을 눌러 다시 검색하세요.</translation>
+    </message>
+</context>
+<context>
+    <name>MachineChips</name>
+    <message>
+        <source>Settings for: %1</source>
+        <extracomment>Screen reader, a chip above the settings: &quot;Settings for: Bike&quot;</extracomment>
+        <translation>설정 대상: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MachineFilter</name>
+    <message>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Bike</source>
+        <translation>자전거</translation>
+    </message>
+    <message>
+        <source>Treadmill</source>
+        <translation>트레드밀</translation>
+    </message>
+    <message>
+        <source>Rower</source>
+        <translation>로잉</translation>
+    </message>
+    <message>
+        <source>Elliptical</source>
+        <translation>일립티컬</translation>
+    </message>
+</context>
+<context>
+    <name>MachineOthersRow</name>
+    <message>
+        <source>Hide settings for other machines</source>
+        <translation>다른 기구의 설정 숨기기</translation>
+    </message>
+    <message>
+        <source>Show settings for other machines</source>
+        <translation>다른 기구의 설정 표시</translation>
     </message>
 </context>
 <context>
@@ -1651,6 +1767,14 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <source>Kingsmith treadmill Bluetooth service unavailable. Retrying connection; if the problem persists, restart the treadmill.</source>
         <translation>Kingsmith 러닝머신의 Bluetooth 서비스를 사용할 수 없습니다. 연결을 다시 시도합니다. 문제가 계속되면 러닝머신을 재시작하세요.</translation>
     </message>
+    <message>
+        <source>Searching for %1...</source>
+        <translation>%1 검색 중…</translation>
+    </message>
+    <message>
+        <source>%1 not found. Make sure it is on and awake.</source>
+        <translation>%1을(를) 찾을 수 없습니다. 켜져 있고 절전 상태가 아닌지 확인하세요.</translation>
+    </message>
 </context>
 <context>
     <name>QPlatformTheme</name>
@@ -1806,6 +1930,13 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>Maximum: %1</source>
         <translation>최대: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SharedSettings</name>
+    <message>
+        <source>%1 Options</source>
+        <translation>%1 옵션</translation>
     </message>
 </context>
 <context>
@@ -2114,6 +2245,57 @@ QZ 설정을 업데이트하시겠습니까?</translation>
     <message>
         <source>sec</source>
         <translation>초</translation>
+    </message>
+</context>
+<context>
+    <name>WahooGearCards</name>
+    <message>
+        <source>Your bike</source>
+        <translation>내 자전거</translation>
+    </message>
+    <message>
+        <source>The teeth your chain sits on. It stays there while you ride. Zwift Ride: chainring 42, Zwift Cog: cog 14.</source>
+        <translation>실제로 체인이 걸려 있는 톱니 수입니다. 주행 중에도 체인은 그 자리에 그대로 있습니다. Zwift Ride: 체인링 42, Zwift Cog: 코그 14.</translation>
+    </message>
+    <message>
+        <source>Virtual gears</source>
+        <translation>가상 기어</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>사용자 지정</translation>
+    </message>
+    <message>
+        <source>Standard (%1)</source>
+        <translation>표준 (%1)</translation>
+    </message>
+    <message>
+        <source>Chainrings</source>
+        <translation>체인링</translation>
+    </message>
+    <message>
+        <source>Cassette</source>
+        <translation>카세트</translation>
+    </message>
+    <message>
+        <source>This table was not made of chainrings and a cassette. It stays as it is until you save new ones here.</source>
+        <translation>이 표는 체인링과 카세트로 만든 것이 아닙니다. 여기에서 새 값을 저장할 때까지 그대로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Gear %1 · %2 · ×%3</source>
+        <translation>기어 %1 · %2 · ×%3</translation>
+    </message>
+    <message>
+        <source>Gear ratios</source>
+        <translation>기어비</translation>
+    </message>
+    <message>
+        <source>Easier</source>
+        <translation>가볍게</translation>
+    </message>
+    <message>
+        <source>Harder</source>
+        <translation>무겁게</translation>
     </message>
 </context>
 <context>
@@ -3193,6 +3375,11 @@ QZ 설정을 업데이트하시겠습니까?</translation>
         <translation>인터벌 {number}, {field}: {error}</translation>
     </message>
     <message>
+        <source>The map background needs the internet</source>
+        <extracomment>Shown over the 2D map of a GPX workout while its background (the streets, downloaded from OpenStreetMap) does not come: there is no internet. The route itself is still drawn.</extracomment>
+        <translation>지도 배경에는 인터넷이 필요합니다</translation>
+    </message>
+    <message>
         <source>Total Elevation Gain</source>
         <translation>누적 상승 고도</translation>
     </message>
@@ -3607,6 +3794,69 @@ The following questions will customize QZ for your equipment and goals.</source>
     </message>
 </context>
 <context>
+    <name>WorkoutGoalPopup</name>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>Goal:</source>
+        <translation>목표:</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>거리</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Calories</source>
+        <translation>칼로리</translation>
+    </message>
+    <message>
+        <source>Elevation</source>
+        <translation>상승 고도</translation>
+    </message>
+    <message>
+        <source>Decrease</source>
+        <translation>감소</translation>
+    </message>
+    <message>
+        <source>Increase</source>
+        <translation>증가</translation>
+    </message>
+    <message>
+        <source>Done so far: %1</source>
+        <translation>현재까지: %1</translation>
+    </message>
+    <message>
+        <source>Elevation is counted only while there is an incline.</source>
+        <translation>상승 고도는 경사가 있을 때만 계산됩니다.</translation>
+    </message>
+    <message>
+        <source>The Goal tile shows how much is left. The goal does not stop the workout.</source>
+        <translation>‘목표’ 타일에 남은 양이 표시됩니다. 목표에 도달해도 운동은 멈추지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>No goal</source>
+        <translation>목표 없음</translation>
+    </message>
+</context>
+<context>
     <name>WorkoutModel</name>
     <message>
         <source>Let&apos;s create a streak!</source>
@@ -3772,6 +4022,10 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Upload to Apple Health</source>
         <translation>Apple Health에 업로드</translation>
+    </message>
+    <message>
+        <source>Replay Workout</source>
+        <translation>운동 다시 재생</translation>
     </message>
     <message>
         <source>Delete Workout</source>
@@ -4050,6 +4304,14 @@ This may take a few moments on first startup.</source>
         <translation>기어 프로필 프리셋</translation>
     </message>
     <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
+    </message>
+    <message>
+        <source>The table gear by gear, the wheel size and the protocol</source>
+        <translation>기어별 표, 휠 크기, 프로토콜</translation>
+    </message>
+    <message>
         <source>Select a profile...</source>
         <translation>프로필 선택…</translation>
     </message>
@@ -4095,6 +4357,11 @@ This may take a few moments on first startup.</source>
     <message>
         <source>Speed (%1/h)</source>
         <translation>속도 (%1/h)</translation>
+    </message>
+    <message>
+        <source>%1, incline</source>
+        <extracomment>Small line of the Next Rows tile under the speed and the incline of the next step: %1 is the unit of the speed (km/h or mph)</extracomment>
+        <translation>%1, 경사도</translation>
     </message>
     <message>
         <source>Resize window</source>
@@ -4233,7 +4500,7 @@ This may take a few moments on first startup.</source>
         <translation>선풍기 속도</translation>
     </message>
     <message>
-        <source>KJouls</source>
+        <source>KJoules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -4411,6 +4678,10 @@ This may take a few moments on first startup.</source>
         <translation>일시 중지</translation>
     </message>
     <message>
+        <source>Resume</source>
+        <translation>재개</translation>
+    </message>
+    <message>
         <source>Rec.</source>
         <extracomment>Short tile value: Peloton running/walking pace target zone &quot;Recovery&quot; (not &quot;record&quot;); zones: (Recovery, Easy, Brisk, Moderate, Challenging, Very Hard, Max). Keep it short; abbreviations with a dot.</extracomment>
         <translation>회복</translation>
@@ -4565,7 +4836,7 @@ This may take a few moments on first startup.</source>
         <translation>, 최대 심박수 </translation>
     </message>
     <message>
-        <source>, jouls </source>
+        <source>, joules </source>
         <translation>, 줄 </translation>
     </message>
     <message>
@@ -4948,6 +5219,32 @@ This may take a few moments on first startup.</source>
         <translation>이 운동의 FIT 파일을 공유할 수 없습니다</translation>
     </message>
     <message>
+        <source>Finish the continued workout first</source>
+        <translation>먼저 이어서 하던 운동을 끝내세요</translation>
+    </message>
+    <message>
+        <source>The workout file could not be read</source>
+        <translation>운동 파일을 읽을 수 없습니다</translation>
+    </message>
+    <message>
+        <source>To replay this workout, turn on only &quot;%1&quot; of the fake devices and restart QZ</source>
+        <extracomment>%1 is the name of a setting</extracomment>
+        <translation>이 운동을 다시 재생하려면 시뮬레이션 기기 중 &quot;%1&quot;만 켜고 QZ를 다시 시작하세요</translation>
+    </message>
+    <message>
+        <source>Replay ready: %1. Press Start</source>
+        <extracomment>%1 is the name and the length of a workout</extracomment>
+        <translation>재생 준비 완료: %1. 시작을 누르세요</translation>
+    </message>
+    <message>
+        <source>Replay started: %1</source>
+        <translation>재생 시작: %1</translation>
+    </message>
+    <message>
+        <source>The replay is over, the workout is paused</source>
+        <translation>재생이 끝났습니다. 운동이 일시 정지되었습니다</translation>
+    </message>
+    <message>
         <source>meters</source>
         <translation>m</translation>
     </message>
@@ -5296,6 +5593,73 @@ QZ를 다시 시작하세요</translation>
         <source>T.Cadence(jpm)</source>
         <extracomment>Tile title on a jump rope: target jumps per minute</extracomment>
         <translation>목표 케이던스(회/분)</translation>
+    </message>
+    <message>
+        <source>of %1</source>
+        <extracomment>Goal tile: the goal of the workout after what is done, &quot;of 20 km&quot;, &quot;of 30:00&quot;</extracomment>
+        <translation>/ %1</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <comment>goal of the workout</comment>
+        <extracomment>Goal tile: the unit under what is left of the goal, &quot;km left&quot;, or the number with it, &quot;6.4 km left&quot;</extracomment>
+        <translation>%1 남음</translation>
+    </message>
+    <message>
+        <source>Goal reached</source>
+        <extracomment>Goal tile: small line once the goal of the workout is behind</extracomment>
+        <translation>목표 달성</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <extracomment>Goal tile: small line under the time that is left, &quot;12:30&quot; - &quot;left&quot;</extracomment>
+        <translation>남음</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <extracomment>Goal tile: what is done and the goal, &quot;13.6 of 20 km&quot;</extracomment>
+        <translation>%1 / %2</translation>
+    </message>
+    <message>
+        <source>about %1 min to go</source>
+        <extracomment>Goal tile: the time to the goal at the average speed so far</extracomment>
+        <translation>약 %1분 남음</translation>
+    </message>
+    <message>
+        <source>kcal</source>
+        <translation>kcal</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 분</translation>
+    </message>
+    <message>
+        <source>Goal: %1</source>
+        <extracomment>Tile title: the goal of the workout, &quot;Goal: 20 km&quot;, &quot;Goal: 30 min&quot;</extracomment>
+        <translation>목표: %1</translation>
+    </message>
+    <message>
+        <source>Climb: %1</source>
+        <extracomment>Tile title: the goal of the workout is elevation gain, &quot;Climb: 300 m&quot;</extracomment>
+        <translation>상승: %1</translation>
+    </message>
+    <message>
+        <source>%1% done</source>
+        <extracomment>Goal tile of the classic look, after what is left: &quot;km left - 68% done&quot;</extracomment>
+        <translation>%1% 완료</translation>
+    </message>
+    <message>
+        <source>Goal reached: %1</source>
+        <extracomment>Message, also spoken: the goal of the workout, &quot;Goal reached: 20 km&quot;</extracomment>
+        <translation>목표 달성: %1</translation>
+    </message>
+    <message>
+        <source>The goal is saved. Its tile appears once the equipment is connected.</source>
+        <translation>목표가 저장되었습니다. 기구가 연결되면 타일이 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>The Goal tile is added to the home page.</source>
+        <translation>‘목표’ 타일이 홈 화면에 추가되었습니다.</translation>
     </message>
 </context>
 <context>
@@ -5902,6 +6266,10 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <source>Build %1 UTC</source>
         <translation>빌드 %1 UTC</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
 </context>
 <context>
     <name>peloton</name>
@@ -6371,7 +6739,7 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>선풍기</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -7676,8 +8044,12 @@ QZ가 이 값을 변경하도록 허용하시겠습니까?
         <translation>Android 및 iOS 전용: QZ가 Zwift 앱에서 경사도를 실시간으로 읽어 트레드밀의 경사도를 조정합니다. Zwift의 구조화된 운동 중에는 작동하지 않습니다</translation>
     </message>
     <message>
-        <source>Only for PC where QZ is running on the same Zwift device. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
-        <translation>QZ가 Zwift와 같은 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
+        <source>Zwift Treadmill Auto Inclination (AI screen reading)</source>
+        <translation>Zwift 트레드밀 자동 경사도 (AI 화면 인식)</translation>
+    </message>
+    <message>
+        <source>Only for Android and PC where QZ is running on the same device as Zwift. This setting enables the AI (Artificial Intelligence) on QZ that will read the Zwift inclination from the Zwift app and will adjust the inclination on your treadmill. A popup about screen recording will appear in order to notify this.</source>
+        <translation>QZ가 Zwift와 같은 Android 기기 또는 PC에서 실행되는 경우에만 사용할 수 있습니다. 이 설정을 켜면 QZ의 AI(인공지능)가 Zwift 앱에서 경사도를 읽어 트레드밀의 경사도를 조정합니다. 이를 알리기 위해 화면 녹화에 관한 팝업이 표시됩니다.</translation>
     </message>
     <message>
         <source>Zwift Treadmill Climb Portal</source>
@@ -8038,8 +8410,8 @@ Please enter it below:</source>
         <translation>최대 경사도:</translation>
     </message>
     <message>
-        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is -100</source>
-        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: -100</translation>
+        <source>This overrides the maximum inclination value of your treadmill (in order to reduce the inclination movement). Default is 100</source>
+        <translation>트레드밀의 최대 경사도 값을 대체합니다(경사도 변화 폭을 줄이기 위해). 기본값: 100</translation>
     </message>
     <message>
         <source>Max. Speed:</source>
@@ -8087,7 +8459,7 @@ Please enter it below:</source>
         <translation>FTMS 트레드밀:</translation>
     </message>
     <message>
-        <source>If you have a generic FTMS bike and the tiles doesn&apos;t appear on the main QZ screen, select here the Bluetooth name of your bike.</source>
+        <source>If you have a generic FTMS treadmill and the tiles don&apos;t appear on the main QZ screen, select here the Bluetooth name of your treadmill.</source>
         <translation>일반 FTMS 트레드밀을 사용하는데 QZ 메인 화면에 타일이 나타나지 않으면, 여기에서 트레드밀의 Bluetooth 이름을 선택하세요.</translation>
     </message>
     <message>
@@ -8667,7 +9039,7 @@ IMPORTANT NOTES:
         <translation>실제 경사도를 가상 기기로 전송</translation>
     </message>
     <message>
-        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one wihtout considering inclination gain or offset. Default: False.</source>
+        <source>By default QZ sends to the virtual Bluetooth/DIRCON bridge the current inclination of the treadmill. Enabling this, it will send instead the one without considering inclination gain or offset. Default: False.</source>
         <translation>기본적으로 QZ는 트레드밀의 현재 경사도를 가상 Bluetooth/DIRCON 기기로 보냅니다. 이 옵션을 켜면 경사도 배율과 보정값을 적용하지 않은 경사도를 대신 보냅니다. 기본값: 꺼짐.</translation>
     </message>
     <message>
@@ -8703,7 +9075,7 @@ IMPORTANT NOTES:
         <translation>경사도 지연:</translation>
     </message>
     <message>
-        <source>This slow down the inclination changes adding a delay between each change. This is not applied to all the model of treadmill/bike. Default is 0.</source>
+        <source>This slows down the inclination changes by adding a delay between each change. This is not applied to all the models of treadmill/bike. Default is 0.</source>
         <translation>경사도 변경 사이에 지연을 두어 경사도 변화를 늦춥니다. 일부 트레드밀/자전거 모델에는 적용되지 않습니다. 기본값: 0.</translation>
     </message>
     <message>
@@ -9315,7 +9687,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>시뮬레이션 기기(자전거)</translation>
     </message>
     <message>
-        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
+        <source>Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout). ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.</source>
         <translation>QZ가 자전거에 연결된 것처럼 시뮬레이션합니다. 켜면 QZ가 심박수를 바탕으로 kcal를 계산합니다. 이 설정이 필요한 경우: ○ 기구 없이 하는 Peloton 클래스(예: 근력 운동이나 요가)의 데이터를 기록할 때. ○ 기구를 연결하지 않고 QZ 대시보드의 타일을 배치할 때. ○ 기구를 연결하지 않고 QZ Apple Watch 앱을 사용할 때.</translation>
     </message>
     <message>
@@ -9387,7 +9759,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>Android 알림</translation>
     </message>
     <message>
-        <source>Android Only: enable this to force Android to don&apos;t kill QZ when it&apos;s running on background</source>
+        <source>Android Only: enable this to prevent Android from killing QZ when it&apos;s running in the background</source>
         <translation>Android 전용: 켜면 QZ가 백그라운드에서 실행 중일 때 Android가 QZ를 종료하지 않습니다</translation>
     </message>
     <message>
@@ -10371,6 +10743,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.</source>
         <translation>구형 DKN TC174 로잉 머신 전용입니다. ‘FTMS 자전거’ 및 ‘FTMS 로잉 머신’ 설정을 ‘사용 안 함’으로 바꾸고 QZ를 다시 시작하세요. 진단용 읽기 전용 지원입니다.</translation>
     </message>
+    <message>
+        <source>The same search looks for the chosen cadence and power sensors (a footpod too) that are not connected yet.</source>
+        <translation>같은 검색에서 선택했지만 아직 연결되지 않은 케이던스 센서와 파워 센서(풋팟 포함)도 찾습니다.</translation>
+    </message>
+    <message>
+        <source>If QZ does not find the sensor at start, tap the Cadence or Step Count tile on the home page to search again. To search automatically, turn on Search for a Heart Rate Sensor at Start in Heart Rate Options.</source>
+        <translation>시작할 때 QZ가 센서를 찾지 못하면 홈 화면의 &apos;케이던스&apos; 또는 &apos;걸음 수&apos; 타일을 눌러 다시 검색하세요. 자동으로 검색하려면 &apos;심박수 옵션&apos;에서 &apos;시작할 때 심박 센서 찾기&apos;을(를) 켜세요.</translation>
+    </message>
 </context>
 <context>
     <name>settings-shortcuts</name>
@@ -10674,7 +11054,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>트레드밀 내장 선풍기 속도(트레드밀 전용)</translation>
     </message>
     <message>
-        <source>Jouls</source>
+        <source>Joules</source>
         <translation>킬로줄</translation>
     </message>
     <message>
@@ -11283,6 +11663,14 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <source>Treadmill only. Displays the speed needed to reach a target average by a chosen duration. Tap the tile to change either goal; it never controls the treadmill.</source>
         <translation>러닝머신 전용입니다. 선택한 시간에 목표 평균 속도에 도달하는 데 필요한 속도를 표시합니다. 타일을 눌러 목표를 변경할 수 있으며 러닝머신을 제어하지 않습니다.</translation>
     </message>
+    <message>
+        <source>Workout Goal</source>
+        <translation>운동 목표</translation>
+    </message>
+    <message>
+        <source>What is left of the goal of the workout: a distance, a time, calories or elevation gain. Choose the goal with Workout Goal in the menu or with a tap on the tile.</source>
+        <translation>운동 목표(거리, 시간, 칼로리 또는 상승 고도)까지 남은 양입니다. 메뉴의 ‘운동 목표’ 또는 타일을 탭하여 목표를 선택하세요.</translation>
+    </message>
 </context>
 <context>
     <name>settings-treadmill-inclination-override</name>
@@ -11582,7 +11970,7 @@ A와 B가 모두 0이면 QZ는 기본 공식 9.8 × 체중 × (경사도/100)을
         <translation>최대 심박수</translation>
     </message>
     <message>
-        <source>Actual Jouls</source>
+        <source>Actual Joules</source>
         <translation>현재 에너지(줄)</translation>
     </message>
     <message>

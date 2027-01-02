@@ -65,8 +65,42 @@ void ftmsrower::writeCharacteristic(uint8_t *data, uint8_t data_len, const QStri
 void ftmsrower::clearStats() {
     rower::clearStats();
     lastPowerDerivedDistance = QDateTime();
+    resetCalibratedDistanceClock();
     if (PM5 || pm5StrokeSource != PM5StrokeSource::None)
         StrokesCount.clear(true);
+}
+
+bool ftmsrower::usesCalibratedDistance() const {
+    // The PM5 can also use its non-FTMS fallback; leave that path unchanged.
+    QSettings settings;
+    return !PM5 && settings.value(QZSettings::ftms_rower_calibrated_distance,
+                                 QZSettings::default_ftms_rower_calibrated_distance).toBool();
+}
+
+void ftmsrower::resetCalibratedDistanceClock() {
+    calibratedDistanceTimestamp = QDateTime();
+    calibratedDistancePreviousSpeed = 0.0;
+}
+
+void ftmsrower::setPaused(bool p) {
+    if (p != isPaused())
+        resetCalibratedDistanceClock();
+    rower::setPaused(p);
+}
+
+void ftmsrower::updateCalibratedDistance(const QDateTime &now) {
+    if (!usesCalibratedDistance() || isPaused()) {
+        resetCalibratedDistanceClock();
+        return;
+    }
+    const double speed = Speed.value(); // metric already applies gain and offset
+    const qint64 elapsedMs = calibratedDistanceTimestamp.isValid()
+                                ? calibratedDistanceTimestamp.msecsTo(now) : 0;
+    // Integrate the previous sample over its observed interval, not over disconnects.
+    if (elapsedMs > 0 && elapsedMs <= 3000 && calibratedDistancePreviousSpeed > 0.0)
+        Distance += calibratedDistancePreviousSpeed * elapsedMs / 3600000.0;
+    calibratedDistanceTimestamp = now;
+    calibratedDistancePreviousSpeed = std::isfinite(speed) && speed > 0.0 ? speed : 0.0;
 }
 
 void ftmsrower::updatePM5StrokeCount(uint16_t raw, PM5StrokeSource source) {
@@ -378,8 +412,6 @@ void ftmsrower::parseFtmsData(const QByteArray &newValue, const QDateTime &now) 
         !settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
             .toString().startsWith(QStringLiteral("Disabled"));
     const bool estimatePowerFromHeartRate = heartRatePowerEnabled && !useExternalPower;
-    if (!calculateSpeedFromPower)
-        lastPowerDerivedDistance = QDateTime();
     if (newValue.size() < 2)
         return;
 
@@ -462,29 +494,32 @@ void ftmsrower::parseFtmsData(const QByteArray &newValue, const QDateTime &now) 
         emit debug(QStringLiteral("Current Average Stroke: ") + QString::number(avgStroke));
     }
 
-    if (calculateSpeedFromPower) {
-        // Consume the native distance field but integrate the derived speed after power is updated.
-        if (Flags.totDistance)
-            index += 3;
-    } else if (Flags.totDistance) {
-        if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
+    const bool calibratedDistance = usesCalibratedDistance();
+    if (!calculateSpeedFromPower || calibratedDistance)
+        lastPowerDerivedDistance = QDateTime();
+    if (Flags.totDistance) {
+        const quint32 reportedDistance = quint8(newValue[index]) | (quint32(quint8(newValue[index + 1])) << 8) |
+                                         (quint32(quint8(newValue[index + 2])) << 16);
+        if (calibratedDistance || calculateSpeedFromPower) {
+            // Consume the field without overwriting the integrated odometer.
+        } else if (ICONSOLE_PLUS || FITSHOW || MRK_R11S) {
             // For ICONSOLE+/FITSHOW/MRK_R11S, always calculate distance from speed instead of using characteristic data
             Distance += ((Speed.value() / 3600000.0) *
                          ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
         } else {
             // For other devices, use the distance from characteristic data
-            Distance = ((double)((((uint32_t)((uint8_t)newValue.at(index + 2)) << 16) |
-                                  (uint32_t)((uint8_t)newValue.at(index + 1)) << 8) |
-                                 (uint32_t)((uint8_t)newValue.at(index)))) /
-                       1000.0;
+            Distance = reportedDistance / 1000.0;
         }
         index += 3;
-    } else {
+    } else if (!calibratedDistance && !calculateSpeedFromPower) {
         Distance += ((Speed.value() / 3600000.0) *
                      ((double)lastRefreshCharacteristicChanged.msecsTo(now)));
     }
 
-    if (!calculateSpeedFromPower)
+    if (!calibratedDistance) {
+        resetCalibratedDistanceClock();
+    }
+    if (!calibratedDistance && !calculateSpeedFromPower)
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
 
     double instantPace = 0;
@@ -675,13 +710,20 @@ void ftmsrower::parseFtmsData(const QByteArray &newValue, const QDateTime &now) 
         // a huge derived speed through the existing unsigned watts() API.
         const double power = watts();
         Speed = power < 32768.0 ? rower::calculateSpeedFromPower(power) : 0.0;
-        const qint64 elapsedMs = lastPowerDerivedDistance.isValid() ? lastPowerDerivedDistance.msecsTo(now) : 0;
-        // Start a new integration baseline after a workout reset, reconnect, or settings change.
-        // Never invent distance across a long notification gap or clock change.
-        if (elapsedMs > 0 && elapsedMs <= 3000)
-            Distance += Speed.value() * static_cast<double>(elapsedMs) / 3600000.0;
-        lastPowerDerivedDistance = now;
+        if (!calibratedDistance) {
+            const qint64 elapsedMs = lastPowerDerivedDistance.isValid() ? lastPowerDerivedDistance.msecsTo(now) : 0;
+            // Restart the integration after a workout reset, reconnect, or settings change.
+            // Skip long notification gaps and backward clock changes.
+            if (elapsedMs > 0 && elapsedMs <= 3000)
+                Distance += Speed.value() * static_cast<double>(elapsedMs) / 3600000.0;
+            lastPowerDerivedDistance = now;
+            emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
+        }
         emit debug(QStringLiteral("Current Speed from power: ") + QString::number(Speed.value()));
+    }
+
+    if (calibratedDistance) {
+        updateCalibratedDistance(now);
         emit debug(QStringLiteral("Current Distance: ") + QString::number(Distance.value()));
     }
 
@@ -1077,6 +1119,7 @@ void ftmsrower::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         });
         connect(m_control, &QLowEnergyController::disconnected, this, [this]() {
             Q_UNUSED(this);
+            resetCalibratedDistanceClock();
             emit debug(QStringLiteral("LowEnergy controller disconnected"));
             emit disconnected();
         });

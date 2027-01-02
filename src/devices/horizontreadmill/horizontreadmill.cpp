@@ -2149,7 +2149,11 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         bool horizon_treadmill_omega_z = settings.value(QZSettings::horizon_treadmill_omega_z, QZSettings::default_horizon_treadmill_omega_z).toBool();
         bool horizon_treadmill_7_8 = settings.value(QZSettings::horizon_treadmill_7_8, QZSettings::default_horizon_treadmill_7_8).toBool() || horizon_treadmill_omega_z;
         bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-        lastPacket = newValue;
+        // A notification may be empty or incomplete, including during Stop/disconnect.
+        if (newValue.size() < 2) {
+            emit debug(QStringLiteral("Ignoring short FTMS Treadmill Data flags"));
+            return;
+        }
 
         // default flags for this treadmill is 84 04
 
@@ -2179,6 +2183,34 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
         int index = 0;
         Flags.word_flags = (newValue.at(1) << 8) | newValue.at(0);
         index += 2;
+
+        // Validate every unguarded read before changing any metrics. Preserve the
+        // existing tolerance for optional/unused trailing fields (HR/elapsed are guarded below).
+        int offset = index;
+        int required = offset;
+        if (!Flags.moreData) {
+            offset += 2;
+            required = offset;
+        }
+        if (Flags.avgSpeed) {
+            offset += 2;
+            required = offset;
+        }
+        if (Flags.totalDistance) {
+            offset += 3;
+            if (treadmill_direct_distance)
+                required = offset;
+        }
+        if (Flags.inclination && !domyos_treadmill_ts100 &&
+            (!tunturi_t60_treadmill || ICONCEPT_FTMS_treadmill || T01)) {
+            required = offset + 2;
+        }
+        if (newValue.size() < required) {
+            emit debug(QStringLiteral("Ignoring truncated FTMS Treadmill Data"));
+            return;
+        }
+        lastPacket = newValue;
+
         const double miles_conversion = 0.621371;
 
         if (!Flags.moreData) {
