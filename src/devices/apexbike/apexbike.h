@@ -41,6 +41,7 @@ class apexbike : public bike {
     static uint16_t wlt8266bmDistanceCounterFromPacket(const QByteArray &newValue);
     static double wlt8266bmSpeedFromDistanceCounterDelta(double deltaDistance, qint64 deltaTimeMs);
     static double wlt8266bmCadenceFromSpeed(double speed);
+    static double calibratedCadence(double rpm, double gain, double offset);
 
     apexbike(bool noWriteResistance, bool noHeartService, int8_t bikeResistanceOffset, double bikeResistanceGain);
     bool connected() override;
