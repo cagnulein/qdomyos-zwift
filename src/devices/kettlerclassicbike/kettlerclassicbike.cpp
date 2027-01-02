@@ -32,6 +32,7 @@ kettlerclassicbike::kettlerclassicbike(bool noWriteResistance, bool noHeartServi
     refresh = new QTimer(this);
     connect(refresh, &QTimer::timeout, this, &kettlerclassicbike::update);
     refresh->start(POLL_INTERVAL_MS);
+    requestTimeoutTimer.setSingleShot(true);
     connect(&requestTimeoutTimer, &QTimer::timeout, this, &kettlerclassicbike::requestTimeout);
 }
 
@@ -102,6 +103,7 @@ void kettlerclassicbike::rfCommConnected() {
     emit debug(QStringLiteral("Kettler Classic RFCOMM connected: ") + socket->peerName());
     requestQueue.clear();
     requestInFlight = false;
+    deviceTypeRetries = 0;
     initDone = false;
     setupQueued = true;
     connectedSignalEmitted = false;
@@ -209,6 +211,16 @@ void kettlerclassicbike::requestTimeout() {
     emit debug(QStringLiteral("Kettler Classic request timeout for function 0x") +
                QString::number(activeRequest.function, 16));
     requestInFlight = false;
+    if (setupQueued && activeRequest.function == DEVICE_TYPE) {
+        if (deviceTypeRetries++ == 0) {
+            emit debug(QStringLiteral("Retrying optional Kettler Classic device type request"));
+            requestQueue.prepend(activeRequest);
+        } else {
+            emit debug(QStringLiteral("Continuing setup without Kettler Classic device type"));
+        }
+        sendNextRequest();
+        return;
+    }
     if (setupQueued) {
         abortSetup(QStringLiteral("setup request timed out"));
         return;

@@ -45,6 +45,7 @@ class kettlerclassicbike : public bike {
     void update();
 
   private:
+    friend struct KettlerClassicBikeTestAccess;
     struct Request {
         quint16 function = 0;
         quint8 subFunction = 0;
@@ -112,6 +113,7 @@ class kettlerclassicbike : public bike {
 
     QQueue<Request> requestQueue;
     Request activeRequest;
+    int deviceTypeRetries = 0;
     bool requestInFlight = false;
     bool initDone = false;
     bool setupQueued = false;

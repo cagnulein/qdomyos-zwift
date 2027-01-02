@@ -604,3 +604,73 @@ TEST(KettlerClassicProtocol, CoachSNovember18NudgeAndCoastCannotCreditDistance) 
     EXPECT_EQ(counters.strokes(), 0u);
     EXPECT_EQ(counters.meters(), 0u);
 }
+
+
+#include "devices/kettlerclassicbike/kettlerclassicbike.h"
+
+// Exercises the real setup queue and timeout handler without Bluetooth hardware.
+struct KettlerClassicBikeTestAccess {
+    static void prepare(kettlerclassicbike &bike, quint16 active) {
+        bike.requestQueue.clear();
+        bike.activeRequest = kettlerclassicbike::Request{};
+        bike.activeRequest.function = active;
+        bike.activeRequest.subFunction = 1;
+        bike.requestInFlight = true;
+        bike.setupQueued = true;
+        bike.deviceTypeRetries = 0;
+        bike.enqueueRead(0x14); // next setup request
+    }
+    static void timeout(kettlerclassicbike &bike) { bike.requestTimeout(); }
+    static void activateNext(kettlerclassicbike &bike) {
+        bike.activeRequest = bike.requestQueue.dequeue();
+        bike.requestInFlight = true;
+    }
+    static void answer(kettlerclassicbike &bike, quint16 function) {
+        kettlerclassicprotocol::Frame f;
+        f.function = function;
+        f.subFunction = 3;
+        bike.processFrame(f);
+    }
+    static int queued(const kettlerclassicbike &bike) { return bike.requestQueue.size(); }
+    static quint16 first(const kettlerclassicbike &bike) { return bike.requestQueue.head().function; }
+    static bool inFlight(const kettlerclassicbike &bike) { return bike.requestInFlight; }
+    static bool setup(const kettlerclassicbike &bike) { return bike.setupQueued; }
+};
+
+TEST(KettlerClassicBikeSetup, DeviceTypeTimeoutRetriesOnceThenContinues) {
+    kettlerclassicbike bike(false, false, false, 0, 1.0);
+    KettlerClassicBikeTestAccess::prepare(bike, 0x18);
+    KettlerClassicBikeTestAccess::timeout(bike);
+    EXPECT_TRUE(KettlerClassicBikeTestAccess::setup(bike));
+    ASSERT_EQ(KettlerClassicBikeTestAccess::queued(bike), 2);
+    EXPECT_EQ(KettlerClassicBikeTestAccess::first(bike), 0x18);
+    KettlerClassicBikeTestAccess::activateNext(bike);
+    KettlerClassicBikeTestAccess::timeout(bike);
+    EXPECT_TRUE(KettlerClassicBikeTestAccess::setup(bike));
+    ASSERT_EQ(KettlerClassicBikeTestAccess::queued(bike), 1);
+    EXPECT_EQ(KettlerClassicBikeTestAccess::first(bike), 0x14);
+    KettlerClassicBikeTestAccess::activateNext(bike);
+    KettlerClassicBikeTestAccess::answer(bike, 0x18); // delayed response
+    EXPECT_TRUE(KettlerClassicBikeTestAccess::inFlight(bike));
+    KettlerClassicBikeTestAccess::answer(bike, 0x14);
+    EXPECT_FALSE(KettlerClassicBikeTestAccess::inFlight(bike));
+}
+
+TEST(KettlerClassicBikeSetup, DeviceTypeAnswerContinuesWithoutRetry) {
+    kettlerclassicbike bike(false, false, false, 0, 1.0);
+    KettlerClassicBikeTestAccess::prepare(bike, 0x18);
+    KettlerClassicBikeTestAccess::answer(bike, 0x18);
+    EXPECT_TRUE(KettlerClassicBikeTestAccess::setup(bike));
+    EXPECT_FALSE(KettlerClassicBikeTestAccess::inFlight(bike));
+    ASSERT_EQ(KettlerClassicBikeTestAccess::queued(bike), 1);
+    EXPECT_EQ(KettlerClassicBikeTestAccess::first(bike), 0x14);
+}
+
+TEST(KettlerClassicBikeSetup, OtherSetupTimeoutStillAborts) {
+    kettlerclassicbike bike(false, false, false, 0, 1.0);
+    KettlerClassicBikeTestAccess::prepare(bike, 0x14);
+    KettlerClassicBikeTestAccess::timeout(bike);
+    EXPECT_FALSE(KettlerClassicBikeTestAccess::setup(bike));
+    EXPECT_FALSE(KettlerClassicBikeTestAccess::inFlight(bike));
+    EXPECT_EQ(KettlerClassicBikeTestAccess::queued(bike), 0);
+}
