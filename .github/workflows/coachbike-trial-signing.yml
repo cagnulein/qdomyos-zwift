@@ -1,0 +1,47 @@
+name: Sign CoachBike trial APK
+on:
+  push:
+    branches: [ci/coachbike-ifit-erg-signing]
+    paths: [.github/workflows/coachbike-trial-signing.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nordictrack-bike-android-trial
+          path: trial
+          run-id: 53268682651
+          github-token: ${{ github.token }}
+      - name: Sign with the standard QZ CI key
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_KEY SIGNING_ALIAS KEY_STORE_PASSWORD KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Required QZ Android signing secret is missing: $name" >&2
+              exit 1
+            fi
+          done
+          KEYSTORE="$(mktemp "$RUNNER_TEMP/coachbike-keystore.XXXXXX")"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$KEYSTORE"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          mkdir signed
+          "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$SIGNING_ALIAS" \
+            --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out signed/android-debug-nordictrack-bike.apk trial/android-debug-nordictrack-bike.apk
+          "$APKSIGNER" verify --print-certs signed/android-debug-nordictrack-bike.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coachbike-ifit-erg-signed
+          path: signed/android-debug-nordictrack-bike.apk
+          if-no-files-found: error
