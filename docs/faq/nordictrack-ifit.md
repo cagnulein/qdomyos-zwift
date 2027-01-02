@@ -27,7 +27,9 @@ These builds work **only with the newer iFIT 3D interface** and require iFIT to 
 - Bike: `android-debug-nordictrack-bike.apk`
 - Rower: `android-debug-nordictrack-rower.apk`
 
-There is currently no NordicTrack gRPC elliptical build.
+There is currently no released NordicTrack gRPC elliptical build in the standard nightly list. An experimental read-only elliptical APK is being tested separately in [PR #6391](https://github.com/cagnulein/qdomyos-zwift/pull/6391).
+
+**AirGlide 16i:** An owner of a NordicTrack AirGlide 16i with an Android 13 GlassOS console confirmed that the experimental `android-debug-nordictrack-elliptical.apk` (from the `nordictrack-elliptical-android-trial` CI artifact) received live workout data from iFIT after the FitPro USB elliptical build had failed to provide telemetry. Use the gRPC method with iFIT active rather than stopping it for FitPro USB. This test build is read-only and does not send physical resistance or incline commands. The PR is still unmerged, and sustained transmission to a separate training app has not been validated.
 
 #### FitPro USB builds
 
@@ -264,3 +266,9 @@ The owner confirmed that both incline and speed became available after moving th
 Yes. The [QZ WebSocket API guide](../40_web_socket_api.md#usage) documents the workout event, which publishes the live training metrics approximately once per second. An Android console owner has confirmed connecting a computer to QZ's API. The WebSocket feed is independent of whether the machine's particular driver supports motor control.
 
 **Network safety:** QZ's current built-in WebSocket/HTTP server listens on all network interfaces, and the API also accepts control commands. A client reading only telemetry does not make the server read-only. The current implementation does not provide a supported localhost-only, read-only or authenticated mode. Use only a trusted, isolated local network, restrict access to the console at the network level if possible, and never port-forward or expose the server to the Internet or untrusted clients. This is especially important on treadmills where control commands may change belt speed or incline. Always keep the physical safety controls available.
+
+## Can QZ control the NordicTrack S27i directly on its console?
+
+An S27i owner with an Android 9 console confirmed that QZ ran directly on the bike's touchscreen and that both physical resistance and incline control worked. The exact APK type and version were not identified, so follow the [console build selection above](#can-i-run-qz-directly-on-a-nordictrack-or-proform-console-without-qz-companion) based on the iFIT interface and verify the controls before riding.
+
+For local route workouts, QZ's **Open GPX** feature can load a route with elevation data from the console itself; see the [GPX training program guidance](training-programs.md#a-gpx-route-makes-my-bikes-resistance-too-high-on-climbs-can-i-make-it-easier). This is an alternative to running a separate 3D cycling app. The S27i report confirms the console's controls, not automatic GPX gradient control or a MyWhoosh session on the console.
