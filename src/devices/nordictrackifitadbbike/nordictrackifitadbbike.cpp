@@ -1261,9 +1261,12 @@ void nordictrackifitadbbike::changePower(int32_t power) {
             grpcErgSentTarget = power;
             const bool probe = grpcErg == GrpcErg::Idle;
             grpcErg = GrpcErg::Pending;
+            // The Java service can outlive a bike driver during reconnect.
+            static uint32_t nextErgRequest = 0;
+            grpcErgRequest = ++nextErgRequest;
             QAndroidJniObject::callStaticMethod<void>(
                 "org/cagnulen/qdomyoszwift/GrpcTreadmillService", "requestBikeErg", "(IIZ)V",
-                static_cast<jint>(++grpcErgRequest), static_cast<jint>(power), static_cast<jboolean>(probe));
+                static_cast<jint>(grpcErgRequest), static_cast<jint>(power), static_cast<jboolean>(probe));
             return;
         }
     }

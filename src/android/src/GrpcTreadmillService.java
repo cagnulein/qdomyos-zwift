@@ -107,6 +107,7 @@ public class GrpcTreadmillService {
     private volatile long bikeErgResult;
     // Access only from the same executor used for resistance and incline writes.
     private boolean bikeErgMayBeActive;
+    private boolean bikeErgReleaseFailed;
     private ResistanceServiceGrpc.ResistanceServiceBlockingStub resistanceStub;
     private CadenceServiceGrpc.CadenceServiceBlockingStub cadenceStub;
     private RpmServiceGrpc.RpmServiceBlockingStub rpmStub;
@@ -290,6 +291,8 @@ public class GrpcTreadmillService {
     private void adjustInclineInstance(double delta) {
         executorService.execute(() -> {
             try {
+                if (bikeErgReleaseFailed && !releaseBikeErgInstance())
+                    return;
                 double newIncline = Math.max(-50.0, currentIncline + delta);
                 
                 Metadata headers = createHeaders();
@@ -314,6 +317,8 @@ public class GrpcTreadmillService {
     private void adjustResistanceInstance(double delta) {
         executorService.execute(() -> {
             try {
+                if (bikeErgReleaseFailed && !releaseBikeErgInstance())
+                    return;
                 double newResistance = Math.max(0.0, currentResistance + delta);
                 
                 Metadata headers = createHeaders();
@@ -345,9 +350,11 @@ public class GrpcTreadmillService {
         try {
             bikeErgStub().withDeadlineAfter(1, TimeUnit.SECONDS).disable(Empty.getDefaultInstance());
             bikeErgMayBeActive = false;
+            bikeErgReleaseFailed = false;
             QLog.d(TAG, "Bike ERG: released iFIT target");
             return true;
         } catch (Exception e) {
+            bikeErgReleaseFailed = true;
             QLog.e(TAG, "Bike ERG: failed to release iFIT target", e);
             return false;
         }
