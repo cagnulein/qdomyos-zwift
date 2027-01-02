@@ -1,5 +1,9 @@
 # Heart rate
 
+## How do I connect a Bluetooth heart rate belt to QZ?
+
+Wear the belt to wake it up before opening QZ. Disconnect it from other apps or devices if they are using the connection. In QZ, open **Settings > Heart Rate Options > Heart Rate Belt Name**, select your belt and check the heart rate tile. If the machine already forwards your heart rate to QZ, leave the belt name empty instead.
+
 ## My heart rate from a Garmin HRM-Pro drops to zero during a workout. What setting should I check?
 
 Open **QZ Settings > Heart Rate Options > Heart Rate Belt Name** and select the detected **HRM-Pro** as the heart-rate source. Then repeat the workout and check whether the heart-rate tile stays live.

@@ -69,7 +69,7 @@ Item {
         onClicked: supportDialog.open()
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Contact QZ support")
-        Accessible.description: qsTr("Prepare a support email with diagnostics")
+        Accessible.description: qsTr("Ask a question or prepare a support email with diagnostics")
     }
 
     // Modern look: the small floating action button of Material 3 - 40 dp, corners 12, an accent
@@ -108,7 +108,7 @@ Item {
         }
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Contact QZ support")
-        Accessible.description: qsTr("Prepare a support email with diagnostics")
+        Accessible.description: qsTr("Ask a question or prepare a support email with diagnostics")
         Accessible.focusable: true
         Accessible.onPressAction: supportDialog.open()
     }
@@ -122,7 +122,27 @@ Item {
         // Do not dismiss the report accidentally by tapping beside it.
         closePolicy: Popup.CloseOnEscape
         // Opened from the home page: the chart under the tiles (a WebView) would be drawn over it
-        onAboutToShow: window.popupOverNativeViewsShown(supportDialog)
+        property bool aiAvailable: Qt.platform.os !== "android"
+        property bool checkingAI: false
+        onAboutToShow: {
+            window.popupOverNativeViewsShown(supportDialog)
+            if (Qt.platform.os === "android") {
+                aiAvailable = false
+                if (!checkingAI && window.rootReady) {
+                    checkingAI = true
+                    rootItem.checkSupportAIAvailability()
+                }
+            }
+        }
+        Connections {
+            target: window.rootReady ? rootItem : null
+            function onSupportAIAvailability(available) {
+                if (Qt.platform.os === "android") {
+                    supportDialog.checkingAI = false
+                    supportDialog.aiAvailable = available
+                }
+            }
+        }
         onAboutToHide: window.popupOverNativeViewsHidden(supportDialog)
         Component.onDestruction: window.popupOverNativeViewsHidden(supportDialog)
         padding: 0
@@ -285,14 +305,17 @@ Item {
                     bottomPadding: supportDialog.card ? 8 : 0
                     color: supportDialog.card ? window.ui.textMuted
                          : support.modern ? window.ui.textMain : Material.foreground
-                    text: qsTr("Tell us what is not working. QZ will add your device and app information.")
+                    text: supportDialog.aiAvailable
+                        ? qsTr("Ask the QZ guides using your current setup on this device, or choose Open email to contact support with your question and device information.")
+                        : qsTr("Tell us what is not working. QZ will add your device and app information.")
                 }
 
                 TextArea {
                     id: issueDescription
                     width: parent.width
                     height: 150
-                    placeholderText: qsTr("Describe the problem...")
+                    placeholderText: supportDialog.aiAvailable ? qsTr("Ask a question or describe the problem...")
+                                                              : qsTr("Describe the problem...")
                     wrapMode: TextEdit.Wrap
                     selectByMouse: true
                     Accessible.name: qsTr("Describe the problem")
@@ -327,6 +350,71 @@ Item {
                             strokeWidth: issueDescription.activeFocus ? 2 : 0
                         }
                     }
+                }
+
+                UiButton {
+                    id: askButton
+                    visible: supportDialog.aiAvailable
+                    width: parent.width
+                    cardSurface: supportDialog.card
+                    property bool busy: false
+                    property string asked: ""
+                    property string answer: ""
+                    property string source: ""
+                    property string path: ""
+                    property string title: ""
+                    property string passage: ""
+                    property string notice: ""
+                    readonly property bool current: supportDialog.aiAvailable && asked.length > 0 && asked === issueDescription.text.trim()
+                    enabled: !busy && issueDescription.text.trim().length > 0
+                    text: busy ? qsTr("Updating and searching guides...") : qsTr("Ask a question")
+                    onClicked: {
+                        Qt.inputMethod.hide()
+                        busy = true
+                        notice = ""
+                        asked = issueDescription.text.trim()
+                        rootItem.askSupport(asked)
+                    }
+                    Connections {
+                        target: window.rootReady ? rootItem : null
+                        function onSupportAnswer(question, answer, title, source, path, passage, current, hasLibrary) {
+                            if (!askButton.busy || askButton.asked !== question)
+                                return
+                            askButton.busy = false
+                            askButton.answer = answer
+                            askButton.source = source
+                            askButton.title = title
+                            askButton.path = path
+                            askButton.passage = passage
+                            askButton.notice = current ? "" : hasLibrary
+                                ? qsTr("GitHub update unavailable. Showing the last saved guides.")
+                                : qsTr("The QZ guides could not be downloaded. Try again when online, or contact support.")
+                        }
+                    }
+                }
+                Label {
+                    width: parent.width
+                    visible: askButton.current && !askButton.busy
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                    color: support.modern ? window.ui.textMain : Material.foreground
+                    text: !askButton.source ? qsTr("I couldn't find a reliable answer. Choose Open email to send your question to Roberto Viola for review.")
+                          : (askButton.answer ? qsTr("On-device AI suggestion:") + "\n" + askButton.answer + "\n\n"
+                                              : qsTr("From the QZ guide:") + "\n")
+                            + askButton.title + "\n" + askButton.passage
+                }
+                UiButton {
+                    visible: askButton.current && !askButton.busy && askButton.source.length > 0
+                    width: parent.width
+                    cardSurface: supportDialog.card
+                    text: qsTr("View source on GitHub")
+                    onClicked: Qt.openUrlExternally(askButton.source)
+                }
+                Label {
+                    visible: askButton.current && askButton.notice.length > 0
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: askButton.notice
                 }
 
                 CheckBox {

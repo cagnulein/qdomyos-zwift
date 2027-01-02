@@ -1677,6 +1677,22 @@ ApplicationWindow {
         visible: rootItem.garminFtpPromptRequested
     }
 
+    Connections {
+        target: rootItem
+        function onGeneratedWorkoutPreviewAvailable(workoutUrl) {
+            var page = CHARTJS
+                    ? stackView.push("TrainingProgramsListJS.qml", { initialWorkoutUrl: workoutUrl })
+                    : stackView.push("TrainingProgramsList.qml", { initialWorkoutUrl: workoutUrl })
+            page.trainprogram_open_clicked.connect(trainprogram_open_clicked)
+            page.trainprogram_open_other_folder.connect(trainprogram_open_other_folder)
+            page.trainprogram_preview.connect(trainprogram_preview)
+            page.trainprogram_autostart_requested.connect(trainprogram_autostart_requested)
+            page.trainprogram_open_clicked.connect(function(url) {
+                stackView.pop();
+            })
+        }
+    }
+
     UiMessageDialog {
         text: qsTr("Clipboard Workout")
         informativeText: qsTr("Workout found in clipboard:\n%1\n\nDo you want to open the workout preview?").arg(rootItem.clipboardWorkoutPromptName)

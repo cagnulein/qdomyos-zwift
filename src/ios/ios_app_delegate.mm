@@ -7,6 +7,7 @@
 #include <QMetaObject>
 #include "homeform.h"
 #include "lockscreen.h"
+#include "workout_ai_bridge.h"
 #include "authutils.h"
 #include "ios/ios_background_keepalive.h"
 #include "qzsettings.h"
@@ -84,6 +85,7 @@
 		if (@available(iOS 13.0, *)) {
 	    [self setupDynamicQuickActions];
 		}
+    ios_workout_ai_consume_pending_request_if_needed();
 
     return YES;
 }
@@ -96,6 +98,7 @@
 - (void)applicationDidBecomeActive:(UIApplication *)application {
     Q_UNUSED(application)
     qDebug() << "QZ iOS lifecycle: applicationDidBecomeActive";
+    ios_workout_ai_consume_pending_request_if_needed();
 
     // Start while fully in the foreground, before a first-time Zwift pairing.
     // Previously Keep Alive started only on Start_inner(), after a workout began.

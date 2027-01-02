@@ -16,6 +16,13 @@
 #include "ios/ios_floating_metrics.h"
 #endif
 #include "localipaddress.h"
+#include "supportknowledge.h"
+#include <QFutureWatcher>
+#include <QNetworkReply>
+#include <QtConcurrent/QtConcurrentRun>
+#ifdef Q_OS_IOS
+#include "ios/workout_ai_bridge.h"
+#endif
 #include "devices/dircon/dirconmanager.h"
 #include "mqttpublisher.h"
 #include "virtualdevices/virtualbike.h"
@@ -3785,6 +3792,153 @@ bool homeform::supportMetricsActive() const {
     auto *device = bluetoothManager->device();
     // No single metric is universal: treadmills report speed, power meters report watts.
     return device->currentSpeed().value() > 0.01 || device->wattsMetric().value() > 0.5;
+}
+
+static QString localSupportText(const QString &prompt) {
+#ifdef Q_OS_IOS
+    char *raw = ios_local_model_generate(prompt.toUtf8().constData());
+    const QString text = QString::fromUtf8(raw);
+    ios_workout_ai_free_string(raw);
+    return text;
+#elif defined(Q_OS_ANDROID)
+    auto input = QAndroidJniObject::fromString(prompt);
+    auto output = QAndroidJniObject::callStaticObjectMethod("org/cagnulen/qdomyoszwift/LocalModel", "generate",
+                                                          "(Ljava/lang/String;)Ljava/lang/String;",
+                                                          input.object<jstring>());
+    return output.isValid() ? output.toString() : QString();
+#else
+    Q_UNUSED(prompt)
+    return {};
+#endif
+}
+
+void homeform::checkSupportAIAvailability() {
+#ifdef Q_OS_ANDROID
+    auto *watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher]() {
+        const bool available = watcher->result();
+        watcher->deleteLater();
+        emit supportAIAvailability(available);
+    });
+    watcher->setFuture(QtConcurrent::run([]() {
+        return QAndroidJniObject::callStaticMethod<jboolean>(
+                   "org/cagnulen/qdomyoszwift/LocalModel", "isAvailable", "()Z") == JNI_TRUE;
+    }));
+#else
+    emit supportAIAvailability(true);
+#endif
+}
+
+// Snapshot on the owning Qt thread; the worker receives only the allowlisted value object.
+static SupportKnowledge::Context supportContext(bluetooth *manager, const QString &question) {
+    using namespace SupportKnowledge;
+    Context context;
+    const auto query = keywords(question);
+    auto *device = manager ? manager->device() : nullptr;
+    if (manager)
+        context.connected = observed(device && device->connected());
+    auto recent = [](metric value) {
+        const qint64 elapsed = value.lastChanged().msecsTo(QDateTime::currentDateTimeUtc());
+        return value.updateSequence() && elapsed >= 0 && elapsed <= 10000;
+    };
+    if (device) {
+        switch (device->deviceType()) {
+        case BIKE: context.device = DeviceType::Bike; break;
+        case TREADMILL: context.device = DeviceType::Treadmill; break;
+        case ROWING: context.device = DeviceType::Rower; break;
+        case ELLIPTICAL: context.device = DeviceType::Elliptical; break;
+        case JUMPROPE: context.device = DeviceType::JumpRope; break;
+        case STAIRCLIMBER: context.device = DeviceType::StairClimber; break;
+        default: break;
+        }
+        // Class name is a compile-time driver identity, never a Bluetooth advertising name.
+        context.family = driverFamily(QString::fromLatin1(device->metaObject()->className()));
+        if (device->connected()) {
+            auto speed = device->currentSpeed();
+            auto power = device->wattsMetric();
+            context.mainTelemetry = observed((recent(speed) && speed.value() > 0) ||
+                                             (recent(power) && power.value() > 0));
+            if (heartQuestion(query)) {
+                auto heart = device->currentHeart();
+                context.heartReading = observed(recent(heart) && heart.value() > 0);
+            }
+            if (controlQuestion(query)) {
+                if (auto *b = dynamic_cast<bike *>(device)) {
+                    context.hardwareInclination = observed(b->inclinationAvailableByHardware());
+                    context.softwareInclination = observed(b->inclinationAvailableBySoftware());
+                    context.softwareERG = observed(b->ergModeSupportedAvailableBySoftware());
+                }
+                if (device->deviceType() == TREADMILL) {
+                    if (auto *t = dynamic_cast<treadmill *>(device))
+                        context.treadmillStartStop = observed(t->canStartStop());
+                }
+            }
+        }
+    }
+    QSettings settings;
+    if (heartQuestion(query)) {
+        // Reduce the configured sensor name to one boolean, without retaining its identity.
+        context.beltConfigured = configuredSensor(settings.value(
+            QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString());
+        context.ignoreMachineHR = observed(settings.value(
+            QZSettings::heart_ignore_builtin, QZSettings::default_heart_ignore_builtin).toBool());
+        context.separateHROption = observed(settings.value(
+            QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool());
+        if (manager) {
+            context.beltConnected = Observation::No;
+            context.beltReading = Observation::No;
+            for (const auto &accessory : manager->accessories()) {
+                if (accessory.first != CurrentSetup::HeartRate || !accessory.second ||
+                    !accessory.second->connected())
+                    continue;
+                context.beltConnected = Observation::Yes;
+                // The belt has a true packet timestamp. A cached HR value is not proof of reception.
+                auto *belt = dynamic_cast<heartratebelt *>(accessory.second);
+                if (!belt) {
+                    if (context.beltReading != Observation::Yes)
+                        context.beltReading = Observation::Unknown;
+                    continue;
+                }
+                const qint64 elapsed = belt->lastHeartRateTime.msecsTo(QDateTime::currentDateTime());
+                if (belt->lastHeartRateTime.isValid() && elapsed >= 0 && elapsed <= 10000 &&
+                    belt->currentHeart().value() > 0)
+                    context.beltReading = Observation::Yes;
+            }
+        }
+    }
+    if (virtualQuestion(query))
+        context.virtualDevice = observed(settings.value(
+            QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool());
+    if (controlQuestion(query))
+        context.resistanceInsteadOfInclination = observed(settings.value(
+            QZSettings::force_resistance_instead_inclination,
+            QZSettings::default_force_resistance_instead_inclination).toBool());
+    return context;
+}
+
+void homeform::askSupport(const QString &question) {
+    auto *interpreter = new QFutureWatcher<SupportKnowledge::SearchIntent>(this);
+    connect(interpreter, &QFutureWatcherBase::finished, this, [this, interpreter, question]() {
+        const auto intent = interpreter->result();
+        interpreter->deleteLater();
+        // Only semantic topics selected by the local model may influence which
+        // allowlisted device observations enter the second model prompt.
+        const auto context = supportContext(bluetoothManager, intent.contextQuery(question));
+        auto *watcher = new QFutureWatcher<SupportKnowledge::Answer>(this);
+        connect(watcher, &QFutureWatcherBase::finished, this, [this, watcher, question]() {
+            const auto result = watcher->result();
+            watcher->deleteLater();
+            emit supportAnswer(question, result.text, result.guide.title, result.guide.source(), result.guide.path,
+                               result.guide.passage, result.current, result.hasLibrary);
+        });
+        watcher->setFuture(QtConcurrent::run([question, context, intent]() {
+            const auto library = SupportKnowledge::liveLibrary();
+            return SupportKnowledge::answer(question, localSupportText, library, context, intent);
+        }));
+    });
+    interpreter->setFuture(QtConcurrent::run([question]() {
+        return SupportKnowledge::interpretQuestion(question, localSupportText);
+    }));
 }
 
 bool homeform::composeSupportEmail(const QString &description, const QString &reason, bool includeLog) {

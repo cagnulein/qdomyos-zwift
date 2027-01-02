@@ -109,7 +109,10 @@ ColumnLayout {
                     if(OS_VERSION === "Android") {
                         trainprogram_open_other_folder(chosenFile)
                     } else {
-                        trainprogram_open_clicked(chosenFile)
+                        if (rootItem.isGeneratedWorkoutPreview(chosenFile))
+                            openWorkoutPreview(chosenFile)
+                        else
+                            trainprogram_open_clicked(chosenFile)
                     }
                     close()
                     fileDialogLoader.active = false
@@ -569,6 +572,8 @@ ColumnLayout {
                             highlighted: true
                             Material.background: Material.Green
                             onClicked: {
+                                if (!rootItem.canStartGeneratedWorkout(pendingWorkoutUrl))
+                                    return
                                 trainprogram_open_clicked(pendingWorkoutUrl)
                                 trainprogram_autostart_requested()
                                 stackView.pop()

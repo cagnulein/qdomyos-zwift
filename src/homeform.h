@@ -1152,6 +1152,12 @@ class homeform : public QObject {
     // Contextual support: check the actual link state, not merely whether an object exists.
     Q_INVOKABLE bool supportDeviceConnected() const;
     Q_INVOKABLE bool supportMetricsActive() const;
+    Q_INVOKABLE void checkSupportAIAvailability();
+    Q_SIGNAL void supportAIAvailability(bool available);
+    Q_INVOKABLE void askSupport(const QString &question);
+    Q_SIGNAL void supportAnswer(const QString &question, const QString &answer, const QString &title,
+                                const QString &source, const QString &path, const QString &passage,
+                                bool current, bool hasLibrary);
     Q_INVOKABLE bool composeSupportEmail(const QString &description, const QString &reason, bool includeLog);
 
 private:
@@ -1225,6 +1231,20 @@ public:
     static QString safeFileName(const QString &name, const QString &fallback);
     Q_INVOKABLE static QString getProfileDir();
     Q_INVOKABLE static void clearFiles();
+    Q_SIGNAL void generatedWorkoutPreviewAvailable(const QUrl &file);
+    Q_INVOKABLE bool isGeneratedWorkoutPreview(const QUrl &file) const {
+        return file.fileName().startsWith(QStringLiteral("AI_Preview_"));
+    }
+    Q_INVOKABLE bool canStartGeneratedWorkout(const QUrl &file) {
+        if (!isGeneratedWorkoutPreview(file))
+            return true;
+        const auto required = trainprogram::xmlDeviceType(file.toLocalFile());
+        auto *device = bluetoothManager ? bluetoothManager->device() : nullptr;
+        if (required != UNKNOWN && device && device->connected() && device->deviceType() == required)
+            return true;
+        setToastRequested(tr("Connect the equipment matching this workout before starting."));
+        return false;
+    }
     Q_INVOKABLE bool startTrainingProgramFromFile(const QString &filePath);
     Q_INVOKABLE void openAndroidDocumentPicker(const QString &kind);
     // Workout history import: one .fit file picked by the user (iOS and desktop; Android goes
