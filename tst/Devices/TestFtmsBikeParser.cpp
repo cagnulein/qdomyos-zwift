@@ -11,6 +11,7 @@
 #include "virtualdevices/virtualbike.h"
 #include <QBluetoothAddress>
 #include <QMetaObject>
+#include <QtEndian>
 
 TEST(FtmsBikeParserTest, DecodesFsIb50Resistance) {
     resistance_t resistance = -1;
@@ -508,6 +509,69 @@ TEST_F(BodytoneSlopePowerTest, RefreshesWhenSpeedChangesWithoutAnotherGradeFrame
     EXPECT_GT(device.pendingPower(), initial);
 }
 
+TEST_F(BodytoneSlopePowerTest, GearsAdjustTargetAtConstantGradeAndSpeedForBothBikes) {
+    for (const QString &name : {QStringLiteral("AB500SMS-0018"), QStringLiteral("KETTLER BIKE")}) {
+        SCOPED_TRACE(name.toStdString());
+        device.identify(name);
+        device.setGears(0);
+        write("110000f4012833");
+        device.refreshSlope();
+        const int neutral = device.pendingPower();
+        ASSERT_GT(neutral, 0);
+        device.setGears(-1);
+        device.refreshSlope();
+        const int lower = device.pendingPower();
+        device.setGears(1);
+        device.refreshSlope();
+        const int higher = device.pendingPower();
+        EXPECT_LT(lower, neutral);
+        EXPECT_GT(higher, neutral);
+        EXPECT_NEAR(neutral - lower, higher - neutral, 1);
+    }
+}
+
+TEST_F(BodytoneSlopePowerTest, GearScalesFinalPowerRatherThanChangingGrade) {
+    for (const QString &name : {QStringLiteral("AB500SMS-0018"), QStringLiteral("KETTLER BIKE")}) {
+        SCOPED_TRACE(name.toStdString());
+        device.identify(name);
+        double ratios[2] = {};
+        int i = 0;
+        for (const char *grade : {"11000064002833", "110000f4012833"}) {
+            device.setGears(0);
+            write(grade);
+            device.refreshSlope();
+            const int neutral = device.pendingPower();
+            ASSERT_GT(neutral, 0);
+            device.setGears(-1);
+            device.refreshSlope();
+            ratios[i++] = double(device.pendingPower()) / neutral;
+        }
+        EXPECT_NEAR(ratios[0], ratios[1], 0.02);
+    }
+}
+
+TEST_F(BodytoneSlopePowerTest, RichmondReplayUsesRecordedSpeedsAndBoundedGearMultiplier) {
+    device.identify(QStringLiteral("KETTLER BIKE"));
+    device.setGears(0);
+    write("11000064002833"); // 1% grade; fixed replay, not a closed-loop simulation
+    for (double speed : {6.8, 7.7, 12.3, 18.7, 25.6, 32.4, 37.5, 38.2}) {
+        SCOPED_TRACE(speed);
+        device.speedForTest(speed);
+        device.setGears(0);
+        device.refreshSlope();
+        const int neutral = device.pendingPower();
+        device.setGears(-1);
+        device.refreshSlope();
+        EXPECT_NEAR(device.pendingPower(), neutral * 0.98, 1);
+        device.setGears(2);
+        device.refreshSlope();
+        EXPECT_NEAR(device.pendingPower(), neutral * 1.04, 1);
+    }
+    device.setGears(-100);
+    device.refreshSlope();
+    EXPECT_EQ(device.pendingPower(), 0);
+}
+
 TEST_F(BodytoneSlopePowerTest, NativeErgReplacesSimAndCanReturnToSim) {
     write("110000f4012833");
     ASSERT_TRUE(device.slopeActive());
@@ -588,6 +652,29 @@ TEST(BodytoneSlopePowerModelTest, OnlyMatchesActive500ModelNames) {
 // update()/ftmsCharacteristicChanged(); Bluetooth hardware is not required.
 class FtmsBikeSimulationReplayTestAccess {
   public:
+    static bool fresh(quint64 seq, quint64 baseline, qint64 ms) {
+        return bike::freshSlopeCadence(seq, baseline, ms);
+    }
+    static void kettlerLinkState(ftmsbike &bike, QLowEnergyController::ControllerState state) {
+        bike.controllerStateChanged(state);
+    }
+    static int limited(int target, int previous, qint64 ms) {
+        return bike::limitSlopeRise(target, previous, ms);
+    }
+    static void initDone(ftmsbike &bike) {
+        bike.initDone = true;
+        bike.initRequest = false;
+    }
+    static void prepareKettlerHandoff(ftmsbike &bike, int resistance) {
+        bike.initDone = true;
+        bike.initRequest = false;
+        bike.powerForced = true;
+        bike.resistance_lvl_mode = false;
+        bike.Resistance = resistance;
+        bike.requestPower = 5;
+        bike.requestInclination = -2.0;
+        bike.lastRawRequestedInclinationValue = -2.0;
+    }
     static QByteArray acceptedSimulation(ftmsbike &bike, const QByteArray &frame) {
         return bike.simulationFrameWithGears(frame);
     }
@@ -689,6 +776,8 @@ class SimulationReplayTestBike : public ftmsbike {
         return QLowEnergyController::DiscoveredState;
     }
     bool trainerControlPointAvailable() const override { return hardwareReady; }
+    bool transportBusy = false;
+    bool slopePowerTransportReady() const override { return hardwareReady && !transportBusy; }
     bool writeCharacteristic(uint8_t *data, uint8_t size, const QString &, bool, bool) override {
         writes.append(QByteArray(reinterpret_cast<const char *>(data), size));
         return true;
@@ -719,6 +808,61 @@ class FtmsSimulationGearReplayTest : public ::testing::Test {
         device.setAutoResistance(true);
         device.setGears(0);
         Access::processedGear(device);
+    }
+
+    void TearDown() override { QZClock::useRealTime(); }
+
+    void setupLocalKettler() {
+        Access::configureTransport(device, QStringLiteral("KETTLER BIKE"), false);
+        Access::initDone(device);
+        device.hardwareReady = true;
+        settings.qsettings.setValue(QZSettings::weight, 80.0);
+        settings.qsettings.setValue(QZSettings::bike_weight, 8.0);
+        settings.qsettings.setValue(QZSettings::rolling_resistance, 0.005);
+        settings.qsettings.setValue(QZSettings::power_sensor_name, QStringLiteral("Disabled"));
+        QZClock::simulate(1700000000000);
+    }
+
+    void advanceLocalTime(int ms) { QZClock::simulate(QZClock::simulatedMs() + ms); }
+
+    void kettlerSample(int speedHundredths, int halfRpm, int watts = 25) {
+        QByteArray data;
+        auto append = [&data](quint16 value) {
+            char bytes[2];
+            qToLittleEndian(value, bytes);
+            data.append(bytes, sizeof(bytes));
+        };
+        append(halfRpm >= 0 ? 0x0044 : 0x0040); // FTMS Indoor Bike Data flags
+        append(speedHundredths);
+        if (halfRpm >= 0)
+            append(halfRpm);
+        append(watts);
+        Access::notify(device, 0x2ad2, data.toHex().constData());
+    }
+
+    int localPowerTick() {
+        Access::tick(device);
+        if (device.writes.isEmpty())
+            return int(device.lastRequestedPower().value());
+        EXPECT_EQ(1, device.writes.size());
+        const QByteArray frame = device.writes.takeFirst();
+        device.writes.clear();
+        EXPECT_EQ(3, frame.size());
+        if (frame.size() != 3)
+            return -1;
+        EXPECT_EQ(0x05, quint8(frame.at(0)));
+        return qFromLittleEndian<qint16>(frame.constData() + 1);
+    }
+
+    int settleLocalGrade(double grade, int speedHundredths, int halfRpm) {
+        device.changeInclination(grade, grade); // same slot used by trainprogram::changeInclination
+        int power = 0;
+        for (int i = 0; i < 35; ++i) {
+            advanceLocalTime(1000);
+            kettlerSample(speedHundredths, halfRpm);
+            power = localPowerTick();
+        }
+        return power;
     }
 
     virtualbike *setupTransport(bool dircon = false, bool ratio = false) {
@@ -779,6 +923,156 @@ class FtmsSimulationGearReplayTest : public ::testing::Test {
         Access::receiveControl(device, QByteArray::fromHex(hex));
     }
 };
+}
+
+// Box Hill 14:42:02: the old path used the reported brake value as
+// resistance and sent 11 00 00 e2 04 28 19. A single minus then sent two grades.
+TEST_F(FtmsSimulationGearReplayTest, KettlerAutoOffStartsFlatThenSendsOneRelativeStep) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                 QStringLiteral("KETTLER BIKE"), 0);
+    device.hardwareReady = true;
+    Access::prepareKettlerHandoff(device, 121);
+    device.setAutoResistance(false);
+    tickExpect("11000000002819");
+    EXPECT_EQ(-1, device.pendingPower());
+    EXPECT_EQ(-100, device.pendingInclination());
+    device.changeInclination(-4.0, -4.0);
+    device.setGears(-1);
+    tickExpect("110000ceff2819");
+    device.setGears(0);
+    tickExpect("11000000002819");
+    device.setAutoResistance(true);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerLocalGpxSettlesOnFlatClimbsAndDescents) {
+    setupLocalKettler();
+    EXPECT_EQ(100, settleLocalGrade(0.0, 640, 160));
+    EXPECT_EQ(146, settleLocalGrade(5.0, 3600, 160));
+    EXPECT_EQ(146, settleLocalGrade(5.0, 640, 160));
+    EXPECT_DOUBLE_EQ(6.4, device.currentSpeed().value());
+    EXPECT_EQ(157, settleLocalGrade(10.0, 640, 160));
+    EXPECT_EQ(93, settleLocalGrade(5.0, 640, 90));
+
+    device.setGears(-5);
+    EXPECT_EQ(116, settleLocalGrade(5.0, 640, 160));
+    EXPECT_EQ(41, settleLocalGrade(-8.0, 640, 160));
+    device.setGears(0);
+    EXPECT_EQ(46, settleLocalGrade(-8.0, 640, 160));
+    device.setGears(5);
+    EXPECT_EQ(53, settleLocalGrade(-8.0, 640, 160));
+    EXPECT_EQ(126, settleLocalGrade(0.0, 640, 160));
+    EXPECT_EQ(187, settleLocalGrade(5.0, 640, 160));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerLocalGpxUsesIndexedGearNeutralAndKeepsExplicitErg) {
+    setupLocalKettler();
+    settings.qsettings.setValue(QZSettings::gears_zwift_ratio, true);
+    device.setGears(12);
+    EXPECT_EQ(100, settleLocalGrade(0.0, 640, 160));
+    device.setGears(17);
+    EXPECT_EQ(126, settleLocalGrade(0.0, 640, 160));
+
+    device.changePower(165);
+    Access::tick(device);
+    expectWrite("05a500");
+    advanceLocalTime(1000);
+    kettlerSample(640, 160);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerLocalGpxLimitsRiseAndReleasesWithoutCadence) {
+    setupLocalKettler();
+    settings.qsettings.setValue(QZSettings::bike_power_offset, 10);
+    device.changeInclination(-8.0, -8.0);
+    device.changeInclination(5.0, 5.0); // last grade wins before the tick
+    EXPECT_TRUE(device.writes.isEmpty());
+    EXPECT_EQ(0, localPowerTick());
+    EXPECT_EQ(0, device.lastRequestedPower().value());
+
+    kettlerSample(640, 160);
+    EXPECT_EQ(25, localPowerTick());
+    advanceLocalTime(1000);
+    kettlerSample(3600, 160); // same RPM is a fresh sample
+    EXPECT_EQ(35, localPowerTick());
+    advanceLocalTime(1999);
+    EXPECT_EQ(45, localPowerTick()); // elapsed budget is capped at one second
+    advanceLocalTime(1);
+    kettlerSample(3600, -1); // telemetry without cadence cannot renew its age
+    Access::tick(device);
+    expectWrite("050000");
+    kettlerSample(640, 160);
+    EXPECT_EQ(25, localPowerTick());
+    kettlerSample(640, 0);
+    Access::tick(device);
+    expectWrite("050000");
+
+    EXPECT_FALSE(Access::fresh(11, 10, -1));
+    EXPECT_EQ(83, Access::limited(365, 83, 99));
+    EXPECT_EQ(88, Access::limited(365, 83, 500));
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerLocalGpxPausesReconnectsAndStopsThroughUpdate) {
+    setupLocalKettler();
+    EXPECT_EQ(146, settleLocalGrade(5.0, 640, 160));
+
+    device.stop(true);
+    device.setPaused(true);
+    device.transportBusy = true;
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+    device.transportBusy = false;
+    Access::tick(device);
+    expectWrite("050000");
+    device.setPaused(false);
+    kettlerSample(640, 160);
+    EXPECT_EQ(25, localPowerTick());
+    EXPECT_EQ(146, settleLocalGrade(5.0, 640, 160));
+
+    Access::kettlerLinkState(device, QLowEnergyController::UnconnectedState);
+    Access::kettlerLinkState(device, QLowEnergyController::ConnectedState);
+    Access::tick(device);
+    expectWrite("050000"); // pre-reconnect cadence cannot restore load
+    kettlerSample(640, 160);
+    EXPECT_EQ(25, localPowerTick());
+    advanceLocalTime(1000);
+    kettlerSample(640, 160);
+    EXPECT_EQ(35, localPowerTick()); // the retained grade needs no new GPX callback
+
+    device.stop(false);
+    Access::tick(device);
+    expectWrite("050000");
+    kettlerSample(640, 160);
+    advanceLocalTime(1000);
+    Access::tick(device);
+    EXPECT_TRUE(device.writes.isEmpty());
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerReconnectDoesNotReplayOldGradeOnTopOfGear) {
+    Access::configureTransport(device, QStringLiteral("KETTLER BIKE"), false);
+    device.changeInclination(0.69481, 0.69481);
+    Access::consumeStandaloneRequest(device);
+    device.setGears(-1);
+    double grade = 0;
+    bool fresh = false;
+    EXPECT_FALSE(Access::standaloneInclination(device, false, false, true, grade, fresh));
+    device.changeInclination(2.0, 2.0);
+    EXPECT_TRUE(Access::standaloneInclination(device, false, false, true, grade, fresh));
+    EXPECT_TRUE(fresh);
+}
+
+TEST_F(FtmsSimulationGearReplayTest, KettlerHighAutoGearDoesNotBecomeManualSlope) {
+    device.bluetoothDevice = QBluetoothDeviceInfo(QBluetoothAddress(QStringLiteral("00:11:22:33:44:55")),
+                                                 QStringLiteral("KETTLER BIKE"), 0);
+    device.hardwareReady = true;
+    device.setGears(10);
+    Access::prepareKettlerHandoff(device, 140);
+    device.setAutoResistance(false);
+    tickExpect("11000000002819");
+    device.setGears(9);
+    tickExpect("110000ceff2819");
 }
 
 TEST_F(FtmsSimulationGearReplayTest, KinomapSuitoChangesGearsBetweenSparseGradeFrames) {

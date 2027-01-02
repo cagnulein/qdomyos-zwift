@@ -2,6 +2,7 @@
 #define BIKE_H
 
 #include "devices/bluetoothdevice.h"
+#include "qzclock.h"
 #include "virtualdevices/virtualbike.h"
 #include <QObject>
 #include <QElapsedTimer>
@@ -180,6 +181,16 @@ class bike : public bluetoothdevice {
 
     // Physics-based power calculation from slope
     virtual double computeSlopeTargetPower(double gradePercent, double speedKmh);
+
+    // Some FTMS bikes adjust the final power rather than the simulated grade.
+    virtual bool cadenceDrivenSlope() const { return false; }
+    QZElapsedTimer slopeRiseClock;
+    quint64 slopeCadenceBaseline = 0;
+    static constexpr int kettlerMinimumPower = 25;
+    double kettlerLocalSlopeTarget(double gradePercent, double rpm, double gearModifier);
+    static bool freshSlopeCadence(quint64 sequence, quint64 baseline, qint64 ageMs);
+    static int limitSlopeRise(int watts, int previous, qint64 elapsedMs);
+    virtual bool slopeGearsScalePower() const { return false; }
 
     // Update power based on current slope and speed (called periodically)
     virtual void updateSlopeTargetPower(bool force = false);

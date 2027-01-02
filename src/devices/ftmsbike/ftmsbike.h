@@ -146,9 +146,14 @@ class ftmsbike : public bike {
     }
     resistance_t resistanceFromPowerRequest(uint16_t power) override;
     void changePower(int32_t power) override;
+    void stop(bool pause) override;
     void changeResistance(resistance_t resistance) override;
     void changeResistanceFromApp(resistance_t resistance) override;
     bool applyGearModifier() const override;
+    bool cadenceDrivenSlope() const override {
+        return m_localSlopePower && bluetoothDevice.name().compare(QStringLiteral("KETTLER BIKE"), Qt::CaseInsensitive) == 0;
+    }
+    bool slopeGearsScalePower() const override;
     bool replayResistanceOnGearChange() const override;
     void changeInclination(double grade, double percentage) override;
     void forgetAppCommand() override;
@@ -180,7 +185,7 @@ class ftmsbike : public bike {
     friend class GearsTileTestAccess;
     friend class ResistanceTileTestAccess;
     enum class StandaloneInclinationAction { None, NewRequest, GearChange };
-    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool bodytoneSlope,
+    StandaloneInclinationAction standaloneInclinationForUpdate(bool ftmsConnected, bool slopePowerActive,
                                                                bool replayAllowed, double &grade);
     QByteArray pendingSimulationGearReplay(bool ftmsConnected, bool replayAllowed, bool nativeGears);
     QByteArray simulationFrameWithGears(const QByteArray &frame);
@@ -201,6 +206,7 @@ class ftmsbike : public bike {
     // Hardware boundary: tests exercise update and control routing with no radio.
     virtual QLowEnergyController::ControllerState trainerControllerState() const;
     virtual bool trainerControlPointAvailable() const;
+    virtual bool slopePowerTransportReady() const;
     virtual bool zwiftPlayServiceAvailable() const { return zwiftPlayService != nullptr; }
     virtual bool writeCharacteristic(uint8_t *data, uint8_t data_len, const QString &info, bool disable_log = false,
                              bool wait_for_response = false);
@@ -220,7 +226,8 @@ class ftmsbike : public bike {
     void observeDomyosPhysicalResistance(resistance_t nativeLevel, const QDateTime &now, bool enabled);
     void forcePower(int16_t requestPower);
     void forceInclination(double requestInclination);
-    void stopBodytoneSlopePower();
+    void stopSlopePower();
+    bool m_localSlopePower = false;
     void sendZwiftPlayInclination(double inclination);
     uint16_t wattsFromResistance(double resistance);
     bool isManualResistanceBike() const;
@@ -280,6 +287,9 @@ class ftmsbike : public bike {
     bool noHeartService = false;
 
     bool powerForced = false;
+    bool kettlerManualGradeActive = false;
+    double kettlerManualGrade = 0.0;
+    void updateKettlerManualGrade();
     resistance_t m_lastErgResistance = 0;
     resistance_t m_pendingErgResistance = -1;
     QDateTime m_pendingErgResistanceTime;
