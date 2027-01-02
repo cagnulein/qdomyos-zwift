@@ -118,13 +118,15 @@ void proformtreadmill::forceIncline(double incline) {
     writeCharacteristic(write, sizeof(write), forceInclineLabel, false, true);
 }
 
-void proformtreadmill::forceSpeed(double speed) {
-    uint8_t noOpData7[] = {0xfe, 0x02, 0x0d, 0x02};
-    uint8_t write[] = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x01,
+std::array<uint8_t, 20> proformtreadmill::speedCommand(double speed) const {
+    std::array<uint8_t, 20> write = {0xff, 0x0d, 0x02, 0x04, 0x02, 0x09, 0x04, 0x09, 0x02, 0x01,
                        0x01, 0xbc, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-    write[12] = ((uint16_t)(speed * 100) >> 8) & 0xFF;
-    write[11] = ((uint16_t)(speed * 100) & 0xFF);
+    // Speed is sent in hundredths of km/h; truncation loses one at decimal
+    // values such as 10.2 (1019.999... in binary floating point).
+    const uint16_t speedHundredths = static_cast<uint16_t>(qRound(speed * 100.0));
+    write[12] = (speedHundredths >> 8) & 0xFF;
+    write[11] = speedHundredths & 0xFF;
 
     if (nordictrack_incline_trainer_x7i_ntl15010_0 || nordictrack_incline_trainer_x7i_netl18716_0) {
         write[6] = 0x05;
@@ -156,13 +158,19 @@ void proformtreadmill::forceSpeed(double speed) {
         write[14] = write[11] + 0x12;
     }
 
+    return write;
+}
+
+void proformtreadmill::forceSpeed(double speed) {
+    uint8_t noOpData7[] = {0xfe, 0x02, 0x0d, 0x02};
+    auto write = speedCommand(speed);
     const QString forceSpeedLabel = nordictrack_incline_trainer_x7i_netl18716_0
                                         ? QStringLiteral("NETL18716 forceSpeed")
                                         : nordictrack_incline_trainer_x7i_ntl15010_0
                                               ? QStringLiteral("NTL15010 forceSpeed")
                                               : QStringLiteral("forceSpeed");
     writeCharacteristic(noOpData7, sizeof(noOpData7), forceSpeedLabel);
-    writeCharacteristic(write, sizeof(write), forceSpeedLabel, false, true);
+    writeCharacteristic(write.data(), write.size(), forceSpeedLabel, false, true);
 }
 
 void proformtreadmill::update() {

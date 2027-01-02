@@ -29,6 +29,7 @@
 #include "treadmill.h"
 #include "fitproprotocol.h"
 #include <QElapsedTimer>
+#include <array>
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -60,6 +61,7 @@ class proformtreadmill : public treadmill {
     void sendPoll();
     void forceIncline(double incline);
     void forceSpeed(double speed);
+    std::array<uint8_t, 20> speedCommand(double speed) const;
 
     enum class GenericStep { None, DeviceInfo, SupportedDevices, SupportedCommands,
         SystemInfo, VersionInfo, Limits, RequiredLimits, SerialNumber, Poll, Unlock, ArmStart, ArmLockout,
