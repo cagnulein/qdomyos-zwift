@@ -32,6 +32,7 @@
 #include "devices/bike.h"
 #include "inclinationresistancetable.h"
 #include "toputurefitshow.h"
+#include "tcftmsoverlay.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
@@ -162,6 +163,10 @@ class ftmsbike : public bike {
     static resistance_t rawResistanceForDevice(const QString &deviceName, resistance_t displayedResistance);
     static bool isMerachS29C(const QString &deviceName);
     static bool uses16BitResistanceForDevice(const QString &deviceName);
+    static bool useTcResistance(const QString &name, bool enabled) {
+        return enabled && name.startsWith(QStringLiteral("TC"), Qt::CaseInsensitive);
+    }
+    static QByteArray encodeStandardResistanceLevel(resistance_t resistance);
     static bool isMatchingFtmsControlResponse(const QBluetoothUuid &characteristicUuid,
                                               const QByteArray &response, uint8_t requestedOpcode);
 
@@ -316,8 +321,12 @@ class ftmsbike : public bike {
     // D500V2 workaround: track if we're awaiting start simulation command after request control
     bool awaiting_start_simulation_after_request_control = false;
     resistance_t lastDomyosRequestedResistance = -1;
+    TcResistanceAck tcAck;
+    TcFtmsOverlay tcFtmsOverlay;
 
     bool DU30_bike = false;
+    bool TC_BIKE = false;
+    bool tcPowerSampleValid = false;
     bool ICSE = false;
     bool DOMYOS = false;
     bool D500V2 = false;

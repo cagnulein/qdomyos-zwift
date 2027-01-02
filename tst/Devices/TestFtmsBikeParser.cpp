@@ -12,6 +12,12 @@
 #include <QBluetoothAddress>
 #include <QMetaObject>
 
+TEST(FtmsBikeParserTest, EncodesStandardFtmsResistanceLevelWithTenthsAndLittleEndian) {
+    EXPECT_EQ(QByteArray::fromHex("04 0a 00"), ftmsbike::encodeStandardResistanceLevel(1));
+    EXPECT_EQ(QByteArray::fromHex("04 8c 00"), ftmsbike::encodeStandardResistanceLevel(14));
+    EXPECT_EQ(QByteArray::fromHex("04 9a 01"), ftmsbike::encodeStandardResistanceLevel(41));
+}
+
 TEST(FtmsBikeParserTest, DecodesFsIb50Resistance) {
     resistance_t resistance = -1;
     const QByteArray packet = QByteArray::fromHex("02 42 02 47 07 1e 34 00 00 00 00 00 00 00 00");
@@ -1354,4 +1360,156 @@ TEST_F(FtmsSimulationGearReplayTest, VendorOptionDoesNotRedirectOtherFtmsBikes) 
         EXPECT_EQ(67, Access::power(bike));
         EXPECT_TRUE(bike.writes.isEmpty());
     }
+}
+
+TEST(TcFtmsOverlayTest, RejectsRepeatedUnderThousandWattSpikesAtStableCadenceAndResistance) {
+    TcFtmsOverlay filter;
+    EXPECT_TRUE(filter.acceptPower(32, 75, 7, 30));
+    for (int i = 0; i < 8; ++i)
+        EXPECT_FALSE(filter.acceptPower(302, 75, 7, 30));
+    EXPECT_FALSE(filter.acceptPower(558, 75, 7, 30));
+    EXPECT_FALSE(filter.acceptPower(6910, 75, 7, 30));
+    EXPECT_TRUE(filter.acceptPower(33, 76, 7, 30));
+}
+
+TEST(TcFtmsOverlayTest, RejectsTransientSpikeWhileResistanceTransitionsInLowPowerWorkout) {
+    TcFtmsOverlay filter;
+    EXPECT_TRUE(filter.acceptPower(33, 75, 1, 30));
+    EXPECT_FALSE(filter.acceptPower(302, 75, 12, 30));
+    EXPECT_TRUE(filter.acceptPower(32, 75, 12, 30));
+}
+
+TEST(TcFtmsOverlayTest, AllowsRealPowerIncreasesAfterLargeResistanceOrCadenceChanges) {
+    TcFtmsOverlay filter;
+    EXPECT_TRUE(filter.acceptPower(32, 80, 7, 200));
+    EXPECT_TRUE(filter.acceptPower(180, 80, 36, 200));
+    EXPECT_TRUE(filter.acceptPower(200, 96, 36, 200));
+
+    TcFtmsOverlay sprint;
+    EXPECT_TRUE(sprint.acceptPower(35, 70, 12, 150));
+    EXPECT_TRUE(sprint.acceptPower(200, 95, 12, 150));
+}
+
+TEST(TcFtmsOverlayTest, RetainsPreviousPositiveBaselineAcrossZeroPowerPause) {
+    TcFtmsOverlay filter;
+    EXPECT_TRUE(filter.acceptPower(32, 75, 7, 30));
+    EXPECT_TRUE(filter.acceptPower(0, 0, 7, 30));
+    EXPECT_FALSE(filter.acceptPower(302, 75, 7, 30));
+    EXPECT_TRUE(filter.acceptPower(31, 75, 7, 30));
+}
+
+TEST(TcFtmsOverlayTest, DoesNotUseWorkoutTargetAsHardCap) {
+    TcFtmsOverlay filter;
+    EXPECT_TRUE(filter.acceptPower(35, 80, 12, 30));
+    EXPECT_TRUE(filter.acceptPower(120, 85, 12, 30));
+}
+
+TEST(ErgTableCollectionTest, DisabledCollectionPreservesEmptyTableAndCanResume) {
+    TestSettings settings("Roberto Viola", "QDomyos-Zwift Testing");
+    settings.activate();
+    settings.qsettings.remove("ergDataPoints");
+
+    ergTable table;
+    table.setCollectingEnabled(false);
+    for (int i = 0; i < 12; ++i)
+        table.collectData(75, 90, 18, true);
+    EXPECT_EQ(0, table.estimateWattage(75, 18));
+
+    table.setCollectingEnabled(true);
+    for (int i = 0; i < 12; ++i)
+        table.collectData(75, 90, 18, true);
+    EXPECT_EQ(90, table.estimateWattage(75, 18));
+}
+
+TEST(TcControlTest, OptInOnTcPrefixOnly) {
+    EXPECT_TRUE(ftmsbike::useTcResistance(QStringLiteral("tc174"), true));
+    EXPECT_TRUE(ftmsbike::useTcResistance(QStringLiteral("TC 174"), true));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("TC174"), false));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("MX-RB 4D41"), true));
+    EXPECT_FALSE(ftmsbike::useTcResistance(QStringLiteral("OTHER TC174"), true));
+}
+
+TEST(TcControlTest, OnlyDispatchedCommandsAreAcknowledged) {
+    TcResistanceAck ack;
+    EXPECT_FALSE(ack.canLearn());
+    ack.sent(4);
+    EXPECT_FALSE(ack.canLearn());
+    // A queued or refused B must not overwrite A.
+    EXPECT_FALSE(ack.sent(8));
+    EXPECT_EQ(4, ack.finish(true));
+    EXPECT_TRUE(ack.canLearn());
+    EXPECT_TRUE(ack.sent(8));
+    EXPECT_EQ(-1, ack.finish(false));
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_EQ(-1, ack.finish(true));
+}
+
+TEST(TcControlTest, LateReplyCannotConfirmNewTarget) {
+    TcResistanceAck ack;
+    ack.sent(4);
+    ack.timeout();
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_FALSE(ack.sent(8));
+    EXPECT_EQ(-1, ack.finish(true));
+    EXPECT_FALSE(ack.canLearn());
+    EXPECT_TRUE(ack.sent(8));
+    EXPECT_EQ(8, ack.finish(true));
+    ack = TcResistanceAck();
+    EXPECT_FALSE(ack.waiting());
+    EXPECT_FALSE(ack.canLearn());
+}
+
+TEST(TcFtmsOverlayTest, StableIncreaseRecoversAfterTwoSuspectFrames) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(80, 80, 5, 0));
+    EXPECT_FALSE(filter.acceptPower(220, 90, 7, 0));
+    EXPECT_FALSE(filter.acceptPower(215, 91, 7, 0));
+    for (int i = 0; i < 28; ++i)
+        EXPECT_TRUE(filter.acceptPower(220, 90, 7, 0));
+}
+
+TEST(TcFtmsOverlayTest, PauseBreaksCandidateSequenceAndSprintCanExceedOneKilowatt) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(180, 90, 8, 0));
+    EXPECT_FALSE(filter.acceptPower(1100, 115, 18, 0));
+    EXPECT_TRUE(filter.acceptPower(0, 0, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(1100, 115, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(1080, 116, 18, 0));
+    EXPECT_TRUE(filter.acceptPower(1120, 117, 18, 0));
+    EXPECT_FALSE(filter.acceptPower(6900, 117, 18, 0));
+}
+
+TEST(TcControlTest, SerializesOverlappingRequestsFromErgTrace) {
+    // Relative milliseconds, TC174: second write requested 2 ms before first reply.
+    TcResistanceAck ack;
+    int queued = -1;
+    struct Event { int ms; int target; };
+    const Event trace[] = {{0, 1}, {121, 1}, {123, -1}, {212, -1}};
+    int replies = 0;
+    for (const auto &event : trace) {
+        SCOPED_TRACE(event.ms);
+        if (event.target > 0) {
+            if (!ack.sent(event.target))
+                queued = event.target;
+        } else {
+            EXPECT_EQ(1, ack.finish(true));
+            ++replies;
+            if (queued > 0) {
+                EXPECT_TRUE(ack.sent(queued));
+                queued = -1;
+            }
+        }
+    }
+    EXPECT_EQ(2, replies);
+    EXPECT_TRUE(ack.canLearn());
+}
+
+TEST(TcFtmsOverlayTest, RejectsSingleSpikeAndRepeatedHighPowerAtLowCadence) {
+    TcFtmsOverlay filter;
+    ASSERT_TRUE(filter.acceptPower(80, 80, 5, 0));
+    EXPECT_FALSE(filter.acceptPower(220, 90, 7, 0));
+    EXPECT_TRUE(filter.acceptPower(81, 80, 5, 0));
+    for (int i = 0; i < 10; ++i)
+        EXPECT_FALSE(filter.acceptPower(1346, 73, 7, 0));
+    EXPECT_TRUE(filter.acceptPower(82, 81, 5, 0));
 }
